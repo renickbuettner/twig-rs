@@ -1,0 +1,9 @@
+[package]
+name = "twig"
+description = "A Rust implementation of the Twig template language"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
