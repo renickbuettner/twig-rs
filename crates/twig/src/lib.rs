@@ -8,10 +8,12 @@
 
 pub mod deprecation;
 pub mod error;
+pub mod lexer;
 pub mod source;
 pub mod token;
 
 pub use deprecation::Deprecation;
 pub use error::{Error, ErrorKind};
+pub use lexer::{Lexer, LexerOptions, OperatorSet};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
