@@ -1,0 +1,200 @@
+//! The engine error type.
+//!
+//! Port of `Twig\Error\Error` and its subclasses: one struct with a [`ErrorKind`]
+//! instead of an exception hierarchy. The `Display` output reproduces Twig's
+//! wording, e.g. `Unexpected "}" in "index.twig" at line 1 column 9.`
+
+mod suggestions;
+
+use crate::source::Source;
+use std::fmt;
+
+pub use suggestions::levenshtein;
+
+/// Which Twig exception class an [`Error`] corresponds to.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ErrorKind {
+    /// `Twig\Error\SyntaxError`
+    Syntax,
+    /// `Twig\Error\RuntimeError`
+    Runtime,
+    /// `Twig\Error\LoaderError`
+    Loader,
+    /// `Twig\Sandbox\SecurityError` (and its subclasses)
+    Security,
+}
+
+impl ErrorKind {
+    /// The PHP class name used by the upstream fixtures.
+    pub fn php_class(self) -> &'static str {
+        match self {
+            ErrorKind::Syntax => "Twig\\Error\\SyntaxError",
+            ErrorKind::Runtime => "Twig\\Error\\RuntimeError",
+            ErrorKind::Loader => "Twig\\Error\\LoaderError",
+            ErrorKind::Security => "Twig\\Sandbox\\SecurityError",
+        }
+    }
+}
+
+/// A Twig error with template name, line and optional column.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Error {
+    kind: ErrorKind,
+    raw_message: String,
+    line: Option<usize>,
+    column: Option<usize>,
+    template_name: Option<String>,
+    template_path: Option<String>,
+}
+
+impl Error {
+    pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
+        Self {
+            kind,
+            raw_message: message.into(),
+            line: None,
+            column: None,
+            template_name: None,
+            template_path: None,
+        }
+    }
+
+    pub fn syntax(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Syntax, message)
+    }
+
+    pub fn runtime(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Runtime, message)
+    }
+
+    pub fn loader(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Loader, message)
+    }
+
+    pub fn security(message: impl Into<String>) -> Self {
+        Self::new(ErrorKind::Security, message)
+    }
+
+    /// Sets the template line (builder style).
+    pub fn at_line(mut self, line: usize) -> Self {
+        self.line = Some(line);
+        self
+    }
+
+    /// Sets the 1-based template column (builder style).
+    pub fn at_column(mut self, column: Option<usize>) -> Self {
+        self.column = column;
+        self
+    }
+
+    /// Sets the template name and path from a source (builder style).
+    pub fn in_source(mut self, source: &Source) -> Self {
+        self.set_source(Some(source));
+        self
+    }
+
+    /// Sets only the template name (builder style).
+    pub fn in_template(mut self, name: impl Into<String>) -> Self {
+        self.template_name = Some(name.into());
+        self
+    }
+
+    pub fn kind(&self) -> ErrorKind {
+        self.kind
+    }
+
+    pub fn is_syntax(&self) -> bool {
+        self.kind == ErrorKind::Syntax
+    }
+
+    /// The message without template name, line and column.
+    pub fn raw_message(&self) -> &str {
+        &self.raw_message
+    }
+
+    /// The template line, `None` when unknown (PHP: `-1`).
+    pub fn template_line(&self) -> Option<usize> {
+        self.line
+    }
+
+    pub fn set_template_line(&mut self, line: Option<usize>) {
+        self.line = line;
+    }
+
+    /// The 1-based template column, if known.
+    pub fn template_column(&self) -> Option<usize> {
+        self.column
+    }
+
+    pub fn set_template_column(&mut self, column: Option<usize>) {
+        self.column = column;
+    }
+
+    pub fn template_name(&self) -> Option<&str> {
+        self.template_name.as_deref()
+    }
+
+    pub fn template_path(&self) -> Option<&str> {
+        self.template_path.as_deref()
+    }
+
+    pub fn set_source(&mut self, source: Option<&Source>) {
+        self.template_name = source.map(|s| s.name().to_owned());
+        self.template_path = source
+            .map(|s| s.path().to_owned())
+            .filter(|p| !p.is_empty());
+    }
+
+    /// Appends text to the raw message (e.g. a "Did you mean" suggestion).
+    pub fn append_message(&mut self, text: &str) {
+        self.raw_message.push_str(text);
+    }
+
+    /// The fully formatted message (same as `to_string()`).
+    pub fn message(&self) -> String {
+        self.to_string()
+    }
+
+    /// Appends ` Did you mean "a", "b"?` for the close matches in `items`.
+    ///
+    /// Port of `SyntaxError::addSuggestions()`.
+    pub fn add_suggestions(&mut self, name: &str, items: &[&str]) {
+        if let Some(text) = suggestions::suggestions(name, items) {
+            self.append_message(&text);
+        }
+    }
+}
+
+impl fmt::Display for Error {
+    /// Port of `Error::updateRepr()`: the final `.` or `?` of the raw message is
+    /// moved behind the ` in "name" at line N column C` suffix.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let raw = self.raw_message.as_str();
+        let (body, punctuation) = match raw.chars().last() {
+            Some(c @ ('.' | '?')) => (&raw[..raw.len() - 1], Some(c)),
+            _ => (raw, None),
+        };
+        f.write_str(body)?;
+        if let Some(name) = self.template_name.as_deref()
+            && !name.is_empty()
+            && name != "0"
+        {
+            write!(f, " in \"{name}\"")?;
+        }
+        if let Some(line) = self.line.filter(|&l| l > 0) {
+            write!(f, " at line {line}")?;
+            if let Some(column) = self.column {
+                write!(f, " column {column}")?;
+            }
+        }
+        if let Some(c) = punctuation {
+            write!(f, "{c}")?;
+        }
+        Ok(())
+    }
+}
+
+impl std::error::Error for Error {}
+
+#[cfg(test)]
+mod tests;
