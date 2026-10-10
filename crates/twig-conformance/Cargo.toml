@@ -1,0 +1,10 @@
+[package]
+name = "twig-conformance"
+description = "Conformance harness running Twig's upstream .test fixtures against twig-rs"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+twig-rs = { path = "../twig" }
