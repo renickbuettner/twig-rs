@@ -1,5 +1,5 @@
 [package]
-name = "twig"
+name = "twig-rs"
 description = "A Rust implementation of the Twig template language"
 version.workspace = true
 edition.workspace = true

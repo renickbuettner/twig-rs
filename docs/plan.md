@@ -66,7 +66,7 @@ pub enum Value {
 
 | Path | Published | Purpose |
 | --- | --- | --- |
-| `crates/twig` | crates.io as `twig-engine` | Core. Features: `serde` (default), `regex` (default), `date` (default, `jiff`), `fs-loader` (default, off on wasm), `fancy-regex`, `encoding`, `unstable-ast`. |
+| `crates/twig` | crates.io as `twig-rs` | Core. Features: `serde` (default), `regex` (default), `date` (default, `jiff`), `fs-loader` (default, off on wasm), `fancy-regex`, `encoding`, `unstable-ast`. |
 | `crates/twig-conformance` | no | `.test` parser, harness, PHP-literal `--DATA--` parser, DATA shims, test extension port, golden-corpus loader, status ratchet. Compiles for wasm32 too (M7). |
 | `crates/twig-wasm` | npm as `twig-wasm` | `cdylib`, wasm-bindgen glue, marshalling, JS loader/callback bridges. |
 | `crates/twig-extra-*` (M8) | crates.io | html-extra and string-extra equivalents, opt-in. |
@@ -77,7 +77,7 @@ No `twig-lexer`/`twig-parser`/`twig-value` split: the parser depends on the envi
 
 ### 2.4 Names
 
-- crates.io: `twig` is taken (0.1.0, 2015, owner `Nercury`) **[verified]**. Free on 2026-12-08 **[verified]**: `twig-engine`, `twig-rs`, `twigrs`, `twig-lang`, `twig-template`, `twig-core`, `twig-wasm`. **Decision: rename the package to `twig-engine` now** (lib `twig_engine`; directory stays `crates/twig`) and ask `Nercury` for a transfer of `twig` in parallel. Renaming before the first publish is free, so if the transfer lands before M6 the publish name becomes `twig`; otherwise `twig-engine` stays. No `-rs` suffix; no `[lib] name = "twig"` under another package name.
+- crates.io: `twig` is taken (0.1.0, 2015, owner `Nercury`) **[verified]**; `twig-rs` is free **[verified 2026-12-08]**. **Decision: the package is `twig-rs`** (lib `twig_rs`; directory stays `crates/twig`). No transfer of `twig` is pursued.
 - npm: `twig` is twig.js **[verified]**; `twig-wasm` is free **[verified]**. **Decision: `twig-wasm`**, same version as the crate.
 
 ## 3. Measuring parity
@@ -193,7 +193,7 @@ Every milestone ends with `conformance/status.toml` ratcheted and `docs/parity.m
 
 | # | Scope | Acceptance |
 | --- | --- | --- |
-| M0 Foundations | Rename to `twig-engine`; workspace members; CI (fmt, clippy with unwrap/expect denied, test, `cargo check --target wasm32-unknown-unknown`); submodule `vendor/twig@v3.31.1`; `.test` parser; PHP-literal parser; test-extension port; status ratchet; podman oracle script; `THIRD_PARTY_NOTICES.md`; `docs/plan.md`, `docs/parity.md` generator. | Harness lists all 488 fixtures (all `fail`/`skip`); oracle job round-trips a template in CI (optional on PRs). |
+| M0 Foundations | Workspace members; CI (fmt, clippy with unwrap/expect denied, test, `cargo check --target wasm32-unknown-unknown`); submodule `vendor/twig@v3.31.1`; `.test` parser; PHP-literal parser; test-extension port; status ratchet; podman oracle script; `THIRD_PARTY_NOTICES.md`; `docs/plan.md`, `docs/parity.md` generator. | Harness lists all 488 fixtures (all `fail`/`skip`); oracle job round-trips a template in CI (optional on PRs). |
 | M1 Front end | Lexer, token stream, Pratt parser with the full operator table, all core tag parsers to AST, `Error` with Twig wording and "Did you mean", whitespace control, `verbatim`, interpolation, inline comments, `types`/`guard`/`deprecated` parsing. | Every fixture template parses or fails with its byte-identical `SyntaxError`; `LexerTest`/`ParserTest`/`ExpressionParserTest`/`TokenStreamTest` ports pass; `exceptions/*` pass. |
 | M2 Values and expressions | `Value`, `Array`, `Object`, `Access` chokepoint with sandbox plumbing (`needs_is_sandboxed`, policy hooks; policy itself is a no-op until M6), `php` module with golden corpora, expression interpreter, operators, core tests, `getAttribute`, `strict_variables`, arrow functions, spread, named args, `{{ }}` output. | `expressions/*`, `operators/*`, `tests/*` fixtures not needing later features pass (49/55, 18/26, 5/5 by the usage counts above); golden corpora green. |
 | M3 Simple tags and escaping | `set`, `if`, `for` (with `loop`, `else`, the `if` deprecation), `with`, `do`, `apply`, `autoescape`, `verbatim`, `flush`; escaper runtime (html/js/css/url/html_attr/html_attr_relaxed, custom escapers, file-extension strategy); safe-analysis visitor; `Markup`; `raw`/`escape`/`e`; `EscaperTest`, `EscaperRuntimeTest`, `SafeAnalysisTest`, `NodeVisitor/EscaperTest` ports. | `autoescape/*`, `whitespace/*`, the listed `tags/*` subtrees; escaper unit tables green. |
@@ -201,7 +201,7 @@ Every milestone ends with `conformance/status.toml` ratcheted and `docs/parity.m
 | M5 Filters and functions | All core filters/functions from the scope table: `date`/`date_modify`/`date()` on `jiff`, `format` (sprintf port), `number_format`, `round`, `json_encode`, `replace`, `split`, `slice`, `sort` with arrows, `map/filter/reduce/find`, `column`, `batch`, `striptags`, `url_encode`, `convert_encoding` (feature), `cycle`, `random`, `range`, `max/min`, `constant`/`enum` registries, `dump`, `invoke`. Nightly fuzzing starts. | `filters/*`, `functions/*` except `php-only`; overall ≥ 95 % of non-php-only fixtures; date/format/number_format corpora green. |
 | M6 Sandbox policy, API freeze, 0.1.0 | `SecurityPolicy`, `{% sandbox %}`, `render_sandboxed`, 3.x defaults with deprecations, regression tests for the ten 3.31.1 sandbox fixes; the six sandbox PHPUnit ports; `Environment` API freeze for 0.x; docs; `criterion` benchmarks vs MiniJinja; publish. | Sandbox ports green; benchmark within 3× of MiniJinja render throughput **[assumed target]**; `cargo doc` clean; crate published. |
 | M7 WASM/npm 0.1.x | `twig-wasm`, marshalling, proxies, JS callbacks, loader bridge, `renderAsync`, TS types, size-budget job, `twig-conformance` on wasm32 under Node, JS-API suite, publish. | Same fixture pass set as native minus documented wasm skips; works in Node 20+, Bun, Vite, Next.js, plain browser; under budget; provenance publish from CI. |
-| M8 Extras and ergonomics | `twig-extra-html`, `twig-extra-string` (subset), `#[derive(TwigObject)]`, `tracing` feature, cms-rs integration replacing the MiniJinja wrapper. | Ported subset of `extra/*/Tests` passes; cms-rs admin renders on `twig-engine`. |
+| M8 Extras and ergonomics | `twig-extra-html`, `twig-extra-string` (subset), `#[derive(TwigObject)]`, `tracing` feature, cms-rs integration replacing the MiniJinja wrapper. | Ported subset of `extra/*/Tests` passes; cms-rs admin renders on `twig-rs`. |
 | M9 Beyond parity | `Dialect::Extended` features; `Dialect::Twig4` once 4.0 is final. | Parity-mode fixture set unchanged. |
 
 Order rationale: expressions before tags (tags are thin once expressions are right); the sandbox chokepoint in M2 because retrofitting policy checks into `getAttribute`/`__toString` paths is how the 3.31.1 bypasses happened; escaping before inheritance because safe-analysis affects every later tag; filters last because they are many but independent; policy and release together so the API freeze includes the sandbox surface.
@@ -231,13 +231,12 @@ Order rationale: expressions before tags (tags are thin once expressions are rig
 
 ## 8. Immediate next steps
 
-1. M0 as listed: rename to `twig-engine`, add members, submodule, harness, oracle script, CI.
-2. Ask `Nercury` about transferring crates.io `twig`; decide the publish name at M6.
-3. Extend the oracle batch with `StringLoaderExtension` to settle `Markup` identity semantics (open question 9).
+1. M0 as listed: add members, submodule, harness, oracle script, CI.
+2. Extend the oracle batch with `StringLoaderExtension` to settle `Markup` identity semantics (open question 9).
 
 ## 9. Open questions
 
-1. **Crate name**: wait for a `twig` transfer or publish `twig-engine` at M6 regardless?
+1. ~~Crate name~~ resolved: `twig-rs`.
 2. **Async loaders in WASM**: is the sync contract plus `renderAsync` and `staticDependencies` enough for the CMS content editor, or is a full dependency pre-walk API needed?
 3. **Relative date grammar**: which `strtotime` subset (`now`, `+N unit`, `next/last weekday`, `first/last day of`) must work in practice? Needs a list from real templates before M5.
 4. **Regex dialect**: is `fancy-regex` sufficient, or do templates in the wild use PCRE features beyond lookaround/backreferences?

@@ -3,5 +3,5 @@
 version = 4
 
 [[package]]
-name = "twig"
+name = "twig-rs"
 version = "0.0.0"
