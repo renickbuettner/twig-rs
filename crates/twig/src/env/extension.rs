@@ -1,0 +1,51 @@
+//! The extension API (`Twig\Extension\ExtensionInterface`).
+
+use super::callable::{Filter, Function, Test};
+use crate::ast::{Attr, NodeVisitor};
+use crate::parser::operators::ExpressionParser;
+use crate::parser::tags::TokenParser;
+use std::sync::Arc;
+
+/// A bundle of tags, filters, functions, tests, operators and node visitors.
+///
+/// Every method has an empty default so that an extension only implements
+/// what it contributes. Extensions are registered in order; later
+/// registrations of the same name win, exactly as in Twig.
+pub trait Extension: Send + Sync {
+    /// The identity of the extension (PHP uses the class name); registering
+    /// two extensions with the same name is an error.
+    fn name(&self) -> &str {
+        std::any::type_name_of_val(self)
+    }
+
+    fn token_parsers(&self) -> Vec<Arc<dyn TokenParser>> {
+        Vec::new()
+    }
+
+    /// Fresh visitors for one parse (visitors may keep per-traversal state).
+    fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
+        Vec::new()
+    }
+
+    fn filters(&self) -> Vec<Filter> {
+        Vec::new()
+    }
+
+    fn tests(&self) -> Vec<Test> {
+        Vec::new()
+    }
+
+    fn functions(&self) -> Vec<Function> {
+        Vec::new()
+    }
+
+    /// Operators: prefix and infix expression parsers.
+    fn expression_parsers(&self) -> Vec<ExpressionParser> {
+        Vec::new()
+    }
+
+    /// Global variables. Placeholder until the runtime value type exists.
+    fn globals(&self) -> Vec<(String, Attr)> {
+        Vec::new()
+    }
+}
