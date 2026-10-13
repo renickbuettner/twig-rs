@@ -12,6 +12,13 @@ function trigger_deprecation(string $package, string $version, string $message, 
 }
 
 $in = json_decode(stream_get_contents(STDIN), true);
+
+// Mode "parse": parse templates and dump the AST (see parse.php).
+if (($in['mode'] ?? '') === 'parse') {
+    require '/parse.php';
+    run_parse($in);
+    exit;
+}
 $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates'] ?? []), $in['config'] ?? []);
 
 // Mode "lex": {"mode":"lex","code":"...","options":{...}} dumps the token stream produced by Twig's Lexer.
