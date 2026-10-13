@@ -331,3 +331,6 @@ fn strip_parse_marks(node: &mut Node) {
         strip_parse_marks(child);
     }
 }
+
+#[cfg(test)]
+mod tests;
