@@ -11,6 +11,20 @@ impl Extension for StringLoaderExtension {
     }
 
     fn functions(&self) -> Vec<Function> {
-        Vec::new()
+        vec![Function::new("template_from_string").needs_environment()]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn registers_template_from_string() {
+        let functions = StringLoaderExtension.functions();
+        assert_eq!(functions.len(), 1);
+        assert_eq!(functions[0].name(), "template_from_string");
+        assert!(functions[0].requires_environment());
+        assert!(!functions[0].requires_context());
     }
 }

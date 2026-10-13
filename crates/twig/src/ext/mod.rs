@@ -9,7 +9,7 @@ mod string_loader;
 pub use self::core::CoreExtension;
 pub use debug::DebugExtension;
 pub use escaper::EscaperExtension;
-pub use sandbox::SandboxExtension;
+pub use sandbox::{SandboxExtension, SecurityPolicy};
 pub use string_loader::StringLoaderExtension;
 
 use crate::env::Environment;
