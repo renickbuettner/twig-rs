@@ -8,4 +8,5 @@ mod guard_tag;
 mod helpers;
 mod parser_docs_test;
 mod parser_test;
+mod tags_test;
 mod types_tag;
