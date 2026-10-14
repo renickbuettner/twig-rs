@@ -7,6 +7,7 @@
 pub mod attribute_extensions;
 pub mod env;
 pub mod fixture;
+pub mod golden;
 pub mod runner;
 pub mod status;
 pub mod test_extension;

@@ -402,5 +402,19 @@ pub fn defined_test_inner(mut node: Node, line: usize) -> Result<Node, Error> {
         );
     }
     node.set_attr("_defined_test", true);
+    if node.kind() == K::GetAttrExpression {
+        change_ignore_strict_check(&mut node);
+    }
     Ok(node)
+}
+
+/// `GetAttrExpression::changeIgnoreStrictCheck()`: applied to the whole attribute chain.
+fn change_ignore_strict_check(node: &mut Node) {
+    node.set_attr("optimizable", false);
+    node.set_attr("ignore_strict_check", true);
+    if let Some(inner) = node.node_mut("node")
+        && inner.kind() == K::GetAttrExpression
+    {
+        change_ignore_strict_check(inner);
+    }
 }

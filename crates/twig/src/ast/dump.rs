@@ -97,6 +97,8 @@ fn scalar(value: &Attr, out: &mut String) {
             }
             out.push(']');
         }
+        // PHP cannot tell an empty map from an empty list: it is always `[]`.
+        Attr::Map(items) if items.is_empty() => out.push_str("[]"),
         Attr::Map(items) => {
             out.push('{');
             for (i, (k, v)) in items.iter().enumerate() {
