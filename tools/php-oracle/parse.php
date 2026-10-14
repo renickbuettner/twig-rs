@@ -113,3 +113,56 @@ function run_parse(array $in): void
     }
     echo json_encode(['results' => $results], JSON_INVALID_UTF8_SUBSTITUTE);
 }
+
+/**
+ * Templates of a fixture exactly as IntegrationTestCase::assembleTests()/parseTemplates() extract them
+ * (including the newline after the `--TEMPLATE--` marker), or null if the fixture is not valid.
+ */
+function parse_fixture_templates(string $test): ?array
+{
+    if (preg_match('/--TEST--\s*(.*?)\s*(?:--CONDITION--\s*(.*))?\s*(?:--DEPRECATION--\s*(.*?))?\s*((?:--TEMPLATE(?:\(.*?\))?--(?:.*?))+)\s*(?:--DATA--\s*(.*))?\s*--EXCEPTION--\s*(.*)/sx', $test, $match)) {
+        $block = $match[4];
+    } elseif (preg_match('/--TEST--\s*(.*?)\s*(?:--CONDITION--\s*(.*))?\s*(?:--DEPRECATION--\s*(.*?))?\s*((?:--TEMPLATE(?:\(.*?\))?--(?:.*?))+)--DATA--.*?--EXPECT--.*/s', $test, $match)) {
+        $block = $match[4];
+    } else {
+        return null;
+    }
+    $templates = [];
+    preg_match_all('/--TEMPLATE(?:\((.*?)\))?--(.*?)(?=\-\-TEMPLATE|$)/s', $block, $matches, \PREG_SET_ORDER);
+    foreach ($matches as $m) {
+        $templates[$m[1] ?: 'index.twig'] = $m[2];
+    }
+    return $templates;
+}
+
+/** Mode "parse" with "fixtures_dir": parses every template of every fixture (profile "fixtures"). */
+function run_parse_fixtures(string $dir): void
+{
+    $dir = realpath($dir);
+    $files = [];
+    foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($dir), \RecursiveIteratorIterator::LEAVES_ONLY) as $file) {
+        if (preg_match('/\.test$/', (string) $file)) $files[] = $file->getRealpath();
+    }
+    sort($files);
+    $results = [];
+    foreach ($files as $path) {
+        $templates = parse_fixture_templates(file_get_contents($path));
+        if ($templates === null) continue;
+        $rel = str_replace($dir . '/', '', $path);
+        foreach ($templates as $name => $code) {
+            $GLOBALS['__deprecations'] = [];
+            $entry = ['key' => $rel . '#' . $name, 'name' => (string) $name, 'code' => $code];
+            try {
+                $twig = parse_environment('fixtures');
+                $module = $twig->parse($twig->tokenize(new Source($code, (string) $name)));
+                $out = '';
+                parse_dump_node($module, 0, $out);
+                $entry += ['dump' => $out, 'deprecations' => $GLOBALS['__deprecations']];
+            } catch (\Throwable $e) {
+                $entry += ['error' => get_class($e) . ': ' . $e->getMessage(), 'deprecations' => $GLOBALS['__deprecations']];
+            }
+            $results[] = $entry;
+        }
+    }
+    echo json_encode(['results' => $results], JSON_INVALID_UTF8_SUBSTITUTE);
+}
