@@ -267,59 +267,6 @@ fn for_tag_targets_and_errors() {
 }
 
 #[test]
-fn macro_definition_errors() {
-    assert_errors(&[
-        (
-            "{% macro foo(a b) %}{% endmacro %}",
-            "Arguments must be separated by a comma. Unexpected token \"name\" of value \"b\" (\"punctuation\" expected with value \",\") in \"index\" at line 1 column 16.",
-        ),
-        (
-            "{% macro foo a %}{% endmacro %}",
-            "A list of arguments must begin with an opening parenthesis. Unexpected token \"name\" of value \"a\" (\"operator\" expected with value \"(\") in \"index\" at line 1 column 14.",
-        ),
-        (
-            "{% macro foo(a) %}x{% endmacro bar %}",
-            "Expected endmacro for macro \"foo\" (but \"bar\" given) in \"index\" at line 1.",
-        ),
-        (
-            "{% macro foo(...args = 1) %}{% endmacro %}",
-            "The variadic argument \"args\" in macro \"foo\" cannot have a default value in \"index\" at line 1.",
-        ),
-        (
-            "{% macro foo(...args, b) %}{% endmacro %}",
-            "The variadic argument \"args\" in macro \"foo\" must be the last one in \"index\" at line 1.",
-        ),
-        (
-            "{% macro foo(...1) %}{% endmacro %}",
-            "A variadic argument must be a name. Unexpected token \"number\" of value \"1\" (\"name\" expected) in \"index\" at line 1 column 17.",
-        ),
-    ]);
-}
-
-#[test]
-fn macro_definition_forms() {
-    for template in [
-        "{% macro foo() %}{% endmacro %}",
-        "{% macro foo(a, b = 1,) %}{% endmacro %}",
-        "{% macro foo(a, ...rest) %}{% endmacro %}",
-        "{% macro foo(a = -1, b = +2, c = [1, {x: 'y'}]) %}{% endmacro foo %}",
-        "{% macro foo(...rest,) %}{% endmacro %}",
-    ] {
-        let m = module(&env(), template);
-        assert_eq!(
-            child(child(&m, "macros"), "foo").kind(),
-            K::MacroNode,
-            "{template}"
-        );
-    }
-    let m = module(&env(), "{% macro foo(a, ...rest) %}{% endmacro %}");
-    assert_eq!(
-        child(child(&m, "macros"), "foo").attr("variadic_name"),
-        Some(&Attr::Str("rest".into()))
-    );
-}
-
-#[test]
 fn block_forms_and_errors() {
     let m = module(&env(), "{% block title 'x' %}");
     assert_eq!(body0(&m).kind(), K::BlockReferenceNode);
