@@ -184,3 +184,18 @@ fn duplicate_macro_deprecations_refer_to_previous_definition() {
         assert!(found.contains(&expected), "{found:?}");
     }
 }
+
+/// `Parser::setDocumentationTarget(Node)` lets a custom tag redirect its documentation
+/// comment to an arbitrary child node. The Rust parser only knows the block and macro
+/// targets (`DocTarget`), and nodes are values rather than shared objects, so there is
+/// no API to express this yet.
+#[test]
+#[ignore = "no generic documentation target API in the Rust parser (only block and macro targets)"]
+fn custom_token_parser_can_set_documentation_target() {
+    // PHP: `{## Target documentation #}{% documentation_target %}` where the tag returns
+    // `Nodes(['target' => $target])` after `setDocumentationTarget($target)`; the expected
+    // result is `node.documentation() == None` and `target.documentation() == "Target documentation"`.
+    unimplemented!(
+        "needs a `Parser::set_documentation_target` that addresses a child of the returned node"
+    );
+}
