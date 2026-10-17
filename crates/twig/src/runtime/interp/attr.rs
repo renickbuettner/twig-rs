@@ -1,0 +1,226 @@
+//! `CoreExtension::getAttribute()` and the attribute-access nodes.
+
+use super::Interp;
+use crate::ast::{Node, NodeKind as K};
+use crate::error::Error;
+use crate::runtime::scope::Scope;
+use crate::value::php;
+use crate::value::{Key, Value};
+
+impl Interp<'_> {
+    /// Evaluates a `GetAttrExpression`. `None` means the null-safe chain was short-circuited.
+    pub(crate) fn eval_get_attr(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+        defined: bool,
+    ) -> Result<Option<Value>, Error> {
+        self.eval_get_attr_ex(node, scope, defined, false)
+    }
+
+    fn eval_get_attr_ex(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+        defined: bool,
+        inherited_ignore: bool,
+    ) -> Result<Option<Value>, Error> {
+        let ignore = inherited_ignore || node.flag("ignore_strict_check");
+        let (Some(inner), Some(attr_node)) = (node.node("node"), node.node("attribute")) else {
+            return Ok(Some(Value::Null));
+        };
+        let object = match inner.kind() {
+            K::GetAttrExpression => match self.eval_get_attr_ex(inner, scope, false, ignore)? {
+                Some(v) => v,
+                None => return Ok(None),
+            },
+            K::ContextVariable if !inner.flag("_defined_test") => {
+                self.eval_name(inner, scope, ignore)?
+            }
+            _ => self.eval(inner, scope)?,
+        };
+        if node.flag("null_safe") && object.is_null() {
+            return Ok(None);
+        }
+        let item = self.eval(attr_node, scope)?;
+        let mut args = Vec::new();
+        if let Some(a) = node.node("arguments") {
+            if a.kind() == K::ArrayExpression {
+                if let Value::Array(arr) = self.eval(a, scope)? {
+                    args = arr.values().cloned().collect();
+                }
+            } else if let Value::Array(arr) = self.eval(a, scope)? {
+                args = arr.values().cloned().collect();
+            }
+        }
+        let call = node
+            .attr("type")
+            .and_then(|a| a.as_str())
+            .unwrap_or("any")
+            .to_owned();
+        self.line = node.line();
+        let r = self.get_attribute(
+            &object,
+            &item,
+            &args,
+            &call,
+            defined,
+            ignore,
+            scope,
+            node.line(),
+        )?;
+        Ok(Some(r))
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    pub(crate) fn get_attribute(
+        &mut self,
+        object: &Value,
+        item: &Value,
+        args: &[Value],
+        call: &str,
+        defined: bool,
+        ignore: bool,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Value, Error> {
+        let strict = self.env.options().strict_variables;
+        let quiet = ignore || !strict;
+        let acc = self.access();
+        let item_str = php::to_php_string(&acc, item).map_err(Error::from)?;
+        let fail = |this: &Self, msg: String| -> Result<Value, Error> {
+            Err(this.runtime_error(scope, msg, line))
+        };
+        let miss = |this: &Self, msg: String| -> Result<Value, Error> {
+            if defined {
+                Ok(Value::Bool(false))
+            } else if quiet {
+                Ok(Value::Null)
+            } else {
+                fail(this, msg)
+            }
+        };
+        if call != "method" {
+            let array_item = match item {
+                Value::Bool(b) => Value::Int(i64::from(*b)),
+                Value::Float(f) => Value::Int(php::float_to_int(*f)),
+                other => other.clone(),
+            };
+            match object {
+                Value::Array(a) => {
+                    let key = Key::from_value(&array_item);
+                    if let Some(v) = key.as_ref().and_then(|k| a.get(k)) {
+                        return Ok(if defined {
+                            Value::Bool(true)
+                        } else {
+                            v.clone()
+                        });
+                    }
+                }
+                Value::Object(o) => {
+                    if let Some(Some(v)) = acc.offset(&**o, &array_item) {
+                        return Ok(if defined { Value::Bool(true) } else { v });
+                    }
+                }
+                _ => {}
+            }
+            let is_object = matches!(object, Value::Object(_) | Value::Markup(_));
+            if call == "array" || !is_object {
+                let a_item = php::to_php_string(&acc, &array_item).unwrap_or_default();
+                let msg = match object {
+                    Value::Object(o) if acc.offset(&**o, &array_item).is_some() => {
+                        format!(
+                            "Key \"{a_item}\" does not exist in ArrayAccess-able object of class \"{}\".",
+                            o.type_name()
+                        )
+                    }
+                    Value::Object(o) => format!(
+                        "Impossible to access a key \"{item_str}\" on an object of class \"{}\" that does not implement ArrayAccess interface.",
+                        o.type_name()
+                    ),
+                    Value::Markup(_) => format!(
+                        "Impossible to access a key \"{item_str}\" on an object of class \"Twig\\Markup\" that does not implement ArrayAccess interface."
+                    ),
+                    Value::Array(a) if a.is_empty() => {
+                        format!("Key \"{a_item}\" does not exist as the sequence/mapping is empty.")
+                    }
+                    Value::Array(a) => {
+                        let keys: Vec<String> = a.keys().map(ToString::to_string).collect();
+                        format!(
+                            "Key \"{a_item}\" for sequence/mapping with keys \"{}\" does not exist.",
+                            keys.join(", ")
+                        )
+                    }
+                    Value::Null if call == "array" => {
+                        format!("Impossible to access a key (\"{item_str}\") on a null variable.")
+                    }
+                    other if call == "array" => format!(
+                        "Impossible to access a key (\"{item_str}\") on a {} variable (\"{}\").",
+                        other.type_name(),
+                        php::to_php_string(&acc, other).unwrap_or_default()
+                    ),
+                    Value::Null => {
+                        format!(
+                            "Impossible to access an attribute (\"{item_str}\") on a null variable."
+                        )
+                    }
+                    other => format!(
+                        "Impossible to access an attribute (\"{item_str}\") on a {} variable (\"{}\").",
+                        other.type_name(),
+                        php::to_php_string(&acc, other).unwrap_or_default()
+                    ),
+                };
+                return miss(self, msg);
+            }
+        }
+        let obj = match object {
+            Value::Object(o) => o.clone(),
+            other => {
+                let msg = match other {
+                    Value::Null => format!(
+                        "Impossible to invoke a method (\"{item_str}\") on a null variable."
+                    ),
+                    Value::Array(_) => format!(
+                        "Impossible to invoke a method (\"{item_str}\") on a sequence/mapping."
+                    ),
+                    o => format!(
+                        "Impossible to invoke a method (\"{item_str}\") on a {} variable (\"{}\").",
+                        o.type_name(),
+                        php::to_php_string(&acc, o).unwrap_or_default()
+                    ),
+                };
+                return miss(self, msg);
+            }
+        };
+        if call != "method"
+            && let Some(v) = acc
+                .property(&*obj, &item_str)
+                .map_err(|e| self.locate(e, scope, line))?
+        {
+            return Ok(if defined { Value::Bool(true) } else { v });
+        }
+        let candidates = [
+            item_str.clone(),
+            format!("get{item_str}"),
+            format!("is{item_str}"),
+            format!("has{item_str}"),
+        ];
+        let Some(method) = candidates.iter().find(|m| acc.has_method(&*obj, m)) else {
+            let class = obj.type_name().to_owned();
+            return miss(
+                self,
+                format!(
+                    "Neither the property \"{item_str}\" nor one of the methods \"{item_str}()\", \"get{item_str}()\", \"is{item_str}()\", \"has{item_str}()\" or \"__call()\" exist and have public access in class \"{class}\"."
+                ),
+            );
+        };
+        if defined {
+            return Ok(Value::Bool(true));
+        }
+        match acc.call_method(&*obj, method, args) {
+            Ok(Some(v)) => Ok(v),
+            Ok(None) => Ok(Value::Null),
+            Err(e) => Err(self.locate(e, scope, line)),
+        }
+    }
+}

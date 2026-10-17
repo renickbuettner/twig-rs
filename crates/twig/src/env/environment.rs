@@ -9,11 +9,16 @@ use super::registry::{
 use crate::ast::NodeVisitor;
 use crate::error::Error;
 use crate::lexer::{Lexer, LexerOptions, OperatorSet};
+use crate::loader::Loader;
 use crate::parser::Parser;
 use crate::parser::operators::ExpressionParsers;
 use crate::parser::tags::TokenParser;
+use crate::runtime::{Natives, Template};
 use crate::source::Source;
 use crate::token::TokenStream;
+use crate::value::{Array, Value};
+use std::collections::HashMap;
+use std::sync::Mutex;
 use std::sync::{Arc, OnceLock};
 
 /// The automatic escaping strategy (`autoescape` option).
@@ -54,6 +59,11 @@ pub struct Environment {
     set: ExtensionSet,
     lexer_options: LexerOptions,
     lexer: OnceLock<Lexer>,
+    pub(crate) loader: Option<Arc<dyn Loader>>,
+    pub(crate) cache: Mutex<HashMap<String, Arc<Template>>>,
+    pub(crate) natives: Natives,
+    pub(crate) globals: Array,
+    pub(crate) constants: HashMap<String, Value>,
 }
 
 impl Default for Environment {
@@ -81,6 +91,11 @@ impl Environment {
             set: ExtensionSet::new(),
             lexer_options: LexerOptions::default(),
             lexer: OnceLock::new(),
+            loader: None,
+            cache: Mutex::new(HashMap::new()),
+            natives: Natives::default(),
+            globals: Array::new(),
+            constants: HashMap::new(),
         }
     }
 

@@ -1,0 +1,226 @@
+//! The interpreter state, template display (inheritance) and error locating.
+
+mod attr;
+mod blocks;
+mod call;
+mod expr;
+mod for_loop;
+mod ops;
+mod stmt;
+mod tests_expr;
+
+use super::scope::{BlockTable, Scope};
+use super::template::Template;
+use crate::ast::LINE_UNKNOWN;
+use crate::deprecation::Deprecation;
+use crate::env::Environment;
+use crate::error::{Error, ErrorKind};
+use crate::value::{Access, Array, Value};
+use std::sync::Arc;
+
+/// Maximum nesting of template displays and closure calls.
+const MAX_DEPTH: usize = 200;
+
+/// Executes templates against an [`Environment`].
+pub struct Interp<'e> {
+    pub(crate) env: &'e Environment,
+    /// The output buffer stack; `out[0]` is the main output.
+    pub(crate) out: Vec<String>,
+    /// The line of the statement or call being evaluated (for error locations).
+    pub(crate) line: usize,
+    pub(crate) deprecations: Vec<Deprecation>,
+    depth: usize,
+}
+
+impl<'e> Interp<'e> {
+    pub fn new(env: &'e Environment) -> Self {
+        Interp {
+            env,
+            out: vec![String::new()],
+            line: 0,
+            deprecations: Vec::new(),
+            depth: 0,
+        }
+    }
+
+    pub fn environment(&self) -> &'e Environment {
+        self.env
+    }
+
+    pub(crate) fn access(&self) -> Access<'static> {
+        Access::open()
+    }
+
+    /// The access chokepoint for natives.
+    pub fn environment_access(&self) -> Access<'static> {
+        self.access()
+    }
+
+    pub fn deprecate(&mut self, d: Deprecation) {
+        self.deprecations.push(d);
+    }
+
+    pub fn take_deprecations(&mut self) -> Vec<Deprecation> {
+        std::mem::take(&mut self.deprecations)
+    }
+
+    pub fn take_output(&mut self) -> String {
+        std::mem::take(&mut self.out[0])
+    }
+
+    pub(crate) fn echo(&mut self, s: &str) {
+        if let Some(buf) = self.out.last_mut() {
+            buf.push_str(s);
+        }
+    }
+
+    /// Runs `f` with a fresh output buffer and returns what it printed.
+    pub(crate) fn capture<T>(
+        &mut self,
+        f: impl FnOnce(&mut Self) -> Result<T, Error>,
+    ) -> Result<(T, String), Error> {
+        self.out.push(String::new());
+        let r = f(self);
+        let text = self.out.pop().unwrap_or_default();
+        r.map(|v| (v, text))
+    }
+
+    /// Adds the template name and line to an error that does not have them yet.
+    pub(crate) fn locate(&self, mut e: Error, scope: &Scope, line: usize) -> Error {
+        if e.kind() == ErrorKind::NotImplemented {
+            return e;
+        }
+        if e.template_name().is_none() {
+            e.set_source(Some(&scope.tpl.source));
+            if e.template_line().is_none() {
+                let l = if line == LINE_UNKNOWN || line == 0 {
+                    self.line
+                } else {
+                    line
+                };
+                if l != LINE_UNKNOWN && l != 0 {
+                    e.set_template_line(Some(l));
+                }
+            }
+        }
+        e
+    }
+
+    pub(crate) fn runtime_error(
+        &self,
+        scope: &Scope,
+        message: impl Into<String>,
+        line: usize,
+    ) -> Error {
+        let line = if line == LINE_UNKNOWN { 0 } else { line };
+        let mut e = Error::runtime(message).in_source(&scope.tpl.source);
+        if line > 0 {
+            e = e.at_line(line);
+        }
+        e
+    }
+
+    /// `Template::display()`: runs the template, delegating to the parent when it extends one.
+    pub(crate) fn display(
+        &mut self,
+        tpl: &Arc<Template>,
+        scope: &mut Scope,
+        blocks: Arc<BlockTable>,
+    ) -> Result<(), Error> {
+        if self.depth >= MAX_DEPTH {
+            return Err(Error::runtime("Maximum template nesting level reached."));
+        }
+        self.depth += 1;
+        let r = self.display_inner(tpl, scope, blocks);
+        self.depth -= 1;
+        r.map_err(|e| self.locate(e, scope, self.line))
+    }
+
+    fn display_inner(
+        &mut self,
+        tpl: &Arc<Template>,
+        scope: &mut Scope,
+        blocks: Arc<BlockTable>,
+    ) -> Result<(), Error> {
+        let mut table: BlockTable = BlockTable::new();
+        for name in tpl.block_names() {
+            table.insert(name, tpl.clone());
+        }
+        for (name, owner) in blocks.iter() {
+            table.insert(name.clone(), owner.clone());
+        }
+        let table = Arc::new(table);
+        scope.tpl = tpl.clone();
+        scope.blocks = table.clone();
+        if let Some(parent_expr) = tpl.parent_node() {
+            if let Some(body) = tpl.body() {
+                self.exec(body, scope)?;
+            }
+            let parent = self.resolve_parent(parent_expr, scope)?;
+            let mut pscope = Scope::new(std::mem::take(&mut scope.ctx), parent.clone());
+            pscope.locals = std::mem::take(&mut scope.locals);
+            let r = self.display(&parent, &mut pscope, table);
+            scope.ctx = pscope.ctx;
+            scope.locals = pscope.locals;
+            r
+        } else if let Some(body) = tpl.body() {
+            self.exec(body, scope)
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Renders `tpl` with `context` (globals already merged) and returns the output.
+    pub(crate) fn render(&mut self, tpl: &Arc<Template>, context: Array) -> Result<String, Error> {
+        let mut scope = Scope::new(context, tpl.clone());
+        self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
+        Ok(self.take_output())
+    }
+
+    /// Calls a closure value with positional arguments.
+    pub(crate) fn call_closure(
+        &mut self,
+        f: &Value,
+        args: Vec<Value>,
+        line: usize,
+    ) -> Result<Value, Error> {
+        let Value::Object(o) = f else {
+            return Err(Error::runtime("The callable is not a closure.").at_line(line));
+        };
+        let Some(c) = o.as_any().downcast_ref::<super::closure::Closure>() else {
+            return Err(Error::runtime("The callable is not a closure.").at_line(line));
+        };
+        if self.depth >= MAX_DEPTH {
+            return Err(Error::runtime("Maximum nesting level reached."));
+        }
+        let mut scope = c.scope();
+        for (i, name) in c.names.iter().enumerate() {
+            scope
+                .ctx
+                .insert_str(name, args.get(i).cloned().unwrap_or(Value::Null));
+        }
+        self.depth += 1;
+        let r = self.eval(&c.expr, &mut scope);
+        self.depth -= 1;
+        r
+    }
+}
+
+impl Interp<'_> {
+    /// `Template::renderBlock()`.
+    pub(crate) fn render_block(
+        &mut self,
+        tpl: &Arc<Template>,
+        name: &str,
+        ctx: Array,
+    ) -> Result<String, Error> {
+        let mut scope = Scope::new(ctx, tpl.clone());
+        let mut table = BlockTable::new();
+        for n in tpl.block_names() {
+            table.insert(n, tpl.clone());
+        }
+        scope.blocks = Arc::new(table);
+        let ((), text) = self.capture(|this| this.display_block(name, &mut scope, true))?;
+        Ok(text)
+    }
+}
