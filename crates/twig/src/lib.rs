@@ -1,7 +1,10 @@
 //! A Rust implementation of the [Twig](https://twig.symfony.com) template language.
 //!
 //! Work in progress: see `docs/` and the repository README.
-#![cfg_attr(not(feature = "unstable-ast"), allow(private_interfaces, private_bounds))]
+#![cfg_attr(
+    not(feature = "unstable-ast"),
+    allow(private_interfaces, private_bounds)
+)]
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

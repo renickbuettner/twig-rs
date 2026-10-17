@@ -6,6 +6,8 @@ mod environment;
 mod extension;
 mod module;
 mod registry;
+#[cfg(test)]
+mod tests;
 
 pub use callable::{
     Callable, CallableKind, CallableOptions, DeprecatedCallableInfo, Filter, Function,
