@@ -19,6 +19,11 @@ if (($in['mode'] ?? '') === 'parse') {
     isset($in['fixtures_dir']) ? run_parse_fixtures($in['fixtures_dir']) : run_parse($in);
     exit;
 }
+if (($in['mode'] ?? '') === 'semantics') {
+    require '/semantics.php';
+    run_semantics($in);
+    exit;
+}
 $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates'] ?? []), $in['config'] ?? []);
 
 // Mode "lex": {"mode":"lex","code":"...","options":{...}} dumps the token stream produced by Twig's Lexer.

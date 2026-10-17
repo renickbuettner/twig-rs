@@ -23,6 +23,7 @@ pub mod lexer;
 pub mod parser;
 pub mod source;
 pub mod token;
+pub mod value;
 
 pub use deprecation::Deprecation;
 pub use env::{Environment, Module};
@@ -30,3 +31,4 @@ pub use error::{Error, ErrorKind};
 pub use lexer::{Lexer, LexerOptions, OperatorSet};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
+pub use value::{Array, Key, Markup, Object, Value};

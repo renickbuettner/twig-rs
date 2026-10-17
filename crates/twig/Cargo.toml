@@ -12,3 +12,5 @@ default = ["unstable-ast"]
 unstable-ast = []
 
 [dependencies]
+indexmap = "2"
+regex = "1"
