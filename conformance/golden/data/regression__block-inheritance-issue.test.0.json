@@ -1,0 +1,20 @@
+{
+ "calls": [],
+ "code": "class MyObj {\n    public function __toString() {\n        return 'foo';\n    }\n}\n\nreturn [\n    'key' => new MyObj(),\n];",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "key",
+    {
+     "$object": "MyObj",
+     "parents": [
+      "Stringable"
+     ],
+     "props": [],
+     "string": "foo"
+    }
+   ]
+  ]
+ }
+}

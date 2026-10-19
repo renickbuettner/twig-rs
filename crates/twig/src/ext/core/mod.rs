@@ -3,23 +3,38 @@
 //! Only metadata lives here (names and options); runtime implementations are
 //! attached in a later milestone.
 
+#[cfg(feature = "date")]
+pub mod date;
 pub mod filters;
 mod filters_meta;
 mod function_parsers;
 pub mod functions;
 mod functions_meta;
 mod operators;
+mod random;
 pub mod tests;
 mod tests_meta;
 mod util;
 
+#[cfg(feature = "date")]
+pub(crate) use date::validate_timezone;
 pub use operators::expression_parsers;
+pub use random::{MtRand, rand_range, seeded_rng, system_clock, system_rng};
+
+/// Without the `date` feature timezones cannot be validated or used.
+#[cfg(not(feature = "date"))]
+pub(crate) fn validate_timezone(_name: &str) -> Result<(), String> {
+    Err("timezone support requires the \"date\" feature of twig-rs".to_owned())
+}
 
 /// Registers the runtime implementations of the core filters, functions and tests.
 pub fn register_natives(n: &mut crate::runtime::Natives) {
     filters::register(n);
     functions::register(n);
     tests::register(n);
+    random::register(n);
+    #[cfg(feature = "date")]
+    date::register(n);
 }
 
 use crate::ast::NodeVisitor;

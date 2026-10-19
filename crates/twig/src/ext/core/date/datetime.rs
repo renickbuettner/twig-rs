@@ -1,0 +1,355 @@
+//! `DateTime` and `DateTimeImmutable` as host values.
+
+use super::civil::{Local, MICROS};
+use super::format::format_date;
+use super::parse::{Parsed, parse};
+use super::zone::Zone;
+use crate::error::Error;
+use crate::value::{Object, Value};
+use std::any::Any;
+
+/// An instant with a zone; `immutable` selects the PHP class name.
+#[derive(Debug, Clone)]
+pub struct DateTimeValue {
+    ts: i64,
+    micro: i64,
+    zone: Zone,
+    immutable: bool,
+}
+
+fn failure(class: &str, method: &str, input: &str, e: &super::parse::ParseError) -> String {
+    format!(
+        "{class}::{method}(): Failed to parse time string ({input}) at position {} ({}): {}",
+        e.position, e.ch, e.message
+    )
+}
+
+impl DateTimeValue {
+    pub fn new(ts: i64, micro: i64, zone: Zone, immutable: bool) -> Self {
+        let ts = ts + micro.div_euclid(MICROS);
+        Self {
+            ts,
+            micro: micro.rem_euclid(MICROS),
+            zone,
+            immutable,
+        }
+    }
+
+    pub fn class(&self) -> &'static str {
+        if self.immutable {
+            "DateTimeImmutable"
+        } else {
+            "DateTime"
+        }
+    }
+
+    pub fn is_immutable(&self) -> bool {
+        self.immutable
+    }
+
+    pub fn timestamp(&self) -> i64 {
+        self.ts
+    }
+
+    pub fn micro(&self) -> i64 {
+        self.micro
+    }
+
+    pub fn zone(&self) -> &Zone {
+        &self.zone
+    }
+
+    pub fn local(&self) -> Local {
+        Local::from_utc_seconds(self.ts + self.zone.info_at(self.ts).offset, self.micro)
+    }
+
+    pub fn format(&self, fmt: &str) -> String {
+        format_date(fmt, self.ts, self.micro, &self.zone)
+    }
+
+    pub fn with_zone(&self, zone: Zone) -> Self {
+        Self {
+            zone,
+            ..self.clone()
+        }
+    }
+
+    /// `new DateTime($input, $zone)` at `now`.
+    pub fn from_input(
+        input: &str,
+        zone: &Zone,
+        now: (i64, i64),
+        immutable: bool,
+    ) -> Result<Self, String> {
+        let class = if immutable {
+            "DateTimeImmutable"
+        } else {
+            "DateTime"
+        };
+        let parsed = parse(input).map_err(|e| failure(class, "__construct", input, &e))?;
+        let base = Self::new(now.0, now.1, zone.clone(), immutable);
+        Ok(base.resolve(&parsed, true))
+    }
+
+    /// `$date->modify($modifier)` on a copy.
+    pub fn modified(&self, modifier: &str) -> Result<Self, String> {
+        let parsed = parse(modifier).map_err(|e| failure(self.class(), "modify", modifier, &e))?;
+        if parsed.timestamp.is_some() {
+            return Err(format!(
+                "{}::modify(): Failed to parse time string ({modifier}) at position 0 (@): Unexpected character",
+                self.class()
+            ));
+        }
+        Ok(self.resolve(&parsed, false))
+    }
+
+    /// Applies a parsed string to `self` as the base time (timelib's `fill_holes` + update).
+    fn resolve(&self, p: &Parsed, constructor: bool) -> Self {
+        let mut zone = self.zone.clone();
+        let (mut ts, mut micro) = (self.ts, self.micro);
+        if let Some((secs, us)) = p.timestamp {
+            (ts, micro) = (secs, us);
+        }
+        if constructor && let Some(z) = &p.zone {
+            zone = z.clone();
+        }
+        let base = Local::from_utc_seconds(ts + zone.info_at(ts).offset, micro);
+        let (mut h, mut mi, mut s, mut us) = (base.hour, base.minute, base.second, base.micro);
+        match p.time {
+            Some((ph, pmi, ps, pus)) => (h, mi, s, us) = (ph, pmi, ps, pus),
+            None if constructor && p.has_date() => (h, mi, s, us) = (0, 0, 0, 0),
+            None => {}
+        }
+        let local = Local::new(
+            p.year.unwrap_or(base.year),
+            p.month.unwrap_or(base.month),
+            p.day.unwrap_or(base.day),
+            h,
+            mi,
+            s,
+            us,
+        );
+        let local = p.rel.apply_calendar(local);
+        let ts = zone.local_to_timestamp(&local);
+        let micro = local.micro + p.rel.micro;
+        let secs = p.rel.hour * 3600 + p.rel.minute * 60 + p.rel.second;
+        Self::new(ts + secs, micro, zone, self.immutable)
+    }
+}
+
+fn arg_str(args: &[Value], i: usize) -> Option<String> {
+    args.get(i).and_then(|v| v.as_str()).map(str::to_owned)
+}
+
+impl Object for DateTimeValue {
+    fn type_name(&self) -> &str {
+        self.class()
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn parent_types(&self) -> Vec<String> {
+        vec!["DateTimeInterface".to_owned()]
+    }
+
+    /// `((array) $object)['date' | 'timezone' | 'timezone_type']`.
+    fn property(&self, name: &str) -> Option<Value> {
+        Some(match name {
+            "date" => Value::from(self.format("Y-m-d H:i:s.u")),
+            "timezone_type" => Value::Int(self.zone.kind_id()),
+            "timezone" => Value::from(self.zone.name()),
+            _ => return None,
+        })
+    }
+
+    fn has_method(&self, name: &str) -> bool {
+        matches!(
+            name.to_ascii_lowercase().as_str(),
+            "format" | "gettimestamp" | "gettimezone" | "getoffset" | "modify" | "settimezone"
+        )
+    }
+
+    fn call_method(&self, name: &str, args: &[Value]) -> Option<Result<Value, Error>> {
+        let name = name.to_ascii_lowercase();
+        let bad = |m: String| {
+            Some(Err(Error::runtime(format!(
+                "An exception has been thrown during the rendering of a template (\"{m}\")."
+            ))))
+        };
+        Some(Ok(match name.as_str() {
+            "format" => Value::from(self.format(&arg_str(args, 0).unwrap_or_default())),
+            "gettimestamp" => Value::Int(self.ts),
+            "getoffset" => Value::Int(self.zone.info_at(self.ts).offset),
+            "gettimezone" => Value::Object(std::sync::Arc::new(super::zone_value::ZoneValue::new(self.zone.clone()))),
+            "settimezone" => match args.first() {
+                Some(Value::Object(o)) => match o.as_any().downcast_ref::<super::zone_value::ZoneValue>() {
+                    Some(z) => Value::Object(std::sync::Arc::new(self.with_zone(z.zone().clone()))),
+                    None => return bad("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone".into()),
+                },
+                _ => return bad("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone".into()),
+            },
+            "modify" => match self.modified(&arg_str(args, 0).unwrap_or_default()) {
+                Ok(v) => Value::Object(std::sync::Arc::new(v)),
+                Err(m) => return bad(m),
+            },
+            _ => return None,
+        }))
+    }
+
+    fn compare_to(&self, other: &dyn Object) -> Option<i32> {
+        let o = other.as_any().downcast_ref::<DateTimeValue>()?;
+        Some(match (self.ts, self.micro).cmp(&(o.ts, o.micro)) {
+            std::cmp::Ordering::Less => -1,
+            std::cmp::Ordering::Equal => 0,
+            std::cmp::Ordering::Greater => 1,
+        })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const NOW: (i64, i64) = (1_286_199_900, 250_000); // 2010-10-04 13:45:00.25 UTC
+
+    fn utc(input: &str) -> DateTimeValue {
+        DateTimeValue::from_input(input, &Zone::utc(), NOW, false).expect(input)
+    }
+
+    fn show(d: &DateTimeValue) -> String {
+        d.format("Y-m-d H:i:s.u e")
+    }
+
+    #[test]
+    fn constructor_fills_holes_from_now() {
+        assert_eq!(show(&utc("now")), "2010-10-04 13:45:00.250000 UTC");
+        assert_eq!(show(&utc("")), "2010-10-04 13:45:00.250000 UTC");
+        assert_eq!(show(&utc("2011-02-03")), "2011-02-03 00:00:00.000000 UTC");
+        assert_eq!(
+            show(&utc("2011-02-03 04:05")),
+            "2011-02-03 04:05:00.000000 UTC"
+        );
+        assert_eq!(show(&utc("16:30")), "2010-10-04 16:30:00.000000 UTC");
+        assert_eq!(show(&utc("today")), "2010-10-04 00:00:00.000000 UTC");
+        assert_eq!(
+            show(&utc("tomorrow noon")),
+            "2010-10-05 12:00:00.000000 UTC"
+        );
+        assert_eq!(show(&utc("@86400")), "1970-01-02 00:00:00.000000 +00:00");
+    }
+
+    #[test]
+    fn zones_come_from_the_string_or_the_argument() {
+        let paris = Zone::parse("Europe/Paris").expect("zone");
+        let d = DateTimeValue::from_input("2010-10-04 13:45", &paris, NOW, true).expect("parse");
+        assert_eq!(d.timestamp(), 1_286_199_900 - 7200);
+        assert_eq!(d.class(), "DateTimeImmutable");
+        let d = DateTimeValue::from_input("2010-10-04 13:45 +04:00", &paris, NOW, false)
+            .expect("parse");
+        assert_eq!(d.timestamp(), 1_286_199_900 - 4 * 3600);
+        assert_eq!(d.zone().name(), "+04:00");
+    }
+
+    #[test]
+    fn relative_modifiers() {
+        let base = utc("2010-10-04 13:45:00");
+        let m = |s: &str| show(&base.modified(s).expect(s));
+        assert_eq!(m("-1day"), "2010-10-03 13:45:00.000000 UTC");
+        assert_eq!(m("+1 month"), "2010-11-04 13:45:00.000000 UTC");
+        assert_eq!(m("+90 minutes"), "2010-10-04 15:15:00.000000 UTC");
+        assert_eq!(m("next friday"), "2010-10-08 00:00:00.000000 UTC");
+        assert_eq!(
+            m("last day of this month"),
+            "2010-10-31 13:45:00.000000 UTC"
+        );
+        assert_eq!(
+            m("first day of next month midnight"),
+            "2010-11-01 00:00:00.000000 UTC"
+        );
+        assert_eq!(m("2011-01-01"), "2011-01-01 13:45:00.000000 UTC");
+        assert_eq!(m("+500 usec"), "2010-10-04 13:45:00.000500 UTC");
+        assert_eq!(m("noon"), "2010-10-04 12:00:00.000000 UTC");
+    }
+
+    #[test]
+    fn hour_arithmetic_uses_elapsed_time_across_dst() {
+        let paris = Zone::parse("Europe/Paris").expect("zone");
+        let d = DateTimeValue::from_input("2010-03-28 01:30", &paris, NOW, false).expect("parse");
+        assert_eq!(
+            d.modified("+1 hour").expect("modify").format("H:i"),
+            "03:30"
+        );
+        assert_eq!(d.modified("+1 day").expect("modify").format("H:i"), "01:30");
+    }
+
+    #[test]
+    fn failures_use_php_messages() {
+        assert_eq!(
+            DateTimeValue::from_input("foo", &Zone::utc(), NOW, false)
+                .err()
+                .as_deref(),
+            Some(
+                "DateTime::__construct(): Failed to parse time string (foo) at position 0 (f): The timezone could not be found in the database"
+            )
+        );
+        let d = utc("now");
+        assert_eq!(
+            d.modified("#").err().as_deref(),
+            Some(
+                "DateTime::modify(): Failed to parse time string (#) at position 0 (#): Unexpected character"
+            )
+        );
+        assert!(d.modified("@5").is_err());
+    }
+
+    impl DateTimeValue {
+        fn into_object(self) -> Box<dyn Object> {
+            Box::new(self)
+        }
+    }
+
+    #[test]
+    fn object_interface() {
+        let d = utc("2010-10-04 13:45:00");
+        let call =
+            |name: &str, args: &[Value]| d.call_method(name, args).expect("method").expect("ok");
+        assert_eq!(call("format", &[Value::str("Y")]), Value::str("2010"));
+        assert_eq!(call("getTimestamp", &[]), Value::Int(1_286_199_900));
+        assert_eq!(call("getOffset", &[]), Value::Int(0));
+        assert!(d.has_method("FORMAT") && !d.has_method("diff"));
+        assert!(d.call_method("diff", &[]).is_none());
+        let modified = call("modify", &[Value::str("+1 day")]);
+        let Value::Object(o) = &modified else {
+            panic!("object")
+        };
+        assert_eq!(d.compare_to(&**o), Some(-1));
+        assert_eq!(o.compare_to(&*d.clone().into_object()), Some(1));
+        assert_eq!(d.compare_to(&*d.clone().into_object()), Some(0));
+        assert!(
+            d.call_method("modify", &[Value::str("#")])
+                .expect("some")
+                .is_err()
+        );
+        let tz = call("getTimezone", &[]);
+        let moved = call("setTimezone", &[tz]);
+        assert!(matches!(moved, Value::Object(_)));
+        assert!(
+            d.call_method("setTimezone", &[Value::Null])
+                .expect("some")
+                .is_err()
+        );
+        assert_eq!(
+            d.property("date"),
+            Some(Value::str("2010-10-04 13:45:00.000000"))
+        );
+        assert_eq!(d.property("timezone_type"), Some(Value::Int(3)));
+        assert_eq!(d.property("timezone"), Some(Value::str("UTC")));
+        assert_eq!(d.property("other"), None);
+        assert_eq!(d.type_name(), "DateTime");
+        assert_eq!(d.parent_types(), ["DateTimeInterface"]);
+        assert!(!d.is_immutable());
+        assert_eq!((d.micro(), d.local().hour), (0, 13));
+    }
+}

@@ -7,11 +7,17 @@ repository.workspace = true
 publish = false
 
 [features]
-default = ["unstable-ast"]
+default = ["unstable-ast", "date"]
 # Exposes the AST types (`twig_rs::ast`). The shape follows Twig 3.31 and may change until 1.0.
 unstable-ast = []
+# The `date` filter and function, `date_modify` and the DateTime/DateInterval host values (jiff).
+date = ["dep:jiff"]
+# `convert_encoding` and charset decoding/encoding at the render boundary (encoding_rs).
+encoding = ["dep:encoding_rs"]
 
 [dependencies]
+encoding_rs = { version = "0.8.44", optional = true }
 indexmap = "2"
+jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always"], optional = true }
 regex = "1"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }

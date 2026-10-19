@@ -1,0 +1,19 @@
+{
+ "calls": [],
+ "code": "return ['subject' => \"\\xC3\\x28abc\", 'regexp' => '/^\\p{L}+$/u'];",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "subject",
+    {
+     "$bytes": "wyhhYmM="
+    }
+   ],
+   [
+    "regexp",
+    "/^\\p{L}+$/u"
+   ]
+  ]
+ }
+}

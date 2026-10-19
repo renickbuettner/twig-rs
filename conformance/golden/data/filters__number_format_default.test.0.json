@@ -1,0 +1,18 @@
+{
+ "calls": [
+  {
+   "args": [
+    2,
+    "!",
+    "="
+   ],
+   "extension": "Twig\\Extension\\CoreExtension",
+   "method": "setNumberFormat"
+  }
+ ],
+ "code": "$twig->getExtension(\\Twig\\Extension\\CoreExtension::class)->setNumberFormat(2, '!', '=');\nreturn []",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": []
+ }
+}

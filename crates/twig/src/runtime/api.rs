@@ -147,7 +147,7 @@ impl Environment {
 
     /// Default `number_format` arguments (decimals, point, thousands separator).
     pub fn number_format_defaults(&self) -> (i64, String, String) {
-        (0, ".".to_owned(), ",".to_owned())
+        self.core.number_format.clone()
     }
 
     pub fn natives(&self) -> &Natives {

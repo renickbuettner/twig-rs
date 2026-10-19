@@ -1,0 +1,34 @@
+{
+ "calls": [],
+ "code": "date_default_timezone_set('UTC');\nreturn [\n    'date1' => mktime(13, 45, 0, 10, 4, 2010),\n    'date2' => new \\DateTime('2010-10-04 13:45'),\n    'date3' => '2010-10-04 13:45',\n    'date4' => 1286199900, // \\DateTime::createFromFormat('Y-m-d H:i', '2010-10-04 13:45', new \\DateTimeZone('UTC'))->getTimestamp() -- A unixtimestamp is always GMT\n    'date5' => -189291360, // \\DateTime::createFromFormat('Y-m-d H:i', '1964-01-02 03:04', new \\DateTimeZone('UTC'))->getTimestamp(),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    1286199900
+   ],
+   [
+    "date2",
+    {
+     "$object": "DateTime",
+     "micro": 0,
+     "timestamp": 1286199900,
+     "timezone": "UTC"
+    }
+   ],
+   [
+    "date3",
+    "2010-10-04 13:45"
+   ],
+   [
+    "date4",
+    1286199900
+   ],
+   [
+    "date5",
+    -189291360
+   ]
+  ]
+ }
+}

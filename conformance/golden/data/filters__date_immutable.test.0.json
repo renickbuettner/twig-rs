@@ -1,0 +1,34 @@
+{
+ "calls": [],
+ "code": "date_default_timezone_set('Europe/Paris');\nreturn [\n    'date1' => new \\DateTimeImmutable('2010-10-04 13:45'),\n    'date2' => new \\DateTimeImmutable('2010-10-04 13:45', new \\DateTimeZone('America/New_York')),\n    'timezone1' => new \\DateTimeZone('America/New_York'),\n]",
+ "default_timezone": "Europe/Paris",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    {
+     "$object": "DateTimeImmutable",
+     "micro": 0,
+     "timestamp": 1286192700,
+     "timezone": "Europe/Paris"
+    }
+   ],
+   [
+    "date2",
+    {
+     "$object": "DateTimeImmutable",
+     "micro": 0,
+     "timestamp": 1286214300,
+     "timezone": "America/New_York"
+    }
+   ],
+   [
+    "timezone1",
+    {
+     "$object": "DateTimeZone",
+     "name": "America/New_York"
+    }
+   ]
+  ]
+ }
+}

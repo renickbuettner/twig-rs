@@ -1,0 +1,28 @@
+{
+ "calls": [],
+ "code": "return [\n    'date' => new \\DateTimeImmutable('now', new \\DateTimeZone('Europe/Paris')),\n    'property' => (object) array('foo' => 'bar'),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date",
+    {
+     "$object": "DateTimeImmutable",
+     "micro": 456440,
+     "timestamp": 1796775216,
+     "timezone": "Europe/Paris"
+    }
+   ],
+   [
+    "property",
+    {
+     "$object": "stdClass",
+     "parents": [],
+     "props": {
+      "foo": "bar"
+     }
+    }
+   ]
+  ]
+ }
+}

@@ -35,4 +35,4 @@ pub use lexer::{Lexer, LexerOptions, OperatorSet};
 pub use runtime::{RenderOutput, TemplateRef};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
-pub use value::{Array, Key, Markup, Object, Value};
+pub use value::{Array, InvalidUtf8, Key, Markup, Object, Value};

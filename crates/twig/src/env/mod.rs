@@ -2,6 +2,7 @@
 //! points that turn template source into an AST.
 
 mod callable;
+mod core_config;
 mod environment;
 mod extension;
 mod module;
@@ -13,6 +14,7 @@ pub use callable::{
     Callable, CallableKind, CallableOptions, DeprecatedCallableInfo, Filter, Function,
     ParserCallable, SafeCallback, Test,
 };
+pub use core_config::{Clock, CoreConfig, Rng};
 pub use environment::{Autoescape, Environment, EnvironmentOptions, StrategyCallback};
 pub use extension::Extension;
 pub use module::Module;

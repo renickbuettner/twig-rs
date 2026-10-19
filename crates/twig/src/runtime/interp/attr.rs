@@ -111,7 +111,11 @@ impl Interp<'_> {
             };
             match object {
                 Value::Array(a) => {
-                    let key = Key::from_value(&array_item);
+                    // `array_key_exists($arrayItem = (string) $arrayItem, $object)`
+                    let key = match &array_item {
+                        Value::Object(_) => Some(Key::from_str_normalized(&item_str)),
+                        other => Key::from_value(other),
+                    };
                     if let Some(v) = key.as_ref().and_then(|k| a.get(k)) {
                         return Ok(if defined {
                             Value::Bool(true)

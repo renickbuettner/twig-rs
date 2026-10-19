@@ -1,0 +1,30 @@
+{
+ "calls": [],
+ "code": "class ItemsIterator implements \\Iterator\n{\n  protected $values = ['foo' => 'bar', 'bar' => 'foo'];\n  #[\\ReturnTypeWillChange]\n  public function current() { return current($this->values); }\n  #[\\ReturnTypeWillChange]\n  public function key() { return key($this->values); }\n  public function next(): void { next($this->values); }\n  public function rewind(): void { reset($this->values); }\n  public function valid(): bool { return false !== current($this->values); }\n}\nreturn ['items' => new ItemsIterator()]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "items",
+    {
+     "$object": "ItemsIterator",
+     "items": [
+      [
+       "foo",
+       "bar"
+      ],
+      [
+       "bar",
+       "foo"
+      ]
+     ],
+     "parents": [
+      "Iterator",
+      "Traversable"
+     ],
+     "props": []
+    }
+   ]
+  ]
+ }
+}

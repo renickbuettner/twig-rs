@@ -19,6 +19,11 @@ if (($in['mode'] ?? '') === 'parse') {
     isset($in['fixtures_dir']) ? run_parse_fixtures($in['fixtures_dir']) : run_parse($in);
     exit;
 }
+if (($in['mode'] ?? '') === 'data') {
+    require '/data_export.php';
+    run_data($in);
+    exit;
+}
 if (($in['mode'] ?? '') === 'semantics') {
     require '/semantics.php';
     run_semantics($in);

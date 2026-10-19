@@ -1,0 +1,32 @@
+{
+ "calls": [],
+ "code": "class ItemsIteratorCountable implements \\Iterator, \\Countable\n{\n  protected $values = ['foo' => 'bar', 'bar' => 'foo'];\n  #[\\ReturnTypeWillChange]\n  public function current() { return current($this->values); }\n  #[\\ReturnTypeWillChange]\n  public function key() { return key($this->values); }\n  public function next(): void { next($this->values); }\n  public function rewind(): void { reset($this->values); }\n  public function valid(): bool { return false !== current($this->values); }\n  public function count(): int { return count($this->values); }\n}\nreturn ['items' => new ItemsIteratorCountable()]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "items",
+    {
+     "$object": "ItemsIteratorCountable",
+     "count": 2,
+     "items": [
+      [
+       "foo",
+       "bar"
+      ],
+      [
+       "bar",
+       "foo"
+      ]
+     ],
+     "parents": [
+      "Iterator",
+      "Countable",
+      "Traversable"
+     ],
+     "props": []
+    }
+   ]
+  ]
+ }
+}

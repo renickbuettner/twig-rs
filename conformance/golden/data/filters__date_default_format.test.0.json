@@ -1,0 +1,22 @@
+{
+ "calls": [
+  {
+   "args": [
+    "Y-m-d",
+    "%d days %h hours"
+   ],
+   "extension": "Twig\\Extension\\CoreExtension",
+   "method": "setDateFormat"
+  }
+ ],
+ "code": "date_default_timezone_set('UTC');\n$twig->getExtension(\\Twig\\Extension\\CoreExtension::class)->setDateFormat('Y-m-d', '%d days %h hours');\nreturn [\n    'date1' => mktime(13, 45, 0, 10, 4, 2010),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    1286199900
+   ]
+  ]
+ }
+}

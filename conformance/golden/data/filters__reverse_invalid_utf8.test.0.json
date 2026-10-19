@@ -1,0 +1,15 @@
+{
+ "calls": [],
+ "code": "return ['value' => \"\\xC3\\x28abc\"]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "value",
+    {
+     "$bytes": "wyhhYmM="
+    }
+   ]
+  ]
+ }
+}

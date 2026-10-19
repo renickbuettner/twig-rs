@@ -7,5 +7,6 @@ repository.workspace = true
 publish = false
 
 [dependencies]
-twig-rs = { path = "../twig" }
+twig-rs = { path = "../twig", features = ["date", "encoding"] }
 regex = "1"
+serde_json = "1.0.157"

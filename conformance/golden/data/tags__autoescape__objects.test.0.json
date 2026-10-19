@@ -1,0 +1,23 @@
+{
+ "calls": [],
+ "code": "class UserForAutoEscapeTest\n{\n  public function getName()\n  {\n    return 'Fabien<br />';\n  }\n\n  public function __toString()\n  {\n     return 'Fabien<br />';\n  }\n}\nreturn ['user' => new UserForAutoEscapeTest()]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "user",
+    {
+     "$object": "UserForAutoEscapeTest",
+     "getters": {
+      "getName": "Fabien<br />"
+     },
+     "parents": [
+      "Stringable"
+     ],
+     "props": [],
+     "string": "Fabien<br />"
+    }
+   ]
+  ]
+ }
+}

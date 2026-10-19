@@ -1,0 +1,94 @@
+{
+ "calls": [],
+ "code": "$items = [['bar' => 'foo', 'foo' => 'bar'], ['foo' => 'foo', 'bar' => 'bar']];\nreturn ['array' => $items, 'traversable' => new ArrayIterator($items)];",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "array",
+    {
+     "$array": [
+      [
+       0,
+       {
+        "$array": [
+         [
+          "bar",
+          "foo"
+         ],
+         [
+          "foo",
+          "bar"
+         ]
+        ]
+       }
+      ],
+      [
+       1,
+       {
+        "$array": [
+         [
+          "foo",
+          "foo"
+         ],
+         [
+          "bar",
+          "bar"
+         ]
+        ]
+       }
+      ]
+     ]
+    }
+   ],
+   [
+    "traversable",
+    {
+     "$object": "ArrayIterator",
+     "count": 2,
+     "items": [
+      [
+       0,
+       {
+        "$array": [
+         [
+          "bar",
+          "foo"
+         ],
+         [
+          "foo",
+          "bar"
+         ]
+        ]
+       }
+      ],
+      [
+       1,
+       {
+        "$array": [
+         [
+          "foo",
+          "foo"
+         ],
+         [
+          "bar",
+          "bar"
+         ]
+        ]
+       }
+      ]
+     ],
+     "parents": [
+      "SeekableIterator",
+      "Traversable",
+      "Iterator",
+      "ArrayAccess",
+      "Serializable",
+      "Countable"
+     ],
+     "props": []
+    }
+   ]
+  ]
+ }
+}

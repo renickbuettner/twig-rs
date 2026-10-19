@@ -22,6 +22,7 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
         Ok(o) => o,
         Err(e) => return Outcome::skip(format!("not-yet({})", e.0)),
     };
+    let mut exported = None;
     let context = match phpdata::parse(&case.data) {
         Ok(Value::Array(a)) => (*a).clone(),
         Ok(_) => return Outcome::fail("DATA is not an array"),
@@ -29,7 +30,18 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
             let _ = e;
             Array::new()
         }
-        Err(e) => return Outcome::skip(format!("not-yet(data: {})", e.0)),
+        Err(e) => match phpdata::export::load(&fx.name, index, &case.data) {
+            Some(Ok(export)) => match &export.value {
+                Value::Array(a) => {
+                    let context = (**a).clone();
+                    exported = Some(export);
+                    context
+                }
+                _ => return Outcome::fail("exported DATA is not an array"),
+            },
+            Some(Err(why)) => return Outcome::skip(format!("not-yet(data export: {why})")),
+            None => return Outcome::skip(format!("not-yet(data: {})", e.0)),
+        },
     };
     // `parseTemplates()` keeps the newline after the marker, so line numbers start at 2.
     // Every case recompiles: one more space than the previous case, as in PHP.
@@ -52,6 +64,11 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     env.add_global("global", Value::str("global"));
     env.add_constant("Twig\\Tests\\TwigTestFoo::BAR_NAME", Value::str("bar"));
     crate::test_natives::register(env.natives_mut());
+    if let Some(export) = &exported
+        && let Err(why) = phpdata::export::apply_setup(&mut env, export)
+    {
+        return Outcome::skip(format!("not-yet(data export: {why})"));
+    }
     env.set_loader(loader);
 
     let mut deprecations: Vec<String> = Vec::new();
