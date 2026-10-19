@@ -2,7 +2,7 @@
 
 use super::interp::Interp;
 use super::template::Template;
-use super::{Natives, embed, escape_pass};
+use super::{Natives, embed, escape_pass, render_sandboxed};
 use crate::deprecation::Deprecation;
 use crate::env::Environment;
 use crate::error::Error;
@@ -208,6 +208,7 @@ impl Environment {
         let deprecations = module.deprecations().to_vec();
         let name = source.name().to_owned();
         let mut node = escape_pass::apply(self, module.into_node(), &name);
+        render_sandboxed::finalize(&mut node, &source)?;
         let mut embedded = Vec::new();
         embed::collect_embedded(&mut node, &mut embedded);
         let embedded = embedded

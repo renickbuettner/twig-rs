@@ -32,6 +32,13 @@ impl Interp<'_> {
         scope: &mut Scope,
     ) -> Result<Arc<Template>, Error> {
         self.line = expr.line();
+        // `getParent()` re-runs the security check unless the constant parent is already loaded.
+        if !(expr.kind() == crate::ast::NodeKind::ConstantExpression
+            && self.warm_parents.contains(&scope.tpl.id))
+        {
+            let tpl = scope.tpl.clone();
+            self.ensure_security_checked(&tpl)?;
+        }
         let v = self.eval(expr, scope)?;
         self.resolve_template(&v, scope, expr.line())
     }
@@ -39,6 +46,7 @@ impl Interp<'_> {
     /// The blocks a template brings: those of its `use` tags (aliased as requested), then its own.
     /// Returns `(traits, all, aliases)` like `$this->traits`, `$this->blocks`, `$this->traitAliases`.
     pub(crate) fn template_blocks(&mut self, tpl: &Arc<Template>) -> Result<Resolved, Error> {
+        self.ensure_traits_allowed(tpl)?;
         let mut traits = BlockTable::new();
         let mut aliases: std::collections::HashMap<String, String> =
             std::collections::HashMap::new();
@@ -118,6 +126,7 @@ impl Interp<'_> {
             (None, blocks.clone())
         };
         if let Some(owner) = owner {
+            self.ensure_security_checked(&owner.tpl)?;
             let body = owner
                 .tpl
                 .block(&owner.block)

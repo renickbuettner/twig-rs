@@ -62,6 +62,22 @@ impl<'a> Access<'a> {
         }
     }
 
+    /// `checkPropertyAllowed()`: a no-op without a policy.
+    pub fn check_property_allowed(&self, o: &dyn Object, name: &str) -> Result<(), Error> {
+        match self.policy {
+            Some(p) => p.check_property_allowed(o, name),
+            None => Ok(()),
+        }
+    }
+
+    /// `checkMethodAllowed()`: a no-op without a policy.
+    pub fn check_method_allowed(&self, o: &dyn Object, name: &str) -> Result<(), Error> {
+        match self.policy {
+            Some(p) => p.check_method_allowed(o, name),
+            None => Ok(()),
+        }
+    }
+
     pub fn property(&self, o: &dyn Object, name: &str) -> Result<Option<Value>, Error> {
         if !o.has_property(name) {
             return Ok(None);

@@ -84,6 +84,11 @@ impl Call<'_, '_> {
         Error::runtime(message).at_line(self.line)
     }
 
+    /// `needs_is_sandboxed`: whether the template runs under the sandbox.
+    pub fn is_sandboxed(&self) -> bool {
+        self.interp.is_sandboxed()
+    }
+
     pub fn charset(&self) -> &str {
         &self.interp.env.options().charset
     }

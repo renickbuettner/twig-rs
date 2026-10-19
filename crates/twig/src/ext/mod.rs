@@ -4,12 +4,14 @@ pub mod core;
 mod debug;
 mod escaper;
 mod sandbox;
+mod sandbox_bridge;
 mod string_loader;
 
 pub use self::core::CoreExtension;
 pub use debug::DebugExtension;
 pub use escaper::EscaperExtension;
 pub use sandbox::{SandboxExtension, SecurityPolicy};
+pub use sandbox_bridge::SandboxBridgeExtension;
 pub use string_loader::StringLoaderExtension;
 
 use crate::env::Environment;

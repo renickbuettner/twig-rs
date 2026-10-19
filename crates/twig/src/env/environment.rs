@@ -98,6 +98,8 @@ pub struct Environment {
     pub(crate) constants: HashMap<String, Value>,
     pub(crate) escaper: crate::escaper::EscaperRuntime,
     pub(crate) core: super::core_config::CoreConfig,
+    pub(crate) sandbox: Option<crate::sandbox::SandboxConfig>,
+    pub(crate) sandbox_runtime: Option<Arc<dyn crate::sandbox::SandboxRuntime>>,
 }
 
 impl Default for Environment {
@@ -132,7 +134,18 @@ impl Environment {
             constants: HashMap::new(),
             escaper: crate::escaper::EscaperRuntime::default(),
             core: super::core_config::CoreConfig::default(),
+            sandbox: None,
+            sandbox_runtime: None,
         }
+    }
+
+    /// Registers the sandbox `render_sandboxed()` renders through (`SandboxBridgeRuntime`).
+    pub fn set_sandbox_runtime(&mut self, runtime: Arc<dyn crate::sandbox::SandboxRuntime>) {
+        self.sandbox_runtime = Some(runtime);
+    }
+
+    pub(crate) fn sandbox_runtime(&self) -> Option<&Arc<dyn crate::sandbox::SandboxRuntime>> {
+        self.sandbox_runtime.as_ref()
     }
 
     pub fn options(&self) -> &EnvironmentOptions {
@@ -155,6 +168,9 @@ impl Environment {
     pub fn add_extension(&mut self, extension: impl Extension + 'static) -> Result<(), String> {
         self.invalidate();
         extension.register_natives(&mut self.natives);
+        if let Some(config) = extension.sandbox_config() {
+            self.sandbox = Some(config);
+        }
         self.set.add_extension(Arc::new(extension))
     }
 

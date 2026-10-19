@@ -7,6 +7,28 @@ use crate::runtime::scope::Scope;
 use crate::value::php;
 use crate::value::{Key, Value};
 
+/// `CoreExtension::ARRAY_LIKE_CLASSES`: native classes whose offsets need no policy entry.
+const ARRAY_LIKE_CLASSES: [&str; 11] = [
+    "ArrayIterator",
+    "ArrayObject",
+    "CachingIterator",
+    "RecursiveArrayIterator",
+    "RecursiveCachingIterator",
+    "SplDoublyLinkedList",
+    "SplFixedArray",
+    "SplObjectStorage",
+    "SplQueue",
+    "SplStack",
+    "WeakMap",
+];
+
+fn is_property_error(e: &Error) -> bool {
+    matches!(
+        e.security_detail(),
+        Some(crate::error::SecurityDetail::Property { .. })
+    )
+}
+
 impl Interp<'_> {
     /// Evaluates a `GetAttrExpression`. `None` means the null-safe chain was short-circuited.
     pub(crate) fn eval_get_attr(
@@ -29,9 +51,6 @@ impl Interp<'_> {
         let (Some(inner), Some(attr_node)) = (node.node("node"), node.node("attribute")) else {
             return Ok(Some(Value::Null));
         };
-        if inner.kind() == K::ContextVariable && inner.name_attr() == Some("_self") {
-            return Err(Error::not_implemented("macro access through _self"));
-        }
         let object = match inner.kind() {
             K::GetAttrExpression => match self.eval_get_attr_ex(inner, scope, false, ignore)? {
                 Some(v) => v,
@@ -103,7 +122,32 @@ impl Interp<'_> {
                 fail(this, msg)
             }
         };
-        if call != "method" {
+        let sandboxed = self.is_sandboxed();
+        let mut property_error: Option<Error> = None;
+        let located = |this: &Self, mut e: Error| -> Error {
+            e.set_source(Some(&scope.tpl.source));
+            e.set_template_line(Some(line));
+            let _ = this;
+            e
+        };
+        // `goto methodCheck` after a rejected property read
+        let mut method_check_only = false;
+        if sandboxed
+            && call != "method"
+            && let Value::Object(o) = object
+            && acc.offset(&**o, item).is_some()
+            && !ARRAY_LIKE_CLASSES.contains(&o.type_name())
+        {
+            let key = php::to_php_string(&acc, item).unwrap_or_default();
+            if let Err(e) = acc.check_property_allowed(&**o, &key) {
+                if !is_property_error(&e) {
+                    return Err(located(self, e));
+                }
+                property_error = Some(e);
+                method_check_only = true;
+            }
+        }
+        if call != "method" && !method_check_only {
             let array_item = match item {
                 Value::Bool(b) => Value::Int(i64::from(*b)),
                 Value::Float(f) => Value::Int(php::float_to_int(*f)),
@@ -199,7 +243,17 @@ impl Interp<'_> {
                 return miss(self, msg);
             }
         };
+        if call != "method" && !method_check_only && sandboxed {
+            if let Err(e) = acc.check_property_allowed(&*obj, &item_str) {
+                if !is_property_error(&e) {
+                    return Err(located(self, e));
+                }
+                property_error = Some(e);
+                method_check_only = true;
+            }
+        }
         if call != "method"
+            && !method_check_only
             && let Some(v) = acc
                 .property(&*obj, &item_str)
                 .map_err(|e| self.locate(e, scope, line))?
@@ -213,6 +267,9 @@ impl Interp<'_> {
             format!("has{item_str}"),
         ];
         let Some(method) = candidates.iter().find(|m| acc.has_method(&*obj, m)) else {
+            if !defined && let Some(e) = property_error {
+                return Err(located(self, e));
+            }
             let class = obj.type_name().to_owned();
             return miss(
                 self,
@@ -221,6 +278,12 @@ impl Interp<'_> {
                 ),
             );
         };
+        if sandboxed && let Err(e) = acc.check_method_allowed(&*obj, method) {
+            if defined {
+                return Ok(Value::Bool(false));
+            }
+            return Err(located(self, property_error.unwrap_or(e)));
+        }
         if defined {
             return Ok(Value::Bool(true));
         }

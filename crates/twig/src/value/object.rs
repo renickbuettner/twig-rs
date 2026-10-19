@@ -14,6 +14,15 @@ pub trait Object: Any + Debug + Send + Sync {
 
     fn as_any(&self) -> &dyn Any;
 
+    /// `$object instanceof $class`, used by the sandbox policy. The default compares the class
+    /// name (case-insensitively, ignoring a leading backslash); hosts with class hierarchies
+    /// override it to include parent classes and interfaces.
+    fn is_instance_of(&self, class: &str) -> bool {
+        self.type_name()
+            .trim_start_matches('\\')
+            .eq_ignore_ascii_case(class.trim_start_matches('\\'))
+    }
+
     /// A readable property (`isset($object->name)`), `None` when absent.
     fn property(&self, _name: &str) -> Option<Value> {
         None

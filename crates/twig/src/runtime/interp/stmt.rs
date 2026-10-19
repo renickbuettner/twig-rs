@@ -43,10 +43,20 @@ impl Interp<'_> {
                 }
                 Ok(())
             }
-            K::AutoEscapeNode | K::SandboxNode => match node.node("body") {
+            K::AutoEscapeNode => match node.node("body") {
                 Some(b) => self.exec(b, scope),
                 None => Ok(()),
             },
+            K::SandboxNode => {
+                self.line = node.line();
+                let Some(body) = node.node("body") else {
+                    return Ok(());
+                };
+                if self.is_sandboxed() {
+                    return self.exec(body, scope);
+                }
+                self.with_sandbox(|this| this.exec(body, scope))
+            }
             K::BlockReferenceNode => {
                 self.line = node.line();
                 let name = node.name_attr().unwrap_or_default().to_owned();
