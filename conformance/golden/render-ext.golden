@@ -1,0 +1,320 @@
+# php: 8.5.12
+# twig: 3.31.1
+C 0
+T "{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}{{ _self.greet('a') }}|{{ _self.greet('a', 'Hi') }}|{{ _self.greet(greeting='Yo', name='b') }}"
+D []
+O "Hello a|Hi a|Yo b"
+C 1
+T "{% import _self as m %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}{{ m.greet('x') }}"
+D []
+O "Hello x"
+C 2
+T "{% from _self import greet %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}{{ greet('x') }}|{{ greet('y', 'Hey') }}"
+D []
+O "Hello x|Hey y"
+C 3
+T "{% from _self import greet as g %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}{{ g('x') }}"
+D []
+O "Hello x"
+C 4
+T "{% import 'm' as h %}{{ h.a() }}{{ h.b(1, 2) }}"
+X m "{% macro a() %}A{% endmacro %}{% macro b(x, y) %}{{ x }}-{{ y }}{% endmacro %}"
+D []
+O "A1-2"
+C 5
+T "{% from 'm' import a, b as c %}{{ a() }}{{ c(1, 2) }}"
+X m "{% macro a() %}A{% endmacro %}{% macro b(x, y) %}{{ x }}-{{ y }}{% endmacro %}"
+D []
+O "A1-2"
+C 6
+T "{% from 'm' import nope %}{{ nope() }}"
+X m "{% macro a() %}A{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Macro \"nope\" is not defined in template \"m\" in \"index.twig\" at line 1."
+C 7
+T "{% import 'nope' as h %}{{ h.a() }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 8
+T "{% import 'm' as h %}{{ h.nope() }}"
+X m "{% macro a() %}A{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Macro \"nope\" is not defined in template \"m\" in \"index.twig\" at line 1."
+C 9
+T "{% macro m(a, b) %}{{ a }}{{ b }}{% endmacro %}{{ _self.m(1) }}"
+D []
+O "1"
+P "Since twig/twig 3.29: Not passing a value for the \"b\" argument of macro \"m\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 1)."
+C 10
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m(1, 2) }}"
+D []
+O "1"
+P "Since twig/twig 3.29: Passing more arguments than the macro \"m\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments (in \"index.twig\" at line 1)."
+C 11
+T "{% macro m(a) %}{{ a }}{{ varargs|join(',') }}{% endmacro %}{{ _self.m(1, 2, 3) }}"
+D []
+O "12,3"
+P "Since twig/twig 3.29: Passing more arguments than the macro \"m\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments (in \"index.twig\" at line 1)."
+C 12
+T "{% macro m(a, ...rest) %}{{ a }}:{{ rest|join(',') }}:{{ rest|keys|join(',') }}{% endmacro %}{{ _self.m(1, 2, 3, x=4) }}"
+D []
+O "1:2,3,4:0,1,x"
+C 13
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m(b=2) }}"
+D []
+O ""
+P "Since twig/twig 3.29: Not passing a value for the \"a\" argument of macro \"m\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 1)."
+P "Since twig/twig 3.29: Passing the unknown named argument \"b\" to the macro \"m\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it (in \"index.twig\" at line 1)."
+C 14
+T "{% macro m(a, b) %}{{ a }}{{ b }}{% endmacro %}{{ _self.m(1, a=2) }}"
+D []
+E "Twig\\Error\\RuntimeError: Argument \"a\" is defined twice for macro \"m\" in \"index.twig\" at line 1."
+C 15
+T "{% macro m(a, b = 5) %}{{ a }}{{ b }}{% endmacro %}{{ _self.m(b=7, a=1) }}"
+D []
+O "17"
+C 16
+T "{% macro m(a, b = [1, 2], c = {'k': 'v'}, d = -3, e = null) %}{{ b|join(',') }}{{ c.k }}{{ d }}{{ e is null ? 'N' : 'S' }}{% endmacro %}{{ _self.m(1) }}"
+D []
+O "1,2v-3N"
+C 17
+T "{% macro m(a) %}{{ a }}{% endmacro %}{% set x = _self.m('<b>') %}{{ x }}|{{ x|upper }}"
+F autoescape s:"html"
+D []
+O "&lt;b&gt;|&amp;LT;B&amp;GT;"
+C 18
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m('<b>') }}"
+F autoescape s:"html"
+D []
+O "&lt;b&gt;"
+C 19
+T "{% macro m() %}{% set x = 1 %}{{ x }}{% endmacro %}{% set x = 2 %}{{ _self.m() }}{{ x }}"
+D []
+O "12"
+C 20
+T "{% macro m() %}{{ outer|default('none') }}{% endmacro %}{% set outer = 1 %}{{ _self.m() }}"
+D []
+O "none"
+C 21
+T "{% macro m(n) %}{% if n > 0 %}{{ n }}{{ _self.m(n - 1) }}{% endif %}{% endmacro %}{{ _self.m(3) }}"
+D []
+O "321"
+C 22
+T "{% import _self as me %}{% macro a() %}[{{ me.b() }}]{% endmacro %}{% macro b() %}B{% endmacro %}{{ me.a() }}"
+D []
+O "[B]"
+C 23
+T "{% macro a() %}{% import _self as me %}[{{ me.b() }}]{% endmacro %}{% macro b() %}B{% endmacro %}{{ _self.a() }}"
+D []
+O "[B]"
+C 24
+T "{% macro a() %}{% from _self import b %}[{{ b() }}]{% endmacro %}{% macro b() %}B{% endmacro %}{{ _self.a() }}"
+D []
+O "[B]"
+C 25
+T "{% macro a() %}{{ me.b() }}{% endmacro %}{% import _self as me %}{% macro b() %}B{% endmacro %}{{ me.a() }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"me\" does not exist in \"index.twig\" at line 1."
+C 26
+T "{% import _self as me %}{% if me.greet is defined %}yes{% else %}no{% endif %}{% if me.nope is defined %}yes{% else %}no{% endif %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "yesno"
+C 27
+T "{% import _self as me %}{% if me.GREET is defined %}yes{% else %}no{% endif %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "yes"
+P "Since twig/twig 3.29: Testing whether the macro \"greet\" (defined in template \"index.twig\") is defined as \"GREET\" is deprecated; macro names will be case-sensitive in Twig 4.0 and this test will return false."
+C 28
+T "{% import _self as me %}{% if me.macro_greet is defined %}yes{% else %}no{% endif %}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "yes"
+P "Since twig/twig 3.29: Testing whether the macro \"greet\" is defined via the \"macro_\"-prefixed name \"macro_greet\" is deprecated; pass the bare macro name to \"Twig\\Node\\Expression\\MacroReferenceExpression\" instead."
+C 29
+T "{% import _self as me %}{{ me.macro_greet('a') }}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "Hello a"
+P "Since twig/twig 3.29: Calling the macro \"greet\" via the \"macro_\"-prefixed name \"macro_greet\" is deprecated; pass the bare macro name to \"Twig\\Node\\Expression\\MacroReferenceExpression\" instead."
+C 30
+T "{% import _self as me %}{% set n = 'greet' %}{{ me[n]('a') }}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+E "Twig\\Error\\SyntaxError: Function name must be an identifier in \"index.twig\" at line 1."
+C 31
+T "{% import _self as me %}{% set n = 'greet' %}{{ me.(n)('a') }}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "Hello a"
+C 32
+T "{% import _self as me %}{{ me.greet('a')|upper }}|{{ me.greet('a')|length }}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "HELLO A|7"
+C 33
+T "{% import _self as me %}{{ me.greet(name='a') ~ '!' }}{% macro greet(name, greeting = 'Hello') %}{{ greeting }} {{ name }}{% endmacro %}"
+D []
+O "Hello a!"
+C 34
+T "{% macro m(a) %}{{ a(2) }}{% endmacro %}{{ _self.m(x => x * 3) }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"a\" function. Did you mean \"max\", \"date\", \"range\", \"parent\", \"random\", \"constant\", \"attribute\", \"enum_cases\" in \"index.twig\" at line 1?"
+C 35
+T "{% macro m(items) %}{{ items|map(i => i * 2)|join(',') }}{% endmacro %}{{ _self.m([1, 2]) }}"
+D []
+O "2,4"
+C 36
+T "{% macro m() %}{{ g }}|{{ _context|keys|join(',') }}{% endmacro %}{{ _self.m() }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"g\" does not exist in \"index.twig\" at line 1."
+C 37
+T "{% macro m(a, b) %}{{ _context|keys|join(',') }}{% endmacro %}{{ _self.m(1, 2) }}"
+D []
+O "a,b,varargs"
+C 38
+T "{% macro m(...args) %}{{ args|length }}{% endmacro %}{{ _self.m(...[1, 2, 3]) }}"
+D []
+O "3"
+C 39
+T "{% macro m(a, b) %}{{ a }}{{ b }}{% endmacro %}{{ _self.m(...{b: 2, a: 1}) }}"
+D []
+O "12"
+C 40
+T "{% macro m() %}in{% endmacro %}{{ _self.m() }}"
+D []
+O "in"
+C 41
+T "{% extends 'p' %}{% import _self as me %}{% macro foo() %}F{% endmacro %}{% block b %}{{ me.foo() }}{% endblock %}"
+X p "[{% block b %}{% endblock %}]"
+D []
+O "[F]"
+C 42
+T "{% extends 'p' %}{% block b %}{{ _self.foo() }}{% endblock %}"
+X p "{% macro foo() %}PF{% endmacro %}[{% block b %}{% endblock %}]"
+D []
+O "[PF]"
+C 43
+T "{% extends 'p' %}{% import 'm' as h %}{% block b %}{{ h.x() }}{% endblock %}"
+X p "[{% block b %}{% endblock %}]"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "[X]"
+C 44
+T "{% import 'm' as h %}{% block b %}{{ h.x() }}{% endblock %}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "X"
+C 45
+T "{% block b %}{% import 'm' as h %}{{ h.x() }}{% endblock %}{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"h\" does not exist in \"index.twig\" at line 1."
+C 46
+T "{% include 'i' %}"
+X i "{% import 'm' as h %}{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "X"
+C 47
+T "{% import 'm' as h %}{% include 'i' %}"
+X i "{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"h\" does not exist in \"i\" at line 1."
+C 48
+T "{% macro m() %}{{ block('b') }}{% endmacro %}{% block b %}B{% endblock %}{{ _self.m() }}"
+D []
+O "BB"
+C 49
+T "{% macro m() %}{{ _self }}{% endmacro %}{{ _self.m() }}"
+D []
+O "index.twig"
+C 50
+T "{% import 'm' as h %}{{ h.x() }}"
+X m "{% macro x() %}{{ _self }}{% endmacro %}"
+D []
+O "m"
+C 51
+T "{% import 'm' as h %}{{ h.x() }}"
+X m "{% macro x() %}{{ undefined_var }}{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"undefined_var\" does not exist in \"m\" at line 1."
+C 52
+T "{% import 'm' as h %}{{ h.x() }}"
+X m "\n\n{% macro x() %}{{ 1 / 0 }}{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Division by zero\") in \"index.twig\" at line 1."
+C 53
+T "{% import 'm' as h %}{{ h }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"h\" does not exist in \"index.twig\" at line 1."
+C 54
+T "{% from 'm' import x %}{{ x }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"x\" does not exist in \"index.twig\" at line 1."
+C 55
+T "{% import 'm' as h %}{% import 'm' as h %}{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "X"
+C 56
+T "{% from 'm' import x %}{% from 'n' import x %}{{ x() }}"
+X m "{% macro x() %}M{% endmacro %}"
+X n "{% macro x() %}N{% endmacro %}"
+D []
+O "N"
+C 57
+T "{% set t = 'm' %}{% import t as h %}{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "X"
+C 58
+T "{% import ['nope', 'm'] as h %}{{ h.x() }}"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "X"
+C 59
+T "{% from 'm' import x %}{% extends 'p' %}"
+X m "{% macro x() %}X{% endmacro %}"
+X p "P"
+D []
+O "P"
+C 60
+T "{% macro m(a) %}{% apply upper %}{{ a }}{% endapply %}{% endmacro %}{{ _self.m('abc') }}"
+D []
+O "ABC"
+C 61
+T "{% macro m(a) %}{% set b %}{{ a }}!{% endset %}{{ b }}{% endmacro %}{{ _self.m('abc') }}"
+D []
+O "abc!"
+C 62
+T "{% macro m(a) %}{% for i in 1..a %}{{ i }}{% endfor %}{% endmacro %}{{ _self.m(3) }}"
+D []
+O "123"
+C 63
+T "{% macro m(a) %}{{ a.b ?? 'd' }}{% endmacro %}{{ _self.m({'b': 1}) }}{{ _self.m(null) }}"
+D []
+O "1d"
+C 64
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m(a=1, a=2) }}"
+D []
+O "2"
+C 65
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m(1, 2, 3, 4) }}"
+D []
+O "1"
+P "Since twig/twig 3.29: Passing more arguments than the macro \"m\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments (in \"index.twig\" at line 1)."
+C 66
+T "{% macro m(a) %}{{ a }}{% endmacro %}{{ _self.m(x=1, y=2) }}"
+D []
+O ""
+P "Since twig/twig 3.29: Not passing a value for the \"a\" argument of macro \"m\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 1)."
+P "Since twig/twig 3.29: Passing the unknown named argument \"x\" to the macro \"m\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it (in \"index.twig\" at line 1)."
+P "Since twig/twig 3.29: Passing the unknown named argument \"y\" to the macro \"m\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it (in \"index.twig\" at line 1)."
+C 67
+T "{% macro m(a, b) %}{{ a }}{{ b }}{% endmacro %}{{ _self.m() }}"
+D []
+O ""
+P "Since twig/twig 3.29: Not passing a value for the \"a\" argument of macro \"m\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 1)."
+P "Since twig/twig 3.29: Not passing a value for the \"b\" argument of macro \"m\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 1)."
+C 68
+T "{% macro m(a, ...v) %}{{ a }}{% endmacro %}{{ _self.m(1, 2, k=3) }}"
+D []
+O "1"

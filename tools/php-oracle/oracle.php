@@ -24,6 +24,11 @@ if (($in['mode'] ?? '') === 'semantics') {
     run_semantics($in);
     exit;
 }
+if (($in['mode'] ?? '') === 'ext') {
+    require '/ext.php';
+    run_ext($in);
+    exit;
+}
 // Mode "render": {"mode":"render","cases":[{"templates":{...},"template":"index.twig","data":{...},"config":{...}}]}
 // Output: {"php":"...","twig":"...","results":[{"output":"..."}|{"error":"Class: message"}, ...]}
 if (($in['mode'] ?? '') === 'render') {

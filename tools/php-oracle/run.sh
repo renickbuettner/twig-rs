@@ -8,5 +8,6 @@ exec podman run --rm -i \
   -v "$here/oracle.php:/oracle.php:ro,z" \
   -v "$here/parse.php:/parse.php:ro,z" \
   -v "$here/semantics.php:/semantics.php:ro,z" \
+  -v "$here/ext.php:/ext.php:ro,z" \
   -v "$here/vendor-autoload.php:/twig/vendor-autoload.php:ro,z" \
   docker.io/library/php:8.5-cli php /oracle.php

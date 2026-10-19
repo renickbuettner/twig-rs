@@ -21,8 +21,8 @@ pub struct RenderOutput {
 /// A loaded template bound to its environment (`Twig\TemplateWrapper`).
 #[derive(Clone)]
 pub struct TemplateRef<'e> {
-    env: &'e Environment,
-    tpl: Arc<Template>,
+    pub(super) env: &'e Environment,
+    pub(super) tpl: Arc<Template>,
 }
 
 impl<'e> TemplateRef<'e> {
