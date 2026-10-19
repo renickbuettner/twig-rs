@@ -3,6 +3,7 @@
 use crate::ast::Node;
 use crate::deprecation::Deprecation;
 use crate::source::Source;
+use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
 static NEXT_ID: AtomicU64 = AtomicU64::new(1);
@@ -14,6 +15,7 @@ pub struct Template {
     pub(crate) id: u64,
     /// The `embed` index of an embedded template (`None` for a regular template).
     pub(crate) index: Option<i64>,
+    pub(crate) embeds: super::embed::Embeds,
     pub(crate) name: String,
     pub(crate) source: Source,
     pub(crate) node: Node,
@@ -25,6 +27,7 @@ impl Template {
         Template {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             index: None,
+            embeds: super::embed::Embeds::None,
             name: source.name().to_owned(),
             source,
             node,
@@ -37,6 +40,11 @@ impl Template {
         let mut t = Template::new(source, node, Vec::new());
         t.index = Some(index);
         t
+    }
+
+    /// The template compiled for `{% embed %}` number `index` of this template.
+    pub(crate) fn embedded_template(&self, index: i64) -> Option<Arc<Template>> {
+        self.embeds.get(index)
     }
 
     pub fn name(&self) -> &str {

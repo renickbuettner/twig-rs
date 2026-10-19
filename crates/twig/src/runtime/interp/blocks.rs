@@ -33,38 +33,7 @@ impl Interp<'_> {
     ) -> Result<Arc<Template>, Error> {
         self.line = expr.line();
         let v = self.eval(expr, scope)?;
-        let name = match &v {
-            Value::Array(a) => {
-                // `extends ['a', 'b']`: the first template that exists.
-                let mut found = None;
-                for item in a.values() {
-                    let n = php::to_php_string(&self.access(), item).map_err(Error::from)?;
-                    if self.env.template_exists(&n) {
-                        found = Some(n);
-                        break;
-                    }
-                }
-                match found {
-                    Some(n) => n,
-                    None => {
-                        let names: Vec<String> = a
-                            .values()
-                            .map(|v| php::to_php_string(&self.access(), v).unwrap_or_default())
-                            .collect();
-                        return Err(self.runtime_error(
-                            scope,
-                            format!(
-                                "Unable to find one of the following templates: \"{}\".",
-                                names.join("\", \"")
-                            ),
-                            expr.line(),
-                        ));
-                    }
-                }
-            }
-            other => php::to_php_string(&self.access(), other).map_err(Error::from)?,
-        };
-        self.load_for(&name, scope, expr.line())
+        self.resolve_template(&v, scope, expr.line())
     }
 
     /// The blocks a template brings: those of its `use` tags (aliased as requested), then its own.

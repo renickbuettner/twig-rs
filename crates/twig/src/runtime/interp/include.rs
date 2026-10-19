@@ -60,6 +60,18 @@ impl Interp<'_> {
             Err(e) if ignore_missing && e.kind() == ErrorKind::Loader => return Ok(()),
             Err(e) => return Err(e),
         };
+        self.display_included(&tpl, variables, only, scope, line)
+    }
+
+    /// `$tpl->unwrap()->yield($context | merge($context, $variables) | $variables)`.
+    pub(crate) fn display_included(
+        &mut self,
+        tpl: &Arc<Template>,
+        variables: Option<Array>,
+        only: bool,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<(), Error> {
         let mut ctx = if only {
             Array::new()
         } else {
@@ -77,7 +89,7 @@ impl Interp<'_> {
         }
         let mut inner = Scope::new(ctx, tpl.clone());
         self.line = line;
-        self.display(&tpl, &mut inner, Arc::new(BlockTable::new()))
+        self.display(tpl, &mut inner, Arc::new(BlockTable::new()))
     }
 
     /// `{% include expr [with vars] [only] [ignore missing] %}`.
@@ -87,7 +99,24 @@ impl Interp<'_> {
         };
         self.line = node.line();
         let names = self.eval(expr, scope)?;
-        let variables = match node.node("variables") {
+        let variables = self.include_variables(node, scope)?;
+        self.include_into_output(
+            &names,
+            variables,
+            node.flag("only"),
+            node.flag("ignore_missing"),
+            scope,
+            node.line(),
+        )
+    }
+
+    /// The `with` variables of an `include` or `embed` tag.
+    pub(crate) fn include_variables(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+    ) -> Result<Option<Array>, Error> {
+        Ok(match node.node("variables") {
             Some(v) => match self.eval(v, scope)? {
                 Value::Array(a) => Some((*a).clone()),
                 Value::Object(o) => {
@@ -112,14 +141,32 @@ impl Interp<'_> {
                 }
             },
             None => None,
+        })
+    }
+}
+
+impl Interp<'_> {
+    /// `{% embed %}`: displays the template compiled for the tag with the usual include context.
+    pub(crate) fn exec_embed(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
+        self.line = node.line();
+        let index = node.attr("index").and_then(crate::ast::Attr::as_int);
+        let Some(tpl) = index.and_then(|i| scope.tpl.embedded_template(i)) else {
+            return Err(self.runtime_error(
+                scope,
+                "Embedded template is not available.",
+                node.line(),
+            ));
         };
-        self.include_into_output(
-            &names,
-            variables,
-            node.flag("only"),
-            node.flag("ignore_missing"),
-            scope,
-            node.line(),
-        )
+        if node.flag("ignore_missing") {
+            // `$tpl->getParent($context)` inside the `try` that ignores a `LoaderError`.
+            let ctx = scope.ctx.clone();
+            match self.parent_namespace(&tpl, &ctx) {
+                Err(e) if e.kind() == ErrorKind::Loader => return Ok(()),
+                Err(e) => return Err(e),
+                Ok(_) => {}
+            }
+        }
+        let variables = self.include_variables(node, scope)?;
+        self.display_included(&tpl, variables, node.flag("only"), scope, node.line())
     }
 }

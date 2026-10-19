@@ -62,7 +62,11 @@ fn positional_after_named_is_an_error() {
     );
     // an unknown name does not change the error, and no deprecation escapes
     let a = args(&[(named("unknown"), "a"), (pos(0), "b")]);
-    assert!(plan(&s, &a).unwrap_err().starts_with("Positional arguments"));
+    assert!(
+        plan(&s, &a)
+            .unwrap_err()
+            .starts_with("Positional arguments")
+    );
 }
 
 #[test]
@@ -82,7 +86,9 @@ fn missing_required_argument_is_lenient_and_deprecated() {
     assert_eq!(p.values, vec![None, None]);
     assert_eq!(
         p.deprecations,
-        ["Not passing a value for the \"name\" argument of macro \"test\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 7)."]
+        [
+            "Not passing a value for the \"name\" argument of macro \"test\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it (in \"index.twig\" at line 7)."
+        ]
     );
 }
 
@@ -94,7 +100,9 @@ fn extra_positional_goes_to_the_bucket_and_is_deprecated() {
     assert_eq!(p.bucket.len(), 1);
     assert_eq!(
         p.deprecations,
-        ["Passing more arguments than the macro \"test\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments (in \"index.twig\" at line 7)."]
+        [
+            "Passing more arguments than the macro \"test\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments (in \"index.twig\" at line 7)."
+        ]
     );
 }
 
@@ -105,7 +113,9 @@ fn unknown_named_argument_is_bucketed_and_deprecated() {
     assert_eq!(p.bucket.get_str("extra"), Some(&Value::str("b")));
     assert_eq!(
         p.deprecations,
-        ["Passing the unknown named argument \"extra\" to the macro \"test\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it (in \"index.twig\" at line 7)."]
+        [
+            "Passing the unknown named argument \"extra\" to the macro \"test\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it (in \"index.twig\" at line 7)."
+        ]
     );
 }
 
@@ -194,7 +204,14 @@ fn signature_is_read_from_the_macro_node() {
     assert_eq!(s.args[1].name, "blocks", "the reserved prefix is stripped");
     assert!(!s.args[1].has_default);
     let legacy = MacroSig::from_node(
-        &stmt::macro_node("n", stmt::body(vec![], 1), expr::array_expression(1), 1, None).unwrap(),
+        &stmt::macro_node(
+            "n",
+            stmt::body(vec![], 1),
+            expr::array_expression(1),
+            1,
+            None,
+        )
+        .unwrap(),
     );
     assert_eq!(legacy.bucket_name(), "varargs");
 }

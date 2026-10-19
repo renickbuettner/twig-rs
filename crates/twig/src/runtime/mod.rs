@@ -3,6 +3,7 @@
 mod api;
 mod api_macros;
 mod closure;
+mod embed;
 mod escape_pass;
 mod interp;
 mod macros;

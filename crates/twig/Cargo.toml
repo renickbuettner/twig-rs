@@ -14,3 +14,4 @@ unstable-ast = []
 [dependencies]
 indexmap = "2"
 regex = "1"
+xxhash-rust = { version = "0.8.21", features = ["xxh3"] }

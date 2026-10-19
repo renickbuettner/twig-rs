@@ -118,6 +118,7 @@ impl Environment {
     /// Registers an extension. Fails when an extension with the same name exists.
     pub fn add_extension(&mut self, extension: impl Extension + 'static) -> Result<(), String> {
         self.invalidate();
+        extension.register_natives(&mut self.natives);
         self.set.add_extension(Arc::new(extension))
     }
 
