@@ -16,6 +16,9 @@ impl Interp<'_> {
         scope: &Scope,
         line: usize,
     ) -> Result<Arc<Template>, Error> {
+        if let Some(t) = crate::runtime::TemplateObject::unwrap(names) {
+            return Ok(t);
+        }
         let acc = self.access();
         let Value::Array(list) = names else {
             let name = php::to_php_string(&acc, names).map_err(Error::from)?;

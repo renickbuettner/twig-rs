@@ -35,6 +35,7 @@ pub struct Parser<'env> {
     state: State,
     stack: Vec<State>,
     last_embed_index: i64,
+    macro_namespaces: usize,
     deprecations: RefCell<Vec<Deprecation>>,
 }
 
@@ -47,8 +48,16 @@ impl<'env> Parser<'env> {
             state: State::default(),
             stack: Vec::new(),
             last_embed_index: 0,
+            macro_namespaces: 0,
             deprecations: RefCell::new(deprecations),
         }
+    }
+
+    /// A fresh identifier for the macro namespace variable of a `from` tag. PHP lazily names
+    /// the shared `MacroVariable` object at compile time; cloned nodes need it up front.
+    pub fn next_macro_namespace_id(&mut self) -> String {
+        self.macro_namespaces += 1;
+        format!("__from_{}", self.macro_namespaces)
     }
 
     pub fn environment(&self) -> &'env Environment {

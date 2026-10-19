@@ -1,0 +1,326 @@
+//! `import`, `from` and macro calls (`Twig\MacroNamespace`).
+
+use super::Interp;
+use crate::ast::{Attr, Node, NodeKind as K};
+use crate::deprecation::Deprecation;
+use crate::error::Error;
+use crate::runtime::macros::{MacroSig, plan_call};
+use crate::runtime::scope::Scope;
+use crate::runtime::template::Template;
+use crate::value::{Array, Key, Markup, Value, php};
+use std::sync::Arc;
+
+const MACRO_REFERENCE_CLASS: &str = "Twig\\Node\\Expression\\MacroReferenceExpression";
+
+/// The name under which a `MacroVariable` is stored in the `$macros` map.
+fn macro_var_name(var: &Node) -> String {
+    match var.attr("name") {
+        Some(Attr::Str(s)) => s.clone(),
+        Some(Attr::Int(i)) => i.to_string(),
+        _ => match var.attr("_ns") {
+            Some(Attr::Str(s)) => s.clone(),
+            _ => String::new(),
+        },
+    }
+}
+
+impl Interp<'_> {
+    /// `$macros = $this->macros` for template `tpl`.
+    pub(crate) fn macros_of(&self, tpl: &Template) -> crate::runtime::scope::Macros {
+        self.global_macros.get(&tpl.id).cloned().unwrap_or_default()
+    }
+
+    /// `{% import %}` and `{% from %}`: binds a macro namespace.
+    pub(crate) fn exec_import(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
+        self.line = node.line();
+        let (Some(expr), Some(assign)) = (node.node("expr"), node.node("var")) else {
+            return Ok(());
+        };
+        let name = assign.node("var").map(macro_var_name).unwrap_or_default();
+        let is_self = expr.kind() == K::ContextVariable && expr.name_attr() == Some("_self");
+        let ns = if is_self {
+            scope.tpl.clone()
+        } else {
+            let v = self.eval(expr, scope)?;
+            self.resolve_template(&v, scope, node.line())?
+        };
+        if assign.flag("global") {
+            self.global_macros
+                .entry(scope.tpl.id)
+                .or_default()
+                .insert(name.clone(), ns.clone());
+        }
+        scope.macros.insert(name, ns);
+        Ok(())
+    }
+
+    /// The namespace a `MacroVariable` refers to (`throwUninitializedMacroNamespace`).
+    fn macro_namespace(&self, var: &Node, scope: &Scope) -> Result<Arc<Template>, Error> {
+        let name = macro_var_name(var);
+        if name == "_self" {
+            return Ok(scope.tpl.clone());
+        }
+        scope.macros.get(&name).cloned().ok_or_else(|| {
+            self.runtime_error(
+                scope,
+                format!(
+                    "Macros imported in the body of template \"{}\" are not available because the body was not rendered; move the \"import\" or \"from\" tag inside the block or the macro that uses it.",
+                    scope.tpl.name()
+                ),
+                var.line(),
+            )
+        })
+    }
+
+    fn macro_name(&mut self, node: &Node, scope: &mut Scope) -> Result<String, Error> {
+        match node.node("name") {
+            Some(n) => {
+                let v = self.eval(n, scope)?;
+                php::to_php_string(&self.access(), &v).map_err(Error::from)
+            }
+            None => Ok(node.name_attr().unwrap_or_default().to_owned()),
+        }
+    }
+
+    /// `MacroReferenceExpression` evaluated as a call.
+    pub(crate) fn eval_macro_call(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+    ) -> Result<Value, Error> {
+        self.line = node.line();
+        let Some(tvar) = node.node("template") else {
+            return Ok(Value::Null);
+        };
+        let ns = self.macro_namespace(tvar, scope)?;
+        let name = self.macro_name(node, scope)?;
+        let args = match node.node("arguments") {
+            Some(a) => match self.eval(a, scope)? {
+                Value::Array(arr) => (*arr).clone(),
+                _ => Array::new(),
+            },
+            None => Array::new(),
+        };
+        self.line = node.line();
+        self.macro_call(&ns, &name, args, scope, node.line())
+    }
+
+    /// `MacroReferenceExpression` under the `defined` test (`MacroNamespace::has()`).
+    pub(crate) fn eval_macro_defined(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+    ) -> Result<bool, Error> {
+        let Some(tvar) = node.node("template") else {
+            return Ok(false);
+        };
+        let ns = self.macro_namespace(tvar, scope)?;
+        let name = self.macro_name(node, scope)?;
+        let ctx = scope.ctx.clone();
+        if let Some((declared, tpl_name)) = self.find_declared_name(&ns, &name, &ctx)? {
+            if declared != name {
+                self.deprecate(Deprecation::twig(
+                    "3.29",
+                    format!(
+                        "Testing whether the macro \"{declared}\" (defined in template \"{tpl_name}\") is defined as \"{name}\" is deprecated; macro names will be case-sensitive in Twig 4.0 and this test will return false."
+                    ),
+                ));
+            }
+            return Ok(true);
+        }
+        let Some(bare) = name.strip_prefix("macro_") else {
+            return Ok(false);
+        };
+        if self.find_declared_name(&ns, bare, &ctx)?.is_none() {
+            return Ok(false);
+        }
+        self.deprecate(Deprecation::twig(
+            "3.29",
+            format!(
+                "Testing whether the macro \"{bare}\" is defined via the \"macro_\"-prefixed name \"{name}\" is deprecated; pass the bare macro name to \"{MACRO_REFERENCE_CLASS}\" instead."
+            ),
+        ));
+        Ok(true)
+    }
+
+    /// `Template::getParent($context)` as seen from a macro namespace.
+    fn parent_namespace(
+        &mut self,
+        ns: &Arc<Template>,
+        ctx: &Array,
+    ) -> Result<Option<Arc<Template>>, Error> {
+        let Some(expr) = ns.parent_node().cloned() else {
+            return Ok(None);
+        };
+        let mut sc = Scope::new(ctx.clone(), ns.clone());
+        sc.macros = self.macros_of(ns);
+        self.resolve_parent(&expr, &mut sc).map(Some)
+    }
+
+    /// `MacroNamespace::findDeclaredName()`: `(declared name, template name)`.
+    fn find_declared_name(
+        &mut self,
+        ns: &Arc<Template>,
+        name: &str,
+        ctx: &Array,
+    ) -> Result<Option<(String, String)>, Error> {
+        let mut cur = ns.clone();
+        loop {
+            if cur.macro_node(name).is_some() {
+                return Ok(Some((name.to_owned(), cur.name().to_owned())));
+            }
+            if let Some((declared, _)) = cur
+                .macros()
+                .into_iter()
+                .find(|(d, _)| d.eq_ignore_ascii_case(name))
+            {
+                return Ok(Some((declared.to_owned(), cur.name().to_owned())));
+            }
+            match self.parent_namespace(&cur, ctx)? {
+                Some(p) => cur = p,
+                None => return Ok(None),
+            }
+        }
+    }
+
+    /// `MacroNamespace::getDeclared()`: the declared name when `ns` itself declares the macro.
+    fn get_declared(&mut self, ns: &Arc<Template>, name: &str) -> Result<Option<String>, Error> {
+        if ns.macro_node(name).is_some() {
+            self.ensure_security_checked(ns)?;
+            return Ok(Some(name.to_owned()));
+        }
+        let found = ns
+            .macros()
+            .into_iter()
+            .find(|(d, _)| d.eq_ignore_ascii_case(name))
+            .map(|(d, _)| d.to_owned());
+        if let Some(declared) = &found {
+            self.deprecate(Deprecation::twig(
+                "3.29",
+                format!(
+                    "Calling the macro \"{declared}\" (defined in template \"{}\") as \"{name}\" is deprecated; macro names will be case-sensitive in Twig 4.0.",
+                    ns.name()
+                ),
+            ));
+            self.ensure_security_checked(ns)?;
+        }
+        Ok(found)
+    }
+
+    /// `MacroNamespace::resolve()`: the owner and declared name, searching the parent chain.
+    fn resolve_macro(
+        &mut self,
+        ns: &Arc<Template>,
+        name: &str,
+        ctx: &Array,
+    ) -> Result<Option<(Arc<Template>, String)>, Error> {
+        let mut cur = ns.clone();
+        loop {
+            if let Some(declared) = self.get_declared(&cur, name)? {
+                return Ok(Some((cur, declared)));
+            }
+            match self.parent_namespace(&cur, ctx)? {
+                Some(p) => cur = p,
+                None => return Ok(None),
+            }
+        }
+    }
+
+    /// `MacroNamespace::call()`.
+    pub(crate) fn macro_call(
+        &mut self,
+        ns: &Arc<Template>,
+        name: &str,
+        args: Array,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Value, Error> {
+        let ctx = scope.ctx.clone();
+        let mut target = match self.get_declared(ns, name)? {
+            Some(declared) => Some((ns.clone(), declared)),
+            None => match self.parent_namespace(ns, &ctx)? {
+                Some(parent) => self.resolve_macro(&parent, name, &ctx)?,
+                None => None,
+            },
+        };
+        if target.is_none() {
+            if let Some(bare) = name.strip_prefix("macro_") {
+                if let Some(found) = self.resolve_macro(ns, bare, &ctx)? {
+                    self.deprecate(Deprecation::twig(
+                        "3.29",
+                        format!(
+                            "Calling the macro \"{bare}\" via the \"macro_\"-prefixed name \"{name}\" is deprecated; pass the bare macro name to \"{MACRO_REFERENCE_CLASS}\" instead."
+                        ),
+                    ));
+                    target = Some(found);
+                }
+            }
+        }
+        let Some((owner, declared)) = target else {
+            return Err(self.runtime_error(
+                scope,
+                format!(
+                    "Macro \"{name}\" is not defined in template \"{}\".",
+                    ns.name()
+                ),
+                line,
+            ));
+        };
+        self.invoke_macro(&owner, &declared, &args, scope, line)
+    }
+
+    /// `TwigMacro::callLegacy()` and the compiled macro closure.
+    fn invoke_macro(
+        &mut self,
+        owner: &Arc<Template>,
+        declared: &str,
+        args: &Array,
+        caller: &Scope,
+        line: usize,
+    ) -> Result<Value, Error> {
+        let Some(node) = owner.macro_node(declared) else {
+            return Ok(Value::Null);
+        };
+        let sig = MacroSig::from_node(node);
+        let plan = plan_call(&sig, args, caller.tpl.name(), line)
+            .map_err(|m| self.runtime_error(caller, m, line))?;
+        for message in plan.deprecations {
+            self.deprecate(Deprecation::twig("3.29", message));
+        }
+        let mut scope = Scope::new(Array::new(), owner.clone());
+        scope.macros = self.macros_of(owner);
+        let mut ctx = Array::new();
+        for (arg, value) in sig.args.iter().zip(plan.values) {
+            let v = match value {
+                Some(v) => v,
+                None => self.eval(&arg.default, &mut scope)?,
+            };
+            ctx.insert(Key::from_str_normalized(&arg.name), v);
+        }
+        ctx.insert(
+            Key::from_str_normalized(sig.bucket_name()),
+            Value::array(plan.bucket),
+        );
+        for (k, v) in self.env.globals().iter() {
+            if !ctx.contains_key(k) {
+                ctx.insert(k.clone(), v.clone());
+            }
+        }
+        scope.ctx = ctx;
+        let Some(body) = node.node("body") else {
+            return Ok(Value::str(""));
+        };
+        if self.depth >= super::MAX_DEPTH {
+            return Err(Error::runtime("Maximum template nesting level reached."));
+        }
+        self.depth += 1;
+        let r = self.capture(|this| this.exec(body, &mut scope));
+        self.depth -= 1;
+        let ((), text) = r.map_err(|e| self.locate(e, &scope, self.line))?;
+        Ok(if text.is_empty() {
+            Value::str("")
+        } else {
+            Value::Markup(Arc::new(Markup::new(text)))
+        })
+    }
+}

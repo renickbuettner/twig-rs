@@ -157,6 +157,7 @@ impl Interp<'_> {
             let mut inner = Scope::new(scope.ctx.clone(), owner.tpl.clone());
             inner.locals = scope.locals.clone();
             inner.blocks = blocks;
+            inner.macros = self.macros_of(&owner.tpl);
             let r = match body {
                 Some(b) => self.exec(&b, &mut inner),
                 None => Ok(()),
@@ -165,6 +166,7 @@ impl Interp<'_> {
         }
         if let Some(parent_expr) = tpl.parent_node() {
             let mut pscope = Scope::new(scope.ctx.clone(), tpl.clone());
+            pscope.macros = self.macros_of(tpl);
             let parent = self.resolve_parent(parent_expr, &mut pscope)?;
             let mut merged = own.all.clone();
             merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
@@ -250,6 +252,7 @@ impl Interp<'_> {
             ));
         };
         let mut pscope = Scope::new(scope.ctx.clone(), tpl.clone());
+        pscope.macros = self.macros_of(&tpl);
         let parent = self.resolve_parent(parent_expr, &mut pscope)?;
         self.line = line;
         let ((), text) =

@@ -3,10 +3,17 @@
 use crate::ast::Node;
 use crate::deprecation::Deprecation;
 use crate::source::Source;
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static NEXT_ID: AtomicU64 = AtomicU64::new(1);
 
 /// A parsed, escaper-processed template.
 #[derive(Debug)]
 pub struct Template {
+    /// Process-unique identity (keys the per-render macro tables).
+    pub(crate) id: u64,
+    /// The `embed` index of an embedded template (`None` for a regular template).
+    pub(crate) index: Option<i64>,
     pub(crate) name: String,
     pub(crate) source: Source,
     pub(crate) node: Node,
@@ -16,11 +23,20 @@ pub struct Template {
 impl Template {
     pub(crate) fn new(source: Source, node: Node, deprecations: Vec<Deprecation>) -> Self {
         Template {
+            id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
+            index: None,
             name: source.name().to_owned(),
             source,
             node,
             deprecations,
         }
+    }
+
+    /// An embedded template (`{% embed %}`): shares the host source, runs its own module.
+    pub(crate) fn embedded(source: Source, node: Node, index: i64) -> Self {
+        let mut t = Template::new(source, node, Vec::new());
+        t.index = Some(index);
+        t
     }
 
     pub fn name(&self) -> &str {
@@ -53,6 +69,19 @@ impl Template {
             .iter()
             .map(|(_, n)| n)
             .find(|n| n.kind() == crate::ast::NodeKind::BlockNode)
+    }
+
+    /// The macro declared as `name` (`MacroNode`), exact name only.
+    pub(crate) fn macro_node(&self, name: &str) -> Option<&Node> {
+        self.node.node("macros")?.node(name)
+    }
+
+    /// Declared macros in definition order.
+    pub(crate) fn macros(&self) -> Vec<(&str, &Node)> {
+        self.node
+            .node("macros")
+            .map(|m| m.children().iter().map(|(k, n)| (k.as_str(), n)).collect())
+            .unwrap_or_default()
     }
 
     /// The `use` tags: nodes with a `template` expression and alias `targets`.

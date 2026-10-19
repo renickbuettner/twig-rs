@@ -16,6 +16,9 @@ pub struct BlockOwner {
 /// Block name to the implementation that wins (`$blocks` in PHP).
 pub type BlockTable = HashMap<String, BlockOwner>;
 
+/// The macro namespaces bound in a scope (`$macros`): variable name to the template whose macros it exposes.
+pub type Macros = HashMap<String, Arc<Template>>;
+
 /// `$context` plus the temporary variables (`LocalVariable`) of the running template.
 #[derive(Clone)]
 pub struct Scope {
@@ -23,6 +26,7 @@ pub struct Scope {
     pub locals: HashMap<String, Value>,
     pub tpl: Arc<Template>,
     pub blocks: Arc<BlockTable>,
+    pub macros: Macros,
 }
 
 impl Scope {
@@ -32,6 +36,7 @@ impl Scope {
             locals: HashMap::new(),
             tpl,
             blocks: Arc::new(HashMap::new()),
+            macros: HashMap::new(),
         }
     }
 }

@@ -66,7 +66,7 @@ impl Interp<'_> {
             | K::CheckSecurityCallNode
             | K::CheckToStringNode
             | K::ForLoopNode => Ok(()),
-            K::ImportNode => Err(Error::not_implemented("tag import")),
+            K::ImportNode => self.exec_import(node, scope),
             K::IncludeNode => self.exec_include(node, scope),
             K::EmbedNode => Err(Error::not_implemented("tag embed")),
             K::ModuleNode => Err(Error::not_implemented("nested module")),
