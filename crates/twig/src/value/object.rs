@@ -40,6 +40,17 @@ pub trait Object: Any + Debug + Send + Sync {
         None
     }
 
+    /// Whether the object implements `Stringable` (has a `__toString()`).
+    fn is_stringable(&self) -> bool {
+        self.to_php_string().is_some()
+    }
+
+    /// The names of the parent classes and implemented interfaces (`class_parents() +
+    /// class_implements()`), used for the escaper's safe-class lookup.
+    fn parent_types(&self) -> Vec<String> {
+        Vec::new()
+    }
+
     /// `__toString`; `None` when the object cannot be converted.
     fn to_php_string(&self) -> Option<Result<String, Error>> {
         None

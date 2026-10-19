@@ -78,6 +78,25 @@ impl Environment {
         }
     }
 
+    /// `EscaperRuntime::setEscaper()`: defines a custom strategy for the `escape` filter.
+    pub fn set_escaper(
+        &mut self,
+        strategy: &str,
+        escaper: impl Fn(&str, &str) -> Result<String, Error> + Send + Sync + 'static,
+    ) {
+        self.escaper.set_escaper(strategy, Arc::new(escaper));
+    }
+
+    /// `EscaperRuntime::addSafeClass()`.
+    pub fn add_safe_class(&mut self, class: &str, strategies: &[&str]) {
+        self.escaper.add_safe_class(class, strategies);
+    }
+
+    /// The escaper's custom escapers and safe classes.
+    pub fn escaper_runtime(&self) -> &crate::escaper::EscaperRuntime {
+        &self.escaper
+    }
+
     /// `Environment::addGlobal()`.
     pub fn add_global(&mut self, name: &str, value: Value) {
         self.globals.insert_str(name, value);

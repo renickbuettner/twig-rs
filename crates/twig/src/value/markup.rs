@@ -1,14 +1,5 @@
 //! `Twig\Markup`: content marked as safe for some escaping strategies.
 
-/// The strategies each declared strategy implies (`EscaperRuntime::IMPLIED_STRATEGIES`).
-fn implied(declared: &str) -> &'static [&'static str] {
-    match declared {
-        "html" => &["html_attr", "html_attr_relaxed"],
-        "html_attr" => &["html_attr_relaxed"],
-        _ => &[],
-    }
-}
-
 /// A string known to be safe for the listed strategies (`["all"]` for every one).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Markup {
@@ -47,9 +38,9 @@ impl Markup {
 
     /// `Markup::isSafeFor()`.
     pub fn is_safe_for(&self, strategy: &str) -> bool {
-        self.safe
-            .iter()
-            .any(|d| d == "all" || d == strategy || implied(d).contains(&strategy))
+        self.safe.iter().any(|d| {
+            d == "all" || d == strategy || crate::escaper::implied_strategies(d).contains(&strategy)
+        })
     }
 
     /// `count()`: the length in characters.
@@ -71,10 +62,12 @@ mod tests {
         let all = Markup::new("<b>");
         assert!(all.is_safe_for("js"));
         let html = Markup::safe_for("<b>", &["html"]);
-        assert!(html.is_safe_for("html") && html.is_safe_for("html_attr_relaxed"));
+        assert!(html.is_safe_for("html") && !html.is_safe_for("html_attr_relaxed"));
         assert!(!html.is_safe_for("js"));
         let attr = Markup::safe_for("x", &["html_attr"]);
-        assert!(attr.is_safe_for("html_attr_relaxed") && !attr.is_safe_for("html"));
+        assert!(attr.is_safe_for("html_attr_relaxed") && attr.is_safe_for("html"));
+        let relaxed = Markup::safe_for("x", &["html_attr_relaxed"]);
+        assert!(relaxed.is_safe_for("html") && !relaxed.is_safe_for("html_attr"));
         assert_eq!(html.with_content("a").strategies(), ["html"]);
         assert_eq!(html.with_content("é").len(), 1);
         assert!(!html.is_empty());
