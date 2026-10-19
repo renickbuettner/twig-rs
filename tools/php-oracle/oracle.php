@@ -24,6 +24,22 @@ if (($in['mode'] ?? '') === 'semantics') {
     run_semantics($in);
     exit;
 }
+// Mode "render": {"mode":"render","cases":[{"templates":{...},"template":"index.twig","data":{...},"config":{...}}]}
+// Output: {"php":"...","twig":"...","results":[{"output":"..."}|{"error":"Class: message"}, ...]}
+if (($in['mode'] ?? '') === 'render') {
+    $results = [];
+    foreach ($in['cases'] as $case) {
+        $env = new \Twig\Environment(new \Twig\Loader\ArrayLoader($case['templates']), array_merge(['cache' => false, 'strict_variables' => true], $case['config'] ?? []));
+        $GLOBALS['__deprecations'] = [];
+        try {
+            $results[] = ['output' => $env->render($case['template'] ?? 'index.twig', $case['data'] ?? [])];
+        } catch (\Throwable $e) {
+            $results[] = ['error' => get_class($e) . ': ' . $e->getMessage()];
+        }
+    }
+    echo json_encode(['php' => PHP_VERSION, 'twig' => \Twig\Environment::VERSION, 'results' => $results], JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates'] ?? []), $in['config'] ?? []);
 
 // Mode "lex": {"mode":"lex","code":"...","options":{...}} dumps the token stream produced by Twig's Lexer.

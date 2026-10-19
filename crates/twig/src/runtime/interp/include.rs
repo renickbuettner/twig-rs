@@ -97,10 +97,11 @@ impl Interp<'_> {
                     Some(a)
                 }
                 other => {
+                    // The tag compiles to `twig_array_merge($context, <variables>)`.
                     return Err(self.runtime_error(
                         scope,
                         format!(
-                            "Variables passed to the \"include\" tag must be a mapping, got \"{}\".",
+                            "The \"merge\" filter expects a sequence or a mapping, got \"{}\" for argument 2.",
                             other.type_name()
                         ),
                         node.line(),

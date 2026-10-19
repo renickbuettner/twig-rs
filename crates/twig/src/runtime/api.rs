@@ -107,7 +107,7 @@ impl Environment {
             "NAN" => Value::Float(f64::NAN),
             "PHP_EOL" => Value::str("\n"),
             "M_PI" => Value::Float(std::f64::consts::PI),
-            "E_ALL" => Value::Int(32767),
+            "E_ALL" => Value::Int(30719),
             "E_ERROR" => Value::Int(1),
             "E_WARNING" => Value::Int(2),
             "E_NOTICE" => Value::Int(8),

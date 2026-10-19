@@ -1,22 +1,15 @@
-use super::super::util::pairs;
 use crate::error::Error;
 use crate::runtime::{Natives, Params};
-use crate::value::{Array, Key, Value, php};
+use crate::value::{Array, Value, php};
 
 fn mapping(c: &crate::runtime::Call<'_, '_>, v: &Value) -> Result<Array, Error> {
-    let Some(p) = pairs(c, v) else {
-        return Err(c.error(format!(
-            "The \"include\" function expects an iterable of variables, got \"{}\".",
-            v.type_name()
-        )));
-    };
-    let mut a = Array::new();
-    for (k, val) in p {
-        if let Some(k) = Key::from_value(&k) {
-            a.insert(k, val);
-        }
+    match v {
+        Value::Array(a) => Ok((**a).clone()),
+        other => Err(c.error(format!(
+            "An exception has been thrown during the rendering of a template (\"array_merge(): Argument #2 must be of type array, {} given\").",
+            other.type_name()
+        ))),
     }
-    Ok(a)
 }
 
 /// `include(template, variables = {}, with_context = true, ignore_missing = false, sandboxed = false)`.

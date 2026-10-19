@@ -179,7 +179,7 @@ impl Interp<'_> {
             return Err(self.runtime_error(
                 scope,
                 format!(
-                    "The \"has {name}\" operator expects a sequence or a mapping, got \"{}\".",
+                    "The \"has {name}\" test expects a sequence or a mapping, got \"{}\".",
                     subject.type_name()
                 ),
                 line,

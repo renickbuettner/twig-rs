@@ -53,7 +53,7 @@ pub(crate) fn escape_value(
             format!("escape strategy {strategy}"),
         )),
         other => Err(c.error(format!(
-            "Invalid escaping strategy \"{other}\" (valid ones: html, js, url, css, html_attr)."
+            "Invalid escaping strategy \"{other}\" (valid ones: \"html\", \"js\", \"url\", \"css\", \"html_attr\", \"html_attr_relaxed\")."
         ))),
     }
 }

@@ -145,7 +145,7 @@ impl Parser<'_> {
     }
 }
 
-fn serde_like_unescape(lit: &str) -> String {
+pub fn serde_like_unescape(lit: &str) -> String {
     let inner = &lit[1..lit.len() - 1];
     let mut out = String::new();
     let mut it = inner.chars();

@@ -13,6 +13,8 @@ use std::sync::Arc;
 pub struct Param {
     pub name: &'static str,
     pub default: Option<Value>,
+    /// The PHP reflection name, when it differs (`range()` is `start`/`end` in PHP but `low`/`high` in Twig).
+    pub reflect: Option<&'static str>,
 }
 
 /// The parameter list of a native callable (the first parameter of a filter is its input).
@@ -32,7 +34,16 @@ impl Params {
         self.list.push(Param {
             name,
             default: None,
+            reflect: None,
         });
+        self
+    }
+
+    /// Sets the PHP reflection name of the last parameter.
+    pub fn reflect_as(mut self, name: &'static str) -> Self {
+        if let Some(p) = self.list.last_mut() {
+            p.reflect = Some(name);
+        }
         self
     }
 
@@ -40,6 +51,7 @@ impl Params {
         self.list.push(Param {
             name,
             default: Some(default.into()),
+            reflect: None,
         });
         self
     }
@@ -158,59 +170,98 @@ fn normalize(name: &str) -> String {
     name.replace('_', "").to_ascii_lowercase()
 }
 
-/// Validates the argument names of a call before any argument is evaluated, like the
-/// compile-time part of `CallableArgumentsExtractor` (`keys` are the node's child keys in order,
-/// numeric keys being positional; `leading` counts implicit positional values such as a filter's input).
+/// Validates the arguments of a call before any argument is evaluated, in the order of
+/// `CallableArgumentsExtractor::extractArguments()`: `keys` are the argument node's child keys
+/// (numeric = positional, a spread counts as one positional), `leading` counts implicit
+/// positional values such as a filter's input. The error carries the index of the offending
+/// argument, when it has a line of its own.
 pub fn precheck(
     params: &Params,
     keys: &[&str],
     leading: usize,
     kind: &str,
     name: &str,
-) -> Result<(), (Error, usize)> {
+) -> Result<(), Box<(Error, Option<usize>)>> {
     let positional_key = |k: &str| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit());
-    let mut positional = leading;
-    let mut seen: Vec<usize> = Vec::new();
-    let mut named_seen = false;
+    let mut named: Vec<(String, usize)> = Vec::new();
+    let mut explicit = 0;
     for (idx, k) in keys.iter().enumerate() {
         if positional_key(k) {
-            if named_seen {
-                return Err((
+            if !named.is_empty() {
+                return Err(Box::new((
                     Error::syntax(format!(
                         "Positional arguments cannot be used after named arguments for {kind} \"{name}\"."
                     )),
-                    idx,
-                ));
+                    None,
+                )));
             }
-            positional += 1;
-            continue;
+            explicit += 1;
+        } else {
+            named.push((normalize(k), idx));
         }
-        named_seen = true;
-        let norm = normalize(k);
-        match params.list.iter().position(|p| normalize(p.name) == norm) {
-            Some(i) => {
-                if i < positional || seen.contains(&i) {
-                    return Err((
-                        Error::syntax(format!(
-                            "Argument \"{}\" is defined twice for {kind} \"{name}\".",
-                            params.list[i].name
-                        )),
-                        idx,
-                    ));
-                }
-                seen.push(i);
-            }
-            None if params.variadic => {}
-            None => {
-                let names: Vec<&str> = params.list.iter().map(|p| p.name).collect();
-                return Err((
+    }
+    let skip = leading.min(params.list.len());
+    let first_missing = |given: usize| params.list.get(skip + given);
+    if named.is_empty() && !params.variadic {
+        let required = params.list[skip..]
+            .iter()
+            .take_while(|p| p.default.is_none())
+            .count();
+        if explicit < required {
+            let p = first_missing(explicit)
+                .map(|p| p.reflect.unwrap_or(p.name))
+                .unwrap_or("");
+            return Err(Box::new((
+                Error::syntax(format!(
+                    "Value for argument \"{p}\" is required for {kind} \"{name}\"."
+                )),
+                None,
+            )));
+        }
+        return Ok(());
+    }
+    let mut pos = 0;
+    let mut used: Vec<usize> = Vec::new();
+    for p in &params.list[skip..] {
+        let norm = normalize(p.name);
+        if let Some((_, idx)) = named.iter().find(|(n, _)| *n == norm) {
+            if pos < explicit {
+                return Err(Box::new((
                     Error::syntax(format!(
-                        "Unknown argument \"{k}\" for {kind} \"{name}({})\".",
-                        names.join(", ")
+                        "Argument \"{}\" is defined twice for {kind} \"{name}\".",
+                        p.name
                     )),
-                    idx,
-                ));
+                    None,
+                )));
             }
+            used.push(*idx);
+        } else if pos < explicit {
+            pos += 1;
+        } else if p.default.is_none() {
+            return Err(Box::new((
+                Error::syntax(format!(
+                    "Value for argument \"{}\" is required for {kind} \"{name}\".",
+                    p.name
+                )),
+                None,
+            )));
+        }
+    }
+    if !params.variadic {
+        let unknown: Vec<&(String, usize)> =
+            named.iter().filter(|(_, i)| !used.contains(i)).collect();
+        if let Some((_, first_idx)) = unknown.first() {
+            let all: Vec<&str> = params.list.iter().map(|p| p.name).collect();
+            let listed: Vec<&str> = unknown.iter().map(|(_, i)| keys[*i]).collect();
+            return Err(Box::new((
+                Error::syntax(format!(
+                    "Unknown argument{} \"{}\" for {kind} \"{name}({})\".",
+                    if unknown.len() > 1 { "s" } else { "" },
+                    listed.join("\", \""),
+                    all.join(", ")
+                )),
+                Some(*first_idx),
+            )));
         }
     }
     Ok(())
