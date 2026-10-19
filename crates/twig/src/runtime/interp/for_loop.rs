@@ -26,14 +26,15 @@ impl Interp<'_> {
         ) else {
             return Ok(());
         };
-        let seq = self.eval(seq_n, scope)?;
-        let pairs = self.iterable_pairs(&seq);
         let key_name = key_t.name_attr().unwrap_or_default().to_owned();
         let val_name = val_t.name_attr().unwrap_or_default().to_owned();
+        // `$context['_parent'] = $context;` comes first: the sequence expression sees it.
         let parent = scope.ctx.clone();
         scope
             .ctx
             .insert_str("_parent", Value::array(parent.clone()));
+        let seq = self.eval(seq_n, scope)?;
+        let pairs = self.iterable_pairs(&seq);
         scope.ctx.insert_str("_seq", seq.clone());
         let has_else = node.has_node("else");
         if has_else {

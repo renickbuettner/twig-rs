@@ -3,8 +3,8 @@ use crate::value::{Value, php};
 
 /// `max()` over one iterable or several arguments (first maximum wins).
 pub(super) fn register(n: &mut Natives) {
-    n.function("max", Params::new().variadic(), |c, a| {
-        let items = super::min::items(c, &a[0], "max")?;
+    n.function("max", Params::new().req("value").variadic(), |c, a| {
+        let items = super::min::items(c, &a[0], &a[1], "max")?;
         let acc = c.interp.environment_access();
         let mut best: Option<Value> = None;
         for v in items {

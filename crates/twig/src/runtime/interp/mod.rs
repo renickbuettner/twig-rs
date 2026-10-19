@@ -5,6 +5,7 @@ mod blocks;
 mod call;
 mod expr;
 mod for_loop;
+mod include;
 mod ops;
 mod stmt;
 mod tests_expr;
@@ -142,10 +143,7 @@ impl<'e> Interp<'e> {
         scope: &mut Scope,
         blocks: Arc<BlockTable>,
     ) -> Result<(), Error> {
-        let mut table: BlockTable = BlockTable::new();
-        for name in tpl.block_names() {
-            table.insert(name, tpl.clone());
-        }
+        let mut table: BlockTable = self.template_blocks(tpl)?.all;
         for (name, owner) in blocks.iter() {
             table.insert(name.clone(), owner.clone());
         }
@@ -215,10 +213,7 @@ impl Interp<'_> {
         ctx: Array,
     ) -> Result<String, Error> {
         let mut scope = Scope::new(ctx, tpl.clone());
-        let mut table = BlockTable::new();
-        for n in tpl.block_names() {
-            table.insert(n, tpl.clone());
-        }
+        let table = self.template_blocks(tpl)?.all;
         scope.blocks = Arc::new(table);
         let ((), text) = self.capture(|this| this.display_block(name, &mut scope, true))?;
         Ok(text)

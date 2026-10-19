@@ -88,6 +88,10 @@ impl Environment {
         self.constants.insert(name.to_owned(), value);
     }
 
+    pub(crate) fn globals(&self) -> &Array {
+        &self.globals
+    }
+
     pub(crate) fn constant(&self, name: &str) -> Option<Value> {
         if let Some(v) = self.constants.get(name) {
             return Some(v.clone());
@@ -104,6 +108,15 @@ impl Environment {
             "PHP_EOL" => Value::str("\n"),
             "M_PI" => Value::Float(std::f64::consts::PI),
             "E_ALL" => Value::Int(32767),
+            "E_ERROR" => Value::Int(1),
+            "E_WARNING" => Value::Int(2),
+            "E_NOTICE" => Value::Int(8),
+            "E_DEPRECATED" => Value::Int(8192),
+            "DATE_W3C" | "DATE_ATOM" => Value::str("Y-m-d\\TH:i:sP"),
+            "DATE_ISO8601" => Value::str("Y-m-d\\TH:i:sO"),
+            "DATE_RFC2822" => Value::str("D, d M Y H:i:s O"),
+            "ArrayObject::ARRAY_AS_PROPS" => Value::Int(2),
+            "ArrayObject::STD_PROP_LIST" => Value::Int(1),
             "JSON_PRETTY_PRINT" => Value::Int(128),
             "JSON_UNESCAPED_SLASHES" => Value::Int(64),
             "JSON_UNESCAPED_UNICODE" => Value::Int(256),
@@ -128,11 +141,24 @@ impl Environment {
     }
 
     pub(crate) fn merge_globals(&self, context: &Array) -> Array {
-        let mut ctx = self.globals.clone();
-        for (k, v) in context.iter() {
-            ctx.insert(k.clone(), v.clone());
+        // `$context + $globals`: the context keeps its order, missing globals follow.
+        let mut ctx = context.clone();
+        for (k, v) in self.globals.iter() {
+            if !ctx.contains_key(k) {
+                ctx.insert(k.clone(), v.clone());
+            }
         }
         ctx
+    }
+
+    /// The raw code of a template (`source()` function).
+    pub fn template_source(&self, name: &str) -> Result<String, Error> {
+        match &self.loader {
+            Some(l) => Ok(l.source(name)?.code().to_owned()),
+            None => Err(Error::loader(format!(
+                "Template \"{name}\" is not defined."
+            ))),
+        }
     }
 
     pub fn template_exists(&self, name: &str) -> bool {

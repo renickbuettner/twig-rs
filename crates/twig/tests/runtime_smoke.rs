@@ -82,3 +82,13 @@ fn undefined_variable_is_an_error() {
     let c = Array::new();
     assert!(render("{{ nope }}", &c).starts_with("ERR Variable \"nope\" does not exist"));
 }
+
+#[test]
+fn apply_filters_the_captured_body() {
+    let c = ctx(&[("v", Value::str("x"))]);
+    assert_eq!(
+        render("{% apply upper %}hi {{ v }}{% endapply %}", &c),
+        "HI X"
+    );
+    assert_eq!(render("{% set a %}k{% endset %}[{{ a }}]", &c), "[k]");
+}

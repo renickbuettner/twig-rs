@@ -29,6 +29,9 @@ impl Interp<'_> {
         let (Some(inner), Some(attr_node)) = (node.node("node"), node.node("attribute")) else {
             return Ok(Some(Value::Null));
         };
+        if inner.kind() == K::ContextVariable && inner.name_attr() == Some("_self") {
+            return Err(Error::not_implemented("macro access through _self"));
+        }
         let object = match inner.kind() {
             K::GetAttrExpression => match self.eval_get_attr_ex(inner, scope, false, ignore)? {
                 Some(v) => v,

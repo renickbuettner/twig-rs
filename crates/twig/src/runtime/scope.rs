@@ -5,8 +5,16 @@ use crate::value::{Array, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-/// Block name to the template whose block implementation wins (`$blocks` in PHP).
-pub type BlockTable = HashMap<String, Arc<Template>>;
+/// The implementation of a block: the template defining it and the block's name there
+/// (differs from the key when a `use` tag aliases the block).
+#[derive(Clone, Debug)]
+pub struct BlockOwner {
+    pub tpl: Arc<Template>,
+    pub block: String,
+}
+
+/// Block name to the implementation that wins (`$blocks` in PHP).
+pub type BlockTable = HashMap<String, BlockOwner>;
 
 /// `$context` plus the temporary variables (`LocalVariable`) of the running template.
 #[derive(Clone)]

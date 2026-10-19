@@ -3,7 +3,7 @@
 use super::Interp;
 use crate::ast::Node;
 use crate::error::{Error, ErrorKind};
-use crate::runtime::scope::{BlockTable, Scope};
+use crate::runtime::scope::{BlockOwner, BlockTable, Scope};
 use crate::runtime::template::Template;
 use crate::value::{Value, php};
 use std::sync::Arc;
@@ -67,31 +67,96 @@ impl Interp<'_> {
         self.load_for(&name, scope, expr.line())
     }
 
+    /// The blocks a template brings: those of its `use` tags (aliased as requested), then its own.
+    /// Returns `(traits, all, aliases)` like `$this->traits`, `$this->blocks`, `$this->traitAliases`.
+    pub(crate) fn template_blocks(&mut self, tpl: &Arc<Template>) -> Result<Resolved, Error> {
+        let mut traits = BlockTable::new();
+        let mut aliases: std::collections::HashMap<String, String> =
+            std::collections::HashMap::new();
+        for spec in tpl.traits() {
+            let Some(texpr) = spec.node("template") else {
+                continue;
+            };
+            let mut sc = Scope::new(crate::value::Array::new(), tpl.clone());
+            let nv = self.eval(texpr, &mut sc)?;
+            let name = php::to_php_string(&self.access(), &nv).map_err(Error::from)?;
+            let line = texpr.line();
+            let used = self.load_for(&name, &sc, line)?;
+            if !used.traitable() {
+                return Err(self.runtime_error(
+                    &sc,
+                    format!("Template \"{name}\" cannot be used as a trait."),
+                    line,
+                ));
+            }
+            let mut blocks = self.template_blocks(&used)?.all;
+            if let Some(targets) = spec.node("targets") {
+                for (key, alias_node) in targets.children() {
+                    let Some(entry) = blocks.get(key.as_str()).cloned() else {
+                        return Err(self.runtime_error(
+                            &sc,
+                            format!("Block \"{key}\" is not defined in trait \"{name}\"."),
+                            line,
+                        ));
+                    };
+                    let alias_value = self.eval(alias_node, &mut sc)?;
+                    let alias =
+                        php::to_php_string(&self.access(), &alias_value).map_err(Error::from)?;
+                    // `$blocks[alias] = $blocks[key]; unset($blocks[key]);` (so alias == key drops it)
+                    blocks.insert(alias.clone(), entry);
+                    blocks.remove(key.as_str());
+                    aliases.insert(alias, key.clone());
+                }
+            }
+            traits.extend(blocks);
+        }
+        let mut all = traits.clone();
+        for n in tpl.block_names() {
+            all.insert(
+                n.clone(),
+                BlockOwner {
+                    tpl: tpl.clone(),
+                    block: n,
+                },
+            );
+        }
+        Ok(Resolved {
+            traits,
+            all,
+            aliases,
+        })
+    }
+
     /// `Template::yieldBlock()`.
-    fn yield_block(
+    pub(crate) fn yield_block(
         &mut self,
         tpl: &Arc<Template>,
         name: &str,
         scope: &mut Scope,
         blocks: &Arc<BlockTable>,
         use_blocks: bool,
-        line: usize,
+        template_context: Option<&Arc<Template>>,
     ) -> Result<(), Error> {
-        let owner = if use_blocks && blocks.contains_key(name) {
-            blocks.get(name).cloned()
-        } else if tpl.has_block_own(name) {
-            Some(tpl.clone())
+        let line = self.line;
+        let own = self.template_blocks(tpl)?;
+        let (owner, blocks) = if use_blocks && blocks.contains_key(name) {
+            (blocks.get(name).cloned(), blocks.clone())
+        } else if let Some(o) = own.all.get(name) {
+            let mut merged = own.all.clone();
+            merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
+            (Some(o.clone()), Arc::new(merged))
         } else {
-            None
+            (None, blocks.clone())
         };
         if let Some(owner) = owner {
-            let Some(block) = owner.block(name) else {
-                return Ok(());
-            };
-            let body = block.node("body").cloned();
-            let mut inner = Scope::new(scope.ctx.clone(), owner.clone());
+            let body = owner
+                .tpl
+                .block(&owner.block)
+                .and_then(|b| b.node("body"))
+                .cloned();
+            let mut inner = Scope::new(scope.ctx.clone(), owner.tpl.clone());
             inner.locals = scope.locals.clone();
-            inner.blocks = blocks.clone();
+            inner.blocks = blocks;
             let r = match body {
                 Some(b) => self.exec(&b, &mut inner),
                 None => Ok(()),
@@ -101,35 +166,41 @@ impl Interp<'_> {
         if let Some(parent_expr) = tpl.parent_node() {
             let mut pscope = Scope::new(scope.ctx.clone(), tpl.clone());
             let parent = self.resolve_parent(parent_expr, &mut pscope)?;
-            let mut merged: BlockTable = BlockTable::new();
-            for n in tpl.block_names() {
-                merged.insert(n, tpl.clone());
-            }
-            for (k, v) in blocks.iter() {
-                merged.insert(k.clone(), v.clone());
-            }
-            return self.yield_block(&parent, name, scope, &Arc::new(merged), false, line);
+            let mut merged = own.all.clone();
+            merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
+            let ctx_tpl = template_context.cloned().unwrap_or_else(|| tpl.clone());
+            self.line = line;
+            return self.yield_block(
+                &parent,
+                name,
+                scope,
+                &Arc::new(merged),
+                false,
+                Some(&ctx_tpl),
+            );
         }
-        if use_blocks {
-            Err(self.runtime_error(
-                scope,
-                format!(
-                    "Block \"{name}\" on template \"{}\" does not exist.",
-                    tpl.name()
-                ),
-                line,
-            ))
-        } else {
-            Err(self.runtime_error(
-                scope,
+        if let Some(b) = blocks.get(name) {
+            let sc = Scope::new(crate::value::Array::new(), b.tpl.clone());
+            return Err(self.runtime_error(
+                &sc,
                 format!(
                     "Block \"{name}\" should not call parent() in \"{}\" as the block does not exist in the parent template \"{}\".",
-                    scope.tpl.name(),
+                    b.tpl.name(),
                     tpl.name()
                 ),
                 line,
-            ))
+            ));
         }
+        let ctx_tpl = template_context.cloned().unwrap_or_else(|| tpl.clone());
+        let sc = Scope::new(crate::value::Array::new(), ctx_tpl);
+        Err(self.runtime_error(
+            &sc,
+            format!(
+                "Block \"{name}\" on template \"{}\" does not exist.",
+                tpl.name()
+            ),
+            line,
+        ))
     }
 
     /// `{% block name %}` and `block('name')` in the current template.
@@ -141,11 +212,10 @@ impl Interp<'_> {
     ) -> Result<(), Error> {
         let tpl = scope.tpl.clone();
         let blocks = scope.blocks.clone();
-        let line = self.line;
-        self.yield_block(&tpl, name, scope, &blocks, use_blocks, line)
+        self.yield_block(&tpl, name, scope, &blocks, use_blocks, None)
     }
 
-    /// `parent()`: the block of the parent template.
+    /// `parent()` (`Template::yieldParentBlock()`).
     pub(crate) fn display_parent_block(
         &mut self,
         name: &str,
@@ -154,6 +224,18 @@ impl Interp<'_> {
         let tpl = scope.tpl.clone();
         let blocks = scope.blocks.clone();
         let line = self.line;
+        let own = self.template_blocks(&tpl)?;
+        if let Some(t) = own.traits.get(name) {
+            let alias = own
+                .aliases
+                .get(name)
+                .map_or(name, String::as_str)
+                .to_owned();
+            let owner = t.tpl.clone();
+            let ((), text) =
+                self.capture(|this| this.yield_block(&owner, &alias, scope, &blocks, false, None))?;
+            return Ok(Value::from(text));
+        }
         let Some(parent_expr) = tpl.parent_node() else {
             return Err(self.runtime_error(
                 scope,
@@ -163,8 +245,9 @@ impl Interp<'_> {
         };
         let mut pscope = Scope::new(scope.ctx.clone(), tpl.clone());
         let parent = self.resolve_parent(parent_expr, &mut pscope)?;
+        self.line = line;
         let ((), text) =
-            self.capture(|this| this.yield_block(&parent, name, scope, &blocks, false, line))?;
+            self.capture(|this| this.yield_block(&parent, name, scope, &blocks, false, None))?;
         Ok(Value::from(text))
     }
 
@@ -190,8 +273,10 @@ impl Interp<'_> {
     fn template_has_block(&mut self, tpl: &Arc<Template>, name: &str) -> bool {
         let mut cur = tpl.clone();
         loop {
-            if cur.has_block_own(name) {
-                return true;
+            match self.template_blocks(&cur) {
+                Ok(r) if r.all.contains_key(name) => return true,
+                Ok(_) => {}
+                Err(_) => return false,
             }
             let Some(pe) = cur.parent_node().cloned() else {
                 return false;
@@ -220,13 +305,19 @@ impl Interp<'_> {
             let tv = self.eval(t, scope)?;
             let tn = php::to_php_string(&self.access(), &tv).map_err(Error::from)?;
             let tpl = self.load_for(&tn, scope, node.line())?;
-            let line = node.line();
             let blocks = Arc::new(BlockTable::new());
             let ((), text) =
-                self.capture(|this| this.yield_block(&tpl, &name, scope, &blocks, false, line))?;
+                self.capture(|this| this.yield_block(&tpl, &name, scope, &blocks, false, None))?;
             return Ok(Value::from(text));
         }
         let ((), text) = self.capture(|this| this.display_block(&name, scope, true))?;
         Ok(Value::from(text))
     }
+}
+
+/// The blocks a template contributes.
+pub(crate) struct Resolved {
+    pub traits: BlockTable,
+    pub all: BlockTable,
+    pub aliases: std::collections::HashMap<String, String>,
 }

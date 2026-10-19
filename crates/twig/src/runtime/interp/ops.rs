@@ -61,6 +61,25 @@ impl Interp<'_> {
             return Err(Error::not_implemented("binary operator without operands"));
         };
         match kind {
+            // The compiled PHP is `(-$a ** $b)`, and `**` binds tighter than unary `-`/`+` in PHP.
+            K::PowerBinary
+                if matches!(l.kind(), K::NegUnary | K::PosUnary) && !l.flag("with_parentheses") =>
+            {
+                let Some(inner) = l.node("node") else {
+                    return Ok(Value::Null);
+                };
+                let base = self.eval(inner, scope)?;
+                let exp = self.eval(r, scope)?;
+                let line = node.line();
+                let power = php::binary(&self.access(), php::BinOp::Pow, &base, &exp)
+                    .map_err(|e| self.locate(e.into(), scope, line))?;
+                let signed = if l.kind() == K::NegUnary {
+                    php::neg(&power)
+                } else {
+                    php::pos(&power)
+                };
+                return signed.map_err(|e| self.locate(e.into(), scope, line));
+            }
             K::AndBinary => {
                 let a = self.eval(l, scope)?;
                 if !php::truthy(&a) {
@@ -109,7 +128,7 @@ impl Interp<'_> {
                     php::to_php_string(&acc, &subject).map_err(Error::from)?,
                 );
                 return crate::runtime::pcre::matches(&p, &sub)
-                    .map(Value::Bool)
+                    .map(|b| Value::Int(i64::from(b)))
                     .map_err(|e| self.locate(e, scope, node.line()));
             }
             K::HasSomeBinary | K::HasEveryBinary => {
@@ -151,7 +170,12 @@ impl Interp<'_> {
         scope: &Scope,
     ) -> Result<Value, Error> {
         let name = if some { "some" } else { "every" };
-        let Value::Array(items) = subject else {
+        let iterable = match subject {
+            Value::Array(_) => true,
+            Value::Object(o) => self.access().iterate(&**o).is_some(),
+            _ => false,
+        };
+        if !iterable {
             return Err(self.runtime_error(
                 scope,
                 format!(
@@ -160,9 +184,9 @@ impl Interp<'_> {
                 ),
                 line,
             ));
-        };
-        for (k, v) in items.iter() {
-            let r = self.call_closure(f, vec![v.clone(), k.to_value()], line)?;
+        }
+        for (k, v) in self.iterable_pairs(subject) {
+            let r = self.call_closure(f, vec![v, k], line)?;
             let t = php::truthy(&r);
             if some && t {
                 return Ok(Value::Bool(true));

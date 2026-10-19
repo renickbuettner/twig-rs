@@ -23,6 +23,8 @@ pub struct Fixture {
     pub deprecation: String,
     /// Template name -> source. The main template is named `index.twig`.
     pub templates: BTreeMap<String, String>,
+    /// Template names in definition order (`array_keys($templateSources)`).
+    pub template_order: Vec<String>,
     pub cases: Vec<Case>,
     /// `Some` for fixtures that expect an exception (`Class: message`).
     pub exception: Option<String>,
@@ -73,6 +75,9 @@ pub fn parse(name: &str, source: &str) -> Result<Fixture, String> {
                     // Template bodies keep their exact bytes minus the marker's newline.
                     "TEMPLATE" => {
                         let key = arg.filter(|a| !a.is_empty()).unwrap_or("index.twig");
+                        if !fx.templates.contains_key(key) {
+                            fx.template_order.push(key.to_owned());
+                        }
                         fx.templates.insert(key.to_owned(), body);
                     }
                     "DATA" => {

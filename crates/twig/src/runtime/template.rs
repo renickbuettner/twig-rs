@@ -55,6 +55,29 @@ impl Template {
             .find(|n| n.kind() == crate::ast::NodeKind::BlockNode)
     }
 
+    /// The `use` tags: nodes with a `template` expression and alias `targets`.
+    pub(crate) fn traits(&self) -> Vec<&Node> {
+        self.node
+            .node("traits")
+            .map(|t| t.children().iter().map(|(_, n)| n).collect())
+            .unwrap_or_default()
+    }
+
+    /// `isTraitable()`: no parent, no macros and nothing but blocks and `use` tags.
+    pub(crate) fn traitable(&self) -> bool {
+        if self.parent_node().is_some() {
+            return false;
+        }
+        if self
+            .node
+            .node("macros")
+            .is_some_and(|m| !m.children().is_empty())
+        {
+            return false;
+        }
+        self.body().is_none_or(only_empty_nested)
+    }
+
     pub fn has_block_own(&self, name: &str) -> bool {
         self.block(name).is_some()
     }
@@ -65,4 +88,17 @@ impl Template {
             .map(|b| b.children().iter().map(|(k, _)| k.clone()).collect())
             .unwrap_or_default()
     }
+}
+
+/// The body is `BodyNode[Nodes[...]]`: every statement must be childless (text, no-ops).
+fn only_empty_nested(body: &Node) -> bool {
+    body.children().iter().all(|(_, wrapper)| {
+        if wrapper.children().is_empty() {
+            return true;
+        }
+        wrapper
+            .children()
+            .iter()
+            .all(|(_, n)| n.children().is_empty())
+    })
 }

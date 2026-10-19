@@ -158,6 +158,64 @@ fn normalize(name: &str) -> String {
     name.replace('_', "").to_ascii_lowercase()
 }
 
+/// Validates the argument names of a call before any argument is evaluated, like the
+/// compile-time part of `CallableArgumentsExtractor` (`keys` are the node's child keys in order,
+/// numeric keys being positional; `leading` counts implicit positional values such as a filter's input).
+pub fn precheck(
+    params: &Params,
+    keys: &[&str],
+    leading: usize,
+    kind: &str,
+    name: &str,
+) -> Result<(), (Error, usize)> {
+    let positional_key = |k: &str| !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit());
+    let mut positional = leading;
+    let mut seen: Vec<usize> = Vec::new();
+    let mut named_seen = false;
+    for (idx, k) in keys.iter().enumerate() {
+        if positional_key(k) {
+            if named_seen {
+                return Err((
+                    Error::syntax(format!(
+                        "Positional arguments cannot be used after named arguments for {kind} \"{name}\"."
+                    )),
+                    idx,
+                ));
+            }
+            positional += 1;
+            continue;
+        }
+        named_seen = true;
+        let norm = normalize(k);
+        match params.list.iter().position(|p| normalize(p.name) == norm) {
+            Some(i) => {
+                if i < positional || seen.contains(&i) {
+                    return Err((
+                        Error::syntax(format!(
+                            "Argument \"{}\" is defined twice for {kind} \"{name}\".",
+                            params.list[i].name
+                        )),
+                        idx,
+                    ));
+                }
+                seen.push(i);
+            }
+            None if params.variadic => {}
+            None => {
+                let names: Vec<&str> = params.list.iter().map(|p| p.name).collect();
+                return Err((
+                    Error::syntax(format!(
+                        "Unknown argument \"{k}\" for {kind} \"{name}({})\".",
+                        names.join(", ")
+                    )),
+                    idx,
+                ));
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Binds evaluated arguments to the declared parameters like
 /// `CallableArgumentsExtractor::extractArguments()`. `kind` is `filter`, `function` or `test`.
 pub fn bind(

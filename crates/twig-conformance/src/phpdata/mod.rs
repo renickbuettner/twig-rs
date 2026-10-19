@@ -123,12 +123,16 @@ impl Parser<'_> {
         match class {
             "Twig\\Markup" => {
                 let content = args.first().map(as_text).transpose()?.unwrap_or_default();
-                let strategies: Vec<String> = match args.get(2) {
-                    Some(Value::Array(a)) => a.values().map(as_text).collect::<Result<_>>()?,
-                    _ => Vec::new(),
+                let markup = match args.get(2) {
+                    Some(Value::Array(a)) => {
+                        let strategies: Vec<String> =
+                            a.values().map(as_text).collect::<Result<_>>()?;
+                        let refs: Vec<&str> = strategies.iter().map(String::as_str).collect();
+                        Markup::safe_for(content, &refs)
+                    }
+                    _ => Markup::new(content),
                 };
-                let refs: Vec<&str> = strategies.iter().map(String::as_str).collect();
-                Ok(Value::Markup(Arc::new(Markup::safe_for(content, &refs))))
+                Ok(Value::Markup(Arc::new(markup)))
             }
             "ArrayObject" | "ArrayIterator" => {
                 let items = match args.into_iter().next() {
