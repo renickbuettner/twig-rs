@@ -5,6 +5,8 @@
 //! attributes by reflection; here the resulting callables are declared directly.
 
 use twig_rs::env::{Extension, Filter, Function, Test};
+use twig_rs::runtime::{Natives, Params};
+use twig_rs::{Error, Value};
 
 /// An extension with one function, one filter and one test, all taking a
 /// single string argument and none requesting any implicit argument.
@@ -14,6 +16,7 @@ pub struct AttributeFixtureExtension {
     function: &'static str,
     filter: &'static str,
     test: &'static str,
+    wrapper: &'static str,
 }
 
 impl AttributeFixtureExtension {
@@ -24,6 +27,7 @@ impl AttributeFixtureExtension {
             function: "attribute_function",
             filter: "attribute_filter",
             test: "attribute_test",
+            wrapper: "*",
         }
     }
 
@@ -34,6 +38,7 @@ impl AttributeFixtureExtension {
             function: "lazy_attribute_function",
             filter: "lazy_attribute_filter",
             test: "lazy_attribute_test",
+            wrapper: "+",
         }
     }
 }
@@ -53,5 +58,43 @@ impl Extension for AttributeFixtureExtension {
 
     fn tests(&self) -> Vec<Test> {
         vec![Test::new(self.test)]
+    }
+
+    fn register_natives(&self, natives: &mut Natives) {
+        self.natives(natives);
+    }
+}
+
+/// The wrapped string, or the PHP `TypeError` text for a non-string argument.
+fn string_arg(v: &Value) -> Result<String, Error> {
+    match v {
+        Value::Str(s) => Ok(s.to_string()),
+        other => Err(Error::runtime(format!(
+            "An exception has been thrown during the rendering of a template (\"Argument #1 ($value) must be of type string, {} given\").",
+            other.type_name()
+        ))),
+    }
+}
+
+impl AttributeFixtureExtension {
+    fn wrap(wrapper: &'static str, v: &Value) -> Result<Value, Error> {
+        let value = string_arg(v)?;
+        Ok(Value::from(format!("{wrapper}{value}{wrapper}")))
+    }
+}
+
+impl AttributeFixtureExtension {
+    /// The runtime of the three callables (`attributeFunction`, `attributeFilter`, `attributeTest`).
+    pub fn natives(&self, natives: &mut Natives) {
+        let w = self.wrapper;
+        natives.function(self.function, Params::new().req("value"), move |_, a| {
+            Self::wrap(w, &a[0])
+        });
+        natives.filter(self.filter, Params::new().req("value"), move |_, a| {
+            Self::wrap(w, &a[0])
+        });
+        natives.test(self.test, Params::new().req("value"), move |_, a| {
+            Ok(Value::Bool(string_arg(&a[0])? == w))
+        });
     }
 }

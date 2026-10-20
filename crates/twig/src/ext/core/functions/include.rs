@@ -21,12 +21,27 @@ pub(super) fn register(n: &mut Natives) {
             .opt("variables", Value::array(Array::new()))
             .opt("with_context", true)
             .opt("ignore_missing", false)
-            .opt("sandboxed", false),
+            // `null` marks "argument not passed" (PHP: `func_num_args() < 7`).
+            .opt("sandboxed", Value::Null),
         |c, a| {
-            if php::truthy(&a[4]) {
-                return Err(Error::not_implemented("sandboxed include"));
+            let given = !a[4].is_null();
+            let sandboxed = php::truthy(&a[4]);
+            if given {
+                let msg = if sandboxed {
+                    "The \"sandboxed\" argument of the \"include\" function is deprecated, use the \"render_sandboxed\" function to render untrusted templates instead."
+                } else {
+                    "The \"sandboxed\" argument of the \"include\" function is deprecated, remove the argument as \"false\" has no effect."
+                };
+                c.interp
+                    .deprecations
+                    .push(crate::deprecation::Deprecation::twig("3.29", msg));
             }
-            render(c, &a[0], &a[1], php::truthy(&a[2]), php::truthy(&a[3]))
+            let (with_context, ignore) = (php::truthy(&a[2]), php::truthy(&a[3]));
+            let before = c.interp.sandboxed;
+            c.interp.sandboxed |= sandboxed;
+            let result = render(c, &a[0], &a[1], with_context, ignore);
+            c.interp.sandboxed = before;
+            return result;
         },
     );
     n.function(
