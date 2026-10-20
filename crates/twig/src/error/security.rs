@@ -43,13 +43,13 @@ impl Error {
             }
         };
         let mut e = Error::new(ErrorKind::Security, message);
-        e.security = Some(detail);
+        e.security = Some(Box::new(detail));
         e
     }
 
     /// The subclass of a security error.
     pub fn security_detail(&self) -> Option<&SecurityDetail> {
-        self.security.as_ref()
+        self.security.as_deref()
     }
 
     /// The PHP exception class of this error, including the `SecurityNotAllowed*Error` subclasses.

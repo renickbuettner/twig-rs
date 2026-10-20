@@ -243,14 +243,16 @@ impl Interp<'_> {
                 return miss(self, msg);
             }
         };
-        if call != "method" && !method_check_only && sandboxed {
-            if let Err(e) = acc.check_property_allowed(&*obj, &item_str) {
-                if !is_property_error(&e) {
-                    return Err(located(self, e));
-                }
-                property_error = Some(e);
-                method_check_only = true;
+        if call != "method"
+            && !method_check_only
+            && sandboxed
+            && let Err(e) = acc.check_property_allowed(&*obj, &item_str)
+        {
+            if !is_property_error(&e) {
+                return Err(located(self, e));
             }
+            property_error = Some(e);
+            method_check_only = true;
         }
         if call != "method"
             && !method_check_only
