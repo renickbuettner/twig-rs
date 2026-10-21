@@ -4,11 +4,135 @@
 
 mod support;
 
+use std::any::Any;
 use std::path::Path;
+use std::sync::Arc;
 use support::{parse_repr, serde_like_unescape};
 use twig_rs::env::{Autoescape, EnvironmentOptions};
+use twig_rs::ext::{SandboxExtension, SecurityPolicy};
 use twig_rs::loader::ArrayLoader;
-use twig_rs::{Array, Environment, ErrorKind, Value};
+use twig_rs::{Array, Environment, Error, ErrorKind, Object, Value};
+
+/// `FooObject` / `PlainObject` of `tools/php-oracle/ext.php`.
+#[derive(Debug)]
+struct Host {
+    class: &'static str,
+}
+
+impl Object for Host {
+    fn type_name(&self) -> &str {
+        self.class
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+    fn property(&self, name: &str) -> Option<Value> {
+        match (self.class, name) {
+            ("FooObject", "foo") => Some(Value::str("foo")),
+            ("FooObject", "bar") => Some(Value::str("bar")),
+            ("PlainObject", "name") => Some(Value::str("plain")),
+            _ => None,
+        }
+    }
+    fn has_method(&self, name: &str) -> bool {
+        let n = name.to_ascii_lowercase();
+        match self.class {
+            "FooObject" => matches!(
+                n.as_str(),
+                "foo" | "bar" | "getfoobar" | "getbar" | "__tostring"
+            ),
+            _ => n == "name",
+        }
+    }
+    fn call_method(&self, name: &str, _args: &[Value]) -> Option<Result<Value, Error>> {
+        let v = match (self.class, name.to_ascii_lowercase().as_str()) {
+            ("FooObject", "foo") => "foo",
+            ("FooObject", "bar") => "bar",
+            ("FooObject", "getfoobar") => "foobar",
+            ("FooObject", "getbar") => "getbar",
+            ("FooObject", "__tostring") => "ObjectAsString",
+            ("PlainObject", "name") => "plain",
+            _ => return None,
+        };
+        Some(Ok(Value::str(v)))
+    }
+    fn to_php_string(&self) -> Option<Result<String, Error>> {
+        (self.class == "FooObject").then(|| Ok("ObjectAsString".to_owned()))
+    }
+}
+
+/// Replaces `{"__obj__": "Class"}` markers with host objects.
+fn convert(v: &Value) -> Value {
+    let Value::Array(a) = v else { return v.clone() };
+    if a.len() == 1
+        && let Some((_, Value::Str(class))) = a.iter().next()
+        && let Some(c) = ["FooObject", "PlainObject"]
+            .into_iter()
+            .find(|c| *c == &**class)
+    {
+        return Value::Object(Arc::new(Host { class: c }));
+    }
+    let mut out = Array::new();
+    for (k, item) in a.iter() {
+        out.insert(k.clone(), convert(item));
+    }
+    Value::array(out)
+}
+
+fn names(v: Option<&Value>) -> Vec<String> {
+    match v {
+        Some(Value::Array(a)) => a
+            .values()
+            .filter_map(|s| match s {
+                Value::Str(s) => Some(s.to_string()),
+                _ => None,
+            })
+            .collect(),
+        _ => Vec::new(),
+    }
+}
+
+fn as_refs(v: &[String]) -> Vec<&str> {
+    v.iter().map(String::as_str).collect()
+}
+
+fn policy_of(s: &Value) -> (SecurityPolicy, bool) {
+    let Value::Array(a) = s else {
+        panic!("sandbox config")
+    };
+    let get = |k: &str| {
+        a.iter()
+            .find(|(key, _)| key.to_string() == k)
+            .map(|(_, v)| v)
+    };
+    let strs = |k: &str| names(get(k));
+    let (tags, filters, functions, tests) = (
+        strs("tags"),
+        strs("filters"),
+        strs("functions"),
+        strs("tests"),
+    );
+    let mut policy = SecurityPolicy::new()
+        .with_tags(&as_refs(&tags))
+        .with_filters(&as_refs(&filters))
+        .with_functions(&as_refs(&functions))
+        .with_tests(&as_refs(&tests));
+    for (field, is_method) in [("methods", true), ("properties", false)] {
+        if let Some(Value::Array(map)) = get(field) {
+            for (class, list) in map.iter() {
+                let list = names(Some(list));
+                let refs = as_refs(&list);
+                policy = if is_method {
+                    policy.with_methods(&class.to_string(), &refs)
+                } else {
+                    policy.with_properties(&class.to_string(), &refs)
+                };
+            }
+        }
+    }
+    let flag = |k: &str| matches!(get(k), Some(Value::Bool(true)));
+    (policy.with_strict(flag("strict")), flag("global"))
+}
 
 #[derive(Default)]
 struct Case {
@@ -80,6 +204,11 @@ fn environment(c: &Case) -> Environment {
         loader.set_template(n.clone(), s.clone());
     }
     env.set_loader(loader);
+    if let Some(s) = &c.sandbox {
+        let (policy, global) = policy_of(s);
+        env.add_extension(SandboxExtension::new(policy, global))
+            .expect("sandbox extension");
+    }
     env
 }
 
@@ -88,8 +217,11 @@ type Outcome = Result<String, (ErrorKind, String)>;
 fn actual(c: &Case) -> (Outcome, Vec<String>) {
     let env = environment(c);
     let data = match &c.data {
-        Some(Value::Array(a)) => (**a).clone(),
-        _ => Array::new(),
+        Some(v) => match convert(v) {
+            Value::Array(a) => (*a).clone(),
+            _ => Array::new(),
+        },
+        None => Array::new(),
     };
     let mut deprecations = Vec::new();
     let loaded = match env.load("index.twig") {
@@ -100,13 +232,12 @@ fn actual(c: &Case) -> (Outcome, Vec<String>) {
         }
     };
     deprecations.extend(loaded.load_deprecations().iter().map(ToString::to_string));
-    match loaded.render_detailed(&data) {
-        Ok(r) => {
-            deprecations.extend(r.deprecations.iter().map(ToString::to_string));
-            (Ok(r.output), deprecations)
-        }
+    let (result, raised) = loaded.render_collecting(&data);
+    deprecations.extend(raised.iter().map(ToString::to_string));
+    match result {
+        Ok(output) => (Ok(output), deprecations),
         Err(e) => (
-            Err((e.kind(), format!("{}: {e}", e.kind().php_class()))),
+            Err((e.kind(), format!("{}: {e}", e.php_class()))),
             deprecations,
         ),
     }

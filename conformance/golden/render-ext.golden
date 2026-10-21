@@ -795,3 +795,655 @@ T "{% set n = 't' %}{% use n %}"
 X t "{% block a %}TA{% endblock %}"
 D []
 E "Twig\\Error\\SyntaxError: The template references in a \"use\" statement must be a string in \"index.twig\" at line 1."
+C 167
+T "{% if 1 %}x{% endif %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"if"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 168
+T "{% if 1 %}x{% endif %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"if\" is not allowed in \"index.twig\" at line 1."
+C 169
+T "{% for i in [1] %}{{ i }}{% endfor %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"for"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "1"
+C 170
+T "{% for i in [1] %}{{ i }}{% endfor %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"for\" is not allowed in \"index.twig\" at line 1."
+C 171
+T "{% set a = 1 %}{{ a }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"set\" is not allowed in \"index.twig\" at line 1."
+C 172
+T "{% set a = 1 %}{{ a }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"set"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "1"
+C 173
+T "{% extends 'base' %}"
+X base "B"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "B"
+P "Since twig/twig 3.12: The \"extends\" tag is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 174
+T "{% extends 'base' %}"
+X base "B"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"extends\" is not allowed in \"index.twig\" at line 1."
+C 175
+T "{% extends 'base' %}"
+X base "B"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"extends"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "B"
+C 176
+T "{% use 'base' %}x"
+X base "{% block a %}A{% endblock %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+P "Since twig/twig 3.12: The \"use\" tag is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+P "Since twig/twig 3.12: The \"use\" tag is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 177
+T "{% use 'base' %}x"
+X base "{% block a %}A{% endblock %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"use\" is not allowed in \"index.twig\" at line 1."
+C 178
+T "{% block a %}x{% endblock %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 179
+T "{% block a %}x{% endblock %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"block\" is not allowed in \"index.twig\" at line 1."
+C 180
+T "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "A"
+C 181
+T "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"index.twig\" at line 1."
+C 182
+T "{{ 'a'|upper|lower }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"lower\" is not allowed in \"index.twig\" at line 1."
+C 183
+T "{{ 'a'|e }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"e\" is not allowed in \"index.twig\" at line 1."
+C 184
+T "{{ 'a'|escape }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"escape"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "a"
+C 185
+T "{{ 'a'|raw }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"raw\" is not allowed in \"index.twig\" at line 1."
+C 186
+T "{{ 'a'|default('b') }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"default\" is not allowed in \"index.twig\" at line 1."
+C 187
+T "{{ max(1, 2) }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"max"],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "2"
+C 188
+T "{{ max(1, 2) }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFunctionError: Function \"max\" is not allowed in \"index.twig\" at line 1."
+C 189
+T "{{ range(1, 2)|length }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"length"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFunctionError: Function \"range\" is not allowed in \"index.twig\" at line 1."
+C 190
+T "{{ (1..2)|length }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"length"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFunctionError: Function \"range\" is not allowed in \"index.twig\" at line 1."
+C 191
+T "{{ (1..2)|length }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"length"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"range"],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "2"
+C 192
+T "{{ a is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"a"=>i:1]
+O "y"
+C 193
+T "{{ a is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D [s:"a"=>i:1]
+O "y"
+C 194
+T "{{ a is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"defined"],s:"strict"=>true,s:"global"=>true]
+D [s:"a"=>i:1]
+O "y"
+C 195
+T "{{ 1 is odd ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "y"
+C 196
+T "{{ 1 is odd ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 197
+T "{{ 1 is odd ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"odd"],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 198
+T "{{ a ?? 'z' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "z"
+C 199
+T "{{ a ?? 'z' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "z"
+C 200
+T "{{ a ?? 'z' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"defined"],s:"strict"=>true,s:"global"=>true]
+D []
+O "z"
+C 201
+T "{% block a %}x{% endblock %}{{ block('a') }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "xx"
+P "Since twig/twig 3.27: The \"block\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+P "Since twig/twig 3.27: The \"block\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+P "Since twig/twig 3.27: The \"block\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 202
+T "{% block a %}x{% endblock %}{{ block('a') }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFunctionError: Function \"block\" is not allowed in \"index.twig\" at line 1."
+C 203
+T "{% block a %}x{% endblock %}{{ block('a') }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"block"],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "xx"
+C 204
+T "{% extends 'base' %}{% block a %}{{ parent() }}{% endblock %}"
+X base "{% block a %}A{% endblock %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"extends",i:1=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "A"
+P "Since twig/twig 3.27: The \"parent\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+P "Since twig/twig 3.27: The \"parent\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 205
+T "{% extends 'base' %}{% block a %}{{ parent() }}{% endblock %}"
+X base "{% block a %}A{% endblock %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"extends",i:1=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"parent"],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "A"
+C 206
+T "{{ attribute(a, 'b') }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"a"=>[s:"b"=>i:1]]
+O "1"
+P "Since twig/twig 3.27: The \"attribute\" function is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 207
+T "{{ attribute(a, 'b') }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"attribute"],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D [s:"a"=>[s:"b"=>i:1]]
+O "1"
+C 208
+T "{{ obj.foo }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "foo"
+C 209
+T "{{ obj.foo }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"foo\" property on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 210
+T "{{ obj.foo }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "foo"
+C 211
+T "{{ obj.bar }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"bar\" property on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 212
+T "{{ obj.bar }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"bar"]],s:"properties"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "bar"
+C 213
+T "{{ obj.bar() }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[s:"FooObject"=>[i:0=>s:"bar"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"bar\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 214
+T "{{ obj.bar() }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"BAR"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "bar"
+C 215
+T "{{ obj.fooBar }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"getfoobar"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "foobar"
+C 216
+T "{{ obj.fooBar }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"fooBar\" property on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 217
+T "{{ obj.nope }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"nope\" property on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 218
+T "{{ obj.foo is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"defined"],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "n"
+C 219
+T "{{ obj.foo is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"defined"],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "y"
+C 220
+T "{{ obj['foo'] }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[s:"FooObject"=>[i:0=>s:"foo"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Error\\RuntimeError: Impossible to access a key \"foo\" on an object of class \"FooObject\" that does not implement ArrayAccess interface in \"index.twig\" at line 1."
+C 221
+T "{{ obj.name }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[s:"PlainObject"=>[i:0=>s:"name"]],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"PlainObject"]]
+O "plain"
+C 222
+T "{{ obj.name }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"name"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"PlainObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"name\" property on a \"PlainObject\" object is not allowed in \"index.twig\" at line 1."
+C 223
+T "{{ a.b }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"a"=>[s:"b"=>i:1]]
+O "1"
+C 224
+T "{{ obj }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"__tostring\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 225
+T "{{ obj }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"__toString"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "ObjectAsString"
+C 226
+T "{{ obj|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"__tostring\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 227
+T "{{ obj|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[s:"FooObject"=>[i:0=>s:"__toString"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "OBJECTASSTRING"
+C 228
+T "{{ 'a' ~ obj }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"__tostring\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 229
+T "{{ obj ~ 'a' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[s:"FooObject"=>[i:0=>s:"__tostring"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "ObjectAsStringa"
+C 230
+T "{% set x = obj %}{{ x }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"set"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"__tostring\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 231
+T "{{ [obj]|join(',') }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"join"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedMethodError: Calling \"__tostring\" method on a \"FooObject\" object is not allowed in \"index.twig\" at line 1."
+C 232
+T "{{ [obj]|join(',') }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"join"],s:"methods"=>[s:"FooObject"=>[i:0=>s:"__toString"]],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "ObjectAsString"
+C 233
+T "{{ obj is same as(obj) ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[i:0=>s:"same as"],s:"strict"=>false,s:"global"=>true]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+O "y"
+C 234
+T "{% sandbox %}{% include 'f' %}{% endsandbox %}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"sandbox",i:1=>s:"include"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"f\" at line 1."
+P "Since twig/twig 3.15: The \"sandbox\" tag is deprecated in \"index.twig\" at line 1."
+C 235
+T "{% sandbox %}{% include 'f' %}{% endsandbox %}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"sandbox",i:1=>s:"include"],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+P "Since twig/twig 3.15: The \"sandbox\" tag is deprecated in \"index.twig\" at line 1."
+C 236
+T "{% include 'f' %}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+C 237
+T "{{ include('f', sandboxed=true) }}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"include"],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"f\" at line 1."
+P "Since twig/twig 3.29: The \"sandboxed\" argument of the \"include\" function is deprecated, use the \"render_sandboxed\" function to render untrusted templates instead."
+C 238
+T "{{ include('f', sandboxed=true) }}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"include"],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+P "Since twig/twig 3.29: The \"sandboxed\" argument of the \"include\" function is deprecated, use the \"render_sandboxed\" function to render untrusted templates instead."
+C 239
+T "{{ include('f', sandboxed=false) }}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"include"],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+P "Since twig/twig 3.29: The \"sandboxed\" argument of the \"include\" function is deprecated, remove the argument as \"false\" has no effect."
+C 240
+T "{{ include('f') }}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"include"],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+C 241
+T "{{ include('f', {}, true, false, true) }}"
+X f "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"include"],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"f\" at line 1."
+P "Since twig/twig 3.29: The \"sandboxed\" argument of the \"include\" function is deprecated, use the \"render_sandboxed\" function to render untrusted templates instead."
+C 242
+T "{{ 'a'|upper }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "A"
+C 243
+T "{{ obj.foo }}{% sandbox %}{% include 'f' %}{% endsandbox %}"
+X f "{{ obj.foo }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"sandbox",i:1=>s:"include"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"foo\" property on a \"FooObject\" object is not allowed in \"f\" at line 1."
+P "Since twig/twig 3.15: The \"sandbox\" tag is deprecated in \"index.twig\" at line 1."
+C 244
+T "{% sandbox %}{% include 'f' %}{% endsandbox %}"
+X f "{{ obj.foo }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"sandbox",i:1=>s:"include"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D [s:"obj"=>[s:"__obj__"=>s:"FooObject"]]
+E "Twig\\Sandbox\\SecurityNotAllowedPropertyError: Calling \"foo\" property on a \"FooObject\" object is not allowed in \"f\" at line 1."
+P "Since twig/twig 3.15: The \"sandbox\" tag is deprecated in \"index.twig\" at line 1."
+C 245
+T "{% sandbox %}{% include 'f' %}{% endsandbox %}"
+X f "x"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>false]
+D []
+O "x"
+P "Since twig/twig 3.15: The \"sandbox\" tag is deprecated in \"index.twig\" at line 1."
+C 246
+T "{% macro m() %}{{ 'a'|upper }}{% endmacro %}{{ _self.m() }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"macro"],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "A"
+C 247
+T "{% macro m() %}{{ 'a'|upper }}{% endmacro %}{{ _self.m() }}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"macro"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"index.twig\" at line 1."
+C 248
+T "{% import 'm' as h %}{{ h.m() }}"
+X m "{% macro m() %}{{ 'a'|upper }}{% endmacro %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"import"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"macro\" is not allowed in \"m\" at line 1."
+C 249
+T "{% import 'm' as h %}{{ h.m() }}"
+X m "{% macro m() %}{{ 'a'|upper }}{% endmacro %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"import"],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"macro\" is not allowed in \"m\" at line 1."
+C 250
+T "{% embed 'e' %}{% block a %}x{% endblock %}{% endembed %}"
+X e "{% block a %}{{ 'a'|upper }}{% endblock %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"embed",i:1=>s:"block"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"e\" at line 1."
+P "Since twig/twig 3.12: The \"extends\" tag is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 251
+T "{% include 'f' %}"
+X f "{% if 1 %}x{% endif %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"include"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"if\" is not allowed in \"f\" at line 1."
+C 252
+T "{% include 'f' %}"
+X f "x"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"include"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 253
+T "{{ source('f') }}"
+X f "x"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"source"],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 254
+T "{{ source('f') }}"
+X f "x"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFunctionError: Function \"source\" is not allowed in \"index.twig\" at line 1."
+C 255
+T "{% apply upper %}x{% endapply %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"apply"],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "X"
+C 256
+T "{% apply upper %}x{% endapply %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"apply"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"index.twig\" at line 1."
+C 257
+T "{% with {a: 1} %}{{ a }}{% endwith %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"with"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "1"
+C 258
+T "{% do 1 %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTagError: Tag \"do\" is not allowed in \"index.twig\" at line 1."
+C 259
+T "{% line 3 %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O ""
+C 260
+T "{% autoescape false %}x{% endautoescape %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"autoescape"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 261
+T "{% verbatim %}x{% endverbatim %}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 262
+T "x{# c #}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "x"
+C 263
+T "{% if 1 %}\n{% for i in [1] %}\n{{ i|upper }}\n{% endfor %}{% endif %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"if",i:1=>s:"for"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"upper\" is not allowed in \"index.twig\" at line 3."
+C 264
+T "{% if 1 %}\n{% for i in [1] %}\n{{ i|upper }}\n{% endfor %}{% endif %}"
+F autoescape false
+S [s:"tags"=>[i:0=>s:"if",i:1=>s:"for"],s:"filters"=>[i:0=>s:"upper"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "1\n"
+C 265
+T "{{ 'a' }}"
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "a"
+C 266
+T "{{ 'a' }}"
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"escape"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "a"
+C 267
+T "{{ 'a'|raw }}"
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"raw"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "a"
+C 268
+T "{{ 'a'|upper }}"
+S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper",i:1=>s:"escape"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "A"
