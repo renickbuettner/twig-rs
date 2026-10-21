@@ -98,7 +98,7 @@ impl<'a> Access<'a> {
         name: &str,
         args: &[Value],
     ) -> Result<Option<Value>, Error> {
-        if !o.has_method(name) {
+        if !o.has_method(name) && !o.has_call_magic() {
             return Ok(None);
         }
         if let Some(p) = self.policy {

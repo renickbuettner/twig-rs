@@ -45,6 +45,16 @@ pub trait Object: Any + Debug + Send + Sync {
     }
 
     /// Calls a method; `None` when the method does not exist.
+    /// The parameter names of method `name`, for binding named arguments (`None`: unknown).
+    fn method_params(&self, _name: &str) -> Option<Vec<String>> {
+        None
+    }
+
+    /// Whether the class defines `__call()`: `call_method` then accepts any method name.
+    fn has_call_magic(&self) -> bool {
+        false
+    }
+
     fn call_method(&self, _name: &str, _args: &[Value]) -> Option<Result<Value, Error>> {
         None
     }

@@ -10,6 +10,7 @@ pub mod fixture;
 pub mod golden;
 pub mod phpdata;
 pub mod runner;
+pub mod shims;
 pub mod status;
 pub mod test_extension;
 pub mod test_natives;

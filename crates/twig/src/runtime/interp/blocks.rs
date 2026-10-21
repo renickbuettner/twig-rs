@@ -25,6 +25,20 @@ impl Interp<'_> {
         })
     }
 
+    /// A template given as a name or as a template value (`TemplateWrapper`).
+    fn template_arg(
+        &mut self,
+        value: &Value,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Arc<Template>, Error> {
+        if let Some(t) = super::super::TemplateObject::unwrap(value) {
+            return Ok(t);
+        }
+        let name = php::to_php_string(&self.access(), value).map_err(Error::from)?;
+        self.load_for(&name, scope, line)
+    }
+
     /// Evaluates the `extends` expression into a template.
     pub(crate) fn resolve_parent(
         &mut self,
@@ -246,8 +260,7 @@ impl Interp<'_> {
     ) -> Result<bool, Error> {
         if let Some(t) = node.node("template") {
             let tv = self.eval(t, scope)?;
-            let tn = php::to_php_string(&self.access(), &tv).map_err(Error::from)?;
-            let tpl = self.load_for(&tn, scope, node.line())?;
+            let tpl = self.template_arg(&tv, scope, node.line())?;
             return Ok(self.template_has_block(&tpl, name));
         }
         if scope.blocks.contains_key(name) {
@@ -290,8 +303,7 @@ impl Interp<'_> {
         let name = php::to_php_string(&self.access(), &nv).map_err(Error::from)?;
         if let Some(t) = node.node("template") {
             let tv = self.eval(t, scope)?;
-            let tn = php::to_php_string(&self.access(), &tv).map_err(Error::from)?;
-            let tpl = self.load_for(&tn, scope, node.line())?;
+            let tpl = self.template_arg(&tv, scope, node.line())?;
             let blocks = Arc::new(BlockTable::new());
             let ((), text) =
                 self.capture(|this| this.yield_block(&tpl, &name, scope, &blocks, false, None))?;

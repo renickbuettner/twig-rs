@@ -22,13 +22,22 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
         Ok(o) => o,
         Err(e) => return Outcome::skip(format!("not-yet({})", e.0)),
     };
+    if let Some(why) = crate::shims::skip_reason(&fx.name) {
+        return Outcome::skip(why);
+    }
     let mut exported = None;
-    let context = match phpdata::parse(&case.data) {
+    let mut context = match phpdata::parse(&case.data) {
         Ok(Value::Array(a)) => (*a).clone(),
         Ok(_) => return Outcome::fail("DATA is not an array"),
         Err(e) if case.data.trim().is_empty() => {
             let _ = e;
             Array::new()
+        }
+        Err(_) if crate::shims::template_context(&fx.name, &|_| Some(Value::Null)).is_some() => {
+            Array::new()
+        }
+        Err(_) if crate::shims::context_for(&fx.name, index).is_some() => {
+            crate::shims::context_for(&fx.name, index).unwrap_or_default()
         }
         Err(e) => match phpdata::export::load(&fx.name, index, &case.data) {
             Some(Ok(export)) => match &export.value {
@@ -108,6 +117,14 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
                 };
             }
         }
+    }
+    if let Some(ctx) = crate::shims::template_context(&fx.name, &|name| {
+        loaded
+            .iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, t)| t.to_value())
+    }) {
+        context = ctx;
     }
     let Some((_, index_tpl)) = loaded.iter().find(|(n, _)| n == "index.twig") else {
         return Outcome::fail("no index.twig");

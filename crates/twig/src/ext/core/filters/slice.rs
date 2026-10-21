@@ -1,4 +1,4 @@
-use super::super::util::{int_arg, s, text, to_array};
+use super::super::util::{int_arg, pairs, s, text, to_array};
 use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value, php};
 
@@ -25,6 +25,14 @@ pub(crate) fn slice_value(
     length: Option<i64>,
     preserve: bool,
 ) -> Result<Value, crate::error::Error> {
+    if let Value::Object(_) = item
+        && !preserve
+        && let Some(all) = pairs(c, item)
+    {
+        // Iterators may repeat keys (`SimpleXMLElement`): slice the pairs, not a keyed array.
+        let (b, e) = bounds(all.len(), start, length);
+        return Ok(Value::list(all[b..e].iter().map(|(_, v)| v.clone())));
+    }
     if let Some(arr) = to_array(c, item) {
         let (b, e) = bounds(arr.len(), start, length);
         let mut out = Array::new();

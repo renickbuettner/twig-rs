@@ -26,6 +26,11 @@ pub struct TemplateRef<'e> {
 }
 
 impl<'e> TemplateRef<'e> {
+    /// The template as a value (a `TemplateWrapper`), usable as a context variable.
+    pub fn to_value(&self) -> crate::Value {
+        super::TemplateObject::value(self.tpl.clone())
+    }
+
     pub fn name(&self) -> &str {
         self.tpl.name()
     }
