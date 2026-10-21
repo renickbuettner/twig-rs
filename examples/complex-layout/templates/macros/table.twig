@@ -1,0 +1,17 @@
+{% macro table(columns, rows, caption = '') %}
+  <table class="data">
+    {%- if caption %}<caption>{{ caption }}</caption>{% endif %}
+    <thead><tr>{% for col in columns %}<th class="c-{{ loop.index }}">{{ col.label }}</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr class="{{ loop.index is odd ? 'odd' : 'even' }}{{ loop.last ? ' last' : '' }}">
+      {% for col in columns %}
+        {% set cell = row[col.key] ?? '' %}
+        <td{% if col.numeric|default(false) %} class="num"{% endif %}>{{ col.numeric|default(false) ? cell|number_format : cell }}</td>
+      {% endfor %}
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="{{ columns|length }}">{{ rows|length }} rows ({{ loop_info|default('n/a') }})</td></tr></tfoot>
+  </table>
+{% endmacro %}

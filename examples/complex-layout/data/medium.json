@@ -1,0 +1,4307 @@
+{
+ "site": {
+  "name": "Twig Bench CMS",
+  "tagline": "fast & safe templates",
+  "lang": "en",
+  "year": 2026,
+  "footer_note": "<em>Built with</em> Twig",
+  "languages": [
+   "English",
+   "German",
+   "French"
+  ],
+  "defaults": {
+   "theme": "light",
+   "cols": 3,
+   "flags": [
+    "a",
+    "b"
+   ]
+  },
+  "menu": [
+   {
+    "label": "Home",
+    "url": "/"
+   },
+   {
+    "label": "Articles",
+    "url": "/articles",
+    "children": [
+     {
+      "label": "News",
+      "url": "/c/news"
+     },
+     {
+      "label": "Guides",
+      "url": "/c/guides"
+     }
+    ]
+   },
+   {
+    "label": "About & Contact",
+    "url": "/about"
+   }
+  ]
+ },
+ "user": {
+  "name": "Ada <Admin>",
+  "role": "admin",
+  "logged_in": true
+ },
+ "page": {
+  "title": "All articles & \"more\"",
+  "section": "Articles",
+  "number": 3,
+  "pages": 10,
+  "active_category": "guides",
+  "hot": [
+   "news",
+   "releases"
+  ],
+  "overrides": {
+   "cols": 4,
+   "extra": "yes"
+  },
+  "crumbs": [
+   {
+    "label": "Home",
+    "url": "/"
+   },
+   {
+    "label": "Articles & Posts",
+    "url": "/articles"
+   },
+   {
+    "label": "Page 3",
+    "url": ""
+   }
+  ]
+ },
+ "categories": [
+  {
+   "slug": "news",
+   "name": "News & Events",
+   "count": 39
+  },
+  {
+   "slug": "guides",
+   "name": "Guides",
+   "count": 38
+  },
+  {
+   "slug": "releases",
+   "name": "Releases",
+   "count": 42
+  },
+  {
+   "slug": "opinion",
+   "name": "Opinion",
+   "count": 34
+  },
+  {
+   "slug": "misc",
+   "name": "Misc",
+   "count": 47
+  }
+ ],
+ "stats": {
+  "total": 200,
+  "views": 46316821,
+  "comments": 28411,
+  "note": null
+ },
+ "form": {
+  "fields": [
+   {
+    "name": "name",
+    "label": "Your name",
+    "type": "text",
+    "value": "O'Brien",
+    "required": true
+   },
+   {
+    "name": "email",
+    "label": "E-mail",
+    "type": "email",
+    "value": "a@b.c",
+    "required": true,
+    "max": 80
+   },
+   {
+    "name": "topic",
+    "label": "Topic",
+    "type": "select",
+    "value": "b",
+    "options": [
+     {
+      "value": "a",
+      "label": "Bugs"
+     },
+     {
+      "value": "b",
+      "label": "Ideas & more"
+     }
+    ]
+   },
+   {
+    "name": "msg",
+    "label": "Message",
+    "type": "textarea",
+    "value": "Hi <there>",
+    "rows": 6
+   }
+  ],
+  "errors": {
+   "email": "must be a valid address"
+  }
+ },
+ "articles": [
+  {
+   "id": 1,
+   "title": "Ship it alpha #1",
+   "slug": "alpha-1",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "twig",
+    "php"
+   ],
+   "excerpt": "<p>No markup here for alpha</p>",
+   "views": 277287,
+   "price_cents": 132065,
+   "status": "draft",
+   "featured": false,
+   "comments": 87,
+   "summary": null
+  },
+  {
+   "id": 2,
+   "title": "Release plan bravo #2",
+   "slug": "bravo-2",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "twig",
+    "rust"
+   ],
+   "excerpt": "<p>No markup here for bravo</p>",
+   "views": 49342,
+   "price_cents": 158996,
+   "status": "published",
+   "featured": false,
+   "comments": 148,
+   "summary": null
+  },
+  {
+   "id": 3,
+   "title": "Release plan quartz #3",
+   "slug": "quartz-3",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>quartz</strong> &amp; more.</p>",
+   "views": 383371,
+   "price_cents": 119196,
+   "status": "published",
+   "featured": false,
+   "comments": 3,
+   "summary": null
+  },
+  {
+   "id": 4,
+   "title": "Notes on <b>markup</b> kernel #4",
+   "slug": "kernel-4",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "perf",
+    "rust",
+    "ux",
+    "wasm"
+   ],
+   "excerpt": "<p><a href=\"/x/kernel\">kernel</a> is covered in depth.</p>",
+   "views": 232231,
+   "price_cents": 100549,
+   "status": "published",
+   "featured": false,
+   "comments": 207,
+   "summary": null
+  },
+  {
+   "id": 5,
+   "title": "Ship it kernel #5",
+   "slug": "kernel-5",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about kernel.</p>",
+   "views": 309555,
+   "price_cents": 149251,
+   "status": "published",
+   "featured": false,
+   "comments": 178,
+   "summary": null
+  },
+  {
+   "id": 6,
+   "title": "Why caching matters tango #6",
+   "slug": "tango-6",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig",
+    "cms",
+    "rust",
+    "html"
+   ],
+   "excerpt": "<p><a href=\"/x/tango\">tango</a> is covered in depth.</p>",
+   "views": 456507,
+   "price_cents": 165651,
+   "status": "archived",
+   "featured": false,
+   "comments": 205,
+   "summary": null
+  },
+  {
+   "id": 7,
+   "title": "Notes on <b>markup</b> pixel #7",
+   "slug": "pixel-7",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "ux",
+    "wasm",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for pixel</p>",
+   "views": 427610,
+   "price_cents": 131836,
+   "status": "published",
+   "featured": false,
+   "comments": 81,
+   "summary": null
+  },
+  {
+   "id": 8,
+   "title": "Q&A orbit #8",
+   "slug": "orbit-8",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "ux",
+    "wasm",
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/orbit\">orbit</a> is covered in depth.</p>",
+   "views": 351672,
+   "price_cents": 148633,
+   "status": "published",
+   "featured": false,
+   "comments": 10,
+   "summary": null
+  },
+  {
+   "id": 9,
+   "title": "Tom & Jerry's <Guide> kernel #9",
+   "slug": "kernel-9",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "html",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about kernel.</p>",
+   "views": 70376,
+   "price_cents": 160832,
+   "status": "draft",
+   "featured": false,
+   "comments": 283,
+   "summary": "  Line one of kernel\nLine <two>  "
+  },
+  {
+   "id": 10,
+   "title": "Ship it delta #10",
+   "slug": "delta-10",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/delta\">delta</a> is covered in depth.</p>",
+   "views": 121343,
+   "price_cents": 139185,
+   "status": "published",
+   "featured": false,
+   "comments": 140,
+   "summary": null
+  },
+  {
+   "id": 11,
+   "title": "Release plan signal #11",
+   "slug": "signal-11",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "html",
+    "perf",
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about signal.</p>",
+   "views": 76182,
+   "price_cents": 194541,
+   "status": "published",
+   "featured": false,
+   "comments": 8,
+   "summary": null
+  },
+  {
+   "id": 12,
+   "title": "O'Reilly style tango #12",
+   "slug": "tango-12",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "perf",
+    "wasm"
+   ],
+   "excerpt": "<p><a href=\"/x/tango\">tango</a> is covered in depth.</p>",
+   "views": 110546,
+   "price_cents": 31714,
+   "status": "published",
+   "featured": false,
+   "comments": 277,
+   "summary": null
+  },
+  {
+   "id": 13,
+   "title": "Deep dive jolt #13",
+   "slug": "jolt-13",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "php",
+    "rust",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 176566,
+   "price_cents": 46128,
+   "status": "archived",
+   "featured": false,
+   "comments": 164,
+   "summary": null
+  },
+  {
+   "id": 14,
+   "title": "Ship it signal #14",
+   "slug": "signal-14",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "ux",
+    "wasm",
+    "perf",
+    "cms"
+   ],
+   "excerpt": "<p>Read <strong>signal</strong> &amp; more.</p>",
+   "views": 456975,
+   "price_cents": 120013,
+   "status": "archived",
+   "featured": false,
+   "comments": 195,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 15,
+   "title": "Q&A alpha #15",
+   "slug": "alpha-15",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>No markup here for alpha</p>",
+   "views": 288139,
+   "price_cents": 44718,
+   "status": "published",
+   "featured": false,
+   "comments": 45,
+   "summary": null
+  },
+  {
+   "id": 16,
+   "title": "Notes on <b>markup</b> harbor #16",
+   "slug": "harbor-16",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>Read <strong>harbor</strong> &amp; more.</p>",
+   "views": 237713,
+   "price_cents": 56174,
+   "status": "published",
+   "featured": false,
+   "comments": 155,
+   "summary": "  Line one of harbor\nLine <two>  "
+  },
+  {
+   "id": 17,
+   "title": "Q&A pixel #17",
+   "slug": "pixel-17",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "perf",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 282171,
+   "price_cents": 149048,
+   "status": "published",
+   "featured": false,
+   "comments": 254,
+   "summary": null
+  },
+  {
+   "id": 18,
+   "title": "Why caching matters bravo #18",
+   "slug": "bravo-18",
+   "author": {
+    "name": "Dennis R.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/bravo\">bravo</a> is covered in depth.</p>",
+   "views": 67418,
+   "price_cents": 164203,
+   "status": "published",
+   "featured": false,
+   "comments": 10,
+   "summary": null
+  },
+  {
+   "id": 19,
+   "title": "Why caching matters alpha #19",
+   "slug": "alpha-19",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>alpha</strong> &amp; more.</p>",
+   "views": 352335,
+   "price_cents": 103920,
+   "status": "published",
+   "featured": true,
+   "comments": 84,
+   "summary": null
+  },
+  {
+   "id": 20,
+   "title": "Notes on <b>markup</b> nova #20",
+   "slug": "nova-20",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "ux"
+   ],
+   "excerpt": "<p>Read <strong>nova</strong> &amp; more.</p>",
+   "views": 450015,
+   "price_cents": 157946,
+   "status": "draft",
+   "featured": true,
+   "comments": 54,
+   "summary": "  Line one of nova\nLine <two>  "
+  },
+  {
+   "id": 21,
+   "title": "Release plan cargo #21",
+   "slug": "cargo-21",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>No markup here for cargo</p>",
+   "views": 392138,
+   "price_cents": 152896,
+   "status": "published",
+   "featured": false,
+   "comments": 215,
+   "summary": "  Line one of cargo\nLine <two>  "
+  },
+  {
+   "id": 22,
+   "title": "O'Reilly style delta #22",
+   "slug": "delta-22",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>No markup here for delta</p>",
+   "views": 274779,
+   "price_cents": 128502,
+   "status": "published",
+   "featured": false,
+   "comments": 290,
+   "summary": "  Line one of delta\nLine <two>  "
+  },
+  {
+   "id": 23,
+   "title": "Why caching matters echo #23",
+   "slug": "echo-23",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "cms",
+    "wasm"
+   ],
+   "excerpt": "<p>Read <strong>echo</strong> &amp; more.</p>",
+   "views": 454588,
+   "price_cents": 21082,
+   "status": "published",
+   "featured": false,
+   "comments": 31,
+   "summary": null
+  },
+  {
+   "id": 24,
+   "title": "Quarterly \"Results\" signal #24",
+   "slug": "signal-24",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "twig",
+    "perf"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about signal.</p>",
+   "views": 29423,
+   "price_cents": 125291,
+   "status": "archived",
+   "featured": false,
+   "comments": 217,
+   "summary": null
+  },
+  {
+   "id": 25,
+   "title": "Rust & PHP matrix #25",
+   "slug": "matrix-25",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "perf",
+    "cms",
+    "php"
+   ],
+   "excerpt": "<p>Read <strong>matrix</strong> &amp; more.</p>",
+   "views": 167999,
+   "price_cents": 26339,
+   "status": "published",
+   "featured": false,
+   "comments": 250,
+   "summary": null
+  },
+  {
+   "id": 26,
+   "title": "Release plan orbit #26",
+   "slug": "orbit-26",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "twig",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for orbit</p>",
+   "views": 370881,
+   "price_cents": 135046,
+   "status": "archived",
+   "featured": false,
+   "comments": 126,
+   "summary": null
+  },
+  {
+   "id": 27,
+   "title": "Notes on <b>markup</b> jolt #27",
+   "slug": "jolt-27",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p>No markup here for jolt</p>",
+   "views": 275556,
+   "price_cents": 113067,
+   "status": "archived",
+   "featured": false,
+   "comments": 205,
+   "summary": null
+  },
+  {
+   "id": 28,
+   "title": "Ship it jolt #28",
+   "slug": "jolt-28",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "ux",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 43788,
+   "price_cents": 86085,
+   "status": "published",
+   "featured": false,
+   "comments": 175,
+   "summary": null
+  },
+  {
+   "id": 29,
+   "title": "Notes on <b>markup</b> gamma #29",
+   "slug": "gamma-29",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "twig",
+    "cms"
+   ],
+   "excerpt": "<p>No markup here for gamma</p>",
+   "views": 25069,
+   "price_cents": 55191,
+   "status": "published",
+   "featured": false,
+   "comments": 257,
+   "summary": "  Line one of gamma\nLine <two>  "
+  },
+  {
+   "id": 30,
+   "title": "Release plan signal #30",
+   "slug": "signal-30",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>Read <strong>signal</strong> &amp; more.</p>",
+   "views": 178799,
+   "price_cents": 79801,
+   "status": "published",
+   "featured": false,
+   "comments": 9,
+   "summary": null
+  },
+  {
+   "id": 31,
+   "title": "Rust & PHP harbor #31",
+   "slug": "harbor-31",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>harbor</strong> &amp; more.</p>",
+   "views": 472782,
+   "price_cents": 94793,
+   "status": "published",
+   "featured": false,
+   "comments": 30,
+   "summary": null
+  },
+  {
+   "id": 32,
+   "title": "Release plan kernel #32",
+   "slug": "kernel-32",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "rust",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>kernel</strong> &amp; more.</p>",
+   "views": 177732,
+   "price_cents": 22518,
+   "status": "published",
+   "featured": false,
+   "comments": 263,
+   "summary": null
+  },
+  {
+   "id": 33,
+   "title": "Tom & Jerry's <Guide> delta #33",
+   "slug": "delta-33",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>delta</strong> &amp; more.</p>",
+   "views": 85999,
+   "price_cents": 57646,
+   "status": "archived",
+   "featured": false,
+   "comments": 72,
+   "summary": null
+  },
+  {
+   "id": 34,
+   "title": "O'Reilly style signal #34",
+   "slug": "signal-34",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "ux",
+    "php",
+    "html",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for signal</p>",
+   "views": 273606,
+   "price_cents": 194631,
+   "status": "draft",
+   "featured": false,
+   "comments": 292,
+   "summary": null
+  },
+  {
+   "id": 35,
+   "title": "Quarterly \"Results\" jolt #35",
+   "slug": "jolt-35",
+   "author": {
+    "name": "Margaret H.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p>No markup here for jolt</p>",
+   "views": 35993,
+   "price_cents": 151453,
+   "status": "published",
+   "featured": false,
+   "comments": 65,
+   "summary": null
+  },
+  {
+   "id": 36,
+   "title": "Tom & Jerry's <Guide> harbor #36",
+   "slug": "harbor-36",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/harbor\">harbor</a> is covered in depth.</p>",
+   "views": 20528,
+   "price_cents": 2970,
+   "status": "published",
+   "featured": false,
+   "comments": 47,
+   "summary": "  Line one of harbor\nLine <two>  "
+  },
+  {
+   "id": 37,
+   "title": "Why caching matters quartz #37",
+   "slug": "quartz-37",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about quartz.</p>",
+   "views": 421277,
+   "price_cents": 17350,
+   "status": "published",
+   "featured": false,
+   "comments": 237,
+   "summary": "  Line one of quartz\nLine <two>  "
+  },
+  {
+   "id": 38,
+   "title": "Why caching matters harbor #38",
+   "slug": "harbor-38",
+   "author": {
+    "name": "Dennis R.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "cms",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for harbor</p>",
+   "views": 91762,
+   "price_cents": 103001,
+   "status": "published",
+   "featured": false,
+   "comments": 38,
+   "summary": "  Line one of harbor\nLine <two>  "
+  },
+  {
+   "id": 39,
+   "title": "Notes on <b>markup</b> forge #39",
+   "slug": "forge-39",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/forge\">forge</a> is covered in depth.</p>",
+   "views": 91300,
+   "price_cents": 85139,
+   "status": "published",
+   "featured": false,
+   "comments": 241,
+   "summary": null
+  },
+  {
+   "id": 40,
+   "title": "Rust & PHP pixel #40",
+   "slug": "pixel-40",
+   "author": {
+    "name": "Margaret H.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about pixel.</p>",
+   "views": 268968,
+   "price_cents": 131097,
+   "status": "published",
+   "featured": true,
+   "comments": 52,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 41,
+   "title": "Deep dive tango #41",
+   "slug": "tango-41",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "twig",
+    "html",
+    "wasm"
+   ],
+   "excerpt": "<p>No markup here for tango</p>",
+   "views": 413543,
+   "price_cents": 91640,
+   "status": "published",
+   "featured": false,
+   "comments": 46,
+   "summary": "  Line one of tango\nLine <two>  "
+  },
+  {
+   "id": 42,
+   "title": "Why caching matters signal #42",
+   "slug": "signal-42",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/signal\">signal</a> is covered in depth.</p>",
+   "views": 362158,
+   "price_cents": 55576,
+   "status": "archived",
+   "featured": false,
+   "comments": 133,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 43,
+   "title": "Q&A matrix #43",
+   "slug": "matrix-43",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "perf",
+    "ux",
+    "cms"
+   ],
+   "excerpt": "<p>No markup here for matrix</p>",
+   "views": 149825,
+   "price_cents": 65103,
+   "status": "draft",
+   "featured": false,
+   "comments": 88,
+   "summary": "  Line one of matrix\nLine <two>  "
+  },
+  {
+   "id": 44,
+   "title": "O'Reilly style delta #44",
+   "slug": "delta-44",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "html",
+    "php",
+    "cms"
+   ],
+   "excerpt": "<p>No markup here for delta</p>",
+   "views": 1157,
+   "price_cents": 3078,
+   "status": "published",
+   "featured": true,
+   "comments": 165,
+   "summary": null
+  },
+  {
+   "id": 45,
+   "title": "Release plan nova #45",
+   "slug": "nova-45",
+   "author": {
+    "name": "Ken T.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm"
+   ],
+   "excerpt": "<p>Read <strong>nova</strong> &amp; more.</p>",
+   "views": 414234,
+   "price_cents": 138592,
+   "status": "published",
+   "featured": false,
+   "comments": 51,
+   "summary": "  Line one of nova\nLine <two>  "
+  },
+  {
+   "id": 46,
+   "title": "O'Reilly style lumen #46",
+   "slug": "lumen-46",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "cms",
+    "html",
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about lumen.</p>",
+   "views": 436702,
+   "price_cents": 43608,
+   "status": "published",
+   "featured": false,
+   "comments": 284,
+   "summary": null
+  },
+  {
+   "id": 47,
+   "title": "Q&A alpha #47",
+   "slug": "alpha-47",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "perf"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about alpha.</p>",
+   "views": 16306,
+   "price_cents": 68151,
+   "status": "archived",
+   "featured": false,
+   "comments": 124,
+   "summary": null
+  },
+  {
+   "id": 48,
+   "title": "Quarterly \"Results\" lumen #48",
+   "slug": "lumen-48",
+   "author": {
+    "name": "Anita B.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "perf",
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 183464,
+   "price_cents": 6095,
+   "status": "published",
+   "featured": false,
+   "comments": 293,
+   "summary": null
+  },
+  {
+   "id": 49,
+   "title": "Notes on <b>markup</b> jolt #49",
+   "slug": "jolt-49",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 32772,
+   "price_cents": 186555,
+   "status": "published",
+   "featured": false,
+   "comments": 141,
+   "summary": null
+  },
+  {
+   "id": 50,
+   "title": "Notes on <b>markup</b> relay #50",
+   "slug": "relay-50",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>Read <strong>relay</strong> &amp; more.</p>",
+   "views": 135174,
+   "price_cents": 154731,
+   "status": "published",
+   "featured": false,
+   "comments": 176,
+   "summary": "  Line one of relay\nLine <two>  "
+  },
+  {
+   "id": 51,
+   "title": "Rust & PHP relay #51",
+   "slug": "relay-51",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>No markup here for relay</p>",
+   "views": 308076,
+   "price_cents": 99180,
+   "status": "published",
+   "featured": false,
+   "comments": 204,
+   "summary": null
+  },
+  {
+   "id": 52,
+   "title": "Rust & PHP signal #52",
+   "slug": "signal-52",
+   "author": {
+    "name": "Dennis R.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "perf",
+    "wasm",
+    "ux",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about signal.</p>",
+   "views": 309360,
+   "price_cents": 23648,
+   "status": "draft",
+   "featured": false,
+   "comments": 265,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 53,
+   "title": "Why caching matters matrix #53",
+   "slug": "matrix-53",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "rust",
+    "twig",
+    "wasm"
+   ],
+   "excerpt": "<p><a href=\"/x/matrix\">matrix</a> is covered in depth.</p>",
+   "views": 181913,
+   "price_cents": 60230,
+   "status": "archived",
+   "featured": false,
+   "comments": 131,
+   "summary": null
+  },
+  {
+   "id": 54,
+   "title": "Notes on <b>markup</b> pixel #54",
+   "slug": "pixel-54",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for pixel</p>",
+   "views": 286382,
+   "price_cents": 17562,
+   "status": "archived",
+   "featured": false,
+   "comments": 219,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 55,
+   "title": "Deep dive lumen #55",
+   "slug": "lumen-55",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf",
+    "rust"
+   ],
+   "excerpt": "<p>No markup here for lumen</p>",
+   "views": 107813,
+   "price_cents": 166986,
+   "status": "draft",
+   "featured": false,
+   "comments": 159,
+   "summary": null
+  },
+  {
+   "id": 56,
+   "title": "O'Reilly style echo #56",
+   "slug": "echo-56",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>A <em>short</em> teaser about echo.</p>",
+   "views": 452539,
+   "price_cents": 84596,
+   "status": "archived",
+   "featured": true,
+   "comments": 258,
+   "summary": null
+  },
+  {
+   "id": 57,
+   "title": "Q&A tango #57",
+   "slug": "tango-57",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "ux",
+    "php",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>tango</strong> &amp; more.</p>",
+   "views": 374452,
+   "price_cents": 36235,
+   "status": "published",
+   "featured": false,
+   "comments": 52,
+   "summary": null
+  },
+  {
+   "id": 58,
+   "title": "Why caching matters lumen #58",
+   "slug": "lumen-58",
+   "author": {
+    "name": "Ken T.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about lumen.</p>",
+   "views": 40431,
+   "price_cents": 172290,
+   "status": "archived",
+   "featured": false,
+   "comments": 172,
+   "summary": null
+  },
+  {
+   "id": 59,
+   "title": "Tom & Jerry's <Guide> pixel #59",
+   "slug": "pixel-59",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "php",
+    "twig"
+   ],
+   "excerpt": "<p>Read <strong>pixel</strong> &amp; more.</p>",
+   "views": 324378,
+   "price_cents": 149012,
+   "status": "draft",
+   "featured": false,
+   "comments": 265,
+   "summary": null
+  },
+  {
+   "id": 60,
+   "title": "Notes on <b>markup</b> kernel #60",
+   "slug": "kernel-60",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "cms",
+    "twig",
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>kernel</strong> &amp; more.</p>",
+   "views": 371206,
+   "price_cents": 74614,
+   "status": "published",
+   "featured": false,
+   "comments": 18,
+   "summary": null
+  },
+  {
+   "id": 61,
+   "title": "Why caching matters jolt #61",
+   "slug": "jolt-61",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 321655,
+   "price_cents": 19849,
+   "status": "archived",
+   "featured": false,
+   "comments": 58,
+   "summary": "  Line one of jolt\nLine <two>  "
+  },
+  {
+   "id": 62,
+   "title": "Tom & Jerry's <Guide> gamma #62",
+   "slug": "gamma-62",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "cms",
+    "perf",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/gamma\">gamma</a> is covered in depth.</p>",
+   "views": 408871,
+   "price_cents": 72210,
+   "status": "published",
+   "featured": false,
+   "comments": 192,
+   "summary": null
+  },
+  {
+   "id": 63,
+   "title": "Tom & Jerry's <Guide> alpha #63",
+   "slug": "alpha-63",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "cms",
+    "html",
+    "wasm",
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about alpha.</p>",
+   "views": 163873,
+   "price_cents": 159404,
+   "status": "published",
+   "featured": false,
+   "comments": 80,
+   "summary": null
+  },
+  {
+   "id": 64,
+   "title": "Notes on <b>markup</b> orbit #64",
+   "slug": "orbit-64",
+   "author": {
+    "name": "Margaret H.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [
+    "twig",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/orbit\">orbit</a> is covered in depth.</p>",
+   "views": 175894,
+   "price_cents": 14054,
+   "status": "published",
+   "featured": false,
+   "comments": 296,
+   "summary": null
+  },
+  {
+   "id": 65,
+   "title": "Release plan matrix #65",
+   "slug": "matrix-65",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/matrix\">matrix</a> is covered in depth.</p>",
+   "views": 55369,
+   "price_cents": 137489,
+   "status": "archived",
+   "featured": true,
+   "comments": 168,
+   "summary": null
+  },
+  {
+   "id": 66,
+   "title": "O'Reilly style kernel #66",
+   "slug": "kernel-66",
+   "author": {
+    "name": "Dennis R.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about kernel.</p>",
+   "views": 82540,
+   "price_cents": 4976,
+   "status": "archived",
+   "featured": false,
+   "comments": 15,
+   "summary": null
+  },
+  {
+   "id": 67,
+   "title": "Notes on <b>markup</b> lumen #67",
+   "slug": "lumen-67",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "rust",
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 370903,
+   "price_cents": 1901,
+   "status": "published",
+   "featured": true,
+   "comments": 248,
+   "summary": "  Line one of lumen\nLine <two>  "
+  },
+  {
+   "id": 68,
+   "title": "Ship it delta #68",
+   "slug": "delta-68",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about delta.</p>",
+   "views": 165959,
+   "price_cents": 82328,
+   "status": "archived",
+   "featured": false,
+   "comments": 95,
+   "summary": null
+  },
+  {
+   "id": 69,
+   "title": "O'Reilly style iris #69",
+   "slug": "iris-69",
+   "author": {
+    "name": "Dennis R.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>iris</strong> &amp; more.</p>",
+   "views": 481601,
+   "price_cents": 54623,
+   "status": "published",
+   "featured": false,
+   "comments": 269,
+   "summary": null
+  },
+  {
+   "id": 70,
+   "title": "Rust & PHP matrix #70",
+   "slug": "matrix-70",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "wasm"
+   ],
+   "excerpt": "<p><a href=\"/x/matrix\">matrix</a> is covered in depth.</p>",
+   "views": 64955,
+   "price_cents": 83731,
+   "status": "draft",
+   "featured": false,
+   "comments": 160,
+   "summary": "  Line one of matrix\nLine <two>  "
+  },
+  {
+   "id": 71,
+   "title": "O'Reilly style lumen #71",
+   "slug": "lumen-71",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 102915,
+   "price_cents": 98936,
+   "status": "published",
+   "featured": false,
+   "comments": 299,
+   "summary": null
+  },
+  {
+   "id": 72,
+   "title": "Notes on <b>markup</b> signal #72",
+   "slug": "signal-72",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/signal\">signal</a> is covered in depth.</p>",
+   "views": 315191,
+   "price_cents": 143771,
+   "status": "archived",
+   "featured": false,
+   "comments": 233,
+   "summary": null
+  },
+  {
+   "id": 73,
+   "title": "Release plan delta #73",
+   "slug": "delta-73",
+   "author": {
+    "name": "Barbara L.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [],
+   "excerpt": "<p>No markup here for delta</p>",
+   "views": 182553,
+   "price_cents": 24557,
+   "status": "published",
+   "featured": false,
+   "comments": 230,
+   "summary": null
+  },
+  {
+   "id": 74,
+   "title": "Release plan bravo #74",
+   "slug": "bravo-74",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "html"
+   ],
+   "excerpt": "<p>No markup here for bravo</p>",
+   "views": 416715,
+   "price_cents": 116395,
+   "status": "published",
+   "featured": false,
+   "comments": 35,
+   "summary": null
+  },
+  {
+   "id": 75,
+   "title": "Notes on <b>markup</b> iris #75",
+   "slug": "iris-75",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>No markup here for iris</p>",
+   "views": 475443,
+   "price_cents": 150012,
+   "status": "draft",
+   "featured": false,
+   "comments": 265,
+   "summary": null
+  },
+  {
+   "id": 76,
+   "title": "Tom & Jerry's <Guide> iris #76",
+   "slug": "iris-76",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about iris.</p>",
+   "views": 307079,
+   "price_cents": 165969,
+   "status": "published",
+   "featured": false,
+   "comments": 15,
+   "summary": null
+  },
+  {
+   "id": 77,
+   "title": "Deep dive orbit #77",
+   "slug": "orbit-77",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "perf",
+    "cms",
+    "rust",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for orbit</p>",
+   "views": 263386,
+   "price_cents": 175227,
+   "status": "published",
+   "featured": false,
+   "comments": 265,
+   "summary": "  Line one of orbit\nLine <two>  "
+  },
+  {
+   "id": 78,
+   "title": "Tom & Jerry's <Guide> pixel #78",
+   "slug": "pixel-78",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 340718,
+   "price_cents": 17498,
+   "status": "draft",
+   "featured": true,
+   "comments": 289,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 79,
+   "title": "Notes on <b>markup</b> matrix #79",
+   "slug": "matrix-79",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "ux",
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about matrix.</p>",
+   "views": 57965,
+   "price_cents": 41205,
+   "status": "draft",
+   "featured": false,
+   "comments": 137,
+   "summary": "  Line one of matrix\nLine <two>  "
+  },
+  {
+   "id": 80,
+   "title": "Notes on <b>markup</b> pixel #80",
+   "slug": "pixel-80",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>pixel</strong> &amp; more.</p>",
+   "views": 66990,
+   "price_cents": 11117,
+   "status": "published",
+   "featured": true,
+   "comments": 266,
+   "summary": null
+  },
+  {
+   "id": 81,
+   "title": "O'Reilly style lumen #81",
+   "slug": "lumen-81",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for lumen</p>",
+   "views": 205778,
+   "price_cents": 98014,
+   "status": "draft",
+   "featured": false,
+   "comments": 77,
+   "summary": null
+  },
+  {
+   "id": 82,
+   "title": "Quarterly \"Results\" harbor #82",
+   "slug": "harbor-82",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "rust",
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about harbor.</p>",
+   "views": 323374,
+   "price_cents": 106301,
+   "status": "archived",
+   "featured": false,
+   "comments": 285,
+   "summary": null
+  },
+  {
+   "id": 83,
+   "title": "Ship it delta #83",
+   "slug": "delta-83",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/delta\">delta</a> is covered in depth.</p>",
+   "views": 478336,
+   "price_cents": 161069,
+   "status": "archived",
+   "featured": false,
+   "comments": 58,
+   "summary": "  Line one of delta\nLine <two>  "
+  },
+  {
+   "id": 84,
+   "title": "Tom & Jerry's <Guide> delta #84",
+   "slug": "delta-84",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "ux",
+    "wasm",
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about delta.</p>",
+   "views": 376733,
+   "price_cents": 73765,
+   "status": "archived",
+   "featured": false,
+   "comments": 34,
+   "summary": null
+  },
+  {
+   "id": 85,
+   "title": "Rust & PHP nova #85",
+   "slug": "nova-85",
+   "author": {
+    "name": "Barbara L.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "perf",
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for nova</p>",
+   "views": 122135,
+   "price_cents": 75714,
+   "status": "published",
+   "featured": false,
+   "comments": 53,
+   "summary": null
+  },
+  {
+   "id": 86,
+   "title": "Release plan quartz #86",
+   "slug": "quartz-86",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [],
+   "excerpt": "<p>No markup here for quartz</p>",
+   "views": 96966,
+   "price_cents": 174946,
+   "status": "published",
+   "featured": false,
+   "comments": 126,
+   "summary": null
+  },
+  {
+   "id": 87,
+   "title": "Quarterly \"Results\" harbor #87",
+   "slug": "harbor-87",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/harbor\">harbor</a> is covered in depth.</p>",
+   "views": 359910,
+   "price_cents": 104251,
+   "status": "published",
+   "featured": false,
+   "comments": 36,
+   "summary": null
+  },
+  {
+   "id": 88,
+   "title": "Notes on <b>markup</b> bravo #88",
+   "slug": "bravo-88",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/bravo\">bravo</a> is covered in depth.</p>",
+   "views": 80760,
+   "price_cents": 47145,
+   "status": "draft",
+   "featured": false,
+   "comments": 184,
+   "summary": null
+  },
+  {
+   "id": 89,
+   "title": "Release plan jolt #89",
+   "slug": "jolt-89",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 220642,
+   "price_cents": 64558,
+   "status": "draft",
+   "featured": false,
+   "comments": 16,
+   "summary": null
+  },
+  {
+   "id": 90,
+   "title": "Rust & PHP signal #90",
+   "slug": "signal-90",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about signal.</p>",
+   "views": 396579,
+   "price_cents": 35318,
+   "status": "published",
+   "featured": false,
+   "comments": 57,
+   "summary": null
+  },
+  {
+   "id": 91,
+   "title": "Why caching matters forge #91",
+   "slug": "forge-91",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "rust",
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about forge.</p>",
+   "views": 100104,
+   "price_cents": 63031,
+   "status": "published",
+   "featured": false,
+   "comments": 48,
+   "summary": "  Line one of forge\nLine <two>  "
+  },
+  {
+   "id": 92,
+   "title": "Why caching matters relay #92",
+   "slug": "relay-92",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about relay.</p>",
+   "views": 259229,
+   "price_cents": 44725,
+   "status": "published",
+   "featured": false,
+   "comments": 283,
+   "summary": "  Line one of relay\nLine <two>  "
+  },
+  {
+   "id": 93,
+   "title": "Why caching matters pixel #93",
+   "slug": "pixel-93",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "wasm",
+    "php",
+    "cms"
+   ],
+   "excerpt": "<p>No markup here for pixel</p>",
+   "views": 312982,
+   "price_cents": 191402,
+   "status": "published",
+   "featured": false,
+   "comments": 95,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 94,
+   "title": "Deep dive tango #94",
+   "slug": "tango-94",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "perf"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about tango.</p>",
+   "views": 315912,
+   "price_cents": 93494,
+   "status": "published",
+   "featured": false,
+   "comments": 29,
+   "summary": null
+  },
+  {
+   "id": 95,
+   "title": "Q&A matrix #95",
+   "slug": "matrix-95",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "wasm",
+    "php",
+    "rust"
+   ],
+   "excerpt": "<p>No markup here for matrix</p>",
+   "views": 159943,
+   "price_cents": 132859,
+   "status": "draft",
+   "featured": false,
+   "comments": 213,
+   "summary": null
+  },
+  {
+   "id": 96,
+   "title": "Q&A gamma #96",
+   "slug": "gamma-96",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/gamma\">gamma</a> is covered in depth.</p>",
+   "views": 305209,
+   "price_cents": 12304,
+   "status": "draft",
+   "featured": false,
+   "comments": 292,
+   "summary": "  Line one of gamma\nLine <two>  "
+  },
+  {
+   "id": 97,
+   "title": "Why caching matters nova #97",
+   "slug": "nova-97",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>Read <strong>nova</strong> &amp; more.</p>",
+   "views": 474396,
+   "price_cents": 88643,
+   "status": "draft",
+   "featured": false,
+   "comments": 211,
+   "summary": null
+  },
+  {
+   "id": 98,
+   "title": "Why caching matters iris #98",
+   "slug": "iris-98",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "cms",
+    "perf",
+    "twig"
+   ],
+   "excerpt": "<p>No markup here for iris</p>",
+   "views": 88925,
+   "price_cents": 82443,
+   "status": "draft",
+   "featured": false,
+   "comments": 148,
+   "summary": null
+  },
+  {
+   "id": 99,
+   "title": "O'Reilly style quartz #99",
+   "slug": "quartz-99",
+   "author": {
+    "name": "Margaret H.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about quartz.</p>",
+   "views": 223970,
+   "price_cents": 148216,
+   "status": "published",
+   "featured": false,
+   "comments": 56,
+   "summary": null
+  },
+  {
+   "id": 100,
+   "title": "Release plan lumen #100",
+   "slug": "lumen-100",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "wasm",
+    "ux"
+   ],
+   "excerpt": "<p>Read <strong>lumen</strong> &amp; more.</p>",
+   "views": 22899,
+   "price_cents": 78840,
+   "status": "published",
+   "featured": false,
+   "comments": 250,
+   "summary": "  Line one of lumen\nLine <two>  "
+  },
+  {
+   "id": 101,
+   "title": "Why caching matters tango #101",
+   "slug": "tango-101",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about tango.</p>",
+   "views": 60937,
+   "price_cents": 105734,
+   "status": "published",
+   "featured": false,
+   "comments": 28,
+   "summary": "  Line one of tango\nLine <two>  "
+  },
+  {
+   "id": 102,
+   "title": "Q&A forge #102",
+   "slug": "forge-102",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "wasm",
+    "cms"
+   ],
+   "excerpt": "<p>Read <strong>forge</strong> &amp; more.</p>",
+   "views": 249144,
+   "price_cents": 70123,
+   "status": "archived",
+   "featured": false,
+   "comments": 206,
+   "summary": null
+  },
+  {
+   "id": 103,
+   "title": "Rust & PHP matrix #103",
+   "slug": "matrix-103",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p>No markup here for matrix</p>",
+   "views": 259922,
+   "price_cents": 94242,
+   "status": "published",
+   "featured": false,
+   "comments": 221,
+   "summary": null
+  },
+  {
+   "id": 104,
+   "title": "Q&A quartz #104",
+   "slug": "quartz-104",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p>No markup here for quartz</p>",
+   "views": 343000,
+   "price_cents": 10305,
+   "status": "published",
+   "featured": false,
+   "comments": 5,
+   "summary": "  Line one of quartz\nLine <two>  "
+  },
+  {
+   "id": 105,
+   "title": "Notes on <b>markup</b> echo #105",
+   "slug": "echo-105",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "rust",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/echo\">echo</a> is covered in depth.</p>",
+   "views": 102663,
+   "price_cents": 67930,
+   "status": "published",
+   "featured": false,
+   "comments": 164,
+   "summary": null
+  },
+  {
+   "id": 106,
+   "title": "Ship it quartz #106",
+   "slug": "quartz-106",
+   "author": {
+    "name": "Anita B.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "rust"
+   ],
+   "excerpt": "<p>Read <strong>quartz</strong> &amp; more.</p>",
+   "views": 62151,
+   "price_cents": 125053,
+   "status": "published",
+   "featured": false,
+   "comments": 285,
+   "summary": null
+  },
+  {
+   "id": 107,
+   "title": "O'Reilly style relay #107",
+   "slug": "relay-107",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "php",
+    "perf",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/relay\">relay</a> is covered in depth.</p>",
+   "views": 425271,
+   "price_cents": 6722,
+   "status": "archived",
+   "featured": false,
+   "comments": 116,
+   "summary": null
+  },
+  {
+   "id": 108,
+   "title": "Deep dive delta #108",
+   "slug": "delta-108",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "rust",
+    "cms",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/delta\">delta</a> is covered in depth.</p>",
+   "views": 425118,
+   "price_cents": 151564,
+   "status": "published",
+   "featured": false,
+   "comments": 79,
+   "summary": null
+  },
+  {
+   "id": 109,
+   "title": "O'Reilly style harbor #109",
+   "slug": "harbor-109",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "rust",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/harbor\">harbor</a> is covered in depth.</p>",
+   "views": 163811,
+   "price_cents": 148528,
+   "status": "published",
+   "featured": true,
+   "comments": 14,
+   "summary": null
+  },
+  {
+   "id": 110,
+   "title": "Quarterly \"Results\" pixel #110",
+   "slug": "pixel-110",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "twig",
+    "wasm",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 340341,
+   "price_cents": 67287,
+   "status": "draft",
+   "featured": false,
+   "comments": 160,
+   "summary": null
+  },
+  {
+   "id": 111,
+   "title": "Tom & Jerry's <Guide> iris #111",
+   "slug": "iris-111",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p>Read <strong>iris</strong> &amp; more.</p>",
+   "views": 488228,
+   "price_cents": 152054,
+   "status": "published",
+   "featured": false,
+   "comments": 97,
+   "summary": null
+  },
+  {
+   "id": 112,
+   "title": "Quarterly \"Results\" relay #112",
+   "slug": "relay-112",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "php",
+    "ux",
+    "rust",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>relay</strong> &amp; more.</p>",
+   "views": 443487,
+   "price_cents": 161065,
+   "status": "archived",
+   "featured": false,
+   "comments": 94,
+   "summary": null
+  },
+  {
+   "id": 113,
+   "title": "Rust & PHP quartz #113",
+   "slug": "quartz-113",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf",
+    "twig",
+    "php"
+   ],
+   "excerpt": "<p>Read <strong>quartz</strong> &amp; more.</p>",
+   "views": 218023,
+   "price_cents": 115582,
+   "status": "archived",
+   "featured": false,
+   "comments": 259,
+   "summary": null
+  },
+  {
+   "id": 114,
+   "title": "Tom & Jerry's <Guide> pixel #114",
+   "slug": "pixel-114",
+   "author": {
+    "name": "Anita B.",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "wasm",
+    "rust"
+   ],
+   "excerpt": "<p>Read <strong>pixel</strong> &amp; more.</p>",
+   "views": 60679,
+   "price_cents": 91316,
+   "status": "archived",
+   "featured": false,
+   "comments": 294,
+   "summary": null
+  },
+  {
+   "id": 115,
+   "title": "Notes on <b>markup</b> nova #115",
+   "slug": "nova-115",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "twig",
+    "perf",
+    "html"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about nova.</p>",
+   "views": 75904,
+   "price_cents": 191272,
+   "status": "published",
+   "featured": false,
+   "comments": 202,
+   "summary": "  Line one of nova\nLine <two>  "
+  },
+  {
+   "id": 116,
+   "title": "O'Reilly style harbor #116",
+   "slug": "harbor-116",
+   "author": {
+    "name": "Dennis R.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>Read <strong>harbor</strong> &amp; more.</p>",
+   "views": 175829,
+   "price_cents": 37381,
+   "status": "draft",
+   "featured": false,
+   "comments": 275,
+   "summary": null
+  },
+  {
+   "id": 117,
+   "title": "Release plan relay #117",
+   "slug": "relay-117",
+   "author": {
+    "name": "Dennis R.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>A <em>short</em> teaser about relay.</p>",
+   "views": 371432,
+   "price_cents": 195115,
+   "status": "draft",
+   "featured": false,
+   "comments": 16,
+   "summary": null
+  },
+  {
+   "id": 118,
+   "title": "Why caching matters nova #118",
+   "slug": "nova-118",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "perf"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about nova.</p>",
+   "views": 366662,
+   "price_cents": 39544,
+   "status": "archived",
+   "featured": false,
+   "comments": 113,
+   "summary": null
+  },
+  {
+   "id": 119,
+   "title": "Quarterly \"Results\" signal #119",
+   "slug": "signal-119",
+   "author": {
+    "name": "Margaret H.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "cms",
+    "wasm",
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/signal\">signal</a> is covered in depth.</p>",
+   "views": 39445,
+   "price_cents": 175196,
+   "status": "draft",
+   "featured": false,
+   "comments": 234,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 120,
+   "title": "Notes on <b>markup</b> kernel #120",
+   "slug": "kernel-120",
+   "author": {
+    "name": "Margaret H.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig",
+    "rust"
+   ],
+   "excerpt": "<p>Read <strong>kernel</strong> &amp; more.</p>",
+   "views": 98005,
+   "price_cents": 6609,
+   "status": "draft",
+   "featured": false,
+   "comments": 2,
+   "summary": null
+  },
+  {
+   "id": 121,
+   "title": "Rust & PHP relay #121",
+   "slug": "relay-121",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>Read <strong>relay</strong> &amp; more.</p>",
+   "views": 431409,
+   "price_cents": 46304,
+   "status": "archived",
+   "featured": false,
+   "comments": 217,
+   "summary": "  Line one of relay\nLine <two>  "
+  },
+  {
+   "id": 122,
+   "title": "Q&A nova #122",
+   "slug": "nova-122",
+   "author": {
+    "name": "Barbara L.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "cms",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>nova</strong> &amp; more.</p>",
+   "views": 107135,
+   "price_cents": 38418,
+   "status": "archived",
+   "featured": false,
+   "comments": 129,
+   "summary": "  Line one of nova\nLine <two>  "
+  },
+  {
+   "id": 123,
+   "title": "Release plan matrix #123",
+   "slug": "matrix-123",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "twig",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/matrix\">matrix</a> is covered in depth.</p>",
+   "views": 142873,
+   "price_cents": 82821,
+   "status": "draft",
+   "featured": false,
+   "comments": 4,
+   "summary": null
+  },
+  {
+   "id": 124,
+   "title": "Rust & PHP orbit #124",
+   "slug": "orbit-124",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "html",
+    "php"
+   ],
+   "excerpt": "<p>Read <strong>orbit</strong> &amp; more.</p>",
+   "views": 499574,
+   "price_cents": 197251,
+   "status": "published",
+   "featured": false,
+   "comments": 58,
+   "summary": "  Line one of orbit\nLine <two>  "
+  },
+  {
+   "id": 125,
+   "title": "Why caching matters quartz #125",
+   "slug": "quartz-125",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "php",
+    "perf",
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about quartz.</p>",
+   "views": 499442,
+   "price_cents": 129458,
+   "status": "published",
+   "featured": false,
+   "comments": 231,
+   "summary": null
+  },
+  {
+   "id": 126,
+   "title": "Release plan alpha #126",
+   "slug": "alpha-126",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "cms",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/alpha\">alpha</a> is covered in depth.</p>",
+   "views": 217634,
+   "price_cents": 27753,
+   "status": "published",
+   "featured": false,
+   "comments": 122,
+   "summary": null
+  },
+  {
+   "id": 127,
+   "title": "Rust & PHP pixel #127",
+   "slug": "pixel-127",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 126318,
+   "price_cents": 1646,
+   "status": "published",
+   "featured": false,
+   "comments": 275,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 128,
+   "title": "Deep dive bravo #128",
+   "slug": "bravo-128",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/bravo\">bravo</a> is covered in depth.</p>",
+   "views": 16229,
+   "price_cents": 50673,
+   "status": "draft",
+   "featured": false,
+   "comments": 237,
+   "summary": null
+  },
+  {
+   "id": 129,
+   "title": "Notes on <b>markup</b> gamma #129",
+   "slug": "gamma-129",
+   "author": {
+    "name": "Dennis R.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "php",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>gamma</strong> &amp; more.</p>",
+   "views": 383411,
+   "price_cents": 41646,
+   "status": "published",
+   "featured": false,
+   "comments": 181,
+   "summary": null
+  },
+  {
+   "id": 130,
+   "title": "Ship it echo #130",
+   "slug": "echo-130",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>A <em>short</em> teaser about echo.</p>",
+   "views": 462225,
+   "price_cents": 29282,
+   "status": "published",
+   "featured": false,
+   "comments": 9,
+   "summary": null
+  },
+  {
+   "id": 131,
+   "title": "Quarterly \"Results\" cargo #131",
+   "slug": "cargo-131",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "twig",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/cargo\">cargo</a> is covered in depth.</p>",
+   "views": 26849,
+   "price_cents": 189174,
+   "status": "draft",
+   "featured": false,
+   "comments": 77,
+   "summary": null
+  },
+  {
+   "id": 132,
+   "title": "Ship it alpha #132",
+   "slug": "alpha-132",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "cms",
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about alpha.</p>",
+   "views": 35015,
+   "price_cents": 176307,
+   "status": "draft",
+   "featured": false,
+   "comments": 289,
+   "summary": null
+  },
+  {
+   "id": 133,
+   "title": "Q&A quartz #133",
+   "slug": "quartz-133",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about quartz.</p>",
+   "views": 203492,
+   "price_cents": 199221,
+   "status": "draft",
+   "featured": false,
+   "comments": 8,
+   "summary": null
+  },
+  {
+   "id": 134,
+   "title": "Tom & Jerry's <Guide> delta #134",
+   "slug": "delta-134",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/delta\">delta</a> is covered in depth.</p>",
+   "views": 234855,
+   "price_cents": 93839,
+   "status": "draft",
+   "featured": false,
+   "comments": 67,
+   "summary": null
+  },
+  {
+   "id": 135,
+   "title": "Deep dive signal #135",
+   "slug": "signal-135",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "wasm"
+   ],
+   "excerpt": "<p>Read <strong>signal</strong> &amp; more.</p>",
+   "views": 192247,
+   "price_cents": 9563,
+   "status": "published",
+   "featured": false,
+   "comments": 86,
+   "summary": null
+  },
+  {
+   "id": 136,
+   "title": "Release plan cargo #136",
+   "slug": "cargo-136",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "perf",
+    "wasm",
+    "rust",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/cargo\">cargo</a> is covered in depth.</p>",
+   "views": 328567,
+   "price_cents": 21547,
+   "status": "archived",
+   "featured": false,
+   "comments": 198,
+   "summary": null
+  },
+  {
+   "id": 137,
+   "title": "Notes on <b>markup</b> signal #137",
+   "slug": "signal-137",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for signal</p>",
+   "views": 199690,
+   "price_cents": 17586,
+   "status": "published",
+   "featured": false,
+   "comments": 26,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 138,
+   "title": "Ship it quartz #138",
+   "slug": "quartz-138",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "ux",
+    "cms",
+    "php"
+   ],
+   "excerpt": "<p>No markup here for quartz</p>",
+   "views": 183939,
+   "price_cents": 122595,
+   "status": "published",
+   "featured": false,
+   "comments": 83,
+   "summary": null
+  },
+  {
+   "id": 139,
+   "title": "Quarterly \"Results\" lumen #139",
+   "slug": "lumen-139",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "twig",
+    "rust",
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 275260,
+   "price_cents": 143452,
+   "status": "archived",
+   "featured": false,
+   "comments": 62,
+   "summary": "  Line one of lumen\nLine <two>  "
+  },
+  {
+   "id": 140,
+   "title": "Why caching matters tango #140",
+   "slug": "tango-140",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "wasm",
+    "twig",
+    "php",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about tango.</p>",
+   "views": 32534,
+   "price_cents": 48072,
+   "status": "published",
+   "featured": false,
+   "comments": 52,
+   "summary": null
+  },
+  {
+   "id": 141,
+   "title": "Tom & Jerry's <Guide> matrix #141",
+   "slug": "matrix-141",
+   "author": {
+    "name": "Margaret H.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "ux",
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about matrix.</p>",
+   "views": 30999,
+   "price_cents": 93444,
+   "status": "published",
+   "featured": false,
+   "comments": 118,
+   "summary": "  Line one of matrix\nLine <two>  "
+  },
+  {
+   "id": 142,
+   "title": "Ship it alpha #142",
+   "slug": "alpha-142",
+   "author": {
+    "name": "Margaret H.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "rust",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for alpha</p>",
+   "views": 276394,
+   "price_cents": 105258,
+   "status": "archived",
+   "featured": false,
+   "comments": 52,
+   "summary": null
+  },
+  {
+   "id": 143,
+   "title": "Rust & PHP alpha #143",
+   "slug": "alpha-143",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p>A <em>short</em> teaser about alpha.</p>",
+   "views": 125233,
+   "price_cents": 9135,
+   "status": "draft",
+   "featured": false,
+   "comments": 280,
+   "summary": null
+  },
+  {
+   "id": 144,
+   "title": "Ship it kernel #144",
+   "slug": "kernel-144",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "wasm",
+    "cms",
+    "html"
+   ],
+   "excerpt": "<p><a href=\"/x/kernel\">kernel</a> is covered in depth.</p>",
+   "views": 427281,
+   "price_cents": 3403,
+   "status": "published",
+   "featured": false,
+   "comments": 3,
+   "summary": "  Line one of kernel\nLine <two>  "
+  },
+  {
+   "id": 145,
+   "title": "Notes on <b>markup</b> echo #145",
+   "slug": "echo-145",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about echo.</p>",
+   "views": 195813,
+   "price_cents": 11666,
+   "status": "published",
+   "featured": false,
+   "comments": 47,
+   "summary": null
+  },
+  {
+   "id": 146,
+   "title": "Release plan jolt #146",
+   "slug": "jolt-146",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf",
+    "html"
+   ],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 12075,
+   "price_cents": 160932,
+   "status": "draft",
+   "featured": false,
+   "comments": 181,
+   "summary": null
+  },
+  {
+   "id": 147,
+   "title": "O'Reilly style nova #147",
+   "slug": "nova-147",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>No markup here for nova</p>",
+   "views": 99869,
+   "price_cents": 32974,
+   "status": "published",
+   "featured": true,
+   "comments": 2,
+   "summary": "  Line one of nova\nLine <two>  "
+  },
+  {
+   "id": 148,
+   "title": "Rust & PHP iris #148",
+   "slug": "iris-148",
+   "author": {
+    "name": "Dennis R.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about iris.</p>",
+   "views": 221202,
+   "price_cents": 134167,
+   "status": "archived",
+   "featured": true,
+   "comments": 240,
+   "summary": "  Line one of iris\nLine <two>  "
+  },
+  {
+   "id": 149,
+   "title": "Notes on <b>markup</b> jolt #149",
+   "slug": "jolt-149",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "cms",
+    "twig",
+    "wasm"
+   ],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 440124,
+   "price_cents": 139426,
+   "status": "published",
+   "featured": true,
+   "comments": 105,
+   "summary": null
+  },
+  {
+   "id": 150,
+   "title": "Quarterly \"Results\" nova #150",
+   "slug": "nova-150",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "cms",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/nova\">nova</a> is covered in depth.</p>",
+   "views": 120140,
+   "price_cents": 183901,
+   "status": "published",
+   "featured": false,
+   "comments": 247,
+   "summary": null
+  },
+  {
+   "id": 151,
+   "title": "Ship it jolt #151",
+   "slug": "jolt-151",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 310557,
+   "price_cents": 47960,
+   "status": "archived",
+   "featured": false,
+   "comments": 232,
+   "summary": null
+  },
+  {
+   "id": 152,
+   "title": "Q&A iris #152",
+   "slug": "iris-152",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "rust",
+    "twig",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/iris\">iris</a> is covered in depth.</p>",
+   "views": 408582,
+   "price_cents": 186805,
+   "status": "published",
+   "featured": false,
+   "comments": 113,
+   "summary": null
+  },
+  {
+   "id": 153,
+   "title": "Ship it delta #153",
+   "slug": "delta-153",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/delta\">delta</a> is covered in depth.</p>",
+   "views": 317648,
+   "price_cents": 90863,
+   "status": "published",
+   "featured": false,
+   "comments": 141,
+   "summary": null
+  },
+  {
+   "id": 154,
+   "title": "Why caching matters signal #154",
+   "slug": "signal-154",
+   "author": {
+    "name": "Anita B.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p>No markup here for signal</p>",
+   "views": 288274,
+   "price_cents": 15242,
+   "status": "draft",
+   "featured": true,
+   "comments": 19,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 155,
+   "title": "Deep dive orbit #155",
+   "slug": "orbit-155",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "html",
+    "rust",
+    "perf"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about orbit.</p>",
+   "views": 171463,
+   "price_cents": 152565,
+   "status": "published",
+   "featured": false,
+   "comments": 67,
+   "summary": "  Line one of orbit\nLine <two>  "
+  },
+  {
+   "id": 156,
+   "title": "Q&A lumen #156",
+   "slug": "lumen-156",
+   "author": {
+    "name": "Barbara L.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "wasm",
+    "php",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 213810,
+   "price_cents": 103527,
+   "status": "published",
+   "featured": false,
+   "comments": 11,
+   "summary": "  Line one of lumen\nLine <two>  "
+  },
+  {
+   "id": 157,
+   "title": "Rust & PHP pixel #157",
+   "slug": "pixel-157",
+   "author": {
+    "name": "Linus T.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "cms",
+    "twig",
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about pixel.</p>",
+   "views": 277833,
+   "price_cents": 8478,
+   "status": "published",
+   "featured": false,
+   "comments": 178,
+   "summary": null
+  },
+  {
+   "id": 158,
+   "title": "O'Reilly style jolt #158",
+   "slug": "jolt-158",
+   "author": {
+    "name": "Linus T.",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 378835,
+   "price_cents": 138736,
+   "status": "published",
+   "featured": false,
+   "comments": 274,
+   "summary": "  Line one of jolt\nLine <two>  "
+  },
+  {
+   "id": 159,
+   "title": "Quarterly \"Results\" jolt #159",
+   "slug": "jolt-159",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 70601,
+   "price_cents": 34811,
+   "status": "published",
+   "featured": false,
+   "comments": 22,
+   "summary": null
+  },
+  {
+   "id": 160,
+   "title": "Ship it matrix #160",
+   "slug": "matrix-160",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [],
+   "excerpt": "<p>Read <strong>matrix</strong> &amp; more.</p>",
+   "views": 46673,
+   "price_cents": 176585,
+   "status": "draft",
+   "featured": false,
+   "comments": 136,
+   "summary": null
+  },
+  {
+   "id": 161,
+   "title": "Quarterly \"Results\" forge #161",
+   "slug": "forge-161",
+   "author": {
+    "name": "Barbara L.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "php",
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/forge\">forge</a> is covered in depth.</p>",
+   "views": 17990,
+   "price_cents": 157015,
+   "status": "published",
+   "featured": false,
+   "comments": 297,
+   "summary": "  Line one of forge\nLine <two>  "
+  },
+  {
+   "id": 162,
+   "title": "Rust & PHP iris #162",
+   "slug": "iris-162",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "php",
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about iris.</p>",
+   "views": 499848,
+   "price_cents": 96494,
+   "status": "published",
+   "featured": false,
+   "comments": 173,
+   "summary": null
+  },
+  {
+   "id": 163,
+   "title": "Rust & PHP nova #163",
+   "slug": "nova-163",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "twig",
+    "cms",
+    "ux"
+   ],
+   "excerpt": "<p>Read <strong>nova</strong> &amp; more.</p>",
+   "views": 103224,
+   "price_cents": 147256,
+   "status": "published",
+   "featured": false,
+   "comments": 295,
+   "summary": null
+  },
+  {
+   "id": 164,
+   "title": "Why caching matters matrix #164",
+   "slug": "matrix-164",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "cms",
+    "rust"
+   ],
+   "excerpt": "<p>No markup here for matrix</p>",
+   "views": 45064,
+   "price_cents": 145880,
+   "status": "published",
+   "featured": false,
+   "comments": 104,
+   "summary": null
+  },
+  {
+   "id": 165,
+   "title": "Quarterly \"Results\" forge #165",
+   "slug": "forge-165",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "php",
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for forge</p>",
+   "views": 197379,
+   "price_cents": 145259,
+   "status": "draft",
+   "featured": false,
+   "comments": 141,
+   "summary": "  Line one of forge\nLine <two>  "
+  },
+  {
+   "id": 166,
+   "title": "Quarterly \"Results\" relay #166",
+   "slug": "relay-166",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/relay\">relay</a> is covered in depth.</p>",
+   "views": 342216,
+   "price_cents": 184757,
+   "status": "archived",
+   "featured": false,
+   "comments": 269,
+   "summary": "  Line one of relay\nLine <two>  "
+  },
+  {
+   "id": 167,
+   "title": "Tom & Jerry's <Guide> tango #167",
+   "slug": "tango-167",
+   "author": {
+    "name": "Margaret H.",
+    "role": "author"
+   },
+   "category": "opinion",
+   "tags": [
+    "twig",
+    "html",
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/tango\">tango</a> is covered in depth.</p>",
+   "views": 391728,
+   "price_cents": 5559,
+   "status": "draft",
+   "featured": false,
+   "comments": 158,
+   "summary": null
+  },
+  {
+   "id": 168,
+   "title": "Why caching matters bravo #168",
+   "slug": "bravo-168",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/bravo\">bravo</a> is covered in depth.</p>",
+   "views": 157943,
+   "price_cents": 186270,
+   "status": "draft",
+   "featured": false,
+   "comments": 242,
+   "summary": null
+  },
+  {
+   "id": 169,
+   "title": "O'Reilly style nova #169",
+   "slug": "nova-169",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "reviewer"
+   },
+   "category": "news",
+   "tags": [
+    "html",
+    "cms",
+    "twig"
+   ],
+   "excerpt": "<p>No markup here for nova</p>",
+   "views": 21272,
+   "price_cents": 13981,
+   "status": "draft",
+   "featured": false,
+   "comments": 92,
+   "summary": null
+  },
+  {
+   "id": 170,
+   "title": "Quarterly \"Results\" iris #170",
+   "slug": "iris-170",
+   "author": {
+    "name": "Barbara L.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>No markup here for iris</p>",
+   "views": 457366,
+   "price_cents": 185150,
+   "status": "published",
+   "featured": true,
+   "comments": 92,
+   "summary": null
+  },
+  {
+   "id": 171,
+   "title": "Rust & PHP matrix #171",
+   "slug": "matrix-171",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>matrix</strong> &amp; more.</p>",
+   "views": 230270,
+   "price_cents": 114819,
+   "status": "archived",
+   "featured": false,
+   "comments": 112,
+   "summary": "  Line one of matrix\nLine <two>  "
+  },
+  {
+   "id": 172,
+   "title": "O'Reilly style echo #172",
+   "slug": "echo-172",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "wasm",
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>echo</strong> &amp; more.</p>",
+   "views": 184315,
+   "price_cents": 105995,
+   "status": "published",
+   "featured": true,
+   "comments": 264,
+   "summary": "  Line one of echo\nLine <two>  "
+  },
+  {
+   "id": 173,
+   "title": "Notes on <b>markup</b> lumen #173",
+   "slug": "lumen-173",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "twig"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about lumen.</p>",
+   "views": 371877,
+   "price_cents": 160579,
+   "status": "draft",
+   "featured": false,
+   "comments": 172,
+   "summary": null
+  },
+  {
+   "id": 174,
+   "title": "Quarterly \"Results\" quartz #174",
+   "slug": "quartz-174",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "editor"
+   },
+   "category": "opinion",
+   "tags": [
+    "wasm",
+    "rust",
+    "ux",
+    "twig"
+   ],
+   "excerpt": "<p>Read <strong>quartz</strong> &amp; more.</p>",
+   "views": 411566,
+   "price_cents": 52045,
+   "status": "published",
+   "featured": false,
+   "comments": 39,
+   "summary": null
+  },
+  {
+   "id": 175,
+   "title": "Ship it cargo #175",
+   "slug": "cargo-175",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/cargo\">cargo</a> is covered in depth.</p>",
+   "views": 403078,
+   "price_cents": 18846,
+   "status": "published",
+   "featured": false,
+   "comments": 123,
+   "summary": null
+  },
+  {
+   "id": 176,
+   "title": "Deep dive forge #176",
+   "slug": "forge-176",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [],
+   "excerpt": "<p>No markup here for forge</p>",
+   "views": 118904,
+   "price_cents": 130837,
+   "status": "draft",
+   "featured": false,
+   "comments": 67,
+   "summary": null
+  },
+  {
+   "id": 177,
+   "title": "Notes on <b>markup</b> quartz #177",
+   "slug": "quartz-177",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "perf",
+    "twig",
+    "wasm",
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about quartz.</p>",
+   "views": 261128,
+   "price_cents": 31722,
+   "status": "draft",
+   "featured": false,
+   "comments": 61,
+   "summary": "  Line one of quartz\nLine <two>  "
+  },
+  {
+   "id": 178,
+   "title": "Deep dive bravo #178",
+   "slug": "bravo-178",
+   "author": {
+    "name": "Linus T.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "ux",
+    "php"
+   ],
+   "excerpt": "<p>No markup here for bravo</p>",
+   "views": 55761,
+   "price_cents": 182493,
+   "status": "archived",
+   "featured": false,
+   "comments": 265,
+   "summary": "  Line one of bravo\nLine <two>  "
+  },
+  {
+   "id": 179,
+   "title": "Quarterly \"Results\" gamma #179",
+   "slug": "gamma-179",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "wasm",
+    "html",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about gamma.</p>",
+   "views": 155571,
+   "price_cents": 82931,
+   "status": "published",
+   "featured": false,
+   "comments": 31,
+   "summary": null
+  },
+  {
+   "id": 180,
+   "title": "Q&A relay #180",
+   "slug": "relay-180",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about relay.</p>",
+   "views": 300399,
+   "price_cents": 56456,
+   "status": "published",
+   "featured": false,
+   "comments": 68,
+   "summary": null
+  },
+  {
+   "id": 181,
+   "title": "Why caching matters pixel #181",
+   "slug": "pixel-181",
+   "author": {
+    "name": "Linus T.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "cms",
+    "rust",
+    "wasm",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>pixel</strong> &amp; more.</p>",
+   "views": 313739,
+   "price_cents": 46923,
+   "status": "published",
+   "featured": false,
+   "comments": 263,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 182,
+   "title": "O'Reilly style signal #182",
+   "slug": "signal-182",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [
+    "wasm",
+    "ux",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for signal</p>",
+   "views": 321340,
+   "price_cents": 168451,
+   "status": "published",
+   "featured": false,
+   "comments": 2,
+   "summary": "  Line one of signal\nLine <two>  "
+  },
+  {
+   "id": 183,
+   "title": "Ship it iris #183",
+   "slug": "iris-183",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "ux",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about iris.</p>",
+   "views": 267109,
+   "price_cents": 91572,
+   "status": "published",
+   "featured": false,
+   "comments": 27,
+   "summary": "  Line one of iris\nLine <two>  "
+  },
+  {
+   "id": 184,
+   "title": "Deep dive delta #184",
+   "slug": "delta-184",
+   "author": {
+    "name": "Ken T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "perf",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for delta</p>",
+   "views": 183009,
+   "price_cents": 197596,
+   "status": "published",
+   "featured": false,
+   "comments": 261,
+   "summary": null
+  },
+  {
+   "id": 185,
+   "title": "Quarterly \"Results\" harbor #185",
+   "slug": "harbor-185",
+   "author": {
+    "name": "Dennis R.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about harbor.</p>",
+   "views": 225235,
+   "price_cents": 128263,
+   "status": "archived",
+   "featured": false,
+   "comments": 99,
+   "summary": "  Line one of harbor\nLine <two>  "
+  },
+  {
+   "id": 186,
+   "title": "Release plan bravo #186",
+   "slug": "bravo-186",
+   "author": {
+    "name": "Dennis R.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "ux",
+    "wasm"
+   ],
+   "excerpt": "<p>No markup here for bravo</p>",
+   "views": 31517,
+   "price_cents": 101227,
+   "status": "published",
+   "featured": false,
+   "comments": 144,
+   "summary": "  Line one of bravo\nLine <two>  "
+  },
+  {
+   "id": 187,
+   "title": "Ship it tango #187",
+   "slug": "tango-187",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "twig",
+    "html"
+   ],
+   "excerpt": "<p>No markup here for tango</p>",
+   "views": 115688,
+   "price_cents": 110771,
+   "status": "draft",
+   "featured": false,
+   "comments": 150,
+   "summary": null
+  },
+  {
+   "id": 188,
+   "title": "Deep dive jolt #188",
+   "slug": "jolt-188",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "php",
+    "html",
+    "wasm",
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 24892,
+   "price_cents": 67184,
+   "status": "published",
+   "featured": false,
+   "comments": 49,
+   "summary": null
+  },
+  {
+   "id": 189,
+   "title": "O'Reilly style harbor #189",
+   "slug": "harbor-189",
+   "author": {
+    "name": "Dennis R.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "html",
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for harbor</p>",
+   "views": 355655,
+   "price_cents": 37309,
+   "status": "archived",
+   "featured": false,
+   "comments": 81,
+   "summary": "  Line one of harbor\nLine <two>  "
+  },
+  {
+   "id": 190,
+   "title": "Deep dive quartz #190",
+   "slug": "quartz-190",
+   "author": {
+    "name": "Ken T.",
+    "role": "author"
+   },
+   "category": "guides",
+   "tags": [
+    "ux",
+    "rust",
+    "twig",
+    "php"
+   ],
+   "excerpt": "<p>Read <strong>quartz</strong> &amp; more.</p>",
+   "views": 187369,
+   "price_cents": 21179,
+   "status": "draft",
+   "featured": false,
+   "comments": 150,
+   "summary": "  Line one of quartz\nLine <two>  "
+  },
+  {
+   "id": 191,
+   "title": "Notes on <b>markup</b> jolt #191",
+   "slug": "jolt-191",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>A <em>short</em> teaser about jolt.</p>",
+   "views": 193963,
+   "price_cents": 115219,
+   "status": "draft",
+   "featured": false,
+   "comments": 225,
+   "summary": null
+  },
+  {
+   "id": 192,
+   "title": "Tom & Jerry's <Guide> jolt #192",
+   "slug": "jolt-192",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/jolt\">jolt</a> is covered in depth.</p>",
+   "views": 10444,
+   "price_cents": 51220,
+   "status": "published",
+   "featured": false,
+   "comments": 220,
+   "summary": null
+  },
+  {
+   "id": 193,
+   "title": "Why caching matters lumen #193",
+   "slug": "lumen-193",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "cms",
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/lumen\">lumen</a> is covered in depth.</p>",
+   "views": 44753,
+   "price_cents": 126108,
+   "status": "archived",
+   "featured": false,
+   "comments": 50,
+   "summary": null
+  },
+  {
+   "id": 194,
+   "title": "Quarterly \"Results\" lumen #194",
+   "slug": "lumen-194",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "rust",
+    "perf",
+    "wasm"
+   ],
+   "excerpt": "<p>No markup here for lumen</p>",
+   "views": 379492,
+   "price_cents": 177764,
+   "status": "archived",
+   "featured": false,
+   "comments": 107,
+   "summary": "  Line one of lumen\nLine <two>  "
+  },
+  {
+   "id": 195,
+   "title": "Deep dive delta #195",
+   "slug": "delta-195",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "perf",
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about delta.</p>",
+   "views": 307920,
+   "price_cents": 155728,
+   "status": "archived",
+   "featured": false,
+   "comments": 67,
+   "summary": "  Line one of delta\nLine <two>  "
+  },
+  {
+   "id": 196,
+   "title": "Tom & Jerry's <Guide> signal #196",
+   "slug": "signal-196",
+   "author": {
+    "name": "Margaret H.",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [
+    "ux"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about signal.</p>",
+   "views": 100810,
+   "price_cents": 124320,
+   "status": "published",
+   "featured": false,
+   "comments": 5,
+   "summary": null
+  },
+  {
+   "id": 197,
+   "title": "Why caching matters pixel #197",
+   "slug": "pixel-197",
+   "author": {
+    "name": "Dennis R.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "ux"
+   ],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 231296,
+   "price_cents": 15282,
+   "status": "published",
+   "featured": true,
+   "comments": 59,
+   "summary": "  Line one of pixel\nLine <two>  "
+  },
+  {
+   "id": 198,
+   "title": "Rust & PHP pixel #198",
+   "slug": "pixel-198",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "guides",
+   "tags": [
+    "html"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about pixel.</p>",
+   "views": 77572,
+   "price_cents": 66962,
+   "status": "archived",
+   "featured": false,
+   "comments": 244,
+   "summary": null
+  },
+  {
+   "id": 199,
+   "title": "Why caching matters quartz #199",
+   "slug": "quartz-199",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [
+    "rust",
+    "cms",
+    "php"
+   ],
+   "excerpt": "<p>No markup here for quartz</p>",
+   "views": 184771,
+   "price_cents": 18342,
+   "status": "draft",
+   "featured": false,
+   "comments": 121,
+   "summary": null
+  },
+  {
+   "id": 200,
+   "title": "Quarterly \"Results\" gamma #200",
+   "slug": "gamma-200",
+   "author": {
+    "name": "Anita B.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [
+    "ux",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/gamma\">gamma</a> is covered in depth.</p>",
+   "views": 253629,
+   "price_cents": 123580,
+   "status": "published",
+   "featured": false,
+   "comments": 169,
+   "summary": null
+  }
+ ]
+}

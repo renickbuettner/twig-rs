@@ -1,0 +1,20 @@
+{% extends 'layouts/section.twig' %}
+
+{% block head %}
+  {{ parent() }}
+  <meta name="robots" content="{{ page.number > 1 ? 'noindex' : 'index' }}">
+{% endblock %}
+
+{% block sidebar %}
+  {{ parent() }}
+  {% embed 'components/panel.twig' with {heading: 'Statistics'} %}
+    {% block panel_body %}
+      {% import 'macros/cards.twig' as cards %}
+      {% set total = stats.total %}
+      {{ cards.stat_card('Articles', total|number_format(0, '.', ',')) }}
+      {{ cards.stat_card('Views', stats.views|number_format(0, '.', ',')) }}
+      {{ cards.stat_card('Comments', stats.comments|number_format) }}
+    {% endblock %}
+    {% block panel_footer %}<small>{{ stats.note|default('no note') }}</small>{% endblock %}
+  {% endembed %}
+{% endblock %}

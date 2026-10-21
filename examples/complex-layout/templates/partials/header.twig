@@ -1,0 +1,22 @@
+<header>
+  <nav class="main">
+    <ul>
+{% for item in menu %}
+      <li class="{{ loop.first ? 'first' : '' }}{{ loop.last ? ' last' : '' }}"><a href="{{ item.url }}">{{ item.label }}</a>
+      {%- if item.children is defined and item.children|length > 0 %}
+        <ul>
+        {% for child in item.children %}
+          <li><a href="{{ child.url }}">{{ child.label }}</a></li>
+        {% endfor %}
+        </ul>
+      {% endif -%}
+      </li>
+{% endfor %}
+    </ul>
+  </nav>
+  {% if user.logged_in %}
+  <div class="user">Signed in as {{ user.name }} ({{ user.role|capitalize }})</div>
+  {% else %}
+  <div class="user">Guest</div>
+  {% endif %}
+</header>

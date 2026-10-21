@@ -1,0 +1,7 @@
+<div class="panel{% block panel_class %}{% endblock %}">
+  <h3>{% block panel_heading %}{{ heading|default('Panel') }}{% endblock %}</h3>
+  <div class="panel-body">
+    {%- block panel_body %}(empty){% endblock -%}
+  </div>
+  <div class="panel-footer">{% block panel_footer %}{% endblock %}</div>
+</div>
