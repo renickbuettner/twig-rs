@@ -22,6 +22,8 @@ pub struct CoreConfig {
     pub number_format: (i64, String, String),
     pub clock: Clock,
     pub rng: Rng,
+    /// Enums the host registered for `enum()` and `enum_cases()`, by class name.
+    pub enums: std::collections::HashMap<String, Arc<crate::ext::core::EnumDef>>,
 }
 
 impl Default for CoreConfig {
@@ -34,6 +36,7 @@ impl Default for CoreConfig {
             number_format: (0, ".".to_owned(), ",".to_owned()),
             clock: crate::ext::core::system_clock(),
             rng: crate::ext::core::system_rng(),
+            enums: std::collections::HashMap::new(),
         }
     }
 }
@@ -84,6 +87,15 @@ impl Environment {
         self.core.rng = crate::ext::core::seeded_rng(seed);
     }
 
+    /// Registers a PHP enum for `enum()` and `enum_cases()`: `cases` are `(name, value)` in
+    /// declaration order, with `None` as the value of unit cases.
+    pub fn register_enum(&mut self, class: &str, cases: Vec<(String, Option<crate::Value>)>) {
+        let def = crate::ext::core::EnumDef::new(class, cases);
+        self.core
+            .enums
+            .insert(def.class().to_owned(), Arc::new(def));
+    }
+
     pub fn core_config(&self) -> &CoreConfig {
         &self.core
     }
@@ -113,6 +125,8 @@ mod tests {
         );
         env.set_clock(|| (5, 6));
         assert_eq!((env.core_config().clock)(), (5, 6));
+        env.register_enum("\\App\\E", vec![("A".to_owned(), None)]);
+        assert!(env.core_config().enums.contains_key("App\\E"));
         env.set_rng(|| 7);
         assert_eq!((env.core_config().rng)(), 7);
     }

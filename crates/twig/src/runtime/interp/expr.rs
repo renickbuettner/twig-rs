@@ -61,7 +61,10 @@ impl Interp<'_> {
                 Some(inner) => self.eval(inner, scope),
                 None => Ok(Value::Null),
             },
-            K::FunctionExpression | K::RenderSandboxedFunction => self.eval_function(node, scope),
+            K::FunctionExpression
+            | K::RenderSandboxedFunction
+            | K::EnumCasesFunction
+            | K::EnumFunction => self.eval_function(node, scope),
             k if k.is_test() => self.eval_test(node, scope),
             k if k.is_unary() => self.eval_unary(node, scope),
             k if k.is_binary() => self.eval_binary(node, scope),
@@ -71,7 +74,6 @@ impl Interp<'_> {
                 self.line = node.line();
                 self.display_parent_block(&name, scope)
             }
-            K::EnumCasesFunction | K::EnumFunction => Err(Error::not_implemented("function enum")),
             K::MacroReferenceExpression => self.eval_macro_call(node, scope),
             K::CaptureNode => self.eval_capture(node, scope),
             K::ListExpression | K::AssignContextVariable | K::AssignMacroVariable => Err(
