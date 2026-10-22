@@ -25,14 +25,25 @@ impl Sandbox {
         if !policy.is_strict() {
             return Err("The sandbox requires a strict security policy, call \"setStrict(true)\" on a dedicated policy for this sandbox.".to_owned());
         }
+        let dedicated = || {
+            "The environment passed to \"Twig\\Sandbox\\Sandbox\" must be dedicated to it: pass a freshly built environment that has no \"Twig\\Extension\\SandboxExtension\" registered and has not been used yet.".to_owned()
+        };
+        if env.has_loaded_templates() {
+            return Err(dedicated());
+        }
         env.add_extension(SandboxExtension::new(policy, true))
-            .map_err(|_| "The environment passed to \"Twig\\Sandbox\\Sandbox\" must be dedicated to it: pass a freshly built environment that has no \"Twig\\Extension\\SandboxExtension\" registered and has not been used yet.".to_owned())?;
+            .map_err(|_| dedicated())?;
         Ok(Sandbox { env })
     }
 
     /// The dedicated environment (to inspect or to load templates).
     pub fn environment(&self) -> &Environment {
         &self.env
+    }
+
+    /// The dedicated environment for further configuration (filters, functions, globals, loader).
+    pub fn environment_mut(&mut self) -> &mut Environment {
+        &mut self.env
     }
 
     pub fn render(&self, name: &str, context: &Array) -> Result<String, Error> {

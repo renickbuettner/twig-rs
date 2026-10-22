@@ -132,3 +132,8 @@ def add(case):
     case("{{ 'a' }}", sandbox=sb(filters=["escape"]))
     case("{{ 'a'|raw }}", sandbox=sb(filters=["raw"]))
     case("{{ 'a'|upper }}", sandbox=sb(filters=["upper", "escape"]))
+
+    # --- which built-in tests need a policy entry in strict mode
+    for t in ["empty", "iterable", "null", "none", "even", "odd", "same as(1)", "divisible by(1)", "defined", "constant('PHP_INT_SIZE')"]:
+        c("{{ 1 is %s ? 'y' : 'n' }}" % t, sandbox=sb(strict=True))
+        c("{{ 1 is %s ? 'y' : 'n' }}" % t, sandbox=sb(strict=False))

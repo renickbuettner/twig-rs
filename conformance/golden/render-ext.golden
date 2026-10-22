@@ -1447,3 +1447,124 @@ T "{{ 'a'|upper }}"
 S [s:"tags"=>[],s:"filters"=>[i:0=>s:"upper",i:1=>s:"escape"],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
 D []
 O "A"
+C 269
+T "{{ 1 is empty ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "n"
+C 270
+T "{{ 1 is empty ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+C 271
+T "{{ 1 is iterable ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "n"
+C 272
+T "{{ 1 is iterable ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+C 273
+T "{{ 1 is null ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "n"
+C 274
+T "{{ 1 is null ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+C 275
+T "{{ 1 is none ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "n"
+C 276
+T "{{ 1 is none ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+C 277
+T "{{ 1 is even ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "n"
+C 278
+T "{{ 1 is even ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+C 279
+T "{{ 1 is odd ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 280
+T "{{ 1 is odd ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "y"
+C 281
+T "{{ 1 is same as(1) ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 282
+T "{{ 1 is same as(1) ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "y"
+C 283
+T "{{ 1 is divisible by(1) ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 284
+T "{{ 1 is divisible by(1) ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "y"
+C 285
+T "{{ 1 is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+O "y"
+C 286
+T "{{ 1 is defined ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "y"
+C 287
+T "{{ 1 is constant('PHP_INT_SIZE') ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedTestError: Test \"constant\" is not allowed in \"index.twig\" at line 1."
+C 288
+T "{{ 1 is constant('PHP_INT_SIZE') ? 'y' : 'n' }}"
+F autoescape false
+S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[],s:"tests"=>[],s:"strict"=>false,s:"global"=>true]
+D []
+O "n"
+P "Since twig/twig 3.28: The \"constant\" test is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
