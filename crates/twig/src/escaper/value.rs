@@ -16,6 +16,20 @@ pub(crate) fn escape_value(
     let strategy = php::to_php_string(&acc, strategy).map_err(Error::from)?;
     let auto = php::truthy(autoescape);
     let runtime = c.interp.environment().escaper_runtime();
+    if let Value::Object(o) = value
+        && let Some(raw) = o.as_any().downcast_ref::<crate::value::InvalidUtf8>()
+    {
+        match strategy.as_str() {
+            "js" | "css" | "html_attr" | "html_attr_relaxed" => {
+                return Err(c
+                    .error("The string to escape is not a valid UTF-8 string.")
+                    .at_line(c.line));
+            }
+            // `rawurlencode()` works on bytes.
+            "url" => return Ok(Value::from(percent_encode(raw.bytes()))),
+            _ => {}
+        }
+    }
     let plain: String = match value {
         Value::Markup(m) => {
             if auto && m.is_safe_for(&strategy) {
@@ -53,4 +67,17 @@ pub(crate) fn escape_value(
         .escape_str(&plain, &strategy, &charset)
         .map(Value::from)
         .map_err(|e| e.at_line(c.line))
+}
+
+/// `rawurlencode()` of raw bytes.
+fn percent_encode(bytes: &[u8]) -> String {
+    let mut out = String::with_capacity(bytes.len() * 3);
+    for &b in bytes {
+        if b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_' | b'~') {
+            out.push(b as char);
+        } else {
+            out.push_str(&format!("%{b:02X}"));
+        }
+    }
+    out
 }

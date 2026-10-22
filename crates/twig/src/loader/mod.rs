@@ -1,8 +1,12 @@
 //! Template loaders (`Twig\Loader\*`).
 
 mod array;
+#[cfg(feature = "encoding")]
+mod bytes;
 
 pub use array::ArrayLoader;
+#[cfg(feature = "encoding")]
+pub use bytes::BytesLoader;
 
 use crate::error::Error;
 use crate::source::Source;

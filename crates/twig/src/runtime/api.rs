@@ -44,6 +44,17 @@ impl<'e> TemplateRef<'e> {
         Ok(self.render_detailed(context)?.output)
     }
 
+    /// Renders and encodes the output to the environment charset (`options().charset`).
+    #[cfg(feature = "encoding")]
+    pub fn render_bytes(&self, context: &Array) -> Result<Vec<u8>, Error> {
+        let text = self.render(context)?;
+        crate::charset::encode_output(
+            &text,
+            &self.env.options().charset,
+            self.env.core_config().unmappable,
+        )
+    }
+
     pub fn render_detailed(&self, context: &Array) -> Result<RenderOutput, Error> {
         let mut interp = Interp::new(self.env);
         let ctx = self.env.merge_globals(context);
@@ -282,6 +293,12 @@ impl Environment {
             c.insert(name, tpl.clone());
         }
         Ok(tpl)
+    }
+
+    /// `Environment::render()` followed by encoding to the environment charset.
+    #[cfg(feature = "encoding")]
+    pub fn render_bytes(&self, name: &str, context: &Array) -> Result<Vec<u8>, Error> {
+        self.load(name)?.render_bytes(context)
     }
 
     /// `Environment::render()`.

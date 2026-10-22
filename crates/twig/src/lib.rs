@@ -15,6 +15,8 @@ pub mod ast;
 #[cfg(not(feature = "unstable-ast"))]
 #[allow(unreachable_pub)]
 pub(crate) mod ast;
+#[cfg(feature = "encoding")]
+pub mod charset;
 pub mod deprecation;
 pub mod env;
 pub mod error;
