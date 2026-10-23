@@ -35,7 +35,7 @@ pub use deprecation::Deprecation;
 pub use env::{Environment, Module};
 pub use error::{Error, ErrorKind};
 pub use lexer::{Lexer, LexerOptions, OperatorSet};
-pub use runtime::{RenderOutput, TemplateRef};
+pub use runtime::{BlockChain, ChainEntry, RenderOutput, TemplateRef};
 pub use sandbox::{Sandbox, SandboxConfig, SandboxRuntime, SecurityPolicy};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};

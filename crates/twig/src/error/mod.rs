@@ -52,6 +52,7 @@ pub struct Error {
     template_name: Option<String>,
     template_path: Option<String>,
     security: Option<Box<SecurityDetail>>,
+    bad_method_call: bool,
 }
 
 impl Error {
@@ -64,6 +65,7 @@ impl Error {
             template_name: None,
             template_path: None,
             security: None,
+            bad_method_call: false,
         }
     }
 

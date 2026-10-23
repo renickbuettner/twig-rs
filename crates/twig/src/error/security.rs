@@ -47,6 +47,18 @@ impl Error {
         e
     }
 
+    /// A `\BadMethodCallException` thrown by a host `__call()`; attribute access on such an
+    /// object returns `null` unless strict variables are on.
+    pub fn bad_method_call(message: impl Into<String>) -> Self {
+        let mut e = Error::runtime(message);
+        e.bad_method_call = true;
+        e
+    }
+
+    pub fn is_bad_method_call(&self) -> bool {
+        self.bad_method_call
+    }
+
     /// The subclass of a security error.
     pub fn security_detail(&self) -> Option<&SecurityDetail> {
         self.security.as_deref()

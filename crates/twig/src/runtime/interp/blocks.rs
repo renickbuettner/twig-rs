@@ -118,6 +118,39 @@ impl Interp<'_> {
         })
     }
 
+    /// The template's blocks (traits first, then its own) in definition order.
+    pub(crate) fn ordered_blocks(
+        &mut self,
+        tpl: &Arc<Template>,
+    ) -> Result<Vec<(String, BlockOwner)>, Error> {
+        let resolved = self.template_blocks(tpl)?;
+        let mut names: Vec<String> = resolved.traits.keys().cloned().collect();
+        names.sort();
+        for n in tpl.block_names() {
+            if !names.contains(&n) {
+                names.push(n);
+            }
+        }
+        Ok(names
+            .into_iter()
+            .filter_map(|n| resolved.all.get(&n).cloned().map(|o| (n, o)))
+            .collect())
+    }
+
+    /// `getParent($context)`: the parent template, if any.
+    pub(crate) fn parent_of(
+        &mut self,
+        tpl: &Arc<Template>,
+        ctx: &crate::value::Array,
+    ) -> Result<Option<Arc<Template>>, Error> {
+        let Some(expr) = tpl.parent_node() else {
+            return Ok(None);
+        };
+        let mut scope = Scope::new(ctx.clone(), tpl.clone());
+        scope.macros = self.macros_of(tpl);
+        self.resolve_parent(expr, &mut scope).map(Some)
+    }
+
     /// `Template::yieldBlock()`.
     pub(crate) fn yield_block(
         &mut self,
