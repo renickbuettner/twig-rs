@@ -1568,3 +1568,190 @@ S [s:"tags"=>[],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"
 D []
 O "n"
 P "Since twig/twig 3.28: The \"constant\" test is always allowed in sandboxes, but won't be in 4.0, please enable it explicitly in your sandbox policy if needed (or enable strict mode on the security policy to opt-in to the 4.0 behavior now)."
+C 289
+T "{% guard function max %}yes{% else %}no{% endguard %}"
+D []
+O "yes"
+C 290
+T "{% guard function nope %}yes{% else %}no{% endguard %}"
+D []
+O "no"
+C 291
+T "{% guard function nope %}yes{% endguard %}|after"
+D []
+O "|after"
+C 292
+T "{% guard filter upper %}{{ 'a'|upper }}{% else %}no{% endguard %}"
+D []
+O "A"
+C 293
+T "{% guard filter nope %}{{ 'a'|nope }}{% else %}no{% endguard %}"
+D []
+O "no"
+C 294
+T "{% guard test odd %}{{ 1 is odd }}{% else %}no{% endguard %}"
+D []
+O "1"
+C 295
+T "{% guard test nope %}{{ 1 is nope }}{% else %}no{% endguard %}"
+D []
+O "no"
+C 296
+T "{% guard function nope %}{{ nope() }}{% else %}{% guard filter nope %}x{% else %}nested{% endguard %}{% endguard %}"
+D []
+O "nested"
+C 297
+T "{% guard function max %}{% guard function min %}both{% else %}one{% endguard %}{% endguard %}"
+D []
+O "both"
+C 298
+T "{% guard function max %}{% macro m() %}M{% endmacro %}{% endguard %}{{ _self.m() }}"
+D []
+O "M"
+P "Since twig/twig 3.28: Using the \"macro\" tag outside the root of a template is deprecated in index.twig at line 1."
+C 299
+T "{% guard function nope %}{% macro m() %}M{% endmacro %}{% else %}x{% endguard %}{{ _self.m() }}"
+D []
+E "Twig\\Error\\RuntimeError: Macro \"m\" is not defined in template \"index.twig\" in \"index.twig\" at line 1."
+C 300
+T "{% guard function nope %}{% block b %}B{% endblock %}{% else %}x{% endguard %}"
+D []
+O "x"
+C 301
+T "{% guard function max %}{% block b %}B{% endblock %}{% else %}x{% endguard %}{{ block('b') }}"
+D []
+O "BB"
+C 302
+T "{% guard function nope %}{{ nope(1) }}{% endguard %}{{ 'z' }}"
+D []
+O "z"
+C 303
+T "{% guard bogus x %}a{% endguard %}"
+D []
+E "Twig\\Error\\SyntaxError: Supported guard types are function, filter and test, \"bogus\" given in \"index.twig\" at line 1."
+C 304
+T "{% guard function %}a{% endguard %}"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"end of statement block\" (\"name\" expected) in \"index.twig\" at line 1 column 19."
+C 305
+T "{% guard function max %}a"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected end of template in \"index.twig\" at line 1."
+C 306
+T "{% guard function max %}a{% else %}b{% else %}c{% endguard %}"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected \"else\" tag (expecting closing tag for the \"guard\" tag defined near line 1) in \"index.twig\" at line 1."
+C 307
+T "{% guard function max %}{{ max(1, 2) }}{% endguard %}"
+S [s:"tags"=>[i:0=>s:"guard"],s:"filters"=>[],s:"methods"=>[],s:"properties"=>[],s:"functions"=>[i:0=>s:"max"],s:"tests"=>[],s:"strict"=>true,s:"global"=>true]
+D []
+E "Twig\\Sandbox\\SecurityNotAllowedFilterError: Filter \"escape\" is not allowed in \"index.twig\" at line 1."
+C 308
+T "{% deprecated 'Do not use' %}x"
+D []
+O "x"
+P "Since  : Do not use in \"index.twig\" at line 1."
+C 309
+T "{% deprecated 'Do not use' package='acme/pkg' %}x"
+D []
+O "x"
+P "Since acme/pkg : Do not use in \"index.twig\" at line 1."
+C 310
+T "{% deprecated 'Do not use' package='acme/pkg' version='1.2' %}x"
+D []
+O "x"
+P "Since acme/pkg 1.2: Do not use in \"index.twig\" at line 1."
+C 311
+T "{% deprecated 'a' ~ 'b' %}x"
+D []
+O "x"
+P "Since  : ab in \"index.twig\" at line 1."
+C 312
+T "{% deprecated %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"end of statement block\" of value \"\" in \"index.twig\" at line 1."
+C 313
+T "{% deprecated 'a' foo='b' %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"foo\" option in \"index.twig\" at line 1."
+C 314
+T "{% deprecated 'a' version='1' %}x"
+D []
+O "x"
+P "Since  1: a in \"index.twig\" at line 1."
+C 315
+T "{% if 1 %}{% deprecated 'inner' %}{% endif %}x"
+D []
+O "x"
+P "Since  : inner in \"index.twig\" at line 1."
+C 316
+T "{% block b %}{% deprecated 'in block' %}{% endblock %}"
+D []
+O ""
+P "Since  : in block in \"index.twig\" at line 1."
+C 317
+T "{% macro m() %}{% deprecated 'in macro' %}{% endmacro %}x{{ _self.m() }}"
+D []
+O "x"
+P "Since  : in macro in \"index.twig\" at line 1."
+C 318
+T "{% include 'f' %}"
+X f "{% deprecated 'in include' %}f"
+D []
+O "f"
+P "Since  : in include in \"f\" at line 1."
+C 319
+T "{% include 'f' %}{% include 'f' %}"
+X f "{% deprecated 'twice' %}f"
+D []
+O "ff"
+P "Since  : twice in \"f\" at line 1."
+P "Since  : twice in \"f\" at line 1."
+C 320
+T "{% types {a: 'string'} %}{{ a }}"
+D [s:"a"=>s:"x"]
+O "x"
+C 321
+T "{% types {a?: 'string'} %}{{ a|default('d') }}"
+D []
+O "d"
+C 322
+T "{% types {} %}x"
+D []
+O "x"
+C 323
+T "{% types {a: 'string', b: 'int',} %}x"
+D [s:"a"=>s:"x",s:"b"=>i:1]
+O "x"
+C 324
+T "{% types %}x"
+D []
+O "x"
+C 325
+T "{% types 'a' %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"string\" of value \"a\" (\"name\" expected) in \"index.twig\" at line 1 column 10."
+C 326
+T "{% types {a: 1} %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"number\" of value \"1\" (\"string\" expected) in \"index.twig\" at line 1 column 14."
+C 327
+T "{% types {'a': 'string'} %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"string\" of value \"a\" (\"name\" expected) in \"index.twig\" at line 1 column 11."
+C 328
+T "{% types {a: 'string', a: 'int'} %}x"
+D []
+O "x"
+C 329
+T "{% types {(a): 'string'} %}x"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"operator\" of value \"(\" (\"name\" expected) in \"index.twig\" at line 1 column 11."
+C 330
+T "{% if 1 %}{% types {a: 'string'} %}{% endif %}x"
+D []
+O "x"
+C 331
+T "x{% types {a: 'string'} %}y"
+D []
+O "xy"
