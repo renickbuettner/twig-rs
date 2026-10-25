@@ -5,14 +5,9 @@
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
-# The Twig submodule may be uninitialised in a git worktree: fall back to the main checkout's copy.
-twig="${TWIG_SRC:-$root/vendor/twig}"
-if [ ! -f "$twig/src/Environment.php" ]; then
-  main="$(dirname "$(cd "$root" && git rev-parse --path-format=absolute --git-common-dir)")"
-  twig="$main/vendor/twig"
-fi
+twig="$("$here/twig-dir.sh")"
 # shellcheck disable=SC2086
-exec podman run --rm ${PODMAN_EXTRA:-} \
+exec podman run --rm ${PODMAN_EXTRA:-} -e PHP_FLAGS_INNER="${PHP_FLAGS:-}" \
   -v "$twig:/twig:ro,z" \
   -v "$root/tools/php-oracle/vendor-autoload.php:/twig/vendor-autoload.php:ro,z" \
   -v "$root:/repo:ro,z" -w /repo \
