@@ -394,3 +394,40 @@ fn the_context_must_be_an_array() {
     let err = run("{{ render_sandboxed('content', 1, 'html') }}").unwrap_err();
     assert!(err.raw_message().contains("must be of type array"), "{err}");
 }
+
+#[test]
+fn the_use_tag_is_checked_when_blocks_are_resolved_without_displaying() {
+    let templates = [
+        ("index", "{% use 'base' %}"),
+        ("base", "{% block a %}A{% endblock %}"),
+    ];
+    let sandbox = Sandbox::new(env(&templates), strict().with_tags(&["block"])).unwrap();
+    let e = sandbox
+        .render_block("index", "a", &Array::new())
+        .unwrap_err();
+    assert_eq!(
+        e.to_string(),
+        "Tag \"use\" is not allowed in \"index\" at line 1."
+    );
+    let sandbox = Sandbox::new(env(&templates), strict().with_tags(&["use", "block"])).unwrap();
+    assert_eq!(
+        sandbox.render_block("index", "a", &Array::new()).unwrap(),
+        "A"
+    );
+}
+
+#[test]
+fn the_use_tag_is_checked_once_per_render() {
+    let templates = [
+        ("index", "{% use 'base' %}{{ block('a') }}{{ block('a') }}"),
+        ("base", "{% block a %}A{% endblock %}"),
+    ];
+    let sandbox = Sandbox::new(
+        env(&templates),
+        strict()
+            .with_tags(&["use", "block"])
+            .with_functions(&["block"]),
+    )
+    .unwrap();
+    assert_eq!(sandbox.render("index", &Array::new()).unwrap(), "AA");
+}

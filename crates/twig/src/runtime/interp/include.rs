@@ -27,6 +27,9 @@ impl Interp<'_> {
         let count = list.len();
         let mut tried = Vec::new();
         for v in list.values() {
+            if let Some(t) = crate::runtime::TemplateObject::unwrap(v) {
+                return Ok(t);
+            }
             let name = php::to_php_string(&acc, v).map_err(Error::from)?;
             if count != 1 && !self.env.template_exists(&name) {
                 tried.push(name);
