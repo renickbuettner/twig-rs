@@ -51,11 +51,19 @@ def oracle_cases(cases):
 
 
 
+NOISE = ("\nWarning: ", "\nNotice: ", "\nDeprecated: ", "\nFatal error: ")
+
+
 def generate(cases, path):
     req = json.dumps({"mode": "render", "cases": oracle_cases(cases)}, ensure_ascii=False)
     raw = subprocess.run([os.path.join(here, "run.sh")], input=req.encode(), capture_output=True, check=True).stdout
     res = json.loads(raw)
     assert len(res["results"]) == len(cases)
+    # PHP diagnostics embed host paths and line numbers; such cases cannot be replayed.
+    kept = [(c, r) for c, r in zip(cases, res["results"]) if not any(n in r.get("output", "") for n in NOISE)]
+    print("dropped", len(cases) - len(kept), "cases whose output carries PHP diagnostics")
+    cases = [c for c, _ in kept]
+    res["results"] = [r for _, r in kept]
 
     lines = ["# php: %s" % res["php"], "# twig: %s" % res["twig"]]
     for n, (case, r) in enumerate(zip(cases, res["results"])):

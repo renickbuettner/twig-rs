@@ -108,10 +108,11 @@ fn convert_encoding_round_trips_and_reports_bad_labels() {
         "{{ 'ä中'|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}|{{ 'abc'|convert_encoding('Big5', 'UTF-8') }}",
     );
     assert_eq!(out(&e), "ä中|abc");
-    let e = env("{{ 'x'|convert_encoding('nope', 'UTF-8') }}");
-    assert!(out(&e).contains("must be a valid encoding"));
-    let e = env("{{ 'x'|convert_encoding('UTF-8', 'nope') }}");
-    assert!(out(&e).contains("invalid encoding"));
+    // iconv() semantics: unknown charsets and unmappable characters give false (no output).
+    let e = env(
+        "[{{ 'x'|convert_encoding('nope', 'UTF-8') }}][{{ 'x'|convert_encoding('UTF-8', 'nope') }}][{{ '愛'|convert_encoding('ISO-8859-1', 'UTF-8') }}]",
+    );
+    assert_eq!(out(&e), "[][][]");
     let e = env(
         "{{ 'é'|convert_encoding('ISO-8859-1', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-1') }}|{{ 'abc'|convert_encoding('UTF-8', 'ISO-8859-1') }}",
     );
@@ -144,7 +145,7 @@ fn date_zone_errors_and_numeric_timestamps() {
     let e = env(
         "{{ 'tomorrow'|date_modify('+1 day')|date('Y') >= 1970 }}|{{ 0|date('T', '+02:00') }}|{{ 0|date('e', 'EST') }}",
     );
-    assert_eq!(out(&e), "1|+02:00|EST");
+    assert_eq!(out(&e), "1|GMT+0200|EST");
     let e = env("{{ 0|date_modify('bogus') }}");
     assert!(out(&e).contains("Failed to parse"));
 }
@@ -156,8 +157,10 @@ mod charset_boundary {
     use twig_rs::loader::BytesLoader;
 
     fn env_with(charset: &str, bytes: &[u8], template_charset: Option<&str>) -> Environment {
-        let mut options = EnvironmentOptions::default();
-        options.charset = charset.to_owned();
+        let options = EnvironmentOptions {
+            charset: charset.to_owned(),
+            ..EnvironmentOptions::default()
+        };
         let mut env = Environment::with_options(options);
         let loader = BytesLoader::new(charset);
         loader.set_template("index.twig", bytes.to_vec(), template_charset);

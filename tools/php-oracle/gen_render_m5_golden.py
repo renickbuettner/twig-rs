@@ -8,6 +8,7 @@ crates/twig/tests/render_golden_m5.rs.
 import os
 
 from render_cases_m5 import CASES
+from render_cases_sweeps import CASES as SWEEPS
 from render_golden_lib import generate, root
 
-generate(CASES, os.path.join(root, "conformance/golden/render-m5.golden"))
+generate(CASES + SWEEPS, os.path.join(root, "conformance/golden/render-m5.golden"))

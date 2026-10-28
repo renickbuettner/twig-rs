@@ -29,6 +29,11 @@ pub struct Relative {
     pub micro: i64,
     pub weekday: Option<WeekdayRel>,
     pub day_of: Option<DayOf>,
+    /// `first monday of`: `(n, weekday)` with `n` in `1..=5`, or `-1` for `last`.
+    pub nth_weekday: Option<(i64, i64)>,
+    /// Set by `this/next/last week`: weekday names then resolve inside that week (timelib's
+    /// `weekday_behavior` 2).
+    pub week_relative: bool,
 }
 
 impl Relative {
@@ -74,7 +79,17 @@ impl Relative {
         if let Some(w) = self.weekday {
             let current = Local::new(y, m, d, 0, 0, 0, 0).weekday();
             let mut diff = w.weekday - current;
-            if (self.day < 0 && diff < 0) || (self.day >= 0 && diff <= -w.behavior) {
+            if self.week_relative {
+                // Sunday ends the week: shift the target (or the current day) by a week.
+                let mut target = w.weekday;
+                if current == 0 && target != 0 {
+                    target -= 7;
+                }
+                if target == 0 && current != 0 {
+                    target = 7;
+                }
+                diff = target - current;
+            } else if (self.day < 0 && diff < 0) || (self.day >= 0 && diff <= -w.behavior) {
                 diff += 7;
             }
             d += diff;
@@ -94,6 +109,20 @@ impl Relative {
                 y = n.year;
             }
             None => {}
+        }
+        if let Some((nth, wanted)) = self.nth_weekday {
+            // Day 1 of the (already shifted) month, then the nth `wanted` weekday.
+            let first = Local::new(y, m, 1, 0, 0, 0, 0);
+            let (y1, m1) = (first.year, first.month);
+            if nth > 0 {
+                let diff = (wanted - first.weekday() + 7) % 7;
+                d = 1 + diff + (nth - 1) * 7;
+            } else {
+                let last = days_in_month(y1, m1);
+                let back = (Local::new(y1, m1, last, 0, 0, 0, 0).weekday() - wanted + 7) % 7;
+                d = last - back;
+            }
+            (y, m) = (y1, m1);
         }
         Local::new(y, m, d, l.hour, l.minute, l.second, l.micro)
     }

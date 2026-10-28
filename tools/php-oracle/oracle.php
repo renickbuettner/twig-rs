@@ -50,6 +50,7 @@ if (($in['mode'] ?? '') === 'render') {
                 case 'escaper_rot13': $env->getRuntime(\Twig\Runtime\EscaperRuntime::class)->setEscaper('rot13', fn ($s) => str_rot13($s)); break;
                 case 'escaper_charset': $env->getRuntime(\Twig\Runtime\EscaperRuntime::class)->setEscaper('charset', fn ($s, $c) => $c . ':' . $s); break;
                 case 'default_timezone': date_default_timezone_set($arg); break;
+                case 'mt_seed': mt_srand($arg); break;
                 default: throw new \LogicException("unknown setup $setup");
             }
         }

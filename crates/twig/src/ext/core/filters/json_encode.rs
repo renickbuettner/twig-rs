@@ -12,6 +12,7 @@ const UNESCAPED_SLASHES: i64 = 64;
 const PRETTY: i64 = 128;
 const UNESCAPED_UNICODE: i64 = 256;
 const ZERO_FRACTION: i64 = 1024;
+const UNESCAPED_LINE_TERMINATORS: i64 = 2048;
 
 fn string(out: &mut String, v: &str, o: i64) {
     out.push('"');
@@ -31,6 +32,11 @@ fn string(out: &mut String, v: &str, o: i64) {
             '&' if o & HEX_AMP != 0 => out.push_str("\\u0026"),
             '\'' if o & HEX_APOS != 0 => out.push_str("\\u0027"),
             c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
+            c @ ('\u{2028}' | '\u{2029}')
+                if o & UNESCAPED_UNICODE != 0 && o & UNESCAPED_LINE_TERMINATORS == 0 =>
+            {
+                out.push_str(&format!("\\u{:04x}", c as u32));
+            }
             c if (c as u32) > 0x7f && o & UNESCAPED_UNICODE == 0 => {
                 let mut buf = [0u16; 2];
                 for u in c.encode_utf16(&mut buf) {
@@ -88,12 +94,24 @@ fn encode(out: &mut String, v: &Value, o: i64, depth: usize) {
     }
 }
 
+/// How deeply arrays are nested (`[]` is 1, a scalar 0).
+fn nesting(v: &Value) -> usize {
+    match v {
+        Value::Array(a) => 1 + a.values().map(nesting).max().unwrap_or(0),
+        _ => 0,
+    }
+}
+
 /// `json_encode` with the common option flags.
 pub(super) fn register(n: &mut Natives) {
     n.filter(
         "json_encode",
-        Params::new().req("value").opt("options", 0),
+        Params::new().req("value").opt("flags", 0).opt("depth", 512),
         |_, a| {
+            if nesting(&a[0]) > php::to_int(&a[2]).max(0) as usize {
+                // PHP: "Maximum stack depth exceeded" makes json_encode() return false.
+                return Ok(Value::Bool(false));
+            }
             let mut out = String::new();
             encode(&mut out, &a[0], php::to_int(&a[1]), 0);
             Ok(s(out))

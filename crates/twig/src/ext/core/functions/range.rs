@@ -67,6 +67,11 @@ pub fn range(low: &Value, high: &Value, step: &Value) -> Result<Value, Error> {
         || matches!(hi, Num::Float(_))
         || matches!(step_n, Num::Float(f) if f.fract() != 0.0);
     let (l, h, s) = (lo.to_f64(), hi.to_f64(), step_n.to_f64().abs());
+    if step_n.to_f64() < 0.0 && l < h {
+        return Err(value_error(
+            "range(): Argument #3 ($step) must be greater than 0 for increasing ranges",
+        ));
+    }
     if s == 0.0 {
         return Err(value_error("range(): Argument #3 ($step) cannot be 0"));
     }

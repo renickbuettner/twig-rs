@@ -18,8 +18,14 @@ pub struct DateTimeValue {
 }
 
 fn failure(class: &str, method: &str, input: &str, e: &super::parse::ParseError) -> String {
+    // PHP 8.3+ throws `DateMalformedStringException` from the constructor without a prefix.
+    let prefix = if method == "__construct" {
+        String::new()
+    } else {
+        format!("{class}::{method}(): ")
+    };
     format!(
-        "{class}::{method}(): Failed to parse time string ({input}) at position {} ({}): {}",
+        "{prefix}Failed to parse time string ({input}) at position {} ({}): {}",
         e.position, e.ch, e.message
     )
 }
@@ -167,7 +173,13 @@ impl Object for DateTimeValue {
     fn has_method(&self, name: &str) -> bool {
         matches!(
             name.to_ascii_lowercase().as_str(),
-            "format" | "gettimestamp" | "gettimezone" | "getoffset" | "modify" | "settimezone"
+            "format"
+                | "gettimestamp"
+                | "gettimezone"
+                | "getoffset"
+                | "modify"
+                | "settimezone"
+                | "diff"
         )
     }
 
@@ -186,9 +198,20 @@ impl Object for DateTimeValue {
             "settimezone" => match args.first() {
                 Some(Value::Object(o)) => match o.as_any().downcast_ref::<super::zone_value::ZoneValue>() {
                     Some(z) => Value::Object(std::sync::Arc::new(self.with_zone(z.zone().clone()))),
-                    None => return bad("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone".into()),
+                    None => return bad(format!("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, {} given", args.first().map_or_else(|| "null".to_owned(), Value::type_name))),
                 },
-                _ => return bad("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone".into()),
+                _ => return bad(format!("DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, {} given", args.first().map_or_else(|| "null".to_owned(), Value::type_name))),
+            },
+            "diff" => match args.first() {
+                Some(Value::Object(o)) => match o.as_any().downcast_ref::<DateTimeValue>() {
+                    Some(other) => Value::Object(std::sync::Arc::new(super::diff::diff(
+                        self,
+                        other,
+                        args.get(1).is_some_and(crate::value::php::truthy),
+                    ))),
+                    None => return bad("DateTime::diff(): Argument #1 ($targetObject) must be of type DateTimeInterface".to_owned()),
+                },
+                _ => return bad(format!("DateTime::diff(): Argument #1 ($targetObject) must be of type DateTimeInterface, {} given", args.first().map_or_else(|| "null".to_owned(), Value::type_name))),
             },
             "modify" => match self.modified(&arg_str(args, 0).unwrap_or_default()) {
                 Ok(v) => Value::Object(std::sync::Arc::new(v)),
@@ -291,7 +314,7 @@ mod tests {
                 .err()
                 .as_deref(),
             Some(
-                "DateTime::__construct(): Failed to parse time string (foo) at position 0 (f): The timezone could not be found in the database"
+                "Failed to parse time string (foo) at position 0 (f): The timezone could not be found in the database"
             )
         );
         let d = utc("now");
@@ -318,8 +341,17 @@ mod tests {
         assert_eq!(call("format", &[Value::str("Y")]), Value::str("2010"));
         assert_eq!(call("getTimestamp", &[]), Value::Int(1_286_199_900));
         assert_eq!(call("getOffset", &[]), Value::Int(0));
-        assert!(d.has_method("FORMAT") && !d.has_method("diff"));
-        assert!(d.call_method("diff", &[]).is_none());
+        assert!(d.has_method("FORMAT") && d.has_method("diff") && !d.has_method("nope"));
+        assert!(d.call_method("nope", &[]).is_none());
+        let me = Value::Object(std::sync::Arc::new(d.clone()));
+        assert!(matches!(
+            d.call_method("diff", &[me, Value::Bool(true)]),
+            Some(Ok(Value::Object(_)))
+        ));
+        assert!(matches!(
+            d.call_method("diff", &[Value::Int(1)]),
+            Some(Err(_))
+        ));
         let modified = call("modify", &[Value::str("+1 day")]);
         let Value::Object(o) = &modified else {
             panic!("object")

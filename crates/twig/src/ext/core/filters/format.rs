@@ -1,4 +1,4 @@
-use super::super::util::{s, text};
+use super::super::util::text;
 use crate::error::Error;
 use crate::runtime::{Call, Natives, Params};
 use crate::value::{Value, php};
@@ -66,7 +66,6 @@ fn render(c: &Call<'_, '_>, spec: &Spec, v: &Value) -> Result<String, Error> {
         'X' => format!("{:X}", php::to_int(v) as u64),
         'o' => format!("{:o}", php::to_int(v) as u64),
         'b' => format!("{:b}", php::to_int(v) as u64),
-        'c' => char::from_u32(php::to_int(v) as u32).map(String::from).unwrap_or_default(),
         's' => {
             let t = text(c, v)?;
             match spec.precision {
@@ -95,19 +94,22 @@ fn render(c: &Call<'_, '_>, spec: &Spec, v: &Value) -> Result<String, Error> {
     Ok(format!("{}{body}", spec.pad.to_string().repeat(fill)))
 }
 
-pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<String, Error> {
+/// PHP's `sprintf`. The result is bytes: `%c` emits a single raw byte, which may not be UTF-8.
+pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<Value, Error> {
     let chars: Vec<char> = fmt.chars().collect();
-    let mut out = String::new();
+    let mut out: Vec<u8> = Vec::new();
+    let mut max_missing: Option<usize> = None;
     let (mut i, mut next) = (0, 0usize);
     while i < chars.len() {
         if chars[i] != '%' {
-            out.push(chars[i]);
+            let mut buf = [0u8; 4];
+            out.extend_from_slice(chars[i].encode_utf8(&mut buf).as_bytes());
             i += 1;
             continue;
         }
         i += 1;
         if chars.get(i) == Some(&'%') {
-            out.push('%');
+            out.push(b'%');
             i += 1;
             continue;
         }
@@ -127,7 +129,11 @@ pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<Str
             i += 1;
         }
         if chars.get(i) == Some(&'$') && !num.is_empty() {
-            spec.arg = num.parse::<usize>().ok().map(|n| n.saturating_sub(1));
+            let n = num.parse::<usize>().unwrap_or(0);
+            if n == 0 || n >= 2_147_483_647 {
+                return Err(c.error("An exception has been thrown during the rendering of a template (\"Argument number specifier must be greater than zero and less than 2147483647\")."));
+            }
+            spec.arg = Some(n - 1);
             i += 1;
         } else {
             i = start;
@@ -172,15 +178,24 @@ pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<Str
             n
         });
         let Some(v) = args.get(idx) else {
-            return Err(c.error(format!(
-                "An exception has been thrown during the rendering of a template (\"{} arguments are required, {} given\").",
-                idx + 2,
-                args.len() + 1
-            )));
+            // PHP reports the largest missing argument once the whole format was scanned.
+            max_missing = Some(max_missing.map_or(idx, |m| m.max(idx)));
+            continue;
         };
-        out.push_str(&render(c, &spec, v)?);
+        if conv == 'c' {
+            out.push(php::to_int(v) as u8);
+            continue;
+        }
+        out.extend_from_slice(render(c, &spec, v)?.as_bytes());
     }
-    Ok(out)
+    if let Some(idx) = max_missing {
+        return Err(c.error(format!(
+            "An exception has been thrown during the rendering of a template (\"{} arguments are required, {} given\").",
+            idx + 2,
+            args.len() + 1
+        )));
+    }
+    Ok(Value::from_bytes(&out))
 }
 
 pub(super) fn register(n: &mut Natives) {
@@ -190,6 +205,6 @@ pub(super) fn register(n: &mut Natives) {
             .as_array()
             .map(|x| x.values().cloned().collect())
             .unwrap_or_default();
-        Ok(s(sprintf(c, &fmt, &args)?))
+        sprintf(c, &fmt, &args)
     });
 }

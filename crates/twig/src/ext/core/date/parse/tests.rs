@@ -176,3 +176,24 @@ fn errors_follow_timelib() {
     assert_eq!(err("13:00 +99:99").0, 6);
     assert_eq!(err("1234567").0, 0);
 }
+
+#[test]
+fn iso_week_compact_and_nth_weekday_forms() {
+    use crate::ext::core::date::relative::Relative;
+    let p = parse("2010-W40-3").expect("week day");
+    assert_eq!((p.year, p.month, p.day), (Some(2010), Some(10), Some(6)));
+    let p = parse("2010W401").expect("compact week");
+    assert_eq!((p.year, p.month, p.day), (Some(2010), Some(10), Some(4)));
+    assert!(parse("2010-W4").is_err());
+    let p = parse("20101004T1530").expect("compact datetime");
+    assert_eq!(p.time, Some((15, 30, 0, 0)));
+    assert!(parse("20101004T15").is_err());
+    assert!(parse("2024-13-01").is_err());
+    let p = parse("first monday of next month").expect("nth");
+    assert_eq!(p.rel.nth_weekday, Some((1, 1)));
+    let p = parse("last friday of").expect("last nth");
+    assert_eq!(p.rel.nth_weekday, Some((-1, 5)));
+    assert!(parse("first foo of").is_err());
+    assert!(parse("monday next week").expect("week").rel.week_relative);
+    let _ = Relative::default();
+}

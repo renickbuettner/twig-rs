@@ -93,6 +93,19 @@ pub fn environment(c: &Case) -> Environment {
         match (k.as_str(), v) {
             ("escaper_rot13", _) => env.set_escaper("rot13", |s, _| Ok(rot13(s))),
             ("escaper_charset", _) => env.set_escaper("charset", |s, cs| Ok(format!("{cs}:{s}"))),
+            ("timezone", Value::Str(z)) => env.set_timezone(z).expect("timezone"),
+            ("default_timezone", Value::Str(z)) => env.set_default_timezone(z).expect("zone"),
+            ("date_format", Value::Array(a)) => {
+                let text = |i: usize| a.values().nth(i).and_then(Value::as_str).map(str::to_owned);
+                env.set_date_format(text(0).as_deref(), text(1).as_deref());
+            }
+            ("number_format", Value::Array(a)) => {
+                let v: Vec<&Value> = a.values().collect();
+                let text = |i: usize| v[i].as_str().unwrap_or_default().to_owned();
+                let dec = if let Value::Int(n) = v[0] { *n } else { 0 };
+                env.set_number_format(dec, &text(1), &text(2));
+            }
+            ("mt_seed", Value::Int(n)) => env.seed_random(*n as u32),
             other => panic!("unsupported setup {other:?}"),
         }
     }

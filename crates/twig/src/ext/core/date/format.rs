@@ -22,6 +22,16 @@ fn offset_z(offset: i64) -> String {
     }
 }
 
+/// `text` with every character escaped for a date format.
+fn escaped(text: &str) -> String {
+    text.chars().flat_map(|c| ['\\', c]).collect()
+}
+
+/// An offset without its seconds (`+01:30:15` prints as `+01:30`).
+fn whole_minutes(offset: i64) -> i64 {
+    offset - offset % 60
+}
+
 /// Formats an instant (`ts` seconds plus `micro`) in `zone`.
 pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
     let info = zone.info_at(ts);
@@ -53,7 +63,23 @@ pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
                     out.push_str(&format!("{:04}", l.year));
                 }
             }
-            'y' => out.push_str(&format!("{:02}", l.year.rem_euclid(100))),
+            'y' => out.push_str(&format!("{:02}", l.year % 100)),
+            'X' => out.push_str(&format!(
+                "{}{:04}",
+                if l.year < 0 { '-' } else { '+' },
+                l.year.abs()
+            )),
+            'x' => {
+                if l.year < 0 || l.year > 9999 {
+                    out.push_str(&format!(
+                        "{}{:04}",
+                        if l.year < 0 { '-' } else { '+' },
+                        l.year.abs()
+                    ));
+                } else {
+                    out.push_str(&format!("{:04}", l.year));
+                }
+            }
             'a' => out.push_str(if l.hour < 12 { "am" } else { "pm" }),
             'A' => out.push_str(if l.hour < 12 { "AM" } else { "PM" }),
             'B' => {
@@ -76,18 +102,28 @@ pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
             'v' => out.push_str(&format!("{:03}", l.micro / 1000)),
             'e' => out.push_str(zone.name()),
             'I' => out.push(if info.dst { '1' } else { '0' }),
-            'O' => out.push_str(&format_offset(info.offset, false)),
-            'P' => out.push_str(&format_offset(info.offset, true)),
+            'O' => out.push_str(&format_offset(whole_minutes(info.offset), false)),
+            'P' => out.push_str(&format_offset(whole_minutes(info.offset), true)),
             'p' => out.push_str(&offset_z(info.offset)),
             'T' => out.push_str(&info.abbreviation),
             'Z' => out.push_str(&info.offset.to_string()),
-            'c' => out.push_str(&format_date("Y-m-d\\TH:i:sP", ts, micro, zone)),
-            'r' => out.push_str(&format_date("D, d M Y H:i:s O", ts, micro, zone)),
+            // `c` and `r` print the year as `%04d`: the sign counts towards the width.
+            'c' => out.push_str(&format_date(
+                &format!("{}-m-d\\TH:i:sP", escaped(&format!("{:04}", l.year))),
+                ts,
+                micro,
+                zone,
+            )),
+            'r' => out.push_str(&format_date(
+                &format!("D, d M {} H:i:s O", escaped(&format!("{:04}", l.year))),
+                ts,
+                micro,
+                zone,
+            )),
             'U' => out.push_str(&ts.to_string()),
             '\\' => {
-                if let Some(next) = chars.next() {
-                    out.push(next);
-                }
+                // A trailing backslash prints the C string terminator, like PHP.
+                out.push(chars.next().unwrap_or('\0'));
             }
             other => out.push(other),
         }
@@ -119,7 +155,7 @@ mod tests {
         assert_eq!(f("a A g G h H i s"), "pm PM 1 13 01 13 45 00");
         assert_eq!(f("u v B U"), "123456 123 614 1286199900");
         assert_eq!(f("\\Y\\m Y"), "Ym 2010");
-        assert_eq!(f("x\\"), "x");
+        assert_eq!(f("x\\"), "2010\0");
     }
 
     #[test]
@@ -164,7 +200,7 @@ mod tests {
         );
         assert_eq!(
             y(Local::new(-5, 1, 1, 0, 0, 0, 0).as_utc_seconds()),
-            "-0005 95"
+            "-0005 -5"
         );
         assert_eq!(format_date("B", -3601, 0, &Zone::utc()), "999");
     }

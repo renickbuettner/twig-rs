@@ -7,6 +7,7 @@
 pub mod civil;
 mod convert;
 pub mod datetime;
+mod diff;
 pub mod format;
 pub mod interval;
 mod natives;

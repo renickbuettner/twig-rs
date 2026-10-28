@@ -34,6 +34,9 @@ pub(super) fn register(n: &mut Natives) {
             } else {
                 let chars: Vec<char> = v.chars().collect();
                 let l = limit.unwrap_or(1);
+                if chars.is_empty() {
+                    return Ok(Value::list([Value::from(String::new())]));
+                }
                 if l <= 1 {
                     chars.iter().map(|c| c.to_string()).collect()
                 } else if (chars.len() as i64) < l {
