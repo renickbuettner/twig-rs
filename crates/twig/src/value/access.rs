@@ -6,9 +6,10 @@
 use super::php::PhpError;
 use super::{Object, Value};
 use crate::error::Error;
+use crate::sync::MaybeSendSync;
 
 /// The security policy consulted before touching a host object.
-pub trait Policy: Send + Sync {
+pub trait Policy: MaybeSendSync {
     fn check_method_allowed(&self, _object: &dyn Object, _method: &str) -> Result<(), Error> {
         Ok(())
     }

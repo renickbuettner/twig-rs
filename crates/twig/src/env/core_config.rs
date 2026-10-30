@@ -2,13 +2,22 @@
 //! host hooks for time and randomness.
 
 use super::Environment;
+use crate::sync::MaybeSendSync;
 use std::sync::Arc;
 
 /// The current time as `(seconds, microseconds)` since the epoch.
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
 pub type Clock = Arc<dyn Fn() -> (i64, i64) + Send + Sync>;
+/// The current time as `(seconds, microseconds)` since the epoch.
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+pub type Clock = Arc<dyn Fn() -> (i64, i64)>;
 
 /// A stream of random 32-bit words (what PHP's `mt_rand()` draws from).
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
 pub type Rng = Arc<dyn Fn() -> u32 + Send + Sync>;
+/// A stream of random 32-bit words (what PHP's `mt_rand()` draws from).
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+pub type Rng = Arc<dyn Fn() -> u32>;
 
 /// `CoreExtension`'s configurable state plus the clock and random hooks.
 #[derive(Clone)]
@@ -78,7 +87,7 @@ impl Environment {
     }
 
     /// Replaces the clock behind `date()` without arguments, `now` and relative formats.
-    pub fn set_clock(&mut self, clock: impl Fn() -> (i64, i64) + Send + Sync + 'static) {
+    pub fn set_clock(&mut self, clock: impl Fn() -> (i64, i64) + MaybeSendSync + 'static) {
         self.core.clock = Arc::new(clock);
     }
 
@@ -89,7 +98,7 @@ impl Environment {
     }
 
     /// Replaces the random source behind `random` and `shuffle`.
-    pub fn set_rng(&mut self, rng: impl Fn() -> u32 + Send + Sync + 'static) {
+    pub fn set_rng(&mut self, rng: impl Fn() -> u32 + MaybeSendSync + 'static) {
         self.core.rng = Arc::new(rng);
     }
 
