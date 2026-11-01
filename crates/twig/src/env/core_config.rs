@@ -36,6 +36,7 @@ pub struct CoreConfig {
     pub unmappable: crate::charset::Unmappable,
     /// Enums the host registered for `enum()` and `enum_cases()`, by class name.
     pub enums: std::collections::HashMap<String, Arc<crate::ext::core::EnumDef>>,
+    pub limits: super::Limits,
 }
 
 impl Default for CoreConfig {
@@ -51,6 +52,7 @@ impl Default for CoreConfig {
             #[cfg(feature = "encoding")]
             unmappable: crate::charset::Unmappable::default(),
             enums: std::collections::HashMap::new(),
+            limits: super::Limits::default(),
         }
     }
 }
@@ -114,6 +116,15 @@ impl Environment {
         self.core
             .enums
             .insert(def.class().to_owned(), Arc::new(def));
+    }
+
+    /// Replaces the resource limits (see [`Limits`](super::Limits)).
+    pub fn set_limits(&mut self, limits: super::Limits) {
+        self.core.limits = limits;
+    }
+
+    pub fn limits(&self) -> super::Limits {
+        self.core.limits
     }
 
     pub fn core_config(&self) -> &CoreConfig {

@@ -115,8 +115,14 @@ impl Interp<'_> {
             K::RangeBinary => {
                 let a = self.eval(l, scope)?;
                 let b = self.eval(r, scope)?;
-                return crate::ext::core::functions::range::range(&a, &b, &Value::Int(1))
-                    .map_err(|e| self.locate(e, scope, node.line()));
+                let max = self.env.limits().max_range_elements;
+                return crate::ext::core::functions::range::range_limited(
+                    &a,
+                    &b,
+                    &Value::Int(1),
+                    max,
+                )
+                .map_err(|e| self.locate(e, scope, node.line()));
             }
             K::MatchesBinary => {
                 let subject = self.eval(l, scope)?;

@@ -9,6 +9,7 @@ use crate::value::{Markup, Value};
 
 impl Interp<'_> {
     pub(crate) fn exec(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
+        self.tick()?;
         match node.kind() {
             K::BodyNode | K::Nodes | K::ForElseNode => {
                 for (_, child) in node.children() {

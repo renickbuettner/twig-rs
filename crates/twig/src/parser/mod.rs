@@ -36,6 +36,7 @@ pub struct Parser<'env> {
     stack: Vec<State>,
     last_embed_index: i64,
     macro_namespaces: usize,
+    depth: usize,
     deprecations: RefCell<Vec<Deprecation>>,
 }
 
@@ -49,6 +50,7 @@ impl<'env> Parser<'env> {
             stack: Vec::new(),
             last_embed_index: 0,
             macro_namespaces: 0,
+            depth: 0,
             deprecations: RefCell::new(deprecations),
         }
     }
@@ -202,8 +204,32 @@ impl<'env> Parser<'env> {
         result
     }
 
+    /// Enters one level of expression or tag nesting (`Limits::max_nesting`).
+    fn enter_nesting(&mut self, extra: usize) -> Result<(), Error> {
+        let max = self.env.limits().max_nesting;
+        if self.depth + extra >= max {
+            return Err(self.error(
+                format!("Templates cannot be nested more than {max} levels deep."),
+                self.stream.current().line(),
+            ));
+        }
+        Ok(())
+    }
+
     /// `Parser::subparse()`.
     pub fn subparse(
+        &mut self,
+        test: Option<&EndTest<'_>>,
+        drop_needle: bool,
+    ) -> Result<Node, Error> {
+        self.enter_nesting(0)?;
+        self.depth += 1;
+        let result = self.subparse_inner(test, drop_needle);
+        self.depth -= 1;
+        result
+    }
+
+    fn subparse_inner(
         &mut self,
         test: Option<&EndTest<'_>>,
         drop_needle: bool,

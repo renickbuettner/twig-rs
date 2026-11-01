@@ -26,8 +26,18 @@ fn value_error(message: &str) -> Error {
     ))
 }
 
-/// PHP's `range($low, $high, $step)`.
+/// PHP's `range($low, $high, $step)` with the default element limit.
 pub fn range(low: &Value, high: &Value, step: &Value) -> Result<Value, Error> {
+    range_limited(low, high, step, MAX_ELEMENTS as usize)
+}
+
+/// `range()` that refuses to build more than `max_elements` elements.
+pub fn range_limited(
+    low: &Value,
+    high: &Value,
+    step: &Value,
+    max_elements: usize,
+) -> Result<Value, Error> {
     let step_n = as_number(step).ok_or_else(|| {
         value_error("range(): Argument #3 ($step) must be of type int|float, string given")
     })?;
@@ -80,7 +90,7 @@ pub fn range(low: &Value, high: &Value, step: &Value) -> Result<Value, Error> {
             "range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)",
         ));
     }
-    if (h - l).abs() / s > MAX_ELEMENTS {
+    if (h - l).abs() / s > max_elements as f64 {
         return Err(value_error(
             "The supplied range exceeds the maximum array size",
         ));
@@ -130,7 +140,10 @@ pub(super) fn register(n: &mut Natives) {
             .req("high")
             .reflect_as("end")
             .opt("step", 1),
-        |_, a| range(&a[0], &a[1], &a[2]),
+        |c, a| {
+            let max = c.interp.environment().limits().max_range_elements;
+            range_limited(&a[0], &a[1], &a[2], max)
+        },
     );
 }
 

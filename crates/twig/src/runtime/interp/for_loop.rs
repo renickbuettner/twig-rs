@@ -57,6 +57,10 @@ impl Interp<'_> {
                 lp.insert_str("length", Value::Int(len));
                 lp.insert_str("last", Value::Bool(index0 == len - 1));
             }
+            if let Err(e) = self.tick() {
+                result = Err(e);
+                break;
+            }
             scope.ctx.insert_str("loop", Value::array(lp));
             scope.ctx.insert_str(&key_name, k);
             scope.ctx.insert_str(&val_name, v);

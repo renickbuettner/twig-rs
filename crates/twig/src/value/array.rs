@@ -8,6 +8,8 @@ use indexmap::IndexMap;
 pub struct Array {
     map: IndexMap<Key, Value>,
     next_index: i64,
+    /// Nesting of arrays below this one (0 for an array without array elements).
+    depth: u32,
 }
 
 impl Array {
@@ -50,7 +52,16 @@ impl Array {
         {
             self.next_index = i.saturating_add(1);
         }
+        if let Value::Array(inner) = &value {
+            self.depth = self.depth.max(inner.depth.saturating_add(1));
+        }
         self.map.insert(key, value);
+    }
+
+    /// How deeply arrays are nested inside this one. It only grows (removals keep it), which is
+    /// all the nesting limit needs.
+    pub fn depth(&self) -> usize {
+        self.depth as usize
     }
 
     /// `$array[] = $value`.
@@ -151,6 +162,20 @@ mod tests {
         a.remove(&Key::Int(6));
         a.push(Value::Int(4));
         assert_eq!(a.get(&Key::Int(7)), Some(&Value::Int(4)));
+    }
+
+    #[test]
+    fn depth_tracks_nested_arrays() {
+        let mut a = Array::new();
+        assert_eq!(a.depth(), 0);
+        a.push(Value::Int(1));
+        assert_eq!(a.depth(), 0);
+        let mut b = Array::new();
+        b.push(Value::array(a));
+        assert_eq!(b.depth(), 1);
+        let mut c = Array::new();
+        c.insert_str("k", Value::array(b));
+        assert_eq!(c.depth(), 2);
     }
 
     #[test]

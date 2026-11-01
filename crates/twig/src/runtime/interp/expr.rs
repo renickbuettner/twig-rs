@@ -180,6 +180,16 @@ impl Interp<'_> {
             }
             i += 2;
         }
+        if out.depth() >= self.limits.max_value_depth {
+            return Err(self.runtime_error(
+                scope,
+                format!(
+                    "Arrays cannot be nested more than {} levels deep.",
+                    self.limits.max_value_depth
+                ),
+                node.line(),
+            ));
+        }
         Ok(Value::array(out))
     }
 

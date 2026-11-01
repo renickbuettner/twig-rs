@@ -5,6 +5,7 @@ mod callable;
 mod core_config;
 mod environment;
 mod extension;
+mod limits;
 mod module;
 mod registry;
 #[cfg(test)]
@@ -17,5 +18,6 @@ pub use callable::{
 pub use core_config::{Clock, CoreConfig, Rng};
 pub use environment::{Autoescape, Environment, EnvironmentOptions, StrategyCallback};
 pub use extension::Extension;
+pub use limits::Limits;
 pub use module::Module;
 pub use registry::{ExtensionSet, OrderedMap, match_wildcard};
