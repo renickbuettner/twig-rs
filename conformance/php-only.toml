@@ -1,0 +1,30 @@
+# Fixtures that cannot, or by upstream's own rule need not, run against a Rust host.
+#
+# Every `skip` in conformance/status.toml must be listed here; the conformance binary
+# reports `parity = pass / (total - excluded)` and fails when an entry is stale (the fixture
+# no longer skips) or a skip is unclassified.
+#
+#   kind = "php-only"         depends on a PHP runtime object or semantics with no Rust
+#                             equivalent (SPL classes, SimpleXML, resources)
+#   kind = "condition-false"  the fixture's own --CONDITION-- is false on the pinned oracle
+#                             (PHP 8.5.12), so upstream PHPUnit skips it as well
+
+["expressions/array.test"]
+kind = "php-only"
+reason = "DATA builds a SplObjectStorage keyed by object identity ($storage[$object] = 'foo') and the template reads the entry back; a Rust host has no object-keyed array. Every other line of the fixture (array literals, key coercion, spreads) is exercised by the remaining array fixtures."
+
+["filters/filter.test"]
+kind = "php-only"
+reason = "filter() on a SimpleXMLElement is a lazy CallbackFilterIterator that keeps the duplicate <elem> keys; SimpleXML is a PHP extension class. The same filter paths run on arrays, ArrayIterator and IteratorAggregate in the fixtures that pass."
+
+["tests/in.test"]
+kind = "php-only"
+reason = "DATA needs an SplFileInfo object and an opendir() resource; `in` against a PHP resource has no Rust counterpart. The other `in` fixtures (in_with_objects, in_with_iterator) pass."
+
+["functions/template_from_string_error_php80.test"]
+kind = "condition-false"
+reason = "--CONDITION-- PHP_VERSION_ID < 80100 is false on PHP 8.5.12; the 8.1+ variant (template_from_string_error.test) passes."
+
+["regression/simple_xml_element.test"]
+kind = "condition-false"
+reason = "--CONDITION-- version_compare(phpversion(), '8.0', '<') is false on PHP 8.5.12 (the fixture documents a PHP 7 behaviour)."

@@ -73,6 +73,18 @@ fn main() -> ExitCode {
         count(Status::Fail),
         count(Status::Skip)
     );
+    let classes = std::fs::read_to_string(root().join("conformance/php-only.toml"))
+        .map_err(|e| e.to_string())
+        .and_then(|t| status::parse_php_only(&t))
+        .unwrap_or_else(|e| {
+            eprintln!("cannot read php-only.toml: {e}");
+            std::process::exit(2);
+        });
+    let parity = status::parity(&actual, &classes);
+    println!("{}", parity.line());
+    for n in &parity.stale {
+        eprintln!("STALE php-only.toml entry {n}");
+    }
     if want_report {
         report(&results);
     }
@@ -130,7 +142,7 @@ fn main() -> ExitCode {
             Violation::Unknown(n) => eprintln!("UNKNOWN {n} (run with --update)"),
         }
     }
-    if violations.is_empty() {
+    if violations.is_empty() && parity.stale.is_empty() {
         ExitCode::SUCCESS
     } else {
         ExitCode::FAILURE

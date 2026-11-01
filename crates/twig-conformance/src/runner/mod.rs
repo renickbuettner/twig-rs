@@ -2,10 +2,12 @@
 
 mod case;
 mod compare;
+mod condition;
 mod config;
 
 pub use compare::matches_format;
-pub use config::{condition_holds, options_for};
+pub use condition::condition_holds;
+pub use config::options_for;
 
 use crate::fixture::Fixture;
 use crate::status::Status;

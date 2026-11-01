@@ -35,27 +35,6 @@ pub fn options_for(config: &str) -> Result<EnvironmentOptions, phpdata::Unsuppor
     Ok(options)
 }
 
-/// Evaluates a `--CONDITION--`. Only version checks against the pinned PHP 8.5 oracle are supported.
-pub fn condition_holds(condition: &str) -> Result<bool, phpdata::Unsupported> {
-    let c = condition.trim().trim_end_matches(';').replace('\\', "");
-    if let Some(rest) = c.strip_prefix("PHP_VERSION_ID") {
-        let rest = rest.trim();
-        for (op, f) in [
-            (">=", (|a: i64, b: i64| a >= b) as fn(i64, i64) -> bool),
-            ("<=", |a, b| a <= b),
-            (">", |a, b| a > b),
-            ("<", |a, b| a < b),
-        ] {
-            if let Some(n) = rest.strip_prefix(op)
-                && let Ok(n) = n.trim().parse::<i64>()
-            {
-                return Ok(f(80_500, n));
-            }
-        }
-    }
-    Err(phpdata::Unsupported(format!("condition {condition}")))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -78,12 +57,5 @@ mod tests {
             Ok(Autoescape::Name)
         );
         assert!(options_for("return ['weird' => 1]").is_err());
-    }
-
-    #[test]
-    fn conditions() {
-        assert_eq!(condition_holds("\\PHP_VERSION_ID >= 80400"), Ok(true));
-        assert_eq!(condition_holds("PHP_VERSION_ID < 80000"), Ok(false));
-        assert!(condition_holds("function_exists('x')").is_err());
     }
 }
