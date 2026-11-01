@@ -4,12 +4,14 @@
 //! instead of an exception hierarchy. The `Display` output reproduces Twig's
 //! wording, e.g. `Unexpected "}" in "index.twig" at line 1 column 9.`
 
+mod excerpt;
 mod security;
 mod suggestions;
 
 use crate::source::Source;
 use std::fmt;
 
+pub use excerpt::SourceLine;
 pub use security::SecurityDetail;
 pub use suggestions::levenshtein;
 
@@ -51,6 +53,7 @@ pub struct Error {
     column: Option<usize>,
     template_name: Option<String>,
     template_path: Option<String>,
+    source: Option<Source>,
     security: Option<Box<SecurityDetail>>,
     bad_method_call: bool,
 }
@@ -65,6 +68,7 @@ impl Error {
             column: None,
             template_name: None,
             template_path: None,
+            source: None,
             security: None,
             bad_method_call: false,
         }
@@ -164,12 +168,21 @@ impl Error {
         self.template_path.as_deref()
     }
 
-    /// Attaches the template name and path from `source` (`setSourceContext()`).
+    /// Sets the template name and path (`setSourceContext()`) and keeps the source itself for
+    /// [`source`](Self::source) and [`source_excerpt`](Self::source_excerpt).
     pub fn set_source(&mut self, source: Option<&Source>) {
         self.template_name = source.map(|s| s.name().to_owned());
         self.template_path = source
             .map(|s| s.path().to_owned())
             .filter(|p| !p.is_empty());
+        self.source = source.cloned();
+    }
+
+    /// The source the error occurred in (`getSourceContext()`), when it is known: errors
+    /// raised while parsing or rendering a loaded template carry it, so tools can show the
+    /// failing code.
+    pub fn source(&self) -> Option<&Source> {
+        self.source.as_ref()
     }
 
     /// Appends text to the raw message (e.g. a "Did you mean" suggestion).

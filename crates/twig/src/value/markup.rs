@@ -78,4 +78,29 @@ mod tests {
         assert!(Markup::new("").is_empty());
         assert_eq!(all.content(), "<b>");
     }
+
+    /// `MarkupTest::testContentIsSafeForTheGivenStrategies()` and friends.
+    #[test]
+    fn markup_test_port() {
+        assert!(Markup::new("<br />").is_safe_for("js"));
+        let rows: [(bool, &[&str], &str); 7] = [
+            (true, &["all"], "js"),
+            (true, &["html", "js"], "js"),
+            (false, &["html", "js"], "css"),
+            (true, &["html_attr"], "html"),
+            (true, &["html_attr"], "html_attr_relaxed"),
+            (false, &["html"], "html_attr"),
+            (false, &[], "html"),
+        ];
+        for (safe, strategies, strategy) in rows {
+            assert_eq!(
+                Markup::safe_for("<br />", strategies).is_safe_for(strategy),
+                safe,
+                "{strategies:?} for {strategy}"
+            );
+        }
+        let m = Markup::safe_for("<br />", &["html"]).with_content("<hr />");
+        assert_eq!(m.content(), "<hr />");
+        assert!(m.is_safe_for("html") && !m.is_safe_for("js"));
+    }
 }
