@@ -202,3 +202,40 @@ pub fn extract_arguments(
     }
     Ok(result)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{normalize, snake_case};
+
+    /// `CallableArgumentsExtractorTest::getGetArgumentsConversionData()`: the spellings of
+    /// one argument all normalise to the same key.
+    #[test]
+    fn argument_spellings_normalise_to_one_key() {
+        for (a, b) in [
+            ("some_name", "some_name"),
+            ("someName", "some_name"),
+            ("no_svg", "noSVG"),
+            ("error_404", "error404"),
+            ("errCode_404", "err_code_404"),
+            ("errCode404", "err_code_404"),
+            ("aBc", "a_b_c"),
+            ("aBC", "a_b_c"),
+        ] {
+            assert_eq!(normalize(a), normalize(b), "{a} vs {b}");
+        }
+    }
+
+    #[test]
+    fn snake_case_conversion() {
+        for (camel, snake) in [
+            ("someName", "some_name"),
+            ("noSVG", "no_svg"),
+            ("errCode404", "err_code404"),
+            ("aBc", "a_bc"),
+            ("already_snake", "already_snake"),
+            ("XMLHttp", "xml_http"),
+        ] {
+            assert_eq!(snake_case(camel), snake, "{camel}");
+        }
+    }
+}

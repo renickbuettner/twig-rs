@@ -124,7 +124,6 @@ pub(crate) struct Resolved {
     pub dynamic_tests: Vec<(String, Arc<Test>)>,
     pub parsers: OrderedMap<dyn TokenParser>,
     pub expression_parsers: ExpressionParsers,
-    pub globals: Vec<(String, crate::ast::Attr)>,
 }
 
 /// Registered extensions plus the lazily resolved lookup tables.
@@ -230,7 +229,6 @@ impl ExtensionSet {
             dynamic_tests: Vec::new(),
             parsers: OrderedMap::default(),
             expression_parsers: ExpressionParsers::default(),
-            globals: Vec::new(),
         };
         for ext in &self.extensions {
             Self::init_extension(&mut r, ext.as_ref());
@@ -311,6 +309,5 @@ impl ExtensionSet {
             r.parsers.insert(p.tag(), p.clone());
         }
         r.expression_parsers.add(ext.expression_parsers());
-        r.globals.extend(ext.globals());
     }
 }

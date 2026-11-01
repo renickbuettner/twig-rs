@@ -133,15 +133,43 @@ impl Environment {
     /// `Environment::addGlobal()`.
     pub fn add_global(&mut self, name: &str, value: Value) {
         self.globals.insert_str(name, value);
+        self.reset_globals();
+    }
+
+    /// `Environment::getGlobals()`: the globals of the extensions, then the ones added with
+    /// [`add_global`](Self::add_global), which win on a name clash. Extension globals are
+    /// computed once and cached.
+    pub fn globals(&self) -> Arc<Array> {
+        if let Some(g) = self.merged_globals.lock().ok().and_then(|g| g.clone()) {
+            return g;
+        }
+        let mut merged = Array::new();
+        for ext in self.extension_set().extensions() {
+            for (name, value) in ext.globals() {
+                merged.insert_str(&name, value);
+            }
+        }
+        for (k, v) in self.globals.iter() {
+            merged.insert(k.clone(), v.clone());
+        }
+        let merged = Arc::new(merged);
+        if let Ok(mut g) = self.merged_globals.lock() {
+            *g = Some(merged.clone());
+        }
+        merged
+    }
+
+    /// `Environment::resetGlobals()`: forgets the cached extension globals so that the next
+    /// render asks the extensions again (for per-request values).
+    pub fn reset_globals(&self) {
+        if let Ok(mut g) = self.merged_globals.lock() {
+            *g = None;
+        }
     }
 
     /// Registers a constant for `constant('NAME')`.
     pub fn add_constant(&mut self, name: &str, value: Value) {
         self.constants.insert(name.to_owned(), value);
-    }
-
-    pub(crate) fn globals(&self) -> &Array {
-        &self.globals
     }
 
     pub(crate) fn constant(&self, name: &str) -> Option<Value> {
@@ -196,7 +224,7 @@ impl Environment {
     pub(crate) fn merge_globals(&self, context: &Array) -> Array {
         // `$context + $globals`: the context keeps its order, missing globals follow.
         let mut ctx = context.clone();
-        for (k, v) in self.globals.iter() {
+        for (k, v) in self.globals().iter() {
             if !ctx.contains_key(k) {
                 ctx.insert(k.clone(), v.clone());
             }
