@@ -10,10 +10,12 @@ use crate::sync::MaybeSendSync;
 
 /// The security policy consulted before touching a host object.
 pub trait Policy: MaybeSendSync {
+    /// Fails when calling `method` on `object` is not allowed.
     fn check_method_allowed(&self, _object: &dyn Object, _method: &str) -> Result<(), Error> {
         Ok(())
     }
 
+    /// Fails when reading `property` of `object` is not allowed.
     fn check_property_allowed(&self, _object: &dyn Object, _property: &str) -> Result<(), Error> {
         Ok(())
     }
@@ -36,12 +38,14 @@ impl<'a> Access<'a> {
         Access { policy: None }
     }
 
+    /// An accessor that consults `policy` before touching objects.
     pub fn with_policy(policy: &'a dyn Policy) -> Self {
         Access {
             policy: Some(policy),
         }
     }
 
+    /// Whether a policy is attached.
     pub fn is_sandboxed(&self) -> bool {
         self.policy.is_some()
     }
@@ -79,6 +83,7 @@ impl<'a> Access<'a> {
         }
     }
 
+    /// Reads a property after the policy check.
     pub fn property(&self, o: &dyn Object, name: &str) -> Result<Option<Value>, Error> {
         if !o.has_property(name) {
             return Ok(None);
@@ -89,10 +94,12 @@ impl<'a> Access<'a> {
         Ok(o.property(name))
     }
 
+    /// Whether `o` has a callable method `name`.
     pub fn has_method(&self, o: &dyn Object, name: &str) -> bool {
         o.has_method(name)
     }
 
+    /// Calls a method after the policy check; `None` when the method does not exist.
     pub fn call_method(
         &self,
         o: &dyn Object,
@@ -108,14 +115,17 @@ impl<'a> Access<'a> {
         o.call_method(name, args).transpose()
     }
 
+    /// `ArrayAccess` read; see [`Object::offset`].
     pub fn offset(&self, o: &dyn Object, key: &Value) -> Option<Option<Value>> {
         o.offset(key)
     }
 
+    /// The key/value pairs of an iterable object.
     pub fn iterate(&self, o: &dyn Object) -> Option<Vec<(Value, Value)>> {
         o.iterate()
     }
 
+    /// The `count()` of a countable object.
     pub fn count(&self, o: &dyn Object) -> Option<usize> {
         o.count()
     }

@@ -11,10 +11,12 @@ pub struct ArrayLoader {
 }
 
 impl ArrayLoader {
+    /// An empty loader.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// A loader holding the given `(name, code)` templates.
     pub fn with_templates<K: Into<String>, V: Into<String>>(
         templates: impl IntoIterator<Item = (K, V)>,
     ) -> Self {
@@ -25,6 +27,7 @@ impl ArrayLoader {
         loader
     }
 
+    /// Adds or replaces a template (`setTemplate()`).
     pub fn set_template(&self, name: impl Into<String>, code: impl Into<String>) {
         if let Ok(mut t) = self.templates.write() {
             t.insert(name.into(), code.into());

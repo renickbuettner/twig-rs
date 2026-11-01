@@ -15,8 +15,11 @@ use std::sync::Arc;
 
 /// An entry of a chain: a template name, a loaded template or another chain.
 pub enum ChainEntry<'e> {
+    /// A block of a template, by name.
     Name(String),
+    /// A loaded template.
     Template(TemplateRef<'e>),
+    /// A nested chain.
     Chain(Arc<BlockChain<'e>>),
 }
 
@@ -97,6 +100,7 @@ impl<'e> BlockChain<'e> {
             .collect())
     }
 
+    /// Whether some template in the chain defines block `name`.
     pub fn has_block(&self, name: &str, context: &Array) -> Result<bool, Error> {
         Ok(self.block_names(context)?.iter().any(|n| n == name))
     }

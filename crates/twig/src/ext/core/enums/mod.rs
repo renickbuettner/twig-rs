@@ -31,6 +31,7 @@ impl EnumDef {
         }
     }
 
+    /// The enum class name.
     pub fn class(&self) -> &str {
         &self.class
     }
@@ -56,6 +57,7 @@ pub struct EnumCase {
 }
 
 impl EnumCase {
+    /// The case name.
     pub fn name(&self) -> &str {
         &self.def.cases[self.index].0
     }

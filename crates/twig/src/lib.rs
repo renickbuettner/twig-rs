@@ -1,10 +1,49 @@
-//! A Rust implementation of the [Twig](https://twig.symfony.com) template language.
+//! A from-scratch Rust implementation of the [Twig](https://twig.symfony.com) template
+//! language, tracking Twig 3.31.1.
 //!
-//! Work in progress: see `docs/` and the repository README.
+//! The engine lexes, parses and interprets templates directly; there is no PHP code
+//! generation. PHP scalar semantics (loose comparison, float printing, array keys) are
+//! reproduced and checked against the PHP reference.
+//!
+//! # Quick start
+//!
+//! ```
+//! use twig_rs::loader::ArrayLoader;
+//! use twig_rs::{Array, Environment, Value};
+//!
+//! let mut env = Environment::new();
+//! env.set_loader(ArrayLoader::with_templates([(
+//!     "hello.twig",
+//!     "Hello {{ name|upper }}!",
+//! )]));
+//!
+//! let mut context = Array::new();
+//! context.insert_str("name", Value::str("world"));
+//! assert_eq!(env.render("hello.twig", &context)?, "Hello WORLD!");
+//! # Ok::<(), twig_rs::Error>(())
+//! ```
+//!
+//! Load templates from disk with [`loader::FilesystemLoader`], combine loaders with
+//! [`loader::ChainLoader`], add filters/functions/tests/tags through [`env::Extension`],
+//! and restrict untrusted templates with the [`sandbox`] module. Errors are one
+//! [`Error`] type with an [`ErrorKind`] that maps to Twig's exception classes.
+//!
+//! # Features
+//!
+//! * `unstable-ast` (default): makes the [`ast`] module public. Its shape follows Twig 3.31
+//!   and may change until 1.0.
+//! * `date` (default): the `date` filter and function, `date_modify` and the
+//!   `DateTime`/`DateInterval` host values (uses `jiff`).
+//! * `encoding` (default): `convert_encoding`, charset decoding/encoding at the render
+//!   boundary and [`loader::BytesLoader`] (uses `encoding_rs`).
+//!
+//! The crate compiles for `wasm32-unknown-unknown`; see [`sync::MaybeSendSync`] for the
+//! thread-safety bounds there.
 #![cfg_attr(
     not(feature = "unstable-ast"),
     allow(private_interfaces, private_bounds)
 )]
+#![warn(missing_docs)]
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)

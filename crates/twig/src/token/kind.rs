@@ -4,18 +4,31 @@
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[repr(i8)]
 pub enum TokenType {
+    /// End of the template.
     Eof = -1,
+    /// Text outside any delimiter.
     Text = 0,
+    /// The `{%` delimiter.
     BlockStart = 1,
+    /// The `{{` delimiter.
     VarStart = 2,
+    /// The `%}` delimiter.
     BlockEnd = 3,
+    /// The `}}` delimiter.
     VarEnd = 4,
+    /// An identifier.
     Name = 5,
+    /// A numeric literal.
     Number = 6,
+    /// A string literal.
     String = 7,
+    /// An operator.
     Operator = 8,
+    /// Punctuation such as `(`, `[`, `,`.
     Punctuation = 9,
+    /// The `#{` interpolation delimiter.
     InterpolationStart = 10,
+    /// The `}` closing an interpolation.
     InterpolationEnd = 11,
     /// Deprecated since Twig 3.21: `=>` is an operator now.
     Arrow = 12,

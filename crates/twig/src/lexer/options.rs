@@ -5,8 +5,11 @@
 /// Defaults are Twig's: `{# #}`, `{% %}`, `{{ }}`, `-`, `~`, `#{ }`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LexerOptions {
+    /// Comment delimiters (default `{#` and `#}`).
     pub tag_comment: (String, String),
+    /// Block delimiters (default `{%` and `%}`).
     pub tag_block: (String, String),
+    /// Output delimiters (default `{{` and `}}`).
     pub tag_variable: (String, String),
     /// Whitespace-trimming modifier (`{%-`, `-%}`).
     pub whitespace_trim: String,
@@ -15,6 +18,7 @@ pub struct LexerOptions {
     /// The characters `~` trims after a closing tag. PHP takes a regex
     /// character-class body here; this port takes the literal characters.
     pub whitespace_line_chars: String,
+    /// String interpolation delimiters (default `#{` and `}`).
     pub interpolation: (String, String),
 }
 

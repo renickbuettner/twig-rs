@@ -21,6 +21,7 @@ pub struct CorrectnessNodeVisitor {
 }
 
 impl CorrectnessNodeVisitor {
+    /// A visitor that rejects calls that are only valid in `{% block %}` or macro scope.
     pub fn new() -> Self {
         Self::default()
     }

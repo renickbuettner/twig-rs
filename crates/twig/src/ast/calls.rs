@@ -196,7 +196,9 @@ pub fn get_attr_any(node: Node, attribute: Node, arguments: Option<Node>, line: 
 
 /// The name of a macro reference: a literal or a dynamic expression.
 pub enum MacroName {
+    /// A name known at parse time.
     Literal(String),
+    /// A name computed by an expression at run time.
     Dynamic(Node),
 }
 

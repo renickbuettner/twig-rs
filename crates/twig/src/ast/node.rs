@@ -10,10 +10,15 @@ pub const LINE_UNKNOWN: usize = usize::MAX;
 /// A node attribute value (the PHP `mixed` of `Node::getAttribute()`).
 #[derive(Debug, Clone, PartialEq)]
 pub enum Attr {
+    /// A PHP `null`.
     Null,
+    /// A boolean.
     Bool(bool),
+    /// An integer.
     Int(i64),
+    /// A float.
     Float(f64),
+    /// A string.
     Str(String),
     /// A node stored as an attribute (e.g. `embedded_templates`).
     Node(Box<Node>),
@@ -21,12 +26,16 @@ pub enum Attr {
     List(Vec<Attr>),
     /// A PHP associative array, in insertion order.
     Map(Vec<(String, Attr)>),
+    /// The resolved filter of a filter expression.
     Filter(Arc<Filter>),
+    /// The resolved function of a function expression.
     Function(Arc<Function>),
+    /// The resolved test of a test expression.
     Test(Arc<Test>),
 }
 
 impl Attr {
+    /// The boolean, if this is one.
     pub fn as_bool(&self) -> Option<bool> {
         match self {
             Attr::Bool(b) => Some(*b),
@@ -34,6 +43,7 @@ impl Attr {
         }
     }
 
+    /// The string, if this is one.
     pub fn as_str(&self) -> Option<&str> {
         match self {
             Attr::Str(s) => Some(s),
@@ -41,6 +51,7 @@ impl Attr {
         }
     }
 
+    /// The integer, if this is one.
     pub fn as_int(&self) -> Option<i64> {
         match self {
             Attr::Int(i) => Some(*i),
@@ -48,6 +59,7 @@ impl Attr {
         }
     }
 
+    /// The node, if this holds one.
     pub fn as_node(&self) -> Option<&Node> {
         match self {
             Attr::Node(n) => Some(n),
@@ -55,6 +67,7 @@ impl Attr {
         }
     }
 
+    /// Whether this is `null`.
     pub fn is_null(&self) -> bool {
         matches!(self, Attr::Null)
     }
@@ -106,6 +119,7 @@ impl Default for Node {
 }
 
 impl Node {
+    /// A node of `kind` with named children, attributes and a line number.
     pub fn new(
         kind: NodeKind,
         nodes: Vec<(String, Node)>,
@@ -132,6 +146,7 @@ impl Node {
         Node::new(kind, nodes, Vec::new(), line)
     }
 
+    /// The PHP node class this node stands for.
     pub fn kind(&self) -> NodeKind {
         self.kind
     }
@@ -141,6 +156,7 @@ impl Node {
         self.line
     }
 
+    /// Sets the template line (`setSourceContext`/`getTemplateLine()` counterpart).
     pub fn set_line(&mut self, line: usize) {
         self.line = line;
     }
@@ -150,28 +166,34 @@ impl Node {
         self.tag.as_deref()
     }
 
+    /// Records the tag that produced the node (`getNodeTag()`).
     pub fn set_tag(&mut self, tag: impl Into<String>) {
         self.tag = Some(tag.into());
     }
 
+    /// The doc comment (`{#* ... #}`) attached to the node.
     pub fn documentation(&self) -> Option<&str> {
         self.documentation.as_deref()
     }
 
+    /// Attaches or clears the doc comment.
     pub fn set_documentation(&mut self, documentation: Option<String>) {
         self.documentation = documentation;
     }
 
     // ---- children ----
 
+    /// Whether a child named `name` exists.
     pub fn has_node(&self, name: &str) -> bool {
         self.nodes.iter().any(|(k, _)| k == name)
     }
 
+    /// The child named `name`.
     pub fn node(&self, name: &str) -> Option<&Node> {
         self.nodes.iter().find(|(k, _)| k == name).map(|(_, n)| n)
     }
 
+    /// The child named `name`, mutably.
     pub fn node_mut(&mut self, name: &str) -> Option<&mut Node> {
         self.nodes
             .iter_mut()
@@ -188,6 +210,7 @@ impl Node {
         }
     }
 
+    /// Removes and returns the child named `name`.
     pub fn remove_node(&mut self, name: &str) -> Option<Node> {
         let at = self.nodes.iter().position(|(k, _)| k == name)?;
         Some(self.nodes.remove(at).1)
@@ -209,28 +232,34 @@ impl Node {
         self.nodes.len()
     }
 
+    /// Whether the node has no children.
     pub fn is_empty(&self) -> bool {
         self.nodes.is_empty()
     }
 
+    /// The `(name, child)` pairs in order.
     pub fn children(&self) -> &[(String, Node)] {
         &self.nodes
     }
 
+    /// The `(name, child)` pairs, mutably.
     pub fn children_mut(&mut self) -> &mut Vec<(String, Node)> {
         &mut self.nodes
     }
 
+    /// The children, consuming the node.
     pub fn into_children(self) -> Vec<(String, Node)> {
         self.nodes
     }
 
     // ---- attributes ----
 
+    /// Whether the attribute exists.
     pub fn has_attr(&self, name: &str) -> bool {
         self.attributes.iter().any(|(k, _)| k == name)
     }
 
+    /// The attribute `name`.
     pub fn attr(&self, name: &str) -> Option<&Attr> {
         self.attributes
             .iter()
@@ -238,6 +267,7 @@ impl Node {
             .map(|(_, v)| v)
     }
 
+    /// The attribute `name`, mutably.
     pub fn attr_mut(&mut self, name: &str) -> Option<&mut Attr> {
         self.attributes
             .iter_mut()
@@ -245,6 +275,7 @@ impl Node {
             .map(|(_, v)| v)
     }
 
+    /// Sets an attribute.
     pub fn set_attr(&mut self, name: impl Into<String>, value: impl Into<Attr>) {
         let name = name.into();
         let value = value.into();
@@ -254,11 +285,13 @@ impl Node {
         }
     }
 
+    /// Removes and returns an attribute.
     pub fn remove_attr(&mut self, name: &str) -> Option<Attr> {
         let at = self.attributes.iter().position(|(k, _)| k == name)?;
         Some(self.attributes.remove(at).1)
     }
 
+    /// All attributes in insertion order.
     pub fn attributes(&self) -> &[(String, Attr)] {
         &self.attributes
     }

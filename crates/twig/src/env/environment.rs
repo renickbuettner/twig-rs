@@ -25,6 +25,7 @@ use std::sync::{Arc, OnceLock};
 /// The automatic escaping strategy (`autoescape` option).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Autoescape {
+    /// No automatic escaping.
     Off,
     /// A fixed strategy such as `html` or `js`.
     Strategy(String),
@@ -44,10 +45,12 @@ type StrategyFn = dyn Fn(&str) -> Option<String> + Send + Sync;
 type StrategyFn = dyn Fn(&str) -> Option<String>;
 
 impl StrategyCallback {
+    /// Wraps `f`, which maps a template name to a strategy name (or `None` for no escaping).
     pub fn new(f: impl Fn(&str) -> Option<String> + MaybeSendSync + 'static) -> Self {
         Self(Arc::new(f))
     }
 
+    /// The strategy for `template_name`.
     pub fn call(&self, template_name: &str) -> Option<String> {
         (self.0)(template_name)
     }
@@ -70,10 +73,15 @@ impl Eq for StrategyCallback {}
 /// Environment options (`Environment::__construct()`).
 #[derive(Debug, Clone, PartialEq)]
 pub struct EnvironmentOptions {
+    /// Enables debug features such as `dump()` (`debug`).
     pub debug: bool,
+    /// The output charset (`charset`, default `UTF-8`).
     pub charset: String,
+    /// Raise an error on undefined variables (`strict_variables`).
     pub strict_variables: bool,
+    /// The automatic escaping mode (`autoescape`).
     pub autoescape: Autoescape,
+    /// Bit set of enabled optimizations (`optimizations`; `-1` is all).
     pub optimizations: i32,
 }
 
@@ -118,6 +126,7 @@ impl Environment {
         Self::with_options(EnvironmentOptions::default())
     }
 
+    /// An environment with the core, escaper and sandbox extensions and the given options.
     pub fn with_options(options: EnvironmentOptions) -> Self {
         let mut env = Self::empty(options);
         crate::ext::register_defaults(&mut env);
@@ -152,6 +161,7 @@ impl Environment {
         self.sandbox_runtime.as_ref()
     }
 
+    /// The options the environment was created with.
     pub fn options(&self) -> &EnvironmentOptions {
         &self.options
     }
@@ -186,30 +196,36 @@ impl Environment {
         self.cache.lock().map(|c| !c.is_empty()).unwrap_or(true)
     }
 
+    /// Whether an extension named `name` is registered (`hasExtension()`).
     pub fn has_extension(&self, name: &str) -> bool {
         self.set.has_extension(name)
     }
 
+    /// Registers a filter (`addFilter()`).
     pub fn add_filter(&mut self, filter: Filter) {
         self.invalidate();
         self.set.add_filter(filter);
     }
 
+    /// Registers a function (`addFunction()`).
     pub fn add_function(&mut self, function: Function) {
         self.invalidate();
         self.set.add_function(function);
     }
 
+    /// Registers a test (`addTest()`).
     pub fn add_test(&mut self, test: Test) {
         self.invalidate();
         self.set.add_test(test);
     }
 
+    /// Registers a tag (`addTokenParser()`).
     pub fn add_token_parser(&mut self, parser: impl TokenParser + 'static) {
         self.invalidate();
         self.set.add_token_parser(Arc::new(parser));
     }
 
+    /// Registers a node visitor that runs over every compiled template (`addNodeVisitor()`).
     pub fn add_node_visitor(
         &mut self,
         factory: impl Fn() -> Box<dyn NodeVisitor> + Send + Sync + 'static,
@@ -217,6 +233,7 @@ impl Environment {
         self.set.add_node_visitor(Arc::new(factory));
     }
 
+    /// Sets the fallback that resolves unknown filters (`registerUndefinedFilterCallback()`).
     pub fn register_undefined_filter_callback(
         &mut self,
         callback: impl Fn(&str) -> Option<Filter> + Send + Sync + 'static,
@@ -226,6 +243,7 @@ impl Environment {
             .push(Arc::new(callback) as UndefinedFilter);
     }
 
+    /// Sets the fallback that resolves unknown functions (`registerUndefinedFunctionCallback()`).
     pub fn register_undefined_function_callback(
         &mut self,
         callback: impl Fn(&str) -> Option<Function> + Send + Sync + 'static,
@@ -235,6 +253,7 @@ impl Environment {
             .push(Arc::new(callback) as UndefinedFunction);
     }
 
+    /// Sets the fallback that resolves unknown tests (`registerUndefinedTestCallback()`).
     pub fn register_undefined_test_callback(
         &mut self,
         callback: impl Fn(&str) -> Option<Test> + Send + Sync + 'static,
@@ -244,6 +263,7 @@ impl Environment {
             .push(Arc::new(callback) as UndefinedTest);
     }
 
+    /// Sets the fallback that resolves unknown tags (`registerUndefinedTokenParserCallback()`).
     pub fn register_undefined_token_parser_callback(
         &mut self,
         callback: impl Fn(&str) -> Option<Arc<dyn TokenParser>> + Send + Sync + 'static,
@@ -273,6 +293,7 @@ impl Environment {
             .map(Arc::new)
     }
 
+    /// Looks up a function, including wildcard names and the undefined-function callback (`getFunction()`).
     pub fn function(&self, name: &str) -> Option<Arc<Function>> {
         let r = self.set.resolved();
         if let Some(f) = r.functions.get(name) {
@@ -290,6 +311,7 @@ impl Environment {
             .map(Arc::new)
     }
 
+    /// Looks up a test, including wildcard names and the undefined-test callback (`getTest()`).
     pub fn test(&self, name: &str) -> Option<Arc<Test>> {
         let r = self.set.resolved();
         if let Some(t) = r.tests.get(name) {
@@ -307,6 +329,7 @@ impl Environment {
             .map(Arc::new)
     }
 
+    /// Looks up the parser of tag `tag` (`getTokenParser()`).
     pub fn token_parser(&self, tag: &str) -> Option<Arc<dyn TokenParser>> {
         let r = self.set.resolved();
         if let Some(p) = r.parsers.get(tag) {
@@ -315,6 +338,7 @@ impl Environment {
         self.set.tag_callbacks.iter().find_map(|cb| cb(tag))
     }
 
+    /// The names of all registered filters.
     pub fn filter_names(&self) -> Vec<String> {
         self.set
             .resolved()
@@ -325,6 +349,7 @@ impl Environment {
             .collect()
     }
 
+    /// The names of all registered functions.
     pub fn function_names(&self) -> Vec<String> {
         self.set
             .resolved()
@@ -335,6 +360,7 @@ impl Environment {
             .collect()
     }
 
+    /// The names of all registered tests.
     pub fn test_names(&self) -> Vec<String> {
         self.set
             .resolved()
@@ -345,6 +371,7 @@ impl Environment {
             .collect()
     }
 
+    /// The names of all registered tags.
     pub fn token_parser_names(&self) -> Vec<String> {
         self.set
             .resolved()
@@ -355,6 +382,7 @@ impl Environment {
             .collect()
     }
 
+    /// The operator and expression parsers contributed by the extensions.
     pub fn expression_parsers(&self) -> &ExpressionParsers {
         &self.set.resolved().expression_parsers
     }

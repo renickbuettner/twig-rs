@@ -20,10 +20,12 @@ pub struct Source {
 }
 
 impl Source {
+    /// A source without a file path.
     pub fn new(code: impl Into<String>, name: impl Into<String>) -> Self {
         Self::with_path(code, name, "")
     }
 
+    /// A source loaded from the file at `path`.
     pub fn with_path(
         code: impl Into<String>,
         name: impl Into<String>,
@@ -39,14 +41,17 @@ impl Source {
         }
     }
 
+    /// The template code.
     pub fn code(&self) -> &str {
         &self.inner.code
     }
 
+    /// The template name, as shown in error messages.
     pub fn name(&self) -> &str {
         &self.inner.name
     }
 
+    /// The file path, or an empty string when the template is not file-backed.
     pub fn path(&self) -> &str {
         &self.inner.path
     }

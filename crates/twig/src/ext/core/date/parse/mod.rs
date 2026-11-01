@@ -24,16 +24,22 @@ use scanner::Scanner;
 pub struct Parsed {
     /// `@seconds.micros`: an absolute UTC instant.
     pub timestamp: Option<(i64, i64)>,
+    /// The year, when the text set one.
     pub year: Option<i64>,
+    /// The month, when set.
     pub month: Option<i64>,
+    /// The day, when set.
     pub day: Option<i64>,
     /// `(hour, minute, second, micro)`.
     pub time: Option<(i64, i64, i64, i64)>,
+    /// The time zone, when set.
     pub zone: Option<Zone>,
+    /// The relative adjustments.
     pub rel: Relative,
 }
 
 impl Parsed {
+    /// Whether the text set a calendar date.
     pub fn has_date(&self) -> bool {
         self.year.is_some() || self.month.is_some() || self.day.is_some()
     }
@@ -42,8 +48,11 @@ impl Parsed {
 /// A parse failure: position, offending character and timelib's message.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ParseError {
+    /// The byte offset of the failure.
     pub position: usize,
+    /// The offending character.
     pub ch: char,
+    /// What went wrong.
     pub message: &'static str,
 }
 

@@ -9,7 +9,9 @@ use std::sync::Arc;
 /// (differs from the key when a `use` tag aliases the block).
 #[derive(Clone, Debug)]
 pub struct BlockOwner {
+    /// The template of the running code.
     pub tpl: Arc<Template>,
+    /// The block name inside that template.
     pub block: String,
 }
 
@@ -22,16 +24,22 @@ pub type Macros = HashMap<String, Arc<Template>>;
 /// `$context` plus the temporary variables (`LocalVariable`) of the running template.
 #[derive(Clone)]
 pub struct Scope {
+    /// The context variables (`$context`).
     pub ctx: Array,
+    /// Temporary variables of the running template.
     pub locals: HashMap<String, Value>,
+    /// The template of the running code.
     pub tpl: Arc<Template>,
+    /// The winning block implementations (`$blocks`).
     pub blocks: Arc<BlockTable>,
+    /// The imported macro namespaces (`$macros`).
     pub macros: Macros,
     /// Running a macro body: errors without a source belong to the calling template.
     pub in_macro: bool,
 }
 
 impl Scope {
+    /// A scope with `ctx` as the variables.
     pub fn new(ctx: Array, tpl: Arc<Template>) -> Self {
         Scope {
             ctx,

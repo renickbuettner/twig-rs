@@ -1,13 +1,14 @@
 //! The parser (`Twig\Parser`): token stream to AST.
 //!
 //! Expressions are parsed by a Pratt parser driven by the operators registered
-//! in the [`Environment`](crate::env::Environment); tags are parsed by
+//! in the [`Environment`]; tags are parsed by
 //! [`tags::TokenParser`] implementations. Unknown tags, filters, functions and
 //! tests are compile-time syntax errors, so parsing needs the environment.
 
 mod callables;
 pub(crate) mod docs;
 mod expression;
+#[doc(hidden)]
 pub mod operators;
 mod precedence;
 mod scope;
@@ -41,6 +42,7 @@ pub struct Parser<'env> {
 }
 
 impl<'env> Parser<'env> {
+    /// A parser over `stream` using the extensions of `env`.
     pub fn new(env: &'env Environment, stream: TokenStream) -> Self {
         let deprecations = stream.deprecations().to_vec();
         Self {
@@ -62,18 +64,22 @@ impl<'env> Parser<'env> {
         format!("__from_{}", self.macro_namespaces)
     }
 
+    /// The environment being parsed for.
     pub fn environment(&self) -> &'env Environment {
         self.env
     }
 
+    /// The token stream.
     pub fn stream(&self) -> &TokenStream {
         &self.stream
     }
 
+    /// The token stream, mutably.
     pub fn stream_mut(&mut self) -> &mut TokenStream {
         &mut self.stream
     }
 
+    /// The token at the stream cursor.
     pub fn current_token(&self) -> &Token {
         self.stream.current()
     }
@@ -83,6 +89,7 @@ impl<'env> Parser<'env> {
         std::mem::take(&mut *self.deprecations.borrow_mut())
     }
 
+    /// Records a deprecation found while parsing.
     pub fn deprecate(&self, deprecation: Deprecation) {
         self.deprecations.borrow_mut().push(deprecation);
     }
@@ -96,14 +103,17 @@ impl<'env> Parser<'env> {
 
     // ---- stream shortcuts ----
 
+    /// Consumes a token of `token_type` or fails with a syntax error.
     pub fn expect(&mut self, token_type: TokenType) -> Result<Token, Error> {
         self.stream.expect(token_type, Values::Any, None)
     }
 
+    /// Consumes a token of `token_type` with the given value or fails.
     pub fn expect_value(&mut self, token_type: TokenType, value: &str) -> Result<Token, Error> {
         self.stream.expect(token_type, Values::One(value), None)
     }
 
+    /// Like `expect_value`, with a custom error message.
     pub fn expect_msg(
         &mut self,
         token_type: TokenType,
@@ -113,6 +123,7 @@ impl<'env> Parser<'env> {
         self.stream.expect(token_type, value, Some(message))
     }
 
+    /// Consumes the current token only if it matches.
     pub fn next_if(
         &mut self,
         token_type: TokenType,
@@ -121,10 +132,12 @@ impl<'env> Parser<'env> {
         self.stream.next_if(token_type, value)
     }
 
+    /// Consumes the current token only if it is the name `name`.
     pub fn next_if_name(&mut self, name: &str) -> Result<Option<Token>, Error> {
         self.stream.next_if(TokenType::Name, Values::One(name))
     }
 
+    /// Whether the current token matches, without consuming it.
     pub fn test(&self, token_type: TokenType, value: Values<'_>) -> bool {
         self.stream.test(token_type, value)
     }

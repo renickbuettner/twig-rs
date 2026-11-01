@@ -8,8 +8,11 @@ use jiff::tz::TimeZone;
 /// What a zone says about one instant.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OffsetInfo {
+    /// The UTC offset in seconds.
     pub offset: i64,
+    /// Whether daylight saving time is in effect.
     pub dst: bool,
+    /// The abbreviation such as `CET`.
     pub abbreviation: String,
 }
 
@@ -62,6 +65,7 @@ const ABBREVIATIONS: [(&str, i64, bool); 22] = [
     ("hst", -36000, false),
 ];
 
+/// Formats an offset as `+0100` or `+01:00`.
 pub fn format_offset(seconds: i64, colon: bool) -> String {
     let sign = if seconds < 0 { '-' } else { '+' };
     let a = seconds.abs();
@@ -115,6 +119,7 @@ fn parse_offset(s: &str) -> Option<i64> {
 }
 
 impl Zone {
+    /// The UTC zone.
     pub fn utc() -> Zone {
         Zone {
             name: "UTC".to_owned(),

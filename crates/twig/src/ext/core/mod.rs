@@ -8,13 +8,16 @@ pub mod date;
 #[cfg(feature = "encoding")]
 mod encoding;
 mod enums;
+#[doc(hidden)]
 pub mod filters;
 mod filters_meta;
 mod function_parsers;
+#[doc(hidden)]
 pub mod functions;
 mod functions_meta;
 mod operators;
 mod random;
+#[doc(hidden)]
 pub mod tests;
 mod tests_meta;
 mod util;

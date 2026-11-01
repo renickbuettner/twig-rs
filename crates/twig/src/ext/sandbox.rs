@@ -7,6 +7,7 @@ pub use crate::sandbox::SecurityPolicy;
 use std::sync::Arc;
 
 #[derive(Debug, Default, Clone)]
+/// `Twig\Extension\SandboxExtension`: enforces a [`SecurityPolicy`] on tags, filters, functions, tests, methods and properties.
 pub struct SandboxExtension {
     config: SandboxConfig,
 }
@@ -32,6 +33,7 @@ impl SandboxExtension {
         }
     }
 
+    /// The active security policy.
     pub fn policy(&self) -> &SecurityPolicy {
         &self.config.policy
     }

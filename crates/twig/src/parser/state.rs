@@ -17,10 +17,12 @@ pub(super) enum DocTarget {
 pub struct EndTest<'a> {
     /// The tag that opened the construct, for the "expecting closing tag" hint.
     pub tag: Option<&'a str>,
+    /// Tells whether a token ends the current body.
     pub test: &'a dyn Fn(&Token) -> bool,
 }
 
 impl<'a> EndTest<'a> {
+    /// An end test for `tag` using `test`.
     pub fn new(tag: &'a str, test: &'a dyn Fn(&Token) -> bool) -> Self {
         Self {
             tag: Some(tag),

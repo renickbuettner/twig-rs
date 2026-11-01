@@ -56,6 +56,7 @@ pub struct Token {
 }
 
 impl Token {
+    /// A token of `token_type` at `line`.
     pub fn new(token_type: TokenType, value: impl Into<TokenValue>, line: usize) -> Self {
         Self {
             token_type,
@@ -79,15 +80,18 @@ impl Token {
         self
     }
 
+    /// Attaches a preceding doc comment.
     pub fn with_documentation(mut self, documentation: Option<String>) -> Self {
         self.documentation = documentation;
         self
     }
 
+    /// The token type.
     pub fn token_type(&self) -> TokenType {
         self.token_type
     }
 
+    /// The token value.
     pub fn value(&self) -> &TokenValue {
         &self.value
     }
@@ -97,6 +101,7 @@ impl Token {
         self.value.as_str().unwrap_or("")
     }
 
+    /// The template line.
     pub fn line(&self) -> usize {
         self.line
     }
@@ -111,6 +116,7 @@ impl Token {
         self.column
     }
 
+    /// The doc comment attached to the token.
     pub fn documentation(&self) -> Option<&str> {
         self.documentation.as_deref()
     }

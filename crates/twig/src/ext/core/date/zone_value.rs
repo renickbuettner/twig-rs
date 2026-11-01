@@ -6,15 +6,18 @@ use crate::value::{Object, Value};
 use std::any::Any;
 
 #[derive(Debug, Clone)]
+/// A `DateTimeZone`.
 pub struct ZoneValue {
     zone: Zone,
 }
 
 impl ZoneValue {
+    /// Wraps `zone`.
     pub fn new(zone: Zone) -> Self {
         Self { zone }
     }
 
+    /// The wrapped zone.
     pub fn zone(&self) -> &Zone {
         &self.zone
     }

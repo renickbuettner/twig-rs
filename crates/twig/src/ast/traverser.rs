@@ -9,6 +9,7 @@ use std::cell::RefCell;
 
 /// What a visitor can see besides the node.
 pub struct VisitContext<'a> {
+    /// The environment the traversal runs for.
     pub env: &'a Environment,
     /// The source of the module being traversed (nodes carry no source of their own).
     pub source: &'a Source,
@@ -46,6 +47,7 @@ pub struct NodeTraverser {
 }
 
 impl NodeTraverser {
+    /// A traverser running `visitors` in priority order.
     pub fn new(visitors: Vec<Box<dyn NodeVisitor>>) -> Self {
         let mut traverser = Self {
             visitors: Vec::new(),
@@ -64,6 +66,7 @@ impl NodeTraverser {
         self.visitors.insert(at, visitor);
     }
 
+    /// Visits `node` and its descendants and returns the rewritten tree.
     pub fn traverse(&mut self, node: Node, ctx: &VisitContext<'_>) -> Result<Node, Error> {
         let mut node = node;
         for visitor in &mut self.visitors {

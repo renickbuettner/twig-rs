@@ -13,10 +13,12 @@ pub struct Array {
 }
 
 impl Array {
+    /// An empty array.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// A list with keys `0..n`.
     pub fn from_list(items: impl IntoIterator<Item = Value>) -> Self {
         let mut a = Array::new();
         for v in items {
@@ -25,14 +27,17 @@ impl Array {
         a
     }
 
+    /// The number of elements.
     pub fn len(&self) -> usize {
         self.map.len()
     }
 
+    /// Whether the array has no elements.
     pub fn is_empty(&self) -> bool {
         self.map.is_empty()
     }
 
+    /// The value at `key`.
     pub fn get(&self, key: &Key) -> Option<&Value> {
         self.map.get(key)
     }
@@ -42,10 +47,12 @@ impl Array {
         self.map.get(&Key::from_str_normalized(key))
     }
 
+    /// Whether `key` exists (also when the value is `null`).
     pub fn contains_key(&self, key: &Key) -> bool {
         self.map.contains_key(key)
     }
 
+    /// Sets `key`; an existing key keeps its position.
     pub fn insert(&mut self, key: Key, value: Value) {
         if let Key::Int(i) = key
             && i >= self.next_index
@@ -69,6 +76,7 @@ impl Array {
         self.insert(Key::Int(self.next_index), value);
     }
 
+    /// Sets a string key, normalising numeric strings to integers like PHP.
     pub fn insert_str(&mut self, key: &str, value: Value) {
         self.insert(Key::from_str_normalized(key), value);
     }
@@ -78,18 +86,22 @@ impl Array {
         self.map.shift_remove(key)
     }
 
+    /// Iterates in insertion order.
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = (&Key, &Value)> {
         self.map.iter()
     }
 
+    /// The keys in order.
     pub fn keys(&self) -> impl Iterator<Item = &Key> {
         self.map.keys()
     }
 
+    /// The values in order.
     pub fn values(&self) -> impl Iterator<Item = &Value> {
         self.map.values()
     }
 
+    /// The `i`-th entry in insertion order.
     pub fn get_index(&self, i: usize) -> Option<(&Key, &Value)> {
         self.map.get_index(i)
     }
@@ -107,14 +119,17 @@ impl Array {
         Array::from_list(self.map.into_values())
     }
 
+    /// The entries, consuming the array.
     pub fn into_pairs(self) -> Vec<(Key, Value)> {
         self.map.into_iter().collect()
     }
 
+    /// The first entry.
     pub fn first(&self) -> Option<(&Key, &Value)> {
         self.map.first()
     }
 
+    /// The last entry.
     pub fn last(&self) -> Option<(&Key, &Value)> {
         self.map.last()
     }

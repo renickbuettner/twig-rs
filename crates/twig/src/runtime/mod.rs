@@ -18,8 +18,10 @@ mod template_object;
 pub use api::{RenderOutput, TemplateRef};
 pub use block_chain::{BlockChain, ChainEntry};
 pub use closure::Closure;
+#[doc(hidden)]
 pub use interp::Interp;
 pub use natives::{Arg, Call, Native, NativeFn, Natives, Param, Params, bind, precheck};
+#[doc(hidden)]
 pub use scope::{BlockOwner, BlockTable, Macros, Scope};
 pub use template::Template;
 pub use template_object::TemplateObject;

@@ -31,6 +31,7 @@ fn failure(class: &str, method: &str, input: &str, e: &super::parse::ParseError)
 }
 
 impl DateTimeValue {
+    /// A `DateTime` (or `DateTimeImmutable`) at a Unix timestamp plus microseconds.
     pub fn new(ts: i64, micro: i64, zone: Zone, immutable: bool) -> Self {
         let ts = ts + micro.div_euclid(MICROS);
         Self {
@@ -41,6 +42,7 @@ impl DateTimeValue {
         }
     }
 
+    /// The PHP class name.
     pub fn class(&self) -> &'static str {
         if self.immutable {
             "DateTimeImmutable"
@@ -49,30 +51,37 @@ impl DateTimeValue {
         }
     }
 
+    /// Whether it is a `DateTimeImmutable`.
     pub fn is_immutable(&self) -> bool {
         self.immutable
     }
 
+    /// The Unix timestamp.
     pub fn timestamp(&self) -> i64 {
         self.ts
     }
 
+    /// The microsecond part.
     pub fn micro(&self) -> i64 {
         self.micro
     }
 
+    /// The time zone.
     pub fn zone(&self) -> &Zone {
         &self.zone
     }
 
+    /// The civil (wall-clock) fields in the zone.
     pub fn local(&self) -> Local {
         Local::from_utc_seconds(self.ts + self.zone.info_at(self.ts).offset, self.micro)
     }
 
+    /// Formats like PHP `date()`.
     pub fn format(&self, fmt: &str) -> String {
         format_date(fmt, self.ts, self.micro, &self.zone)
     }
 
+    /// The same instant in another zone.
     pub fn with_zone(&self, zone: Zone) -> Self {
         Self {
             zone,

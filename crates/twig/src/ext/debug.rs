@@ -5,6 +5,7 @@ use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value, php};
 
 #[derive(Debug, Default, Clone)]
+/// `Twig\Extension\DebugExtension`: adds `dump()` (PHP `var_dump` format, only in debug mode).
 pub struct DebugExtension;
 
 impl Extension for DebugExtension {

@@ -13,6 +13,7 @@ pub trait Object: Any + Debug + MaybeSendSync {
     /// The class name shown in error messages (`Foo\Bar`).
     fn type_name(&self) -> &str;
 
+    /// Downcasting support: return `self`.
     fn as_any(&self) -> &dyn Any;
 
     /// `$object instanceof $class`, used by the sandbox policy. The default compares the class
@@ -62,6 +63,7 @@ pub trait Object: Any + Debug + MaybeSendSync {
         false
     }
 
+    /// Calls method `name`; `None` when it does not exist.
     fn call_method(&self, _name: &str, _args: &[Value]) -> Option<Result<Value, Error>> {
         None
     }

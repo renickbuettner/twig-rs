@@ -13,78 +13,7 @@ use std::fmt;
 use std::ops::Deref;
 use std::sync::Arc;
 
-/// The kind of a callable, used in deprecation messages.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum CallableKind {
-    Filter,
-    Function,
-    Test,
-}
-
-impl CallableKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            CallableKind::Filter => "filter",
-            CallableKind::Function => "function",
-            CallableKind::Test => "test",
-        }
-    }
-}
-
-/// `Twig\DeprecatedCallableInfo`.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct DeprecatedCallableInfo {
-    pub package: String,
-    pub version: String,
-    pub alt_name: Option<String>,
-    pub alt_package: Option<String>,
-    pub alt_version: Option<String>,
-}
-
-impl DeprecatedCallableInfo {
-    pub fn new(package: impl Into<String>, version: impl Into<String>) -> Self {
-        Self {
-            package: package.into(),
-            version: version.into(),
-            alt_name: None,
-            alt_package: None,
-            alt_version: None,
-        }
-    }
-
-    /// The deprecation Twig triggers when the callable is used.
-    pub fn deprecation(
-        &self,
-        kind: CallableKind,
-        name: &str,
-        file: Option<&str>,
-        line: Option<usize>,
-    ) -> Deprecation {
-        let mut ty = kind.as_str().to_owned();
-        if let Some(first) = ty.get_mut(0..1) {
-            first.make_ascii_uppercase();
-        }
-        let mut message = format!("Twig {ty} \"{name}\" is deprecated");
-        if let Some(alt) = self.alt_name.as_deref().filter(|a| !a.is_empty()) {
-            message.push_str(&format!("; use \"{alt}\""));
-            if let Some(pkg) = self.alt_package.as_deref().filter(|p| !p.is_empty()) {
-                message.push_str(&format!(" from the \"{pkg}\" package"));
-            }
-            if let Some(v) = self.alt_version.as_deref().filter(|v| !v.is_empty()) {
-                message.push_str(&format!(" (available since version {v})"));
-            }
-            message.push_str(" instead");
-        }
-        if let Some(file) = file.filter(|f| !f.is_empty()) {
-            message.push_str(&format!(" in {file}"));
-            if let Some(line) = line.filter(|l| *l > 0) {
-                message.push_str(&format!(" at line {line}"));
-            }
-        }
-        message.push('.');
-        Deprecation::new(self.package.clone(), self.version.clone(), message)
-    }
-}
+pub use super::callable_info::{CallableKind, DeprecatedCallableInfo};
 
 /// A function that parses its own arguments (`parser_callable`).
 ///
@@ -99,20 +28,31 @@ pub type SafeCallback = Arc<dyn Fn(&Node) -> Vec<String> + Send + Sync>;
 /// The option set shared by filters, functions and tests.
 #[derive(Clone, Default)]
 pub struct CallableOptions {
+    /// Pass the environment as the first native argument (`needs_environment`).
     pub needs_environment: bool,
+    /// Pass the template context (`needs_context`).
     pub needs_context: bool,
+    /// Pass the environment charset (`needs_charset`).
     pub needs_charset: bool,
+    /// Pass whether the call runs sandboxed (`needs_is_sandboxed`).
     pub needs_is_sandboxed: bool,
+    /// The last parameter collects the remaining arguments (`is_variadic`).
     pub is_variadic: bool,
+    /// Skip the sandbox allow-list check for this callable.
     pub always_allowed_in_sandbox: bool,
+    /// Set when using the callable emits a deprecation.
     pub deprecation_info: Option<DeprecatedCallableInfo>,
     /// `is_safe`: `None` when the option is not set.
     pub is_safe: Option<Vec<String>>,
+    /// Computes the safe strategies from the call arguments (`is_safe_callback`).
     pub is_safe_callback: Option<SafeCallback>,
+    /// Strategy to escape the input with before the filter runs (`pre_escape`).
     pub pre_escape: Option<String>,
+    /// Strategies whose safety the filter keeps (`preserves_safety`).
     pub preserves_safety: Option<Vec<String>>,
     /// `node_class`: `None` selects the default node class of the callable type.
     pub node_class: Option<NodeKind>,
+    /// A hook that parses the call arguments itself (`parser_callable`).
     pub parser_callable: Option<ParserCallable>,
     /// Tests only: the test takes exactly one argument without parentheses.
     pub one_mandatory_argument: bool,
@@ -179,6 +119,7 @@ impl Callable {
         }
     }
 
+    /// Whether this is a filter, function or test.
     pub fn kind(&self) -> CallableKind {
         self.kind
     }
@@ -198,34 +139,42 @@ impl Callable {
         &self.arguments
     }
 
+    /// The configured options.
     pub fn options(&self) -> &CallableOptions {
         &self.options
     }
 
+    /// Whether the native gets the environment (`needsEnvironment()`).
     pub fn requires_environment(&self) -> bool {
         self.options.needs_environment
     }
 
+    /// Whether the native gets the context (`needsContext()`).
     pub fn requires_context(&self) -> bool {
         self.options.needs_context
     }
 
+    /// Whether the native gets the charset (`needsCharset()`).
     pub fn requires_charset(&self) -> bool {
         self.options.needs_charset
     }
 
+    /// Whether the native gets the sandbox flag.
     pub fn requires_is_sandboxed(&self) -> bool {
         self.options.needs_is_sandboxed
     }
 
+    /// Whether the last parameter is variadic (`isVariadic()`).
     pub fn is_variadic(&self) -> bool {
         self.options.is_variadic
     }
 
+    /// Whether the sandbox allow-list is bypassed (`isAlwaysAllowedInSandbox()`).
     pub fn is_always_allowed_in_sandbox(&self) -> bool {
         self.options.always_allowed_in_sandbox
     }
 
+    /// Whether using the callable is deprecated (`isDeprecated()`).
     pub fn is_deprecated(&self) -> bool {
         self.options.deprecation_info.is_some()
     }
@@ -265,10 +214,12 @@ macro_rules! callable_type {
         pub struct $name(Callable);
 
         impl $name {
+            /// A callable named `name` with default options.
             pub fn new(name: &str) -> Self {
                 Self(Callable::new($kind, name, CallableOptions::default()))
             }
 
+            /// A callable named `name` with explicit options.
             pub fn with_options(name: &str, options: CallableOptions) -> Self {
                 Self(Callable::new($kind, name, options))
             }
@@ -282,41 +233,49 @@ macro_rules! callable_type {
                 &mut self.0.options
             }
 
+            /// Passes the environment to the native (`needs_environment`).
             pub fn needs_environment(mut self) -> Self {
                 self.options_mut().needs_environment = true;
                 self
             }
 
+            /// Passes the template context to the native (`needs_context`).
             pub fn needs_context(mut self) -> Self {
                 self.options_mut().needs_context = true;
                 self
             }
 
+            /// Passes the charset to the native (`needs_charset`).
             pub fn needs_charset(mut self) -> Self {
                 self.options_mut().needs_charset = true;
                 self
             }
 
+            /// Passes the sandbox flag to the native (`needs_is_sandboxed`).
             pub fn needs_is_sandboxed(mut self) -> Self {
                 self.options_mut().needs_is_sandboxed = true;
                 self
             }
 
+            /// Marks the last parameter as variadic (`is_variadic`).
             pub fn variadic(mut self) -> Self {
                 self.options_mut().is_variadic = true;
                 self
             }
 
+            /// Exempts the callable from the sandbox allow-list.
             pub fn always_allowed_in_sandbox(mut self) -> Self {
                 self.options_mut().always_allowed_in_sandbox = true;
                 self
             }
 
+            /// Marks the callable deprecated (`deprecation_info`).
             pub fn deprecated(mut self, info: DeprecatedCallableInfo) -> Self {
                 self.options_mut().deprecation_info = Some(info);
                 self
             }
 
+            /// Compiles calls to this node kind instead of the generic call node (`node_class`).
             pub fn node_class(mut self, kind: NodeKind) -> Self {
                 self.options_mut().node_class = Some(kind);
                 self
@@ -350,21 +309,25 @@ callable_type!(
 );
 
 impl Filter {
+    /// Declares the output safe for `strategies` (`is_safe`).
     pub fn is_safe(mut self, strategies: &[&str]) -> Self {
         self.options_mut().is_safe = Some(strategies.iter().map(|s| (*s).to_owned()).collect());
         self
     }
 
+    /// Computes the safe strategies per call (`is_safe_callback`).
     pub fn is_safe_callback(mut self, callback: SafeCallback) -> Self {
         self.options_mut().is_safe_callback = Some(callback);
         self
     }
 
+    /// Escapes the input with `strategy` before the filter runs (`pre_escape`).
     pub fn pre_escape(mut self, strategy: &str) -> Self {
         self.options_mut().pre_escape = Some(strategy.to_owned());
         self
     }
 
+    /// Keeps the safety of the input for `strategies` (`preserves_safety`).
     pub fn preserves_safety(mut self, strategies: &[&str]) -> Self {
         self.options_mut().preserves_safety =
             Some(strategies.iter().map(|s| (*s).to_owned()).collect());
@@ -402,16 +365,19 @@ impl Filter {
 }
 
 impl Function {
+    /// Declares the output safe for `strategies` (`is_safe`).
     pub fn is_safe(mut self, strategies: &[&str]) -> Self {
         self.options_mut().is_safe = Some(strategies.iter().map(|s| (*s).to_owned()).collect());
         self
     }
 
+    /// Computes the safe strategies per call (`is_safe_callback`).
     pub fn is_safe_callback(mut self, callback: SafeCallback) -> Self {
         self.options_mut().is_safe_callback = Some(callback);
         self
     }
 
+    /// Lets `callable` parse the call arguments (`parser_callable`).
     pub fn parser_callable(mut self, callable: ParserCallable) -> Self {
         self.options_mut().parser_callable = Some(callable);
         self
@@ -424,6 +390,7 @@ impl Function {
             .unwrap_or(NodeKind::FunctionExpression)
     }
 
+    /// The strategies the output is safe for, given the call `args` (`getSafe()`).
     pub fn safe_strategies(&self, args: &Node) -> Vec<String> {
         let o = self.options();
         if let Some(safe) = &o.is_safe {
@@ -437,6 +404,7 @@ impl Function {
 }
 
 impl Test {
+    /// Requires exactly one argument (`one_mandatory_argument`, used by `escape`-like tests).
     pub fn one_mandatory_argument(mut self) -> Self {
         self.options_mut().one_mandatory_argument = true;
         self

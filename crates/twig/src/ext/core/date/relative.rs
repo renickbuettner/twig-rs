@@ -5,7 +5,9 @@ use super::civil::{Local, days_in_month};
 /// Which end of the month `first day of` / `last day of` selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DayOf {
+    /// The first occurrence.
     First,
+    /// The last occurrence.
     Last,
 }
 
@@ -13,21 +15,32 @@ pub enum DayOf {
 /// (`1`: today counts, `0`: strictly after/before today).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WeekdayRel {
+    /// The weekday, 0 = Sunday.
     pub weekday: i64,
+    /// PHP's weekday behaviour flag.
     pub behavior: i64,
 }
 
 /// The relative part of a parsed time string.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct Relative {
+    /// Years to add.
     pub year: i64,
+    /// Months to add.
     pub month: i64,
+    /// Days to add.
     pub day: i64,
+    /// Hours to add.
     pub hour: i64,
+    /// Minutes to add.
     pub minute: i64,
+    /// Seconds to add.
     pub second: i64,
+    /// Microseconds to add.
     pub micro: i64,
+    /// A weekday adjustment such as `next monday`.
     pub weekday: Option<WeekdayRel>,
+    /// A `first/last day of` adjustment.
     pub day_of: Option<DayOf>,
     /// `first monday of`: `(n, weekday)` with `n` in `1..=5`, or `-1` for `last`.
     pub nth_weekday: Option<(i64, i64)>,
@@ -52,6 +65,7 @@ impl Relative {
         }
     }
 
+    /// Whether no adjustment is set.
     pub fn is_empty(&self) -> bool {
         *self == Relative::default()
     }
@@ -131,15 +145,25 @@ impl Relative {
 /// A relative time unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Unit {
+    /// Microseconds.
     Micro,
+    /// Milliseconds.
     Milli,
+    /// Seconds.
     Second,
+    /// Minutes.
     Minute,
+    /// Hours.
     Hour,
+    /// Days.
     Day,
+    /// Weeks.
     Week,
+    /// Fortnights (two weeks).
     Fortnight,
+    /// Months.
     Month,
+    /// Years.
     Year,
 }
 
