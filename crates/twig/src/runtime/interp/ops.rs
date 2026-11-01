@@ -156,7 +156,7 @@ impl Interp<'_> {
                 );
             }
             K::SetBinary | K::SequenceDestructuringSetBinary | K::ObjectDestructuringSetBinary => {
-                return Err(Error::not_implemented("destructuring assignment"));
+                return self.eval_assignment(node, l, r, scope);
             }
             _ => {}
         }

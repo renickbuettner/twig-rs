@@ -87,13 +87,20 @@ pub trait Object: Any + Debug + MaybeSendSync {
         None
     }
 
-    /// `Countable::count()`.
+    /// A lazy [`iterate`](Object::iterate): pairs are produced on demand, so a consumer that
+    /// stops early (sequence destructuring) never advances a generator-like host object past
+    /// what it needs. The default drains `iterate()` eagerly.
+    fn iterate_lazy(&self) -> Option<Box<dyn Iterator<Item = (Value, Value)> + '_>> {
+        self.iterate().map(|pairs| Box::new(pairs.into_iter()) as _)
+    }
+
     /// Ordering against another object for `==` and `<`: `Some(-1 | 0 | 1)`; `None` when the
     /// objects are not comparable (PHP then treats them as different).
     fn compare_to(&self, _other: &dyn Object) -> Option<i32> {
         None
     }
 
+    /// `Countable::count()`.
     fn count(&self) -> Option<usize> {
         None
     }
