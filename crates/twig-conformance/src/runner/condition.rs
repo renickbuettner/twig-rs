@@ -26,13 +26,9 @@ fn term_holds(term: &str) -> Option<bool> {
     }
     if let Some(rest) = term.strip_prefix("PHP_VERSION_ID") {
         let (op, n) = split_operator(rest.trim())?;
-        return Some(compare(
-            PHP_VERSION_ID.cmp(&n.trim().parse::<i64>().ok()?),
-            op,
-        )?);
+        return compare(PHP_VERSION_ID.cmp(&n.trim().parse::<i64>().ok()?), op);
     }
-    if let Some(arg) = call_args(term, "extension_loaded") {
-        let _ = arg;
+    if call_args(term, "extension_loaded").is_some() {
         return Some(false);
     }
     let args = call_args(term, "version_compare")?;
