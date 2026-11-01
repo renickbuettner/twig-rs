@@ -50,6 +50,19 @@ impl Loader for ArrayLoader {
     fn exists(&self, name: &str) -> bool {
         self.templates.read().is_ok_and(|t| t.contains_key(name))
     }
+
+    fn cache_key(&self, name: &str) -> Result<String, Error> {
+        // `name:code`: the name prefix keeps equal bodies of different templates apart
+        Ok(format!("{name}:{}", self.source(name)?.code()))
+    }
+
+    fn is_fresh(&self, name: &str, _time: i64) -> Result<bool, Error> {
+        self.source(name).map(|_| true)
+    }
+
+    fn class_name(&self) -> String {
+        "Twig\\Loader\\ArrayLoader".to_owned()
+    }
 }
 
 #[cfg(test)]
@@ -68,5 +81,23 @@ mod tests {
         assert_eq!(e.as_deref(), Some("Template \"b\" is not defined."));
         l.set_template("b", "B");
         assert!(l.exists("b"));
+    }
+
+    #[test]
+    fn cache_key_is_name_and_code() {
+        let l = ArrayLoader::with_templates([("foo", "bar"), ("baz", "bar"), ("foo__", "bar2")]);
+        assert_eq!(l.cache_key("foo").ok().as_deref(), Some("foo:bar"));
+        assert_eq!(l.cache_key("baz").ok().as_deref(), Some("baz:bar"));
+        assert_eq!(l.cache_key("foo__").ok().as_deref(), Some("foo__:bar2"));
+        assert!(l.cache_key("none").is_err());
+    }
+
+    #[test]
+    fn freshness() {
+        let l = ArrayLoader::with_templates([("foo", "bar")]);
+        assert_eq!(l.is_fresh("foo", 0).ok(), Some(true));
+        let e = l.is_fresh("none", 0).err().map(|e| e.to_string());
+        assert_eq!(e.as_deref(), Some("Template \"none\" is not defined."));
+        assert_eq!(l.class_name(), "Twig\\Loader\\ArrayLoader");
     }
 }
