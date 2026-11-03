@@ -95,6 +95,9 @@ mod tests {
         assert!(g.property("nope").is_none());
         assert_eq!(g.type_name(), "class@anonymous");
         assert_eq!(g.parent_types().len(), 2);
+        assert!(g.as_any().is::<CountingGenerator>());
+        assert!(StdObject(vec![]).as_any().is::<StdObject>());
+        assert!(GetNameObject.as_any().is::<GetNameObject>());
     }
 
     #[test]
