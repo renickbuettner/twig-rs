@@ -1,12 +1,14 @@
 //! The ordered array shared by sequences and mappings (PHP `array`).
 
+use super::key::KeyRef;
 use super::{Key, Value};
+use foldhash::fast::FixedState;
 use indexmap::IndexMap;
 
 /// An insertion-ordered map with PHP key normalisation and a next-index counter.
 #[derive(Debug, Clone, Default)]
 pub struct Array {
-    map: IndexMap<Key, Value>,
+    map: IndexMap<Key, Value, FixedState>,
     next_index: i64,
     /// Nesting of arrays below this one (0 for an array without array elements).
     depth: u32,
@@ -16,6 +18,15 @@ impl Array {
     /// An empty array.
     pub fn new() -> Self {
         Self::default()
+    }
+
+    /// An empty array with room for `n` entries.
+    pub fn with_capacity(n: usize) -> Self {
+        Array {
+            map: IndexMap::with_capacity_and_hasher(n, FixedState::default()),
+            next_index: 0,
+            depth: 0,
+        }
     }
 
     /// A list with keys `0..n`.
@@ -44,7 +55,38 @@ impl Array {
 
     /// Looks up a string key with PHP normalisation.
     pub fn get_str(&self, key: &str) -> Option<&Value> {
-        self.map.get(&Key::from_str_normalized(key))
+        self.map.get(&KeyRef::normalized(key))
+    }
+
+    /// The value of `key` for in-place replacement with a scalar (the depth is not tracked).
+    pub fn get_mut(&mut self, key: &Key) -> Option<&mut Value> {
+        self.map.get_mut(key)
+    }
+
+    /// Replaces the value of the entry at position `i` with a scalar (no-op when out of range).
+    pub fn set_at(&mut self, i: usize, value: Value) {
+        if let Some((_, slot)) = self.map.get_index_mut(i) {
+            *slot = value;
+        }
+    }
+
+    /// Replaces the value of an existing key or inserts the entry.
+    pub fn set(&mut self, key: &Key, value: Value) {
+        self.note_depth(&value);
+        match self.map.get_mut(key) {
+            Some(slot) => *slot = value,
+            None => self.insert(key.clone(), value),
+        }
+    }
+
+    /// Drops the entries from position `len` on.
+    pub fn truncate(&mut self, len: usize) {
+        self.map.truncate(len);
+    }
+
+    /// Keeps the entries whose key satisfies `keep` (order preserved).
+    pub fn retain_keys(&mut self, mut keep: impl FnMut(&Key) -> bool) {
+        self.map.retain(|k, _| keep(k));
     }
 
     /// Whether `key` exists (also when the value is `null`).
@@ -59,10 +101,14 @@ impl Array {
         {
             self.next_index = i.saturating_add(1);
         }
-        if let Value::Array(inner) = &value {
+        self.note_depth(&value);
+        self.map.insert(key, value);
+    }
+
+    fn note_depth(&mut self, value: &Value) {
+        if let Value::Array(inner) = value {
             self.depth = self.depth.max(inner.depth.saturating_add(1));
         }
-        self.map.insert(key, value);
     }
 
     /// How deeply arrays are nested inside this one. It only grows (removals keep it), which is
@@ -78,7 +124,20 @@ impl Array {
 
     /// Sets a string key, normalising numeric strings to integers like PHP.
     pub fn insert_str(&mut self, key: &str, value: Value) {
+        let kr = KeyRef::normalized(key);
+        if self.map.contains_key(&kr) {
+            self.note_depth(&value);
+            if let Some(slot) = self.map.get_mut(&kr) {
+                *slot = value;
+            }
+            return;
+        }
         self.insert(Key::from_str_normalized(key), value);
+    }
+
+    /// `unset($array[$key])` for a string key with PHP normalisation (no allocation).
+    pub fn remove_str(&mut self, key: &str) -> Option<Value> {
+        self.map.shift_remove(&KeyRef::normalized(key))
     }
 
     /// `unset($array[$key])`; the next-index counter is kept, as in PHP.

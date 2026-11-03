@@ -1,12 +1,151 @@
 //! The `for` tag (`ForNode`).
 
 use super::Interp;
+use super::lower::{self, ForInfo, Lowered};
 use crate::ast::Node;
 use crate::error::Error;
 use crate::runtime::scope::Scope;
+use crate::runtime::scope::empty_array;
 use crate::value::{Array, Key, Value};
+use std::sync::{Arc, OnceLock};
+
+/// The keys of the `loop` variable, interned once.
+fn loop_keys() -> &'static [Key; 8] {
+    static KEYS: OnceLock<[Key; 8]> = OnceLock::new();
+    KEYS.get_or_init(|| {
+        [
+            "parent",
+            "index0",
+            "index",
+            "first",
+            "revindex0",
+            "revindex",
+            "length",
+            "last",
+        ]
+        .map(|k| Key::Str(Arc::from(k)))
+    })
+}
+
+/// The sequence of a `for` tag: arrays are walked in place, other iterables are collected.
+enum Items {
+    Arr(Arc<Array>, usize),
+    Vec(std::vec::IntoIter<(Value, Value)>),
+}
+
+impl Items {
+    fn len(&self) -> usize {
+        match self {
+            Items::Arr(a, _) => a.len(),
+            Items::Vec(v) => v.len(),
+        }
+    }
+
+    fn next_pair(&mut self) -> Option<(Value, Value)> {
+        match self {
+            Items::Arr(a, i) => {
+                let (k, v) = a.get_index(*i)?;
+                *i += 1;
+                Some((k.to_value(), v.clone()))
+            }
+            Items::Vec(v) => v.next(),
+        }
+    }
+}
 
 impl Interp<'_> {
+    /// A `for` loop nothing can observe the context bookkeeping of (see `loop_scan`): runs on the
+    /// context in place and afterwards drops the variables the loop body created and restores the
+    /// ones the loop variables shadowed. The result is what PHP's snapshot-and-merge yields.
+    fn exec_for_simple(
+        &mut self,
+        node: &Node,
+        scope: &mut Scope,
+        info: &ForInfo,
+        seq_n: &Node,
+        body: &Node,
+    ) -> Result<(), Error> {
+        let seq = self.eval(seq_n, scope)?;
+        let mut items = match &seq {
+            Value::Array(a) => Items::Arr(a.clone(), 0),
+            other => Items::Vec(self.iterable_pairs(other).into_iter()),
+        };
+        let length = items.len();
+        let countable = matches!(seq, Value::Array(_))
+            || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some());
+        let (loop_key, key_key, val_key) = (&info.loop_key, &info.key_key, &info.val_key);
+        let n0 = scope.ctx.len();
+        let saved: Vec<(&Key, Option<Value>)> = [loop_key, key_key, val_key]
+            .into_iter()
+            .map(|k| (k, scope.ctx.get(k).cloned()))
+            .collect();
+        let lk = loop_keys();
+        let len = length as i64;
+        let mut lp: Arc<Array> = empty_array();
+        let mut result = Ok(());
+        let mut index0 = 0_i64;
+        let mut iterated = false;
+        while let Some((k, v)) = items.next_pair() {
+            iterated = true;
+            if let Err(e) = self.tick() {
+                result = Err(e);
+                break;
+            }
+            let ctx = Arc::make_mut(&mut scope.ctx);
+            if let Some(slot) = ctx.get_mut(loop_key) {
+                *slot = Value::Null;
+            }
+            match Arc::get_mut(&mut lp) {
+                Some(a) if index0 > 0 => {
+                    a.set_at(0, Value::Int(index0));
+                    a.set_at(1, Value::Int(index0 + 1));
+                    a.set_at(2, Value::Bool(false));
+                    if countable {
+                        a.set_at(3, Value::Int(len - 1 - index0));
+                        a.set_at(4, Value::Int(len - index0));
+                        a.set_at(6, Value::Bool(index0 == len - 1));
+                    }
+                }
+                _ => {
+                    // The `parent` entry is left out: nothing in the loop can read it.
+                    let mut a = Array::with_capacity(7);
+                    a.insert(lk[1].clone(), Value::Int(index0));
+                    a.insert(lk[2].clone(), Value::Int(index0 + 1));
+                    a.insert(lk[3].clone(), Value::Bool(index0 == 0));
+                    if countable {
+                        a.insert(lk[4].clone(), Value::Int(len - 1 - index0));
+                        a.insert(lk[5].clone(), Value::Int(len - index0));
+                        a.insert(lk[6].clone(), Value::Int(len));
+                        a.insert(lk[7].clone(), Value::Bool(index0 == len - 1));
+                    }
+                    lp = Arc::new(a);
+                }
+            }
+            ctx.set(loop_key, Value::Array(lp.clone()));
+            ctx.set(key_key, k);
+            ctx.set(val_key, v);
+            index0 += 1;
+            if let Err(e) = self.exec(body, scope) {
+                result = Err(e);
+                break;
+            }
+        }
+        if result.is_ok()
+            && !iterated
+            && let Some(e) = node.node("else")
+        {
+            result = self.exec(e, scope);
+        }
+        let ctx = Arc::make_mut(&mut scope.ctx);
+        ctx.truncate(n0);
+        for (k, v) in saved {
+            if let Some(v) = v {
+                ctx.set(k, v);
+            }
+        }
+        result
+    }
+
     /// `CoreExtension::ensureTraversable()` as key/value pairs.
     pub(crate) fn iterable_pairs(&self, v: &Value) -> Vec<(Value, Value)> {
         match v {
@@ -26,47 +165,78 @@ impl Interp<'_> {
         ) else {
             return Ok(());
         };
-        let key_name = key_t.name_attr().unwrap_or_default().to_owned();
-        let val_name = val_t.name_attr().unwrap_or_default().to_owned();
+        let Lowered::For(info) = &lower::meta(node, self.env).op else {
+            return Ok(());
+        };
+        let _ = (key_t, val_t);
+        if info.simple {
+            return self.exec_for_simple(node, scope, info, seq_n, body);
+        }
         // `$context['_parent'] = $context;` comes first: the sequence expression sees it.
         let parent = scope.ctx.clone();
-        scope
-            .ctx
-            .insert_str("_parent", Value::array(parent.clone()));
+        scope.set("_parent", Value::Array(parent.clone()));
         let seq = self.eval(seq_n, scope)?;
-        let pairs = self.iterable_pairs(&seq);
-        scope.ctx.insert_str("_seq", seq.clone());
+        let mut items = match &seq {
+            Value::Array(a) => Items::Arr(a.clone(), 0),
+            other => Items::Vec(self.iterable_pairs(other).into_iter()),
+        };
+        scope.set("_seq", seq.clone());
         let has_else = node.has_node("else");
         if has_else {
-            scope.ctx.insert_str("_iterated", Value::Bool(false));
+            scope.set("_iterated", Value::Bool(false));
         }
-        let length = pairs.len();
+        let length = items.len();
         let countable = matches!(seq, Value::Array(_))
             || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some());
+        let (loop_key, key_key, val_key) = (&info.loop_key, &info.key_key, &info.val_key);
+        let lk = loop_keys();
+        let len = length as i64;
+        // The `loop` array is updated in place while nothing else holds it.
+        let mut lp: Arc<Array> = empty_array();
         let mut result = Ok(());
-        for (index0, (k, v)) in (0_i64..).zip(pairs) {
-            let mut lp = Array::new();
-            lp.insert_str("parent", Value::array(parent.clone()));
-            lp.insert_str("index0", Value::Int(index0));
-            lp.insert_str("index", Value::Int(index0 + 1));
-            lp.insert_str("first", Value::Bool(index0 == 0));
-            if countable {
-                let len = length as i64;
-                lp.insert_str("revindex0", Value::Int(len - 1 - index0));
-                lp.insert_str("revindex", Value::Int(len - index0));
-                lp.insert_str("length", Value::Int(len));
-                lp.insert_str("last", Value::Bool(index0 == len - 1));
+        let mut index0 = 0_i64;
+        while let Some((k, v)) = items.next_pair() {
+            let ctx = Arc::make_mut(&mut scope.ctx);
+            if let Some(slot) = ctx.get_mut(loop_key) {
+                *slot = Value::Null;
             }
             if let Err(e) = self.tick() {
                 result = Err(e);
                 break;
             }
-            scope.ctx.insert_str("loop", Value::array(lp));
-            scope.ctx.insert_str(&key_name, k);
-            scope.ctx.insert_str(&val_name, v);
-            if has_else {
-                scope.ctx.insert_str("_iterated", Value::Bool(true));
+            match Arc::get_mut(&mut lp) {
+                Some(a) if index0 > 0 => {
+                    a.set_at(1, Value::Int(index0));
+                    a.set_at(2, Value::Int(index0 + 1));
+                    a.set_at(3, Value::Bool(false));
+                    if countable {
+                        a.set_at(4, Value::Int(len - 1 - index0));
+                        a.set_at(5, Value::Int(len - index0));
+                        a.set_at(7, Value::Bool(index0 == len - 1));
+                    }
+                }
+                _ => {
+                    let mut a = Array::with_capacity(8);
+                    a.insert(lk[0].clone(), Value::Array(parent.clone()));
+                    a.insert(lk[1].clone(), Value::Int(index0));
+                    a.insert(lk[2].clone(), Value::Int(index0 + 1));
+                    a.insert(lk[3].clone(), Value::Bool(index0 == 0));
+                    if countable {
+                        a.insert(lk[4].clone(), Value::Int(len - 1 - index0));
+                        a.insert(lk[5].clone(), Value::Int(len - index0));
+                        a.insert(lk[6].clone(), Value::Int(len));
+                        a.insert(lk[7].clone(), Value::Bool(index0 == len - 1));
+                    }
+                    lp = Arc::new(a);
+                }
             }
+            ctx.set(loop_key, Value::Array(lp.clone()));
+            ctx.set(key_key, k);
+            ctx.set(val_key, v);
+            if has_else {
+                ctx.insert_str("_iterated", Value::Bool(true));
+            }
+            index0 += 1;
             if let Err(e) = self.exec(body, scope) {
                 result = Err(e);
                 break;
@@ -84,23 +254,18 @@ impl Interp<'_> {
             result = self.exec(e, scope);
         }
         // Restore the outer context: keep inner changes to outer variables.
+        let ctx = Arc::make_mut(&mut scope.ctx);
         for name in ["_seq", "_parent", "_iterated", "loop"] {
-            scope.ctx.remove(&Key::from_str_normalized(name));
+            ctx.remove_str(name);
         }
-        scope.ctx.remove(&Key::from_str_normalized(&key_name));
-        scope.ctx.remove(&Key::from_str_normalized(&val_name));
-        let mut merged = Array::new();
-        for (k, v) in scope.ctx.iter() {
-            if parent.contains_key(k) {
-                merged.insert(k.clone(), v.clone());
-            }
-        }
+        ctx.remove_str(&info.key_name);
+        ctx.remove_str(&info.val_name);
+        ctx.retain_keys(|k| parent.contains_key(k));
         for (k, v) in parent.iter() {
-            if !merged.contains_key(k) {
-                merged.insert(k.clone(), v.clone());
+            if !ctx.contains_key(k) {
+                ctx.insert(k.clone(), v.clone());
             }
         }
-        scope.ctx = merged;
         result
     }
 }

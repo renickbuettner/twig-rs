@@ -3,7 +3,7 @@
 use super::Interp;
 use crate::ast::Node;
 use crate::error::{Error, ErrorKind};
-use crate::runtime::scope::{BlockTable, Scope};
+use crate::runtime::scope::Scope;
 use crate::runtime::template::Template;
 use crate::value::{Array, Value, php};
 use std::sync::Arc;
@@ -52,7 +52,7 @@ impl Interp<'_> {
     pub(crate) fn include_into_output(
         &mut self,
         names: &Value,
-        variables: Option<Array>,
+        variables: Option<Arc<Array>>,
         only: bool,
         ignore_missing: bool,
         scope: &mut Scope,
@@ -70,29 +70,35 @@ impl Interp<'_> {
     pub(crate) fn display_included(
         &mut self,
         tpl: &Arc<Template>,
-        variables: Option<Array>,
+        variables: Option<Arc<Array>>,
         only: bool,
         scope: &Scope,
         line: usize,
     ) -> Result<(), Error> {
         let mut ctx = if only {
-            Array::new()
+            // The `with` array itself becomes the context (copy-on-write if it is changed).
+            variables.unwrap_or_else(crate::runtime::scope::empty_array)
         } else {
-            scope.ctx.clone()
-        };
-        if let Some(v) = variables {
-            for (k, val) in v.iter() {
-                ctx.insert(k.clone(), val.clone());
+            let mut ctx = scope.ctx.clone();
+            if let Some(v) = variables {
+                let c = Arc::make_mut(&mut ctx);
+                for (k, val) in v.iter() {
+                    c.insert(k.clone(), val.clone());
+                }
             }
-        }
-        for (k, val) in self.env.globals().iter() {
-            if !ctx.contains_key(k) {
-                ctx.insert(k.clone(), val.clone());
+            ctx
+        };
+        if !self.env.globals().is_empty() {
+            let c = Arc::make_mut(&mut ctx);
+            for (k, val) in self.env.globals().iter() {
+                if !c.contains_key(k) {
+                    c.insert(k.clone(), val.clone());
+                }
             }
         }
         let mut inner = Scope::new(ctx, tpl.clone());
         self.line = line;
-        self.display(tpl, &mut inner, Arc::new(BlockTable::new()))
+        self.display(tpl, &mut inner, crate::runtime::scope::empty_blocks())
     }
 
     /// `{% include expr [with vars] [only] [ignore missing] %}`.
@@ -118,10 +124,10 @@ impl Interp<'_> {
         &mut self,
         node: &Node,
         scope: &mut Scope,
-    ) -> Result<Option<Array>, Error> {
+    ) -> Result<Option<Arc<Array>>, Error> {
         Ok(match node.node("variables") {
             Some(v) => match self.eval(v, scope)? {
-                Value::Array(a) => Some((*a).clone()),
+                Value::Array(a) => Some(a),
                 Value::Object(o) => {
                     let mut a = Array::new();
                     for (k, v) in self.access().iterate(&*o).unwrap_or_default() {
@@ -129,7 +135,7 @@ impl Interp<'_> {
                             a.insert(k, v);
                         }
                     }
-                    Some(a)
+                    Some(Arc::new(a))
                 }
                 other => {
                     // The tag compiles to `twig_array_merge($context, <variables>)`.

@@ -6,6 +6,7 @@ use super::scope::Scope;
 use crate::error::Error;
 use crate::sync::MaybeSendSync;
 use crate::value::{Array, Key, Value};
+use foldhash::fast::FixedState;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -80,9 +81,9 @@ pub struct Call<'a, 'e> {
     /// The template line of the call.
     pub line: usize,
     /// The concrete name used in the template and the `*` wildcard captures.
-    pub name: String,
+    pub name: &'a str,
     /// The parts matched by `*` in a wildcard name.
-    pub wildcards: Vec<String>,
+    pub wildcards: &'a [String],
 }
 
 impl Call<'_, '_> {
@@ -116,6 +117,16 @@ pub type NativeFn =
 #[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
 pub type NativeFn = Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error>>;
 
+/// Marks natives the interpreter may inline (it must behave exactly like `run`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Builtin {
+    /// Nothing special.
+    #[default]
+    None,
+    /// The core `escape` filter.
+    Escape,
+}
+
 /// A native callable.
 #[derive(Clone)]
 pub struct Native {
@@ -123,14 +134,16 @@ pub struct Native {
     pub params: Params,
     /// The implementation.
     pub run: NativeFn,
+    /// Whether the interpreter may inline it.
+    pub builtin: Builtin,
 }
 
 /// The registry of native implementations, keyed by registered (dynamic) name.
 #[derive(Clone, Default)]
 pub struct Natives {
-    pub(crate) filters: HashMap<String, Native>,
-    pub(crate) functions: HashMap<String, Native>,
-    pub(crate) tests: HashMap<String, Native>,
+    pub(crate) filters: HashMap<String, Arc<Native>, FixedState>,
+    pub(crate) functions: HashMap<String, Arc<Native>, FixedState>,
+    pub(crate) tests: HashMap<String, Arc<Native>, FixedState>,
 }
 
 impl Natives {
@@ -141,11 +154,19 @@ impl Natives {
     {
         self.filters.insert(
             name.to_owned(),
-            Native {
+            Arc::new(Native {
                 params,
                 run: Arc::new(f),
-            },
+                builtin: Builtin::None,
+            }),
         );
+    }
+
+    /// Marks the filter `name` as the built-in `builtin` (see [`Builtin`]).
+    pub fn tag_filter(&mut self, name: &str, builtin: Builtin) {
+        if let Some(n) = self.filters.get_mut(name) {
+            Arc::make_mut(n).builtin = builtin;
+        }
     }
 
     /// Registers the implementation of function `name`.
@@ -155,10 +176,11 @@ impl Natives {
     {
         self.functions.insert(
             name.to_owned(),
-            Native {
+            Arc::new(Native {
                 params,
                 run: Arc::new(f),
-            },
+                builtin: Builtin::None,
+            }),
         );
     }
 
@@ -169,25 +191,26 @@ impl Natives {
     {
         self.tests.insert(
             name.to_owned(),
-            Native {
+            Arc::new(Native {
                 params,
                 run: Arc::new(f),
-            },
+                builtin: Builtin::None,
+            }),
         );
     }
 
     /// The implementation of filter `name`.
-    pub fn get_filter(&self, name: &str) -> Option<&Native> {
+    pub fn get_filter(&self, name: &str) -> Option<&Arc<Native>> {
         self.filters.get(name)
     }
 
     /// The implementation of function `name`.
-    pub fn get_function(&self, name: &str) -> Option<&Native> {
+    pub fn get_function(&self, name: &str) -> Option<&Arc<Native>> {
         self.functions.get(name)
     }
 
     /// The implementation of test `name`.
-    pub fn get_test(&self, name: &str) -> Option<&Native> {
+    pub fn get_test(&self, name: &str) -> Option<&Arc<Native>> {
         self.tests.get(name)
     }
 }

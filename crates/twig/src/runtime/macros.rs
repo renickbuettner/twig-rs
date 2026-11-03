@@ -93,6 +93,23 @@ pub(crate) fn plan_call(
     source_name: &str,
     line: usize,
 ) -> Result<CallPlan, String> {
+    // Fast path: positional arguments only, within the declared count and covering the
+    // required ones; no error and no deprecation is possible.
+    if args.len() <= sig.args.len()
+        && args.len() >= sig.required_count()
+        && args
+            .keys()
+            .enumerate()
+            .all(|(i, k)| matches!(k, Key::Int(n) if *n == i as i64))
+    {
+        let mut values: Vec<Option<Value>> = Vec::with_capacity(sig.args.len());
+        values.extend(args.values().map(|v| Some(v.clone())));
+        values.resize(sig.args.len(), None);
+        return Ok(CallPlan {
+            values,
+            ..CallPlan::default()
+        });
+    }
     let mut plan = CallPlan {
         values: vec![None; sig.args.len()],
         ..CallPlan::default()
@@ -160,15 +177,17 @@ fn legacy_deprecations(
     line: usize,
     plan: &mut CallPlan,
 ) {
-    let place = format!("(in \"{source_name}\" at line {line})");
+    let place = || format!("(in \"{source_name}\" at line {line})");
     if positional < sig.required_count() {
         for (i, a) in sig.args.iter().enumerate() {
             if a.has_default || i < positional || args.get_str(&a.name).is_some() {
                 continue;
             }
             plan.deprecations.push(format!(
-                "Not passing a value for the \"{}\" argument of macro \"{}\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it {place}.",
-                a.name, sig.name
+                "Not passing a value for the \"{}\" argument of macro \"{}\" is deprecated and the argument will be required in Twig 4.0; give it a default value in the macro definition or pass a value when calling it {}.",
+                a.name,
+                sig.name,
+                place()
             ));
         }
     }
@@ -177,8 +196,9 @@ fn legacy_deprecations(
     }
     if positional > sig.args.len() {
         plan.deprecations.push(format!(
-            "Passing more arguments than the macro \"{}\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments {place}.",
-            sig.name
+            "Passing more arguments than the macro \"{}\" accepts is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept extra arguments {}.",
+            sig.name,
+            place()
         ));
     }
     for (key, _) in args.iter() {
@@ -186,8 +206,9 @@ fn legacy_deprecations(
             && sig.index_of(name).is_none()
         {
             plan.deprecations.push(format!(
-                "Passing the unknown named argument \"{name}\" to the macro \"{}\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it {place}.",
-                sig.name
+                "Passing the unknown named argument \"{name}\" to the macro \"{}\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it {}.",
+                sig.name,
+                place()
             ));
         }
     }

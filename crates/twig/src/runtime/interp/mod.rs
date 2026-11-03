@@ -7,8 +7,11 @@ mod destructure;
 mod expr;
 mod for_loop;
 mod include;
+mod loop_scan;
+mod lower;
 mod macros;
 mod ops;
+mod peek;
 mod sandbox;
 mod stmt;
 mod tests_expr;
@@ -132,7 +135,16 @@ impl<'e> Interp<'e> {
         &mut self,
         f: impl FnOnce(&mut Self) -> Result<T, Error>,
     ) -> Result<(T, String), Error> {
-        self.out.push(String::new());
+        self.capture_with_capacity(0, f)
+    }
+
+    /// [`capture`](Self::capture) with an initial buffer size (the size of the previous result).
+    pub(crate) fn capture_with_capacity<T>(
+        &mut self,
+        capacity: usize,
+        f: impl FnOnce(&mut Self) -> Result<T, Error>,
+    ) -> Result<(T, String), Error> {
+        self.out.push(String::with_capacity(capacity));
         let r = f(self);
         let text = self.out.pop().unwrap_or_default();
         r.map(|v| (v, text))
@@ -197,11 +209,16 @@ impl<'e> Interp<'e> {
         scope: &mut Scope,
         blocks: Arc<BlockTable>,
     ) -> Result<(), Error> {
-        let mut table: BlockTable = self.template_blocks(tpl)?.all;
-        for (name, owner) in blocks.iter() {
-            table.insert(name.clone(), owner.clone());
-        }
-        let table = Arc::new(table);
+        let table = if blocks.is_empty() && tpl.has_no_blocks() {
+            self.ensure_traits_allowed(tpl)?;
+            blocks
+        } else {
+            let mut table: BlockTable = self.template_blocks(tpl)?.all;
+            for (name, owner) in blocks.iter() {
+                table.insert(name.clone(), owner.clone());
+            }
+            Arc::new(table)
+        };
         scope.tpl = tpl.clone();
         scope.blocks = table.clone();
         scope.macros = self.macros_of(tpl);
@@ -259,15 +276,18 @@ impl<'e> Interp<'e> {
             return Err(Error::runtime("Maximum nesting level reached."));
         }
         self.tick()?;
-        let mut scope = c.scope();
-        for (i, name) in c.names.iter().enumerate() {
-            scope
-                .ctx
-                .insert_str(name, args.get(i).cloned().unwrap_or(Value::Null));
+        let mut scope = c.take_scope();
+        let mut args = args.into_iter();
+        {
+            let ctx = std::sync::Arc::make_mut(&mut scope.ctx);
+            for key in &c.def.keys {
+                ctx.set(key, args.next().unwrap_or(Value::Null));
+            }
         }
         self.depth += 1;
-        let r = self.eval(&c.expr, &mut scope);
+        let r = self.eval(&c.def.expr, &mut scope);
         self.depth -= 1;
+        c.put_scope(scope);
         r
     }
 }

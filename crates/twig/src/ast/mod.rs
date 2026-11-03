@@ -14,5 +14,5 @@ mod traverser;
 pub mod visitors;
 
 pub use kind::NodeKind;
-pub use node::{Attr, LINE_UNKNOWN, Node};
+pub use node::{Attr, LINE_UNKNOWN, Node, NodeCache};
 pub use traverser::{NodeTraverser, NodeVisitor, VisitContext};

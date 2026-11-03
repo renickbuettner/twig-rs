@@ -11,7 +11,7 @@ mod value;
 
 pub use css::escape_css;
 pub use file_extension::guess_strategy;
-pub use html::escape_html;
+pub use html::{escape_html, escape_html_into};
 pub use html_attr::escape_html_attr;
 pub use js::escape_js;
 pub use runtime::{BUILTIN_STRATEGIES, EscaperFn, EscaperRuntime, implied_strategies};

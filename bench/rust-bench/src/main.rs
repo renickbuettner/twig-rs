@@ -7,7 +7,37 @@
 //! Timing happens inside the process with `Instant`; template/JSON file reading and the
 //! JSON -> `Value` conversion are done before the clock starts.
 
+#[cfg(feature = "alloc-count")]
+mod counting {
+    //! Counts heap allocations (feature `alloc-count`): `--mode warm` prints allocations per render.
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+    pub static ALLOCS: AtomicUsize = AtomicUsize::new(0);
+    pub static BYTES: AtomicUsize = AtomicUsize::new(0);
+    pub struct Counting;
+    unsafe impl GlobalAlloc for Counting {
+        unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+            ALLOCS.fetch_add(1, Ordering::Relaxed);
+            BYTES.fetch_add(l.size(), Ordering::Relaxed);
+            unsafe { System.alloc(l) }
+        }
+        unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+            unsafe { System.dealloc(p, l) }
+        }
+        unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+            ALLOCS.fetch_add(1, Ordering::Relaxed);
+            BYTES.fetch_add(n, Ordering::Relaxed);
+            unsafe { System.realloc(p, l, n) }
+        }
+    }
+}
+#[cfg(feature = "alloc-count")]
+#[global_allocator]
+static GLOBAL: counting::Counting = counting::Counting;
+
 mod data;
+#[cfg(feature = "prof")]
+mod prof;
 mod stats;
 
 use std::collections::BTreeMap;
@@ -109,9 +139,20 @@ fn bench(args: &Args, templates: &[(String, String)], ctx: &Array) -> Result<Str
             let env = new_env(templates);
             let tpl = env.load(&args.entry).map_err(|e| e.to_string())?;
             for i in 0..total {
+                #[cfg(feature = "alloc-count")]
+                let before = counting::ALLOCS.load(std::sync::atomic::Ordering::Relaxed);
+                #[cfg(feature = "prof")]
+                if i == args.warmup {
+                    prof::start();
+                }
                 let t = Instant::now();
                 let out = tpl.render(ctx).map_err(|e| e.to_string())?;
                 let ns = t.elapsed().as_nanos() as u64;
+                #[cfg(feature = "alloc-count")]
+                if i == total - 1 {
+                    let n = counting::ALLOCS.load(std::sync::atomic::Ordering::Relaxed) - before;
+                    eprintln!("allocations per render: {n}");
+                }
                 bytes = out.len();
                 sink ^= out.len();
                 if i >= args.warmup {
@@ -136,6 +177,8 @@ fn bench(args: &Args, templates: &[(String, String)], ctx: &Array) -> Result<Str
         }
         m => return Err(format!("unknown --mode {m}")),
     }
+    #[cfg(feature = "prof")]
+    prof::finish();
     Ok(stats::to_json("rust", &args.mode, bytes, &samples, sink))
 }
 

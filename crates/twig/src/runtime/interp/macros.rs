@@ -1,28 +1,18 @@
 //! `import`, `from` and macro calls (`Twig\MacroNamespace`).
 
 use super::Interp;
-use crate::ast::{Attr, Node, NodeKind as K};
+use super::lower::{self, Lowered, macro_var_name};
+use crate::ast::{Node, NodeKind as K};
 use crate::deprecation::Deprecation;
 use crate::error::Error;
-use crate::runtime::macros::{MacroSig, plan_call};
-use crate::runtime::scope::Scope;
+use crate::runtime::macros::plan_call;
+use crate::runtime::scope::{Scope, empty_array};
 use crate::runtime::template::Template;
-use crate::value::{Array, Key, Markup, Value, php};
+use crate::value::{Array, Markup, Value, php};
 use std::sync::Arc;
+use std::sync::atomic::Ordering;
 
 const MACRO_REFERENCE_CLASS: &str = "Twig\\Node\\Expression\\MacroReferenceExpression";
-
-/// The name under which a `MacroVariable` is stored in the `$macros` map.
-fn macro_var_name(var: &Node) -> String {
-    match var.attr("name") {
-        Some(Attr::Str(s)) => s.clone(),
-        Some(Attr::Int(i)) => i.to_string(),
-        _ => match var.attr("_ns") {
-            Some(Attr::Str(s)) => s.clone(),
-            _ => String::new(),
-        },
-    }
-}
 
 impl Interp<'_> {
     /// `$macros = $this->macros` for template `tpl`.
@@ -56,11 +46,19 @@ impl Interp<'_> {
 
     /// The namespace a `MacroVariable` refers to (`throwUninitializedMacroNamespace`).
     fn macro_namespace(&self, var: &Node, scope: &Scope) -> Result<Arc<Template>, Error> {
-        let name = macro_var_name(var);
+        self.macro_namespace_named(&macro_var_name(var), var, scope)
+    }
+
+    fn macro_namespace_named(
+        &self,
+        name: &str,
+        var: &Node,
+        scope: &Scope,
+    ) -> Result<Arc<Template>, Error> {
         if name == "_self" {
             return Ok(scope.tpl.clone());
         }
-        scope.macros.get(&name).cloned().ok_or_else(|| {
+        scope.macros.get(name).cloned().ok_or_else(|| {
             self.runtime_error(
                 scope,
                 format!(
@@ -92,18 +90,28 @@ impl Interp<'_> {
         let Some(tvar) = node.node("template") else {
             return Ok(Value::Null);
         };
-        let ns = self.macro_namespace(tvar, scope)?;
-        let name = self.macro_name(node, scope)?;
+        let Lowered::MacroRef(info) = &lower::meta(node, self.env).op else {
+            return Ok(Value::Null);
+        };
+        let ns = self.macro_namespace_named(&info.ns_name, tvar, scope)?;
+        let dynamic;
+        let name: &str = match &info.name {
+            Some(n) => n,
+            None => {
+                dynamic = self.macro_name(node, scope)?;
+                &dynamic
+            }
+        };
         let args = match node.node("arguments") {
             Some(a) => match self.eval(a, scope)? {
-                Value::Array(arr) => (*arr).clone(),
-                _ => Array::new(),
+                Value::Array(arr) => arr,
+                _ => empty_array(),
             },
-            None => Array::new(),
+            None => empty_array(),
         };
         let line = node.line();
         self.line = line;
-        let result = self.macro_call(&ns, &name, args, scope, line);
+        let result = self.macro_call(&ns, name, &args, scope, line);
         // A failure inside the macro is located at the call site (`Error::guess()`).
         self.line = line;
         result
@@ -245,7 +253,7 @@ impl Interp<'_> {
         &mut self,
         ns: &Arc<Template>,
         name: &str,
-        args: Array,
+        args: &Array,
         scope: &Scope,
         line: usize,
     ) -> Result<Value, Error> {
@@ -279,7 +287,7 @@ impl Interp<'_> {
                 line,
             ));
         };
-        self.invoke_macro(&owner, &declared, &args, scope, line)
+        self.invoke_macro(&owner, &declared, args, scope, line)
     }
 
     /// `TwigMacro::callLegacy()` and the compiled macro closure.
@@ -294,33 +302,41 @@ impl Interp<'_> {
         let Some(node) = owner.macro_node(declared) else {
             return Ok(Value::Null);
         };
-        let sig = MacroSig::from_node(node);
-        let plan = plan_call(&sig, args, caller.tpl.name(), line)
+        let Lowered::Macro(def) = &lower::meta(node, self.env).op else {
+            return Ok(Value::Null);
+        };
+        let sig = &def.sig;
+        let plan = plan_call(sig, args, caller.tpl.name(), line)
             .map_err(|m| self.runtime_error(caller, m, line))?;
         for message in plan.deprecations {
             self.deprecate(Deprecation::twig("3.29", message));
         }
-        let mut scope = Scope::new(Array::new(), owner.clone());
+        let mut scope = Scope::new(empty_array(), owner.clone());
         scope.in_macro = true;
         scope.macros = self.macros_of(owner);
-        let mut ctx = Array::new();
-        for (arg, value) in sig.args.iter().zip(plan.values) {
+        let globals = self.env.globals();
+        let mut ctx = Array::with_capacity(sig.args.len() + 1 + globals.len());
+        for ((arg, key), value) in sig.args.iter().zip(&def.keys).zip(plan.values) {
             let v = match value {
                 Some(v) => v,
                 None => self.eval(&arg.default, &mut scope)?,
             };
-            ctx.insert(Key::from_str_normalized(&arg.name), v);
+            ctx.insert(key.clone(), v);
         }
         ctx.insert(
-            Key::from_str_normalized(sig.bucket_name()),
-            Value::array(plan.bucket),
+            def.bucket_key.clone(),
+            if plan.bucket.is_empty() {
+                Value::Array(empty_array())
+            } else {
+                Value::array(plan.bucket)
+            },
         );
-        for (k, v) in self.env.globals().iter() {
+        for (k, v) in globals.iter() {
             if !ctx.contains_key(k) {
                 ctx.insert(k.clone(), v.clone());
             }
         }
-        scope.ctx = ctx;
+        scope.ctx = Arc::new(ctx);
         let Some(body) = node.node("body") else {
             return Ok(Value::str(""));
         };
@@ -329,9 +345,12 @@ impl Interp<'_> {
         }
         self.tick()?;
         self.depth += 1;
-        let r = self.capture(|this| this.exec(body, &mut scope));
+        let r = self.capture_with_capacity(def.hint.load(Ordering::Relaxed), |this| {
+            this.exec(body, &mut scope)
+        });
         self.depth -= 1;
         let ((), text) = r?;
+        def.hint.store(text.len(), Ordering::Relaxed);
         Ok(if text.is_empty() {
             Value::str("")
         } else {

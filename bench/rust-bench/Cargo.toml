@@ -7,7 +7,12 @@ description = "Render/benchmark CLI for the complex-layout example (not part of 
 
 [workspace]
 
+[features]
+prof = ["dep:libc"]
+alloc-count = []
+
 [dependencies]
+libc = { version = "0.2", optional = true }
 twig-rs = { path = "../../crates/twig" }
 serde_json = { version = "1", features = ["preserve_order"] }
 

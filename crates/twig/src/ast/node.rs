@@ -109,6 +109,47 @@ pub struct Node {
     line: usize,
     tag: Option<String>,
     documentation: Option<String>,
+    cache: NodeCache,
+}
+
+/// A lazily computed, typed value attached to a node (the "lowered" form the interpreter
+/// derives from the generic tree on first use, e.g. a resolved callable or an interned key).
+/// It is ignored by `Clone` (the copy starts empty), `PartialEq` and `Debug`, and dropped
+/// by every mutating accessor.
+#[derive(Default)]
+pub struct NodeCache(std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>);
+
+impl NodeCache {
+    /// The cached `T`, computing it with `init` on first use. A node caches one type only;
+    /// asking for another type yields `None` (callers fall back to the uncached path).
+    pub fn get_or_init<T: std::any::Any + Send + Sync>(
+        &self,
+        init: impl FnOnce() -> T,
+    ) -> Option<&T> {
+        self.0.get_or_init(|| Box::new(init())).downcast_ref::<T>()
+    }
+
+    fn clear(&mut self) {
+        self.0 = std::sync::OnceLock::new();
+    }
+}
+
+impl Clone for NodeCache {
+    fn clone(&self) -> Self {
+        NodeCache::default()
+    }
+}
+
+impl PartialEq for NodeCache {
+    fn eq(&self, _: &Self) -> bool {
+        true
+    }
+}
+
+impl std::fmt::Debug for NodeCache {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("NodeCache")
+    }
 }
 
 impl Default for Node {
@@ -133,6 +174,7 @@ impl Node {
             line,
             tag: None,
             documentation: None,
+            cache: NodeCache::default(),
         }
     }
 
@@ -144,6 +186,11 @@ impl Node {
             .map(|(i, n)| (i.to_string(), n))
             .collect();
         Node::new(kind, nodes, Vec::new(), line)
+    }
+
+    /// The lazily computed interpreter data of this node (see [`NodeCache`]).
+    pub fn cache(&self) -> &NodeCache {
+        &self.cache
     }
 
     /// The PHP node class this node stands for.
@@ -158,6 +205,7 @@ impl Node {
 
     /// Sets the template line (`setSourceContext`/`getTemplateLine()` counterpart).
     pub fn set_line(&mut self, line: usize) {
+        self.cache.clear();
         self.line = line;
     }
 
@@ -168,6 +216,7 @@ impl Node {
 
     /// Records the tag that produced the node (`getNodeTag()`).
     pub fn set_tag(&mut self, tag: impl Into<String>) {
+        self.cache.clear();
         self.tag = Some(tag.into());
     }
 
@@ -178,6 +227,7 @@ impl Node {
 
     /// Attaches or clears the doc comment.
     pub fn set_documentation(&mut self, documentation: Option<String>) {
+        self.cache.clear();
         self.documentation = documentation;
     }
 
@@ -195,6 +245,7 @@ impl Node {
 
     /// The child named `name`, mutably.
     pub fn node_mut(&mut self, name: &str) -> Option<&mut Node> {
+        self.cache.clear();
         self.nodes
             .iter_mut()
             .find(|(k, _)| k == name)
@@ -203,6 +254,7 @@ impl Node {
 
     /// `Node::setNode()`: replaces the child in place or appends it.
     pub fn set_node(&mut self, name: impl Into<String>, node: Node) {
+        self.cache.clear();
         let name = name.into();
         match self.nodes.iter_mut().find(|(k, _)| *k == name) {
             Some(slot) => slot.1 = node,
@@ -212,12 +264,14 @@ impl Node {
 
     /// Removes and returns the child named `name`.
     pub fn remove_node(&mut self, name: &str) -> Option<Node> {
+        self.cache.clear();
         let at = self.nodes.iter().position(|(k, _)| k == name)?;
         Some(self.nodes.remove(at).1)
     }
 
     /// Appends a child under the next free numeric key (PHP `$nodes[] = ...`).
     pub fn push_node(&mut self, node: Node) {
+        self.cache.clear();
         let next = self
             .nodes
             .iter()
@@ -244,6 +298,7 @@ impl Node {
 
     /// The `(name, child)` pairs, mutably.
     pub fn children_mut(&mut self) -> &mut Vec<(String, Node)> {
+        self.cache.clear();
         &mut self.nodes
     }
 
@@ -269,6 +324,7 @@ impl Node {
 
     /// The attribute `name`, mutably.
     pub fn attr_mut(&mut self, name: &str) -> Option<&mut Attr> {
+        self.cache.clear();
         self.attributes
             .iter_mut()
             .find(|(k, _)| k == name)
@@ -277,6 +333,7 @@ impl Node {
 
     /// Sets an attribute.
     pub fn set_attr(&mut self, name: impl Into<String>, value: impl Into<Attr>) {
+        self.cache.clear();
         let name = name.into();
         let value = value.into();
         match self.attributes.iter_mut().find(|(k, _)| *k == name) {
@@ -287,6 +344,7 @@ impl Node {
 
     /// Removes and returns an attribute.
     pub fn remove_attr(&mut self, name: &str) -> Option<Attr> {
+        self.cache.clear();
         let at = self.attributes.iter().position(|(k, _)| k == name)?;
         Some(self.attributes.remove(at).1)
     }

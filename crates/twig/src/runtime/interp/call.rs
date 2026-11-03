@@ -1,6 +1,7 @@
 //! Filter, function and test calls.
 
 use super::Interp;
+use super::lower::{self, CallInfo, Lowered};
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::error::Error;
 use crate::runtime::natives::{Arg, Call, Native, bind, precheck};
@@ -69,6 +70,23 @@ impl Interp<'_> {
         name: &str,
         scope: &Scope,
     ) -> Result<(), Error> {
+        let positional_only = node.node("arguments").is_none_or(|a| {
+            a.children()
+                .iter()
+                .all(|(k, n)| is_positional(k) && n.kind() != K::SpreadUnary)
+        });
+        if positional_only && !native.params.variadic {
+            // Only the "required argument missing" check can fail without named arguments.
+            let given = node.node("arguments").map_or(0, Node::len);
+            let skip = leading.min(native.params.list.len());
+            let required = native.params.list[skip..]
+                .iter()
+                .take_while(|p| p.default.is_none())
+                .count();
+            if given >= required {
+                return Ok(());
+            }
+        }
         let keys: Vec<&str> = node
             .node("arguments")
             .map(|a| a.children().iter().map(|(k, _)| k.as_str()).collect())
@@ -95,27 +113,74 @@ impl Interp<'_> {
         args: Vec<Arg>,
         kind: &str,
         name: &str,
-        wildcards: Vec<String>,
+        wildcards: &[String],
         node: &Node,
         scope: &mut Scope,
     ) -> Result<Value, Error> {
         let bound = bind(&native.params, leading, args, kind, name)
             .map_err(|e| e.at_line(node.line()).in_source(&scope.tpl.source))?;
         self.line = node.line();
-        let run = native.run.clone();
+        let line = node.line();
         let mut call = Call {
             interp: self,
             scope,
-            line: node.line(),
-            name: name.to_owned(),
+            line,
+            name,
             wildcards,
         };
+        let r = (native.run)(&mut call, bound);
+        r.map_err(|e| self.locate(e, scope, line))
+    }
+
+    /// A call whose arguments are positional and statically valid (see `CallInfo::fast`):
+    /// the bound argument list is the input, the argument values and the parameter defaults.
+    fn run_fast(
+        &mut self,
+        info: &CallInfo,
+        native: &Native,
+        input: Option<Value>,
+        node: &Node,
+        scope: &mut Scope,
+    ) -> Result<Value, Error> {
+        let n_params = native.params.list.len();
+        let mut bound: Vec<Value> = Vec::with_capacity(n_params);
+        bound.extend(input);
+        bound.truncate(n_params);
+        if let Some(args) = node.node("arguments") {
+            for (_, n) in args.children() {
+                let v = self.eval(n, scope)?;
+                if bound.len() < n_params {
+                    bound.push(v);
+                }
+            }
+        }
+        for p in &native.params.list[bound.len()..] {
+            bound.push(p.default.clone().unwrap_or(Value::Null));
+        }
         let line = node.line();
-        let r = run(&mut call, bound);
+        self.line = line;
+        let mut call = Call {
+            interp: self,
+            scope,
+            line,
+            name: &info.name,
+            wildcards: &info.wildcards,
+        };
+        let r = (native.run)(&mut call, bound);
         r.map_err(|e| self.locate(e, scope, line))
     }
 
     pub(crate) fn eval_filter(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
+        if let Lowered::Call(info) = &lower::meta(node, self.env).op
+            && info.fast
+            && let Some(native) = &info.native
+        {
+            let input = match node.node("node") {
+                Some(n) => self.eval(n, scope)?,
+                None => Value::Null,
+            };
+            return self.run_fast(info, native, Some(input), node, scope);
+        }
         let Some(Attr::Filter(filter)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("filter without callable"));
         };
@@ -136,7 +201,6 @@ impl Interp<'_> {
             Some(n) => self.eval(n, scope)?,
             None => Value::Null,
         };
-        self.precheck_args(&native, node, 1, "filter", filter.name(), scope)?;
         let args = self.eval_args(node.node("arguments"), scope)?;
         self.run_native(
             &native,
@@ -144,13 +208,19 @@ impl Interp<'_> {
             args,
             "filter",
             filter.name(),
-            filter.arguments().to_vec(),
+            filter.arguments(),
             node,
             scope,
         )
     }
 
     pub(crate) fn eval_function(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
+        if let Lowered::Call(info) = &lower::meta(node, self.env).op
+            && info.fast
+            && let Some(native) = &info.native
+        {
+            return self.run_fast(info, native, None, node, scope);
+        }
         let Some(Attr::Function(function)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("function without callable"));
         };
@@ -174,7 +244,7 @@ impl Interp<'_> {
             args,
             "function",
             function.name(),
-            function.arguments().to_vec(),
+            function.arguments(),
             node,
             scope,
         )
@@ -186,6 +256,12 @@ impl Interp<'_> {
         input: Value,
         scope: &mut Scope,
     ) -> Result<Value, Error> {
+        if let Lowered::Call(info) = &lower::meta(node, self.env).op
+            && info.fast
+            && let Some(native) = &info.native
+        {
+            return self.run_fast(info, native, Some(input), node, scope);
+        }
         let Some(Attr::Test(test)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("test without callable"));
         };
@@ -203,7 +279,7 @@ impl Interp<'_> {
             args,
             "test",
             test.name(),
-            test.arguments().to_vec(),
+            test.arguments(),
             node,
             scope,
         )
