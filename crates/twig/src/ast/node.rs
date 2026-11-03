@@ -117,16 +117,22 @@ pub struct Node {
 /// It is ignored by `Clone` (the copy starts empty), `PartialEq` and `Debug`, and dropped
 /// by every mutating accessor.
 #[derive(Default)]
-pub struct NodeCache(std::sync::OnceLock<Box<dyn std::any::Any + Send + Sync>>);
+pub struct NodeCache(std::sync::OnceLock<Box<dyn CacheAny>>);
+
+/// What a [`NodeCache`] can hold: any type that is `Send + Sync` (off single-threaded wasm).
+pub trait CacheAny: std::any::Any + crate::sync::MaybeSendSync {}
+
+impl<T: std::any::Any + crate::sync::MaybeSendSync> CacheAny for T {}
 
 impl NodeCache {
     /// The cached `T`, computing it with `init` on first use. A node caches one type only;
     /// asking for another type yields `None` (callers fall back to the uncached path).
-    pub fn get_or_init<T: std::any::Any + Send + Sync>(
+    pub fn get_or_init<T: std::any::Any + crate::sync::MaybeSendSync>(
         &self,
         init: impl FnOnce() -> T,
     ) -> Option<&T> {
-        self.0.get_or_init(|| Box::new(init())).downcast_ref::<T>()
+        let held: &dyn CacheAny = &**self.0.get_or_init(|| Box::new(init()));
+        (held as &dyn std::any::Any).downcast_ref::<T>()
     }
 
     fn clear(&mut self) {

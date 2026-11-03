@@ -68,7 +68,7 @@ pub(crate) struct SetInfo {
 /// Whether an `ArrayExpression` is built from constants only (nested literals included).
 fn is_const_array(node: &Node) -> bool {
     let items = node.children();
-    items.len() % 2 == 0
+    items.len().is_multiple_of(2)
         && items.chunks(2).all(|pair| {
             let [(_, key), (_, value)] = pair else {
                 return false;
@@ -149,16 +149,19 @@ pub(crate) struct EscapeCfg {
     pub builtin: bool,
 }
 
-static PLAIN: Meta = Meta {
-    defined_test: false,
-    op: Lowered::Plain,
-};
+thread_local! {
+    /// The meta of nodes that cannot be cached (leaked once per thread).
+    static PLAIN: &'static Meta = Box::leak(Box::new(Meta {
+        defined_test: false,
+        op: Lowered::Plain,
+    }));
+}
 
 /// The cached [`Meta`] of `node`.
 pub(crate) fn meta<'n>(node: &'n Node, env: &Environment) -> &'n Meta {
     node.cache()
         .get_or_init(|| build(node, env))
-        .unwrap_or(&PLAIN)
+        .unwrap_or_else(|| PLAIN.with(|p| *p))
 }
 
 fn escape_cfg(expr: &Node, env: &Environment) -> Option<EscapeCfg> {

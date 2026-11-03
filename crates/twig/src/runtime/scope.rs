@@ -20,14 +20,18 @@ pub type BlockTable = HashMap<String, BlockOwner>;
 
 /// A shared empty block table (cloning an `Arc` is cheaper than allocating one per scope).
 pub(crate) fn empty_blocks() -> Arc<BlockTable> {
-    static EMPTY: std::sync::OnceLock<Arc<BlockTable>> = std::sync::OnceLock::new();
-    EMPTY.get_or_init(|| Arc::new(HashMap::new())).clone()
+    thread_local! {
+        static EMPTY: Arc<BlockTable> = Arc::new(HashMap::new());
+    }
+    EMPTY.with(Arc::clone)
 }
 
 /// A shared empty array.
 pub(crate) fn empty_array() -> Arc<Array> {
-    static EMPTY: std::sync::OnceLock<Arc<Array>> = std::sync::OnceLock::new();
-    EMPTY.get_or_init(|| Arc::new(Array::new())).clone()
+    thread_local! {
+        static EMPTY: Arc<Array> = Arc::new(Array::new());
+    }
+    EMPTY.with(Arc::clone)
 }
 
 /// The macro namespaces bound in a scope (`$macros`): variable name to the template whose macros it exposes.

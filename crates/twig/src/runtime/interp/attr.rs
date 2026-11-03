@@ -230,23 +230,22 @@ impl Interp<'_> {
         // Array offsets (the common case) need neither the access policy nor the item's string.
         if call != "method"
             && let Value::Array(a) = object
+            && let Some(found) = array_lookup(a, item)
         {
-            if let Some(found) = array_lookup(a, item) {
-                if let Some(v) = found {
-                    return Ok(if defined {
-                        Value::Bool(true)
-                    } else {
-                        v.clone()
-                    });
-                }
-                // A missing array key: `defined` is false, a quiet access is null.
-                if defined || ignore || !self.env.options().strict_variables {
-                    return Ok(if defined {
-                        Value::Bool(false)
-                    } else {
-                        Value::Null
-                    });
-                }
+            if let Some(v) = found {
+                return Ok(if defined {
+                    Value::Bool(true)
+                } else {
+                    v.clone()
+                });
+            }
+            // A missing array key: `defined` is false, a quiet access is null.
+            if defined || ignore || !self.env.options().strict_variables {
+                return Ok(if defined {
+                    Value::Bool(false)
+                } else {
+                    Value::Null
+                });
             }
         }
         let strict = self.env.options().strict_variables;

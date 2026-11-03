@@ -180,7 +180,7 @@ impl Interp<'_> {
         scope: &mut Scope,
     ) -> Result<(), Error> {
         let line = filter.line();
-        let mut call = crate::runtime::Call {
+        let call = crate::runtime::Call {
             interp: self,
             scope,
             line,
@@ -188,7 +188,7 @@ impl Interp<'_> {
             wildcards: &[],
         };
         let r = crate::escaper::escape_value(
-            &mut call,
+            &call,
             v,
             &cfg.strategy_value,
             &Value::Null,

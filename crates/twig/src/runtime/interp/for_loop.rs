@@ -7,12 +7,12 @@ use crate::error::Error;
 use crate::runtime::scope::Scope;
 use crate::runtime::scope::empty_array;
 use crate::value::{Array, Key, Value};
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
 /// The keys of the `loop` variable, interned once.
 fn loop_keys() -> &'static [Key; 8] {
-    static KEYS: OnceLock<[Key; 8]> = OnceLock::new();
-    KEYS.get_or_init(|| {
+    thread_local! {
+        static KEYS: &'static [Key; 8] = Box::leak(Box::new(
         [
             "parent",
             "index0",
@@ -23,8 +23,9 @@ fn loop_keys() -> &'static [Key; 8] {
             "length",
             "last",
         ]
-        .map(|k| Key::Str(Arc::from(k)))
-    })
+        .map(|k| Key::Str(Arc::from(k)))));
+    }
+    KEYS.with(|k| *k)
 }
 
 /// The sequence of a `for` tag: arrays are walked in place, other iterables are collected.
