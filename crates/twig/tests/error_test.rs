@@ -81,7 +81,8 @@ fn filesystem_loader_errors_know_the_file() {
 #[test]
 fn error_location_follows_the_template_that_failed() {
     // (templates, failing template, line)
-    let cases: [(&[(&str, &str)], &str, usize); 6] = [
+    type Case<'a> = (&'a [(&'a str, &'a str)], &'a str, usize);
+    let cases: [Case<'_>; 6] = [
         (
             &[("index", "\n\n{{ foo.bar }}\n\n\n{{ 'foo' }}")],
             "index",
@@ -161,7 +162,7 @@ fn null_variable_error(template: &str, code: &str) -> Error {
     assert!(t.render(&ok).is_ok());
     let mut bad = Array::new();
     bad.insert_str("variable", Value::Null);
-    t.render(&bad).err().expect("null is not iterable")
+    t.render(&bad).expect_err("null is not iterable")
 }
 
 #[test]
