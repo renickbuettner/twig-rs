@@ -1,8 +1,17 @@
 [workspace]
 resolver = "3"
-members = ["crates/twig", "crates/twig-conformance"]
+members = ["crates/twig", "crates/twig-conformance", "crates/twig-wasm"]
 
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
 repository = "https://github.com/renickbuettner/twig-rs"
+
+# `cargo build -p twig-wasm --profile wasm --target wasm32-unknown-unknown` (tools/wasm-build.sh).
+[profile.wasm]
+inherits = "release"
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "debuginfo"
