@@ -104,3 +104,20 @@ fn sequence_expression_sees_outer_variables_and_loop_is_unset_after() {
     );
     assert_eq!(r, "78u");
 }
+
+#[test]
+fn shadowed_names_return_at_the_end_in_their_old_order() {
+    // Verified against PHP Twig 3.31.1: the loop variable is unset and merged back from `_parent`.
+    assert_eq!(
+        one(
+            "{% set i = 0 %}{% set z = 1 %}{% for i in [1] %}{% endfor %}{{ _context|keys|join(',') }}"
+        ),
+        "z,i"
+    );
+    assert_eq!(
+        one(
+            "{% set a = 1 %}{% for a in [1] %}{% for b in [2] %}{% endfor %}{% endfor %}{{ _context|keys|join(',') }}"
+        ),
+        "a"
+    );
+}
