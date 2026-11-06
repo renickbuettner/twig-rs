@@ -23,7 +23,6 @@ via podman 5.7, Twig 3.31.1 at `6f6ec372`, rustc 1.99.1). They are one run on a 
   0.71x / 1.03x / 1.14x. Warm throughput is about 38 to 40 MiB/s (was about 12 MiB/s before the work in
   `docs/performance.md`, which also lists what remains); the earlier 2.2x to 5.3x slowdown was per-node interpreter
   overhead and is down by 3.1x to 3.7x. The 2x-faster-than-opcache goal is not reached.
-  The small page is dominated by fixed per-render cost (a few hundred microseconds), not by per-node work.
 
 ## Results
 

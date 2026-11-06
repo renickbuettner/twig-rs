@@ -174,17 +174,13 @@ impl Interp<'_> {
         };
         if let Some(owner) = owner {
             self.ensure_security_checked(&owner.tpl)?;
-            let body = owner
-                .tpl
-                .block(&owner.block)
-                .and_then(|b| b.node("body"))
-                .cloned();
+            let body = owner.tpl.block(&owner.block).and_then(|b| b.node("body"));
             let mut inner = Scope::new(scope.ctx.clone(), owner.tpl.clone());
             inner.locals = scope.locals.clone();
             inner.blocks = blocks;
             inner.macros = self.macros_of(&owner.tpl);
             let r = match body {
-                Some(b) => self.exec(&b, &mut inner),
+                Some(b) => self.exec(b, &mut inner),
                 None => Ok(()),
             };
             return r.map_err(|e| self.locate(e, &inner, self.line));
