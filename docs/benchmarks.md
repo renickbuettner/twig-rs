@@ -14,17 +14,16 @@ via podman 5.7, Twig 3.31.1 at `6f6ec372`, rustc 1.99.1). They are one run on a 
 
 * **Correctness:** identical bytes for small, medium and large. No engine bug was found by this workload.
 * **Cold, no Twig cache** (fresh Environment, PHP lexes/parses/compiles/evals the templates, twig-rs
-  parses and renders): twig-rs is faster for small and medium pages (4.3x and 1.6x vs plain PHP, 12.2x / 3.6x vs
-  opcache+JIT) and slower for the 2000-article page (0.61x vs plain PHP), because rendering dominates there.
-* **Cold with a populated Twig cache on tmpfs** (what PHP does in production): PHP is faster at every size
-  (twig-rs 0.79x on small, 0.55x medium, 0.48x large vs plain PHP), except that opcache+JIT is slower than
-  plain PHP in a fresh process (JIT start-up cost), which makes twig-rs 2.9x / 1.3x faster than it on small / medium.
-* **Warm render** (template already loaded): twig-rs is currently **2.2x to 5.3x slower** than PHP
-  (0.19x to 0.46x; plain PHP 0.25x / 0.43x / 0.46x on small / medium / large). twig-rs warm throughput is about
-  12 MiB/s (about 80 ns per output byte, about 47 microseconds per article card), PHP 27 to 35 MiB/s. The
-  slowdown scales linearly with size, so it is interpreter overhead per template node, not an algorithmic problem.
-  This is the honest state of the tree-walking interpreter; the plan lists a VM/IR optimisation as later work.
-  `perf` was not permitted on this host (`perf_event_paranoid`), so there is no profile yet.
+  parses and renders): twig-rs is faster than plain PHP at every size (6.1x small, 3.6x medium, 1.95x large) and
+  than opcache+JIT (17.2x / 8.3x / 2.5x).
+* **Cold with a populated Twig cache on tmpfs** (what PHP does in production): twig-rs is faster than plain PHP
+  at every size (1.12x small, 1.29x medium, 1.52x large; 1.15x / 1.26x / 1.61x vs opcache).
+* **Warm render** (template already loaded): twig-rs is faster than PHP with opcache on medium (1.25x) and large
+  (1.42x) and still 1.18x slower on small (0.85x). Against plain PHP: 0.90x / 1.34x / 1.51x; against opcache+JIT:
+  0.71x / 1.03x / 1.14x. Warm throughput is about 38 to 40 MiB/s (was about 12 MiB/s before the work in
+  `docs/performance.md`, which also lists what remains); the earlier 2.2x to 5.3x slowdown was per-node interpreter
+  overhead and is down by 3.1x to 3.7x. The 2x-faster-than-opcache goal is not reached.
+  The small page is dominated by fixed per-render cost (a few hundred microseconds), not by per-node work.
 
 ## Results
 
@@ -32,53 +31,52 @@ via podman 5.7, Twig 3.31.1 at `6f6ec372`, rustc 1.99.1). They are one run on a 
 
 | Runtime | Size | n | min | median | p95 | MiB/s | speedup of Rust |
 |---|---|---|---|---|---|---|---|
-| twig-rs | small | 30 | 3.48 | 3.61 | 3.66 | 4.26 |  |
-| PHP plain (no cache) | small | 30 | 15.43 | 15.66 | 16.00 | 0.98 | 4.34x |
-| PHP opcache (no cache) | small | 30 | 14.21 | 14.43 | 16.03 | 1.06 | 4.00x |
-| PHP opcache+JIT (no cache) | small | 30 | 43.71 | 43.99 | 46.46 | 0.35 | 12.20x |
-| twig-rs | medium | 30 | 12.59 | 12.68 | 12.86 | 10.61 |  |
-| PHP plain (no cache) | medium | 30 | 19.62 | 19.80 | 21.12 | 6.8 | 1.56x |
-| PHP opcache (no cache) | medium | 30 | 18.13 | 18.47 | 19.83 | 7.29 | 1.46x |
-| PHP opcache+JIT (no cache) | medium | 30 | 44.93 | 45.32 | 47.67 | 2.97 | 3.57x |
-| twig-rs | large | 30 | 95.75 | 96.46 | 97.99 | 12.28 |  |
-| PHP plain (no cache) | large | 30 | 58.74 | 59.23 | 60.52 | 20.0 | 0.61x |
-| PHP opcache (no cache) | large | 30 | 54.95 | 55.51 | 62.09 | 21.34 | 0.58x |
-| PHP opcache+JIT (no cache) | large | 30 | 75.49 | 76.11 | 78.31 | 15.57 | 0.79x |
+| twig-rs | small | 30 | 2.52 | 2.55 | 3.06 | 6.02 |  |
+| PHP plain (no cache) | small | 30 | 15.37 | 15.54 | 25.19 | 0.99 | 6.10x |
+| PHP opcache (no cache) | small | 30 | 14.28 | 14.39 | 14.59 | 1.07 | 5.65x |
+| PHP opcache+JIT (no cache) | small | 30 | 43.68 | 43.87 | 52.72 | 0.35 | 17.22x |
+| twig-rs | medium | 30 | 5.37 | 5.46 | 9.02 | 24.64 |  |
+| PHP plain (no cache) | medium | 30 | 19.67 | 19.83 | 20.60 | 6.79 | 3.63x |
+| PHP opcache (no cache) | medium | 30 | 18.12 | 18.24 | 18.59 | 7.38 | 3.34x |
+| PHP opcache+JIT (no cache) | medium | 30 | 45.04 | 45.28 | 46.72 | 2.97 | 8.29x |
+| twig-rs | large | 30 | 30.12 | 30.53 | 31.53 | 38.8 |  |
+| PHP plain (no cache) | large | 30 | 59.00 | 59.58 | 65.56 | 19.88 | 1.95x |
+| PHP opcache (no cache) | large | 30 | 55.01 | 56.34 | 58.21 | 21.03 | 1.85x |
+| PHP opcache+JIT (no cache) | large | 30 | 75.77 | 76.28 | 77.83 | 15.53 | 2.50x |
 
 **Cold, Twig cache on tmpfs, pre-populated (PHP only loads compiled classes)** (min / median / p95 in ms; MiB/s = output bytes / median; speedup = PHP median / Rust median, below 1 means Rust is slower)
 
 | Runtime | Size | n | min | median | p95 | MiB/s | speedup of Rust |
 |---|---|---|---|---|---|---|---|
-| twig-rs | small | 30 | 3.48 | 3.61 | 3.66 | 4.26 |  |
-| PHP plain (tmpfs cache) | small | 30 | 2.80 | 2.84 | 2.95 | 5.4 | 0.79x |
-| PHP opcache (tmpfs cache) | small | 30 | 2.88 | 2.92 | 7.24 | 5.25 | 0.81x |
-| PHP opcache+JIT (tmpfs cache) | small | 30 | 6.40 | 10.31 | 10.43 | 1.49 | 2.86x |
-| twig-rs | medium | 30 | 12.59 | 12.68 | 12.86 | 10.61 |  |
-| PHP plain (tmpfs cache) | medium | 30 | 6.96 | 7.02 | 7.26 | 19.18 | 0.55x |
-| PHP opcache (tmpfs cache) | medium | 30 | 6.89 | 10.23 | 10.72 | 13.16 | 0.81x |
-| PHP opcache+JIT (tmpfs cache) | medium | 30 | 7.33 | 16.45 | 17.38 | 8.18 | 1.30x |
-| twig-rs | large | 30 | 95.75 | 96.46 | 97.99 | 12.28 |  |
-| PHP plain (tmpfs cache) | large | 30 | 45.91 | 46.08 | 46.75 | 25.71 | 0.48x |
-| PHP opcache (tmpfs cache) | large | 30 | 43.74 | 47.95 | 49.34 | 24.71 | 0.50x |
-| PHP opcache+JIT (tmpfs cache) | large | 30 | 38.13 | 47.47 | 49.48 | 24.96 | 0.49x |
+| twig-rs | small | 30 | 2.52 | 2.55 | 3.06 | 6.02 |  |
+| PHP plain (tmpfs cache) | small | 30 | 2.77 | 2.85 | 3.19 | 5.38 | 1.12x |
+| PHP opcache (tmpfs cache) | small | 30 | 2.88 | 2.94 | 6.48 | 5.22 | 1.15x |
+| PHP opcache+JIT (tmpfs cache) | small | 30 | 6.41 | 10.35 | 13.65 | 1.48 | 4.06x |
+| twig-rs | medium | 30 | 5.37 | 5.46 | 9.02 | 24.64 |  |
+| PHP plain (tmpfs cache) | medium | 30 | 6.95 | 7.06 | 7.23 | 19.06 | 1.29x |
+| PHP opcache (tmpfs cache) | medium | 30 | 6.82 | 6.89 | 10.24 | 19.53 | 1.26x |
+| PHP opcache+JIT (tmpfs cache) | medium | 30 | 7.39 | 16.45 | 16.71 | 8.18 | 3.01x |
+| twig-rs | large | 30 | 30.12 | 30.53 | 31.53 | 38.8 |  |
+| PHP plain (tmpfs cache) | large | 30 | 46.05 | 46.42 | 47.82 | 25.52 | 1.52x |
+| PHP opcache (tmpfs cache) | large | 30 | 44.30 | 49.25 | 96.46 | 24.05 | 1.61x |
+| PHP opcache+JIT (tmpfs cache) | large | 30 | 38.22 | 47.26 | 47.81 | 25.07 | 1.55x |
 
 **Warm (template already loaded; render only)** (min / median / p95 in ms; MiB/s = output bytes / median; speedup = PHP median / Rust median, below 1 means Rust is slower)
 
 | Runtime | Size | n | min | median | p95 | MiB/s | speedup of Rust |
 |---|---|---|---|---|---|---|---|
-| twig-rs | small | 500 | 1.42 | 2.31 | 2.79 | 6.63 |  |
-| PHP plain (cache off) | small | 500 | 0.55 | 0.57 | 0.58 | 26.96 | 0.25x |
-| PHP opcache (cache off) | small | 500 | 0.52 | 0.53 | 0.55 | 28.84 | 0.23x |
-| PHP opcache+JIT (cache off) | small | 500 | 0.44 | 0.45 | 0.46 | 34.35 | 0.19x |
-| twig-rs | medium | 200 | 10.77 | 10.95 | 11.60 | 12.29 |  |
-| PHP plain (cache off) | medium | 200 | 4.66 | 4.73 | 4.79 | 28.44 | 0.43x |
-| PHP opcache (cache off) | medium | 200 | 4.42 | 4.49 | 4.73 | 29.94 | 0.41x |
-| PHP opcache+JIT (cache off) | medium | 200 | 3.58 | 3.64 | 3.72 | 36.97 | 0.33x |
-| twig-rs | large | 50 | 93.88 | 94.93 | 98.97 | 12.48 |  |
-| PHP plain (cache off) | large | 50 | 43.88 | 44.12 | 45.35 | 26.85 | 0.46x |
-| PHP opcache (cache off) | large | 50 | 41.40 | 41.64 | 42.38 | 28.45 | 0.44x |
-| PHP opcache+JIT (cache off) | large | 50 | 33.88 | 34.06 | 34.54 | 34.78 | 0.36x |
-
+| twig-rs | small | 500 | 0.61 | 0.63 | 0.64 | 24.46 |  |
+| PHP plain (cache off) | small | 500 | 0.55 | 0.56 | 0.58 | 27.31 | 0.90x |
+| PHP opcache (cache off) | small | 500 | 0.52 | 0.53 | 0.54 | 28.86 | 0.85x |
+| PHP opcache+JIT (cache off) | small | 500 | 0.43 | 0.45 | 0.46 | 34.44 | 0.71x |
+| twig-rs | medium | 200 | 3.50 | 3.55 | 5.02 | 37.94 |  |
+| PHP plain (cache off) | medium | 200 | 4.72 | 4.77 | 4.81 | 28.23 | 1.34x |
+| PHP opcache (cache off) | medium | 200 | 4.39 | 4.44 | 4.48 | 30.31 | 1.25x |
+| PHP opcache+JIT (cache off) | medium | 200 | 3.60 | 3.65 | 3.74 | 36.87 | 1.03x |
+| twig-rs | large | 50 | 28.16 | 29.75 | 51.02 | 39.82 |  |
+| PHP plain (cache off) | large | 50 | 44.56 | 44.80 | 45.14 | 26.44 | 1.51x |
+| PHP opcache (cache off) | large | 50 | 41.87 | 42.15 | 44.46 | 28.11 | 1.42x |
+| PHP opcache+JIT (cache off) | large | 50 | 33.66 | 33.85 | 34.22 | 35.0 | 1.14x |
 
 
 `warm-load` (per-iteration `env.render(name)` on a warm environment) is within noise of `warm` for both runtimes
@@ -123,8 +121,8 @@ samples are stored in the JSON.
 ## Caveats
 
 * One machine, one run, `powersave` governor, other processes active: absolute numbers will differ elsewhere;
-  the min column is the least noisy. Rust small/warm shows a median (2.31 ms) well above its min (1.42 ms) and the
-  `warm-load` median (1.44 ms): that is machine noise, not a different code path.
+  the min column is the least noisy. Warm medians are within a few percent of the min except large, whose p95 (51 ms) shows a
+  noisy sample; the min column is the least noisy.
 * The cold PHP numbers exclude process start-up and engine class loading (see above); a real first request
   would be slower. Real deployments use the Twig cache plus opcache; the "cache on tmpfs" cold and the warm rows
   are the relevant PHP numbers for that.
