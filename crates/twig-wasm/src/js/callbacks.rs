@@ -113,10 +113,10 @@ pub fn register(
             Ok(())
         };
         if needs_context {
-            push(&Value::array(call.scope.ctx.clone()))?;
+            push(&Value::Array(call.scope.ctx.clone()))?;
         }
         if wildcard {
-            for w in &call.wildcards {
+            for w in call.wildcards.iter() {
                 js_args.push(&JsValue::from_str(w));
             }
         }
