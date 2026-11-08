@@ -51,7 +51,7 @@ many small things per node (allocation, `Arc` clones, hashing, name lookups), so
 * **Closures, macros.** Spare scope reuse for arrow functions, macro keys/hints precomputed, positional-only fast
   path in argument planning, output capacity hints.
 * **Natives.** `run_fast` for positional calls with statically valid arguments; `number_format`/`round` without
-  re-parsing; ``Error` boxed (a `Result<Value, Error>` went from 120 to 24 bytes; upstream's own shrink to 104 bytes was not enough, `size_tests` now guards it).
+  re-parsing; `Error` boxed (a `Result<Value, Error>` went from 120 to 24 bytes; upstream's own shrink to 104 bytes was not enough, `size_tests` now guards it).
 * **Includes without block tables.** Templates without blocks or `use` share the caller's table.
 * **Block display.** `yield_block` cloned the whole block body for every display, which also discarded the
   node cache so the body was re-lowered each time. It now borrows the body: allocations per small render went
