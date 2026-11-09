@@ -6,7 +6,12 @@ edition.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+default = ["pcre-fancy"]
+# `matches` on fancy-regex; without it the in-house compact matcher runs (as in twig-wasm).
+pcre-fancy = ["twig-rs/pcre-fancy"]
+
 [dependencies]
-twig-rs = { path = "../twig", features = ["date", "encoding"] }
+twig-rs = { path = "../twig", default-features = false, features = ["unstable-ast", "date", "encoding"] }
 regex = "1"
 serde_json = "1.0.157"

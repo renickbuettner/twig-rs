@@ -7,19 +7,22 @@ repository.workspace = true
 publish = false
 
 [features]
-default = ["unstable-ast", "date", "encoding"]
+default = ["unstable-ast", "date", "encoding", "pcre-fancy"]
 # Exposes the AST types (`twig_rs::ast`). The shape follows Twig 3.31 and may change until 1.0.
 unstable-ast = []
 # The `date` filter and function, `date_modify` and the DateTime/DateInterval host values (jiff).
 date = ["dep:jiff"]
 # `convert_encoding` and charset decoding/encoding at the render boundary (encoding_rs).
 encoding = ["dep:encoding_rs"]
+# `matches` on `fancy-regex` (full Unicode tables, big in wasm). Without it the in-house compact
+# matcher in `runtime::pcre::compact` runs, which is what the `twig-wasm` artifacts use.
+pcre-fancy = ["dep:fancy-regex", "dep:regex-syntax"]
 
 [dependencies]
 encoding_rs = { version = "0.8.44", optional = true }
-fancy-regex = "0.21.0"
+fancy-regex = { version = "0.21.0", optional = true }
 foldhash = "0.2"
 indexmap = "2"
 jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always"], optional = true }
-regex-syntax = "0.8"
+regex-syntax = { version = "0.8", optional = true }
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
