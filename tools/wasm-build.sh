@@ -1,7 +1,12 @@
 #!/usr/bin/env bash
 # Builds the wasm artifacts of the npm package `twig-wasm`.
 #
-#   tools/wasm-build.sh [variant...]     variants: default (date + encoding), minimal, conformance
+#   tools/wasm-build.sh [variant...]
+#     default      `date` with host-supplied timezone data (dist/tzdata.bin), UTF-8 only
+#     minimal      no `date`, no charset tables
+#     full         `date` with the tz database compiled in, plus the charset tables (encoding_rs)
+#     conformance  `full` plus `run_fixture` for the upstream fixtures (test only)
+#     tzdata       not a wasm build: writes packages/twig-wasm/dist/tzdata.bin (twig-tzpack)
 #
 # Output: packages/twig-wasm/dist/<variant>/{twig_wasm.js,twig_wasm.d.ts,twig_wasm_bg.wasm}
 # (`dist/` for the default variant's JS glue lives next to the minimal and conformance directories).
@@ -10,15 +15,23 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 variants=("$@")
-[ ${#variants[@]} -gt 0 ] || variants=(default minimal)
+[ ${#variants[@]} -gt 0 ] || variants=(default minimal full tzdata)
 
 for tool in wasm-bindgen; do
   command -v "$tool" >/dev/null || { echo "missing $tool (cargo install wasm-bindgen-cli --version 0.2.130)"; exit 1; }
 done
 
 for v in "${variants[@]}"; do
+  if [ "$v" = tzdata ]; then
+    echo "== tzdata pack"
+    mkdir -p packages/twig-wasm/dist
+    cargo run -q -p twig-tzpack -- packages/twig-wasm/dist/tzdata.bin
+    echo "   tzdata: $(wc -c < packages/twig-wasm/dist/tzdata.bin) bytes raw, $(gzip -9 -c packages/twig-wasm/dist/tzdata.bin | wc -c) bytes gzip -9"
+    continue
+  fi
   case "$v" in
     default)     feats=(--features default) ;;
+    full)        feats=(--no-default-features --features full) ;;
     minimal)     feats=(--no-default-features --features minimal) ;;
     conformance) feats=(--features conformance) ;;
     date)        feats=(--no-default-features --features minimal,date) ;;       # measurement only

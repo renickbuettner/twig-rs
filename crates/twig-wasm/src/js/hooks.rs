@@ -18,6 +18,27 @@ pub fn install(env: &mut Environment, options: &JsValue) {
     }
 }
 
+/// Registers the `tzdata` option (a function from a zone name to TZif bytes or `null`) as the
+/// timezone provider; builds with `tzdb` have the database compiled in and never ask it.
+#[cfg(feature = "date")]
+pub fn install_tzdata(options: &JsValue) {
+    let Some(f) = function(options, "tzdata") else {
+        return;
+    };
+    twig_rs::ext::core::date::set_tz_provider(Some(Box::new(move |name| {
+        let v = f
+            .call1(&JsValue::UNDEFINED, &JsValue::from_str(name))
+            .ok()?;
+        if v.is_null() || v.is_undefined() {
+            return None;
+        }
+        Some(js_sys::Uint8Array::new(&v).to_vec())
+    })));
+}
+
+#[cfg(not(feature = "date"))]
+pub fn install_tzdata(_options: &JsValue) {}
+
 fn split_ms(ms: f64) -> (i64, i64) {
     let secs = (ms / 1000.0).floor();
     (secs as i64, ((ms - secs * 1000.0) * 1000.0) as i64)

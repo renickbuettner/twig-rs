@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Size breakdown of a wasm variant by crate (twiggy on a symbol-carrying build).
-#   tools/wasm-analyze.sh [variant]      default | minimal
+#   tools/wasm-analyze.sh [variant]      default | minimal | full
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -8,6 +8,7 @@ v="${1:-default}"
 case "$v" in
   default) feats=(--features default) ;;
   minimal) feats=(--no-default-features --features minimal) ;;
+  full) feats=(--no-default-features --features full) ;;
   date) feats=(--no-default-features --features minimal,date) ;;
   encoding) feats=(--no-default-features --features minimal,encoding) ;;
   *) echo "unknown variant $v"; exit 1 ;;

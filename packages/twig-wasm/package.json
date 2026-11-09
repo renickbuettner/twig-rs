@@ -2,7 +2,13 @@
   "name": "twig-wasm",
   "version": "0.0.0",
   "description": "Twig 3.31 templates for JavaScript: a from-scratch Rust engine compiled to WebAssembly",
-  "keywords": ["twig", "template", "wasm", "webassembly", "templating"],
+  "keywords": [
+    "twig",
+    "template",
+    "wasm",
+    "webassembly",
+    "templating"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -15,11 +21,30 @@
   "module": "./src/index.js",
   "types": "./src/index.d.ts",
   "exports": {
-    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
-    "./minimal": { "types": "./src/minimal.d.ts", "default": "./src/minimal.js" },
-    "./sync": { "types": "./src/sync.d.ts", "default": "./src/sync.js" },
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./minimal": {
+      "types": "./src/minimal.d.ts",
+      "default": "./src/minimal.js"
+    },
+    "./sync": {
+      "types": "./src/sync.d.ts",
+      "default": "./src/sync.js"
+    },
+    "./full": {
+      "types": "./src/full.d.ts",
+      "default": "./src/full.js"
+    },
+    "./tzdata": {
+      "types": "./src/tzdata.d.ts",
+      "default": "./src/tzdata.js"
+    },
+    "./tzdata.bin": "./dist/tzdata.bin",
     "./twig_wasm_bg.wasm": "./dist/default/twig_wasm_bg.wasm",
     "./minimal/twig_wasm_bg.wasm": "./dist/minimal/twig_wasm_bg.wasm",
+    "./full/twig_wasm_bg.wasm": "./dist/full/twig_wasm_bg.wasm",
     "./package.json": "./package.json"
   },
   "files": [
@@ -28,11 +53,16 @@
     "dist/default/twig_wasm_bg.wasm",
     "dist/minimal/twig_wasm.js",
     "dist/minimal/twig_wasm_bg.wasm",
+    "dist/full/twig_wasm.js",
+    "dist/full/twig_wasm_bg.wasm",
+    "dist/tzdata.bin",
     "README.md"
   ],
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "build": "bash ../../tools/wasm-build.sh default minimal",
+    "build": "bash ../../tools/wasm-build.sh default minimal full tzdata",
     "build:conformance": "bash ../../tools/wasm-build.sh conformance",
     "test": "node --test test/*.test.js",
     "test:node20": "mise exec node@20 -- node --test test/*.test.js",

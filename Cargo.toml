@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/twig", "crates/twig-conformance", "crates/twig-wasm"]
+members = ["crates/twig", "crates/twig-conformance", "crates/twig-wasm", "crates/twig-tzpack"]
 
 [workspace.package]
 version = "0.0.0"

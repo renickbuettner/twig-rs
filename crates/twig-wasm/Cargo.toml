@@ -10,13 +10,17 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [features]
-default = ["date", "encoding"]
-# The engine without the tz database and the charset tables (smaller artifact).
+# `default`: `date` with host-supplied timezone data (see `tzdata` in the JS package).
+default = ["date"]
+# The engine without `date` and the charset tables (smallest artifact).
 minimal = []
+# Everything: the compiled-in tz database and the charset tables.
+full = ["tzdb", "encoding"]
 date = ["twig-rs/date"]
+tzdb = ["date", "twig-rs/tzdb-bundled"]
 encoding = ["twig-rs/encoding"]
 # Exports `run_fixture` so the upstream fixtures can run through the wasm build under Node.
-conformance = ["dep:twig-conformance", "date", "encoding"]
+conformance = ["dep:twig-conformance", "full"]
 # Prints Rust panics to the JS console (debug builds only; costs size).
 panic-hook = ["dep:console_error_panic_hook"]
 

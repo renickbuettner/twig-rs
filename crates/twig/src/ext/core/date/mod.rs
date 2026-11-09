@@ -13,11 +13,13 @@ pub mod interval;
 mod natives;
 pub mod parse;
 pub mod relative;
+mod tzdata;
 pub mod zone;
 pub mod zone_value;
 
 pub use datetime::DateTimeValue;
 pub use interval::IntervalValue;
+pub use tzdata::{TzProvider, set_tz_provider};
 pub use zone::Zone;
 pub use zone_value::ZoneValue;
 

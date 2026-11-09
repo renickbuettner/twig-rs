@@ -104,6 +104,7 @@ fn build(options: &JsValue) -> Result<(Environment, Arc<JsLoader>), String> {
     }
     env.set_limits(read_limits(options)?);
     hooks::install(&mut env, options);
+    hooks::install_tzdata(options);
     if let Some(tz) = text(options, "timezone") {
         hooks::set_timezone(&mut env, &tz)?;
     }
