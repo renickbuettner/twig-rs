@@ -22,7 +22,7 @@ try { twig.render("x"); } catch (e) { if (e instanceof TwigError && e.kind === "
 
 ## Entry points
 
-`twig-wasm` (default: tz database + charset tables), `twig-wasm/minimal` (no `date` timezone data, no legacy charsets), `twig-wasm/sync` (`createTwigSync({ wasmBytes })`). The `.wasm` file is read with `fs` in Node/Bun and fetched via `new URL(..., import.meta.url)` in browsers (Vite/webpack pick it up as an asset); override with `wasmBytes`, `wasmModule` or `wasmUrl`. Sizes: about 871 KB gzip default and 611 KB minimal, far above the plan budget; see `docs/wasm-size.md`.
+`twig-wasm` (default, 338 KB gzip: `date` with host-supplied timezone data, UTF-8 only), `twig-wasm/minimal` (282 KB: no `date`, no charsets), `twig-wasm/full` (544 KB: IANA database and legacy charsets compiled in, `convert_encoding`), `twig-wasm/sync` (`createTwigSync({ wasmBytes })`). The `.wasm` file is read with `fs` in Node/Bun and fetched via `new URL(..., import.meta.url)` in browsers (Vite/webpack pick it up as an asset); override with `wasmBytes`, `wasmModule` or `wasmUrl`. In the default build IANA zone names need data: a non-UTC `timezone` option or `tzdata: true` loads `dist/tzdata.bin` (57 KB gzip, also `twig-wasm/tzdata.bin`), or pass the pack bytes / a function `(zone) => Uint8Array | null`; `twig-wasm/tzdata` exports `loadTzdata()` and `tzdataProvider(bytes)`. `matches` runs on a compact PCRE matcher in every wasm build (see `docs/wasm-size.md` for sizes, variants and the exact dialect).
 
 ## Values
 
@@ -44,4 +44,4 @@ Known differences from PHP Twig: `render` returns a JS string (no charset conver
 
 ## Development
 
-`tools/wasm-build.sh [default minimal conformance]`, `npm test` (Node `node:test`; also green with `bun test`), `cargo test -p twig-wasm --target wasm32-unknown-unknown` (Rust tests under Node), `tools/wasm-size-check.sh`, `node bench/bench.mjs`. Publishing is done by the maintainers, not by these scripts. `test/browser/index.html` is a manual smoke page for browsers (serve the package directory over HTTP); it was not run in this change.
+`tools/wasm-build.sh [default minimal full conformance tzdata]`, `npm test` (Node `node:test`; also green with `bun test`), `cargo test -p twig-wasm --target wasm32-unknown-unknown` (Rust tests under Node), `tools/wasm-size-check.sh`, `node bench/bench.mjs`. Publishing is done by the maintainers, not by these scripts. `test/browser/index.html` is a manual smoke page for browsers (serve the package directory over HTTP); it was not run in this change.
