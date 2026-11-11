@@ -3,6 +3,7 @@ name = "twig-wasm"
 description = "WebAssembly bindings for twig-rs (npm package twig-wasm)"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 repository.workspace = true
 publish = false
 

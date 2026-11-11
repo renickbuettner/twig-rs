@@ -6,6 +6,7 @@ members = ["crates/twig", "crates/twig-conformance", "crates/twig-wasm", "crates
 version = "0.0.0"
 edition = "2024"
 repository = "https://github.com/renickbuettner/twig-rs"
+license = "MIT"
 
 # `cargo build -p twig-wasm --profile wasm --target wasm32-unknown-unknown` (tools/wasm-build.sh).
 [profile.wasm]
