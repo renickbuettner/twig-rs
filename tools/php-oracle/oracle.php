@@ -4,8 +4,60 @@
 // Output (stdout JSON): {"output": "..."} or {"error": "Class: message"}
 require '/twig/vendor-autoload.php';
 
+// symfony/deprecation-contracts replacement: collects deprecations ("lex" mode reports them).
+$GLOBALS['__deprecations'] = [];
+function trigger_deprecation(string $package, string $version, string $message, mixed ...$args): void
+{
+    $GLOBALS['__deprecations'][] = 'Since ' . $package . ' ' . $version . ': ' . ($args ? \sprintf($message, ...$args) : $message);
+}
+
 $in = json_decode(stream_get_contents(STDIN), true);
-$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates']), $in['config'] ?? []);
+$twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates'] ?? []), $in['config'] ?? []);
+
+// Mode "lex": {"mode":"lex","code":"...","options":{...}} dumps the token stream produced by Twig's Lexer.
+// Output (single case): {"tokens":[{"type":"NAME_TYPE","value":"x","line":1,"column":4,"doc":null}, ...]} or {"error": "...", "raw": "...", "line": n, "column": n|null}
+// Mode "operators": dumps the lexer operator regex.
+if (($in['mode'] ?? '') === 'operators') {
+    $lexer = new \Twig\Lexer($twig);
+    $m = new \ReflectionMethod($lexer, 'getOperatorRegex');
+    echo json_encode(['regex' => $m->invoke($lexer)]);
+    exit;
+}
+if (($in['mode'] ?? '') === 'lex') {
+    // "cases" is a list of {"code": ..., "options": {...}}; a single case may also be given as top-level "code".
+    $cases = $in['cases'] ?? [['code' => $in['code'], 'options' => $in['options'] ?? []]];
+    $results = [];
+    foreach ($cases as $case) {
+        $src = new \Twig\Source($case['code'], 'index.twig');
+        $GLOBALS['__deprecations'] = [];
+        try {
+            $options = $case['options'] ?? [];
+            $lexer = new \Twig\Lexer($twig, $options);
+            if (isset($case['operators'])) {
+                foreach ($case['operators'] as $name) {
+                    $twig->getExpressionParsers()->add([new \Twig\ExpressionParser\Prefix\UnaryOperatorExpressionParser(\Twig\Node\Expression\Unary\NotUnary::class, $name, 50)]);
+                }
+                $lexer = new \Twig\Lexer($twig, $options);
+            }
+            $stream = $lexer->tokenize($src);
+            $out = [];
+            while (true) {
+                $t = $stream->getCurrent();
+                $r = new \ReflectionProperty($t, 'type');
+                $type = \Twig\Token::typeToString($r->getValue($t), true);
+                $v = $t->getValue();
+                $out[] = ['type' => $type, 'value' => is_string($v) ? $v : (is_int($v) ? ['int' => $v] : ['float' => (string) $v]), 'line' => $t->getLine(), 'column' => $src->getColumn($t->getOffset() ?? -1), 'doc' => $t->getDocumentation()];
+                if ($stream->isEOF()) break;
+                $stream->next();
+            }
+            $results[] = ['tokens' => $out, 'deprecations' => $GLOBALS['__deprecations']];
+        } catch (\Twig\Error\Error $e) {
+            $results[] = ['error' => $e->getMessage(), 'raw' => $e->getRawMessage(), 'line' => $e->getTemplateLine(), 'column' => $e->getTemplateColumn()];
+        }
+    }
+    echo json_encode(isset($in['cases']) ? ['results' => $results] : $results[0], JSON_INVALID_UTF8_SUBSTITUTE);
+    exit;
+}
 try {
     echo json_encode(['output' => $twig->render($in['template'] ?? 'index.twig', $in['data'] ?? [])]);
 } catch (\Throwable $e) {
