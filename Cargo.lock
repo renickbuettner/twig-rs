@@ -3,5 +3,12 @@
 version = 4
 
 [[package]]
+name = "twig-conformance"
+version = "0.0.0"
+dependencies = [
+ "twig-rs",
+]
+
+[[package]]
 name = "twig-rs"
 version = "0.0.0"
