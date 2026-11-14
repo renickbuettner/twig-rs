@@ -6,4 +6,9 @@ edition.workspace = true
 repository.workspace = true
 publish = false
 
+[features]
+default = ["unstable-ast"]
+# Exposes the AST types (`twig_rs::ast`). The shape follows Twig 3.31 and may change until 1.0.
+unstable-ast = []
+
 [dependencies]

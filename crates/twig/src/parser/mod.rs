@@ -1,0 +1,333 @@
+//! The parser (`Twig\Parser`): token stream to AST.
+//!
+//! Expressions are parsed by a Pratt parser driven by the operators registered
+//! in the [`Environment`](crate::env::Environment); tags are parsed by
+//! [`tags::TokenParser`] implementations. Unknown tags, filters, functions and
+//! tests are compile-time syntax errors, so parsing needs the environment.
+
+mod callables;
+pub(crate) mod docs;
+mod expression;
+pub mod operators;
+mod precedence;
+mod scope;
+mod state;
+pub mod tags;
+pub(crate) mod util;
+
+pub use callables::{Param, extract_arguments};
+pub use state::EndTest;
+pub use util::is_name;
+
+use crate::ast::stmt::{body, is_blank_text, macros, module, nodes_or_empty};
+use crate::ast::{Node, NodeKind, NodeTraverser, VisitContext, expr, stmt};
+use crate::deprecation::Deprecation;
+use crate::env::Environment;
+use crate::error::Error;
+use crate::token::{Token, TokenStream, TokenType, Values};
+use state::State;
+use std::cell::RefCell;
+
+/// Parses one token stream into a `ModuleNode`.
+pub struct Parser<'env> {
+    env: &'env Environment,
+    stream: TokenStream,
+    state: State,
+    stack: Vec<State>,
+    last_embed_index: i64,
+    deprecations: RefCell<Vec<Deprecation>>,
+}
+
+impl<'env> Parser<'env> {
+    pub fn new(env: &'env Environment, stream: TokenStream) -> Self {
+        let deprecations = stream.deprecations().to_vec();
+        Self {
+            env,
+            stream,
+            state: State::default(),
+            stack: Vec::new(),
+            last_embed_index: 0,
+            deprecations: RefCell::new(deprecations),
+        }
+    }
+
+    pub fn environment(&self) -> &'env Environment {
+        self.env
+    }
+
+    pub fn stream(&self) -> &TokenStream {
+        &self.stream
+    }
+
+    pub fn stream_mut(&mut self) -> &mut TokenStream {
+        &mut self.stream
+    }
+
+    pub fn current_token(&self) -> &Token {
+        self.stream.current()
+    }
+
+    /// The deprecations collected so far.
+    pub fn take_deprecations(&mut self) -> Vec<Deprecation> {
+        std::mem::take(&mut *self.deprecations.borrow_mut())
+    }
+
+    pub fn deprecate(&self, deprecation: Deprecation) {
+        self.deprecations.borrow_mut().push(deprecation);
+    }
+
+    /// A syntax error at `line` in the current source.
+    pub fn error(&self, message: impl Into<String>, line: usize) -> Error {
+        Error::syntax(message)
+            .at_line(line)
+            .in_source(self.stream.source())
+    }
+
+    // ---- stream shortcuts ----
+
+    pub fn expect(&mut self, token_type: TokenType) -> Result<Token, Error> {
+        self.stream.expect(token_type, Values::Any, None)
+    }
+
+    pub fn expect_value(&mut self, token_type: TokenType, value: &str) -> Result<Token, Error> {
+        self.stream.expect(token_type, Values::One(value), None)
+    }
+
+    pub fn expect_msg(
+        &mut self,
+        token_type: TokenType,
+        value: Values<'_>,
+        message: &str,
+    ) -> Result<Token, Error> {
+        self.stream.expect(token_type, value, Some(message))
+    }
+
+    pub fn next_if(
+        &mut self,
+        token_type: TokenType,
+        value: Values<'_>,
+    ) -> Result<Option<Token>, Error> {
+        self.stream.next_if(token_type, value)
+    }
+
+    pub fn next_if_name(&mut self, name: &str) -> Result<Option<Token>, Error> {
+        self.stream.next_if(TokenType::Name, Values::One(name))
+    }
+
+    pub fn test(&self, token_type: TokenType, value: Values<'_>) -> bool {
+        self.stream.test(token_type, value)
+    }
+
+    // ---- parsing ----
+
+    /// Parses the whole stream into a `ModuleNode`.
+    pub fn parse_module(&mut self) -> Result<Node, Error> {
+        self.parse(None, false)
+    }
+
+    /// `Parser::parse()`.
+    pub fn parse(&mut self, test: Option<&EndTest<'_>>, drop_needle: bool) -> Result<Node, Error> {
+        let embedded_parent = self.state.embedded_template_parent.take();
+        if self.stack.is_empty() {
+            self.last_embed_index = 0;
+        }
+        let previous = std::mem::take(&mut self.state);
+        self.stack.push(previous);
+
+        let body_node = match self.subparse(test, drop_needle) {
+            Ok(n) => n,
+            Err(mut e) => {
+                if e.template_name().is_none() {
+                    e.set_source(Some(self.stream.source()));
+                }
+                if e.template_line().is_none_or(|l| l == 0) {
+                    e.set_template_line(Some(self.stream.current().line()));
+                }
+                return Err(e);
+            }
+        };
+        if let Some(parent) = embedded_parent {
+            self.state.parent = Some(parent);
+        }
+        let mut body_node = body_node;
+        if self.state.parent.is_some() {
+            body_node = cleanup_body_for_child_templates(body_node);
+        }
+        let st = std::mem::take(&mut self.state);
+        let blocks = nodes_or_empty_keyed(st.blocks);
+        let traits = nodes_or_empty(st.traits, 0);
+        let embedded = nodes_or_empty(st.embedded_templates, 0);
+        let mut module_node = module(
+            body(vec![body_node], 0),
+            st.parent,
+            blocks,
+            macros(st.macros),
+            traits,
+            embedded,
+        );
+        strip_parse_marks(&mut module_node);
+        let visitors = self.env.node_visitors();
+        let mut traverser = NodeTraverser::new(visitors);
+        let source = self.stream.source().clone();
+        let ctx = VisitContext {
+            env: self.env,
+            source: &source,
+            deprecations: &self.deprecations,
+        };
+        let module_node = traverser.traverse(module_node, &ctx)?;
+        if let Some(previous) = self.stack.pop() {
+            self.state = previous;
+        }
+        Ok(module_node)
+    }
+
+    /// `Parser::parseEmbeddedTemplate()`.
+    pub fn parse_embedded_template(
+        &mut self,
+        parent: Node,
+        test: &EndTest<'_>,
+    ) -> Result<Node, Error> {
+        let previous = self.state.embedded_template_parent.replace(parent);
+        let result = self.parse(Some(test), true);
+        self.state.embedded_template_parent = previous;
+        result
+    }
+
+    /// `Parser::subparse()`.
+    pub fn subparse(
+        &mut self,
+        test: Option<&EndTest<'_>>,
+        drop_needle: bool,
+    ) -> Result<Node, Error> {
+        let lineno = self.stream.current().line();
+        let mut rv: Vec<Node> = Vec::new();
+        while !self.stream.is_eof() {
+            let current = self.stream.current().clone();
+            match current.token_type() {
+                TokenType::Text => {
+                    let token = self.stream.next()?;
+                    rv.push(stmt::text(token.str_value(), token.line()));
+                }
+                TokenType::VarStart => {
+                    let token = self.stream.next()?;
+                    let expression = self.parse_expression(0)?;
+                    self.expect(TokenType::VarEnd)?;
+                    let mut node = stmt::print(expression, token.line());
+                    docs::add(&mut node, &[&token]);
+                    rv.push(node);
+                }
+                TokenType::BlockStart => {
+                    let start = self.stream.next()?;
+                    let token = self.stream.current().clone();
+                    if !token.test_type(TokenType::Name) {
+                        return Err(self.error("A block must start with a tag name.", token.line()));
+                    }
+                    if let Some(t) = test
+                        && (t.test)(&token)
+                    {
+                        if drop_needle {
+                            self.stream.next()?;
+                        }
+                        return Ok(single_or_nodes(rv, lineno));
+                    }
+                    let Some(subparser) = self.env.token_parser(token.str_value()) else {
+                        return Err(self.unknown_tag_error(&token, test, lineno));
+                    };
+                    self.stream.next()?;
+                    let index = self.state.doc_targets.len();
+                    self.state.doc_targets.push(None);
+                    let parsed = subparser.parse(self, token.clone());
+                    let target = self.state.doc_targets.get(index).cloned().flatten();
+                    self.state.doc_targets.truncate(index);
+                    let mut node = parsed?;
+                    node.set_tag(subparser.tag());
+                    docs::add(&mut node, &[&start]);
+                    if let Some(target) = target {
+                        self.move_documentation(&mut node, &target);
+                    }
+                    rv.push(node);
+                }
+                _ => {
+                    return Err(self.error(
+                        "The lexer or the parser ended up in an unsupported state.",
+                        current.line(),
+                    ));
+                }
+            }
+        }
+        Ok(single_or_nodes(rv, lineno))
+    }
+
+    fn unknown_tag_error(&self, token: &Token, test: Option<&EndTest<'_>>, lineno: usize) -> Error {
+        let name = token.str_value();
+        if let Some(test) = test {
+            let mut e = self.error(format!("Unexpected \"{name}\" tag"), token.line());
+            if let Some(tag) = test.tag {
+                e.append_message(&format!(
+                    " (expecting closing tag for the \"{tag}\" tag defined near line {lineno})."
+                ));
+            }
+            e
+        } else {
+            let mut e = self.error(format!("Unknown \"{name}\" tag."), token.line());
+            let names = self.env.token_parser_names();
+            e.add_suggestions(name, &names.iter().map(String::as_str).collect::<Vec<_>>());
+            e
+        }
+    }
+
+    /// Whether unknown callables are tolerated (inside a discarded `guard` branch).
+    pub fn should_ignore_unknown_callables(&self) -> bool {
+        self.state.ignore_unknown
+    }
+
+    /// `subparseIgnoreUnknownTwigCallables()`: parses and discards a part of the template.
+    pub fn subparse_ignore_unknown_callables(
+        &mut self,
+        test: &EndTest<'_>,
+        drop_needle: bool,
+    ) -> Result<(), Error> {
+        let previous = self.state.ignore_unknown;
+        let snapshot = self.state.snapshot();
+        self.state.ignore_unknown = true;
+        let result = self.subparse(Some(test), drop_needle);
+        self.state.restore(snapshot);
+        self.state.ignore_unknown = previous;
+        result.map(|_| ())
+    }
+}
+
+fn single_or_nodes(mut rv: Vec<Node>, line: usize) -> Node {
+    if rv.len() == 1 {
+        return rv.remove(0);
+    }
+    expr::nodes(rv, line)
+}
+
+fn nodes_or_empty_keyed(items: Vec<(String, Node)>) -> Node {
+    if items.is_empty() {
+        expr::empty_node(0)
+    } else {
+        Node::new(NodeKind::Nodes, items, vec![], 0)
+    }
+}
+
+/// `cleanupBodyForChildTemplates()`.
+fn cleanup_body_for_child_templates(mut body: Node) -> Node {
+    let blank = |n: &Node| {
+        n.kind() == NodeKind::BlockReferenceNode
+            || (n.kind() == NodeKind::TextNode && is_blank_text(n))
+    };
+    if blank(&body) {
+        return expr::empty_node(0);
+    }
+    body.children_mut().retain(|(_, n)| !blank(n));
+    body
+}
+
+fn strip_parse_marks(node: &mut Node) {
+    node.remove_attr("_ep");
+    for (_, child) in node.children_mut() {
+        strip_parse_marks(child);
+    }
+}

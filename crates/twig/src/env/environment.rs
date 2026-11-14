@@ -1,0 +1,319 @@
+//! `Twig\Environment`: configuration and registry access for the parser.
+
+use super::callable::{Filter, Function, Test};
+use super::extension::Extension;
+use super::module::Module;
+use super::registry::{
+    ExtensionSet, UndefinedFilter, UndefinedFunction, UndefinedTag, UndefinedTest, match_wildcard,
+};
+use crate::ast::NodeVisitor;
+use crate::error::Error;
+use crate::lexer::{Lexer, LexerOptions, OperatorSet};
+use crate::parser::Parser;
+use crate::parser::operators::ExpressionParsers;
+use crate::parser::tags::TokenParser;
+use crate::source::Source;
+use crate::token::TokenStream;
+use std::sync::{Arc, OnceLock};
+
+/// The automatic escaping strategy (`autoescape` option).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Autoescape {
+    Off,
+    /// A fixed strategy such as `html` or `js`.
+    Strategy(String),
+    /// Choose the strategy from the template name extension.
+    Name,
+}
+
+/// Environment options (`Environment::__construct()`).
+#[derive(Debug, Clone, PartialEq)]
+pub struct EnvironmentOptions {
+    pub debug: bool,
+    pub charset: String,
+    pub strict_variables: bool,
+    pub autoescape: Autoescape,
+    pub optimizations: i32,
+}
+
+impl Default for EnvironmentOptions {
+    fn default() -> Self {
+        Self {
+            debug: false,
+            charset: "UTF-8".to_owned(),
+            strict_variables: false,
+            autoescape: Autoescape::Strategy("html".to_owned()),
+            optimizations: -1,
+        }
+    }
+}
+
+/// Holds the options and the registry of tags, filters, functions, tests and operators.
+pub struct Environment {
+    options: EnvironmentOptions,
+    set: ExtensionSet,
+    lexer_options: LexerOptions,
+    lexer: OnceLock<Lexer>,
+}
+
+impl Default for Environment {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Environment {
+    /// An environment with the core extensions and default options.
+    pub fn new() -> Self {
+        Self::with_options(EnvironmentOptions::default())
+    }
+
+    pub fn with_options(options: EnvironmentOptions) -> Self {
+        let mut env = Self::empty(options);
+        crate::ext::register_defaults(&mut env);
+        env
+    }
+
+    /// An environment without any extension (not even the core one).
+    pub fn empty(options: EnvironmentOptions) -> Self {
+        Self {
+            options,
+            set: ExtensionSet::new(),
+            lexer_options: LexerOptions::default(),
+            lexer: OnceLock::new(),
+        }
+    }
+
+    pub fn options(&self) -> &EnvironmentOptions {
+        &self.options
+    }
+
+    fn invalidate(&mut self) {
+        self.lexer = OnceLock::new();
+    }
+
+    /// Replaces the lexer options (delimiters, whitespace control).
+    pub fn set_lexer_options(&mut self, options: LexerOptions) {
+        self.lexer_options = options;
+        self.invalidate();
+    }
+
+    // ---- registration ----
+
+    /// Registers an extension. Fails when an extension with the same name exists.
+    pub fn add_extension(&mut self, extension: impl Extension + 'static) -> Result<(), String> {
+        self.invalidate();
+        self.set.add_extension(Arc::new(extension))
+    }
+
+    pub fn has_extension(&self, name: &str) -> bool {
+        self.set.has_extension(name)
+    }
+
+    pub fn add_filter(&mut self, filter: Filter) {
+        self.invalidate();
+        self.set.add_filter(filter);
+    }
+
+    pub fn add_function(&mut self, function: Function) {
+        self.invalidate();
+        self.set.add_function(function);
+    }
+
+    pub fn add_test(&mut self, test: Test) {
+        self.invalidate();
+        self.set.add_test(test);
+    }
+
+    pub fn add_token_parser(&mut self, parser: impl TokenParser + 'static) {
+        self.invalidate();
+        self.set.add_token_parser(Arc::new(parser));
+    }
+
+    pub fn add_node_visitor(
+        &mut self,
+        factory: impl Fn() -> Box<dyn NodeVisitor> + Send + Sync + 'static,
+    ) {
+        self.set.add_node_visitor(Arc::new(factory));
+    }
+
+    pub fn register_undefined_filter_callback(
+        &mut self,
+        callback: impl Fn(&str) -> Option<Filter> + Send + Sync + 'static,
+    ) {
+        self.set
+            .filter_callbacks
+            .push(Arc::new(callback) as UndefinedFilter);
+    }
+
+    pub fn register_undefined_function_callback(
+        &mut self,
+        callback: impl Fn(&str) -> Option<Function> + Send + Sync + 'static,
+    ) {
+        self.set
+            .function_callbacks
+            .push(Arc::new(callback) as UndefinedFunction);
+    }
+
+    pub fn register_undefined_test_callback(
+        &mut self,
+        callback: impl Fn(&str) -> Option<Test> + Send + Sync + 'static,
+    ) {
+        self.set
+            .test_callbacks
+            .push(Arc::new(callback) as UndefinedTest);
+    }
+
+    pub fn register_undefined_token_parser_callback(
+        &mut self,
+        callback: impl Fn(&str) -> Option<Arc<dyn TokenParser>> + Send + Sync + 'static,
+    ) {
+        self.set
+            .tag_callbacks
+            .push(Arc::new(callback) as UndefinedTag);
+    }
+
+    // ---- lookup ----
+
+    /// `getFilter()`: exact name, then wildcard patterns, then the undefined callbacks.
+    pub fn filter(&self, name: &str) -> Option<Arc<Filter>> {
+        let r = self.set.resolved();
+        if let Some(f) = r.filters.get(name) {
+            return Some(f.clone());
+        }
+        for (pattern, filter) in &r.dynamic_filters {
+            if let Some(args) = match_wildcard(pattern, name) {
+                return Some(Arc::new(filter.with_dynamic_arguments(name, args)));
+            }
+        }
+        self.set
+            .filter_callbacks
+            .iter()
+            .find_map(|cb| cb(name))
+            .map(Arc::new)
+    }
+
+    pub fn function(&self, name: &str) -> Option<Arc<Function>> {
+        let r = self.set.resolved();
+        if let Some(f) = r.functions.get(name) {
+            return Some(f.clone());
+        }
+        for (pattern, function) in &r.dynamic_functions {
+            if let Some(args) = match_wildcard(pattern, name) {
+                return Some(Arc::new(function.with_dynamic_arguments(name, args)));
+            }
+        }
+        self.set
+            .function_callbacks
+            .iter()
+            .find_map(|cb| cb(name))
+            .map(Arc::new)
+    }
+
+    pub fn test(&self, name: &str) -> Option<Arc<Test>> {
+        let r = self.set.resolved();
+        if let Some(t) = r.tests.get(name) {
+            return Some(t.clone());
+        }
+        for (pattern, test) in &r.dynamic_tests {
+            if let Some(args) = match_wildcard(pattern, name) {
+                return Some(Arc::new(test.with_dynamic_arguments(name, args)));
+            }
+        }
+        self.set
+            .test_callbacks
+            .iter()
+            .find_map(|cb| cb(name))
+            .map(Arc::new)
+    }
+
+    pub fn token_parser(&self, tag: &str) -> Option<Arc<dyn TokenParser>> {
+        let r = self.set.resolved();
+        if let Some(p) = r.parsers.get(tag) {
+            return Some(p.clone());
+        }
+        self.set.tag_callbacks.iter().find_map(|cb| cb(tag))
+    }
+
+    pub fn filter_names(&self) -> Vec<String> {
+        self.set
+            .resolved()
+            .filters
+            .names()
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub fn function_names(&self) -> Vec<String> {
+        self.set
+            .resolved()
+            .functions
+            .names()
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub fn test_names(&self) -> Vec<String> {
+        self.set
+            .resolved()
+            .tests
+            .names()
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub fn token_parser_names(&self) -> Vec<String> {
+        self.set
+            .resolved()
+            .parsers
+            .names()
+            .into_iter()
+            .map(str::to_owned)
+            .collect()
+    }
+
+    pub fn expression_parsers(&self) -> &ExpressionParsers {
+        &self.set.resolved().expression_parsers
+    }
+
+    /// Fresh node visitors for one parse, in registration order.
+    pub fn node_visitors(&self) -> Vec<Box<dyn NodeVisitor>> {
+        self.set.node_visitors()
+    }
+
+    /// The registered extensions.
+    pub fn extension_set(&self) -> &ExtensionSet {
+        &self.set
+    }
+
+    // ---- lexing and parsing ----
+
+    /// The lexer, configured with the operators of the registered extensions.
+    pub fn lexer(&self) -> &Lexer {
+        self.lexer.get_or_init(|| {
+            let operators = OperatorSet::new(self.expression_parsers().operator_tokens());
+            Lexer::with_operators(self.lexer_options.clone(), operators)
+        })
+    }
+
+    /// `Environment::tokenize()`.
+    pub fn tokenize(&self, source: &Source) -> Result<TokenStream, Error> {
+        self.lexer().tokenize(source)
+    }
+
+    /// `Environment::parse()` on an existing token stream.
+    pub fn parse_stream(&self, stream: TokenStream) -> Result<Module, Error> {
+        let source = stream.source().clone();
+        let mut parser = Parser::new(self, stream);
+        let node = parser.parse_module()?;
+        Ok(Module::new(node, source, parser.take_deprecations()))
+    }
+
+    /// Tokenizes and parses a template.
+    pub fn parse(&self, source: &Source) -> Result<Module, Error> {
+        self.parse_stream(self.tokenize(source)?)
+    }
+}

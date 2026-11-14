@@ -1,18 +1,28 @@
 //! A Rust implementation of the [Twig](https://twig.symfony.com) template language.
 //!
 //! Work in progress: see `docs/` and the repository README.
+#![cfg_attr(not(feature = "unstable-ast"), allow(private_interfaces, private_bounds))]
 #![cfg_attr(
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
+#[cfg(feature = "unstable-ast")]
+pub mod ast;
+#[cfg(not(feature = "unstable-ast"))]
+#[allow(unreachable_pub)]
+pub(crate) mod ast;
 pub mod deprecation;
+pub mod env;
 pub mod error;
+pub mod ext;
 pub mod lexer;
+pub mod parser;
 pub mod source;
 pub mod token;
 
 pub use deprecation::Deprecation;
+pub use env::{Environment, Module};
 pub use error::{Error, ErrorKind};
 pub use lexer::{Lexer, LexerOptions, OperatorSet};
 pub use source::Source;
