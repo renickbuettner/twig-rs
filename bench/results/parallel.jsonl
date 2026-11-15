@@ -244,3 +244,7 @@
 {"size":"large","cpus":"0-15","rep":1,"load":"18.50","r":{"mode":"intra","alloc":"system","threads":16,"items":1000,"serial_page_ms":27.9285,"serial_parallelizable_ms":15.3232,"parallel_part_ms":2.3762,"est_page_ms":14.9814,"est_speedup":1.864,"parallelizable_fraction":0.549}}
 {"size":"medium","cpus":"0-27","rep":1,"load":"18.50","r":{"mode":"intra","alloc":"system","threads":28,"items":200,"serial_page_ms":3.1891,"serial_parallelizable_ms":3.0865,"parallel_part_ms":0.5329,"est_page_ms":0.6355,"est_speedup":5.018,"parallelizable_fraction":0.968}}
 {"size":"large","cpus":"0-27","rep":1,"load":"18.50","r":{"mode":"intra","alloc":"system","threads":28,"items":1000,"serial_page_ms":28.0328,"serial_parallelizable_ms":15.1390,"parallel_part_ms":2.4438,"est_page_ms":15.3376,"est_speedup":1.828,"parallelizable_fraction":0.540}}
+{"size":"small","r":{"mode":"preload","alloc":"system","threads":1,"templates":13,"serial_ms":1.5086,"parallel_ms":1.5364,"speedup":0.982}}
+{"size":"small","r":{"mode":"preload","alloc":"system","threads":2,"templates":13,"serial_ms":1.5168,"parallel_ms":0.9534,"speedup":1.591}}
+{"size":"small","r":{"mode":"preload","alloc":"system","threads":4,"templates":13,"serial_ms":1.5185,"parallel_ms":0.6036,"speedup":2.516}}
+{"size":"small","r":{"mode":"preload","alloc":"system","threads":8,"templates":13,"serial_ms":1.5081,"parallel_ms":0.4381,"speedup":3.442}}
