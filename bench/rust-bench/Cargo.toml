@@ -11,6 +11,7 @@ description = "Render/benchmark CLI for the complex-layout example (not part of 
 [features]
 prof = ["dep:libc"]
 alloc-count = []
+heap-track = []
 mimalloc = ["dep:mimalloc"]
 
 [dependencies]

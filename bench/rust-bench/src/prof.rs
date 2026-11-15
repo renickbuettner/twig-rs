@@ -43,8 +43,14 @@ pub fn start() {
         sa.sa_sigaction = handler as usize;
         sa.sa_flags = libc::SA_SIGINFO | libc::SA_RESTART;
         libc::sigaction(libc::SIGPROF, &sa, std::ptr::null_mut());
-        let tv = libc::timeval { tv_sec: 0, tv_usec: 500 };
-        let it = libc::itimerval { it_interval: tv, it_value: tv };
+        let tv = libc::timeval {
+            tv_sec: 0,
+            tv_usec: 500,
+        };
+        let it = libc::itimerval {
+            it_interval: tv,
+            it_value: tv,
+        };
         libc::setitimer(libc::ITIMER_PROF, &it, std::ptr::null_mut());
     }
 }
@@ -54,17 +60,27 @@ pub fn finish() {
         let it: libc::itimerval = std::mem::zeroed();
         libc::setitimer(libc::ITIMER_PROF, &it, std::ptr::null_mut());
     }
-    let Ok(path) = std::env::var("PROF_OUT") else { return };
+    let Ok(path) = std::env::var("PROF_OUT") else {
+        return;
+    };
     let n = COUNT.load(Ordering::Relaxed).min(MAX);
     let mut out = String::new();
     let base = std::fs::read_to_string("/proc/self/maps")
         .ok()
-        .and_then(|m| m.lines().next().map(|l| l.split('-').next().unwrap_or("0").to_owned()))
+        .and_then(|m| {
+            m.lines()
+                .next()
+                .map(|l| l.split('-').next().unwrap_or("0").to_owned())
+        })
         .unwrap_or_default();
     out.push_str(&format!("base {base}\n"));
     for i in 0..n {
         let s = unsafe { &(*std::ptr::addr_of!(STACKS))[i] };
-        let line: Vec<String> = s.iter().take_while(|a| **a != 0).map(|a| format!("{a:x}")).collect();
+        let line: Vec<String> = s
+            .iter()
+            .take_while(|a| **a != 0)
+            .map(|a| format!("{a:x}"))
+            .collect();
         out.push_str(&line.join(" "));
         out.push('\n');
     }

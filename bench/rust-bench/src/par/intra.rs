@@ -10,7 +10,8 @@ use std::time::Instant;
 use twig_rs::{Array, Value};
 
 const CARDS: &str = "{% import 'macros/cards.twig' as cards %}{% for a in chunk %}{{ cards.article_card(a, offset + loop.index0) }}{% endfor %}";
-const TABLE: &str = "{% import 'macros/table.twig' as tbl %}{{ tbl.table(columns, chunk, 'rows') }}";
+const TABLE: &str =
+    "{% import 'macros/table.twig' as tbl %}{{ tbl.table(columns, chunk, 'rows') }}";
 
 fn median(v: &mut [f64]) -> f64 {
     v.sort_by(|a, b| a.total_cmp(b));
@@ -35,7 +36,12 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
     env.set_loader(twig_rs::loader::ArrayLoader::with_templates(templates));
     let mut ctx = crate::data::load(&cfg.data)?;
     let mut cols = Array::new();
-    for (k, l) in [("id", "ID"), ("title", "Title"), ("category", "Category"), ("comments", "Comments")] {
+    for (k, l) in [
+        ("id", "ID"),
+        ("title", "Title"),
+        ("category", "Category"),
+        ("comments", "Comments"),
+    ] {
         let mut c = Array::new();
         c.insert_str("key", Value::str(k));
         c.insert_str("label", Value::str(l));
@@ -75,20 +81,49 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
         let _ = env.render("bench/table.twig", &chunk_ctx(&ctx, &table_rows, 0));
     });
     let k = cfg.threads.max(1);
-    let pool = rayon::ThreadPoolBuilder::new().num_threads(k).build().map_err(|e| e.to_string())?;
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(k)
+        .build()
+        .map_err(|e| e.to_string())?;
     let size = n.div_ceil(k).max(1);
     let tsize = table_rows.len().div_ceil(k).max(1);
     // Output check: the concatenated parallel card chunks must equal the serial card render.
-    let serial_cards = env.render("bench/cards.twig", &chunk_ctx(&ctx, &visible, 0)).map_err(|e| e.to_string())?;
+    let serial_cards = env
+        .render("bench/cards.twig", &chunk_ctx(&ctx, &visible, 0))
+        .map_err(|e| e.to_string())?;
     let mismatch = std::cell::Cell::new(false);
     let par_chunks = time(&mut || {
         use rayon::prelude::*;
-        let parts: Vec<(usize, &[Value])> = visible.chunks(size).enumerate().map(|(i, c)| (i * size, c)).collect();
-        let tparts: Vec<(usize, &[Value])> = table_rows.chunks(tsize).enumerate().map(|(i, c)| (i * tsize, c)).collect();
+        let parts: Vec<(usize, &[Value])> = visible
+            .chunks(size)
+            .enumerate()
+            .map(|(i, c)| (i * size, c))
+            .collect();
+        let tparts: Vec<(usize, &[Value])> = table_rows
+            .chunks(tsize)
+            .enumerate()
+            .map(|(i, c)| (i * tsize, c))
+            .collect();
         let (cards, tables): (Vec<String>, Vec<String>) = pool.install(|| {
             rayon::join(
-                || parts.par_iter().map(|(off, c)| env.render("bench/cards.twig", &chunk_ctx(&ctx, c, *off)).unwrap_or_default()).collect(),
-                || tparts.par_iter().map(|(off, c)| env.render("bench/table.twig", &chunk_ctx(&ctx, c, *off)).unwrap_or_default()).collect(),
+                || {
+                    parts
+                        .par_iter()
+                        .map(|(off, c)| {
+                            env.render("bench/cards.twig", &chunk_ctx(&ctx, c, *off))
+                                .unwrap_or_default()
+                        })
+                        .collect()
+                },
+                || {
+                    tparts
+                        .par_iter()
+                        .map(|(off, c)| {
+                            env.render("bench/table.twig", &chunk_ctx(&ctx, c, *off))
+                                .unwrap_or_default()
+                        })
+                        .collect()
+                },
             )
         });
         std::hint::black_box(&tables);

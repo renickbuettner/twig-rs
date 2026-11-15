@@ -44,10 +44,12 @@ wp = res / "wasm-runtimes.jsonl"
 if wp.exists():
     for line in wp.read_text().splitlines():
         d = json.loads(line)
+        if d["runtime"] == "chrome" and not d.get("via"):
+            continue  # early host-Chrome runs; the container runs below replace them
         wr[d["runtime"]].append(d)
 if wr:
     out.append("## 2. twig-wasm across JavaScript runtimes\n")
-    out.append("Same workload through the npm package (default variant, 330 KB gzip), `bench/wasm-runtimes/`: Node, Bun and Chrome (headless, via Playwright) on 4 pinned P-cores, "
+    out.append("Same workload through the npm package (default variant, 330 KB gzip), `bench/wasm-runtimes/`: Node and Bun on the host and Chrome, Firefox and WebKit (headless, Playwright 1.64.1 in the official podman image, see `bench/wasm-runtimes/podman.sh`) on 4 pinned P-cores, "
                "median of 3 runs, each 3 s per size (batched timing, so coarse browser timers do not matter). `init` = wasm compile + instantiate. "
                "The rendered output has the same digest in every runtime. wasm numbers include the JSON-to-value conversion of the context on each call.\n")
     out.append("| Runtime (engine) | init ms | small warm | medium warm | large warm | small cold | medium cold | large cold |")
@@ -63,9 +65,11 @@ if wr:
         out.append(f"| {label} | {init:.0f} | {w} | {c} |")
     out.append("\nFactor in brackets = wasm time / native time. PHP opcache warm for comparison: "
                + ", ".join(f"{s} {f(by[('php-opcache', 'none', 'warm', s)])}" for s in SIZES) + " ms.\n")
-    out.append("Not measured here: **Firefox** and **WebKit** could not be started on the benchmark machine (the Playwright builds need system libraries such as `libgtk-3` that are not installed and cannot be installed without root), and **Ladybird** (alpha since November 2026) is not installed and has no automation hook. "
-               "To get these numbers run `node bench/wasm-runtimes/serve.mjs` and open `http://127.0.0.1:8099/bench/wasm-runtimes/page.html` in the browser, press Run, and add the result line to this section. "
-               "Bun covers JavaScriptCore (WebKit's engine) as an engine data point, but not its browser.\n")
+    if "ladybird" in wr:
+        out.append("Ladybird (alpha) is built from source in a podman image and driven over WebDriver (`bench/wasm-runtimes/ladybird/`).")
+    else:
+        out.append("Not measured here: **Ladybird** (alpha since November 2026) has no automated run in this table yet; use `node bench/wasm-runtimes/serve.mjs` and open the printed page in it, press Run, and add the result line.")
+    out.append("Bun covers JavaScriptCore as an engine data point; the WebKit row is Playwright's WebKit build (the engine Safari uses, not Safari itself). Firefox and WebKit round their timers to 1 ms, so their cold values (one render per sample) are whole milliseconds; warm values are batched and not affected. Memory of all runtimes: [memory.md](memory.md).\n")
 
 # parallel
 pj = res / "parallel.json"

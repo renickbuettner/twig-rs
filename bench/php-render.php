@@ -52,6 +52,39 @@ if ($cmd === 'render') {
     exit(0);
 }
 
+if ($cmd === 'mem') {
+    // Memory footprint (see docs/memory.md): usage after each stage plus process RSS from /proc/self/status.
+    $rss = function (): array {
+        $s = file_get_contents('/proc/self/status');
+        preg_match('/VmRSS:\s+(\d+)/', $s, $a);
+        preg_match('/VmHWM:\s+(\d+)/', $s, $b);
+        return [(int)$a[1] * 1024, (int)$b[1] * 1024];
+    };
+    $u0 = memory_get_usage();
+    [$r0] = $rss();
+    $env = newEnv($templates, $cache);
+    $u1 = memory_get_usage();
+    $out = $env->render($entry, $ctx);   // first render compiles the templates (or loads the cache)
+    $u2 = memory_get_usage();
+    [$r2] = $rss();
+    $bytes = strlen($out);
+    unset($out);
+    memory_reset_peak_usage();
+    $env->render($entry, $ctx);
+    $transient = memory_get_peak_usage() - memory_get_usage();
+    for ($i = 0; $i < $iters; $i++) { $env->render($entry, $ctx); }
+    $u3 = memory_get_usage();
+    [$r3, $hwm] = $rss();
+    echo json_encode([
+        'runtime' => 'php', 'output_bytes' => $bytes, 'iters' => $iters,
+        'opcache' => (bool)ini_get('opcache.enable_cli'), 'twig_cache' => $cache !== false,
+        'php_start' => $u0, 'php_env' => $u1 - $u0, 'php_after_first_render' => $u2 - $u0, 'php_after_iters' => $u3 - $u0,
+        'php_render_transient_peak' => $transient, 'php_peak' => memory_get_peak_usage(),
+        'rss_start' => $r0, 'rss_after_first_render' => $r2, 'rss_end' => $r3, 'rss_peak' => $hwm,
+    ]), "\n";
+    exit(0);
+}
+
 if ($cmd === 'bench' && $mode === 'cold') {
     // Parent: spawn fresh processes. The php ini flags are forwarded through PHP_FLAGS_INNER.
     $flags = getenv('PHP_FLAGS_INNER') ?: '';
