@@ -12,18 +12,18 @@ unrelated processes); medians of 3 were stable within about 1 %.
 
 | # | Option | Status | Result |
 |---|--------|--------|--------|
-| 1 | Share one `Environment` between N threads (request-level parallelism) | **measured, works today** (`Environment` is `Send + Sync`, `tests/send_sync.rs`) | near-linear up to 8 P-cores; 80-90 % of the hardware ceiling |
+| 1 | Share one `Environment` between N threads (request-level parallelism) | **measured, works today** (`Environment` is `Send + Sync`, `tests/send_sync.rs`) | near-linear up to 8 P-cores; at 8 threads 79 % (small), 83 % (medium), 90 % (large) of the hardware ceiling |
 | 2 | Share-nothing: one `Environment` per thread | measured | equals the ceiling (99-100 %), costs one template cache per thread |
 | 3 | Allocator: mimalloc instead of system | measured (bench binary only) | +6 % single-thread, same scaling ratio |
-| 4 | Intra-render parallelism (split one page over threads) | **upper bound measured in the harness, not implemented in the engine** | 4.2x at 8 threads for a loop-dominated page, 1.8x for a mixed page |
-| 5 | Parallel template preload (cold start) | measured | 3.4x at 8 threads for 13 templates (1.51 ms -> 0.44 ms) |
+| 4 | Intra-render parallelism (split one page over threads) | **emulated upper bound** (harness splits the two big loops over a rayon pool; cards output byte-compared, table not; purity check not costed; not implemented in the engine) | about 2.4x at 8 threads, 2.9x at 28, for both medium and large page (75 % of the render time is in the splittable loops) |
+| 5 | Parallel template preload (cold start) | measured | 3.4x at 8 threads for 13 templates, an absolute saving of about 1.1 ms (1.51 ms -> 0.44 ms) |
 | 6 | WASM: N `worker_threads`, one instance each | measured (Node 24) | linear to 8 workers; startup ~70-90 ms per pool, ~30 MB per worker |
 | 7 | WASM: real threads (shared memory, atomics) | **reasoned only, not measured** | needs nightly + `build-std` + COOP/COEP headers; not worth it while option 6 scales |
-| 8 | PHP Twig, N processes (context) | measured (podman, opcache) | 222 /s per process, 8 processes 1786 /s |
+| 8 | PHP Twig, N processes | context only: 2 repeats, mean-based, pinned by inherited affinity of the podman process (not verified inside the container) | 222 /s for 1 process, 1786 /s for 8 |
 
 Recommendation: request-level parallelism (1/2) is the answer for servers and needs no engine
-change. Per-thread environments are the best throughput; one shared environment costs 10-20 %
-(see "Why sharing costs"). Intra-render parallelism (4) only pays on large, loop-dominated pages
+change. Per-thread environments are the best throughput; one shared environment costs 10-21 %
+at 8 threads (see "Why sharing costs"). Intra-render parallelism (4) only pays on large, loop-dominated pages
 and needs a purity analysis in the engine; do it opt-in and only if a use case appears. Cold-start
 preload (5) is cheap to add as `Environment::preload(names)` behind an optional `rayon` feature.
 
@@ -44,52 +44,66 @@ shared state.
 
 Reading it: 8 P-cores give 8.0x; SMT adds only 19 % on top (16 threads); E-cores add roughly
 another 55 % of the 16-thread number. "N times" is therefore the wrong ideal beyond 8 threads.
-p99 latency stays within 20 % of p50 up to 8 threads for env-per-thread.
+p99 stays within 12 % of p50 up to 16 threads (both shared and per-thread); with the E-cores (28 threads) p99 is 1.6x (shared) to 2.0x (per-thread) of p50 because E-cores are slower.
 
 mimalloc (medium): env per thread 322 / 646 / 1292 / 2580 / 3093 / 4636 renders/s (+6 % over the
 system allocator, same scaling); shared env 324 / 595 / 1103 / 2079 / 2691 / 3908.
 
-## Why sharing costs 10-20 %
+## Why sharing costs 10-21 %
 
-Measured with micro templates (8 P-core threads, 1 page = 2000 items), shared env vs env per thread:
+Micro templates (`bench/micro/`, 8 P-core threads, 157 items, `bench/micro.sh`, 3 interleaved runs, medians,
+renders/s). `shared` = one `Environment` and one context for all threads, `shared + own ctx` = shared
+environment, context per thread, `per thread` = everything per thread. `branch` = `exp/rwlock-cache` (below).
 
-| template | shared | per thread | shared / per-thread |
-|---|---|---|---|
-| loop with 3 filters | 30.7k /s | 45.4k /s | 68 % |
-| macro call per item | 19.2k /s | 55.6k /s | 35 % |
-| `include` per item | 14.9k /s | 78.1k /s | 19 % |
+| template | main: shared | main: shared + own ctx | main: per thread | branch: shared | branch: per thread |
+|---|---|---|---|---|---|
+| loop with 3 filters | 34.6k | 43.4k | 45.3k | 32.2k | 46.0k |
+| macro call per item | 18.5k | 18.4k | 55.2k | 18.8k | 56.6k |
+| `include` per item | 14.9k | 14.8k | 77.3k | 35.7k | 81.4k |
 
-The full page dilutes this (80-90 %) but the cause is cache-line contention on shared state touched
-per call, not locking: a shared context (own copy per thread) and a shared template handle made no
-difference. Findings from the experiments in branch `exp/rwlock-cache` (not merged):
+What the data supports:
 
-- `Environment.cache` and `merged_globals` are `Mutex`es taken on every include and macro call.
-  `RwLock` alone did not help the full page; a per-render memo of loaded templates plus a per-render
-  copy of the merged globals lifted the `include` micro case from 14.9k to ~37k /s.
-- On the full page that branch gains only ~2 % (medium 2026 -> 2070 /s at 8 threads, small 16103 ->
-  16400), single-thread speed unchanged, conformance still 483/483.
-- What remains is atomic refcount traffic on `Arc<Template>` clones (`Scope::new(.., tpl.clone())`
-  per macro/include call). Removing it means borrowing templates in scopes instead of cloning
-  `Arc`s: a larger refactor, not done. Until then prefer env per thread when throughput matters.
+- The shared context is **not** the cause for macro and include (shared vs shared + own ctx are
+  equal); for the loop template it explains most of the gap (34.6k -> 43.4k), run-to-run spread there is
+  about 20 % (28.9k-35.8k), so treat that row as roughly "shared costs 25 %".
+- Per-call cost on shared state matters a lot for `include` and macros (19 % and 33 % of per-thread
+  speed) and little on the full page (79-90 %, which dilutes it).
+- Branch `exp/rwlock-cache` (pushed, **not merged**): `RwLock` for `Environment.cache` and
+  `merged_globals`, a per-render memo of loaded templates and a per-render copy of the merged globals.
+  It lifts `include` from 14.9k to 35.7k /s, leaves macro and loop unchanged, gains about 2 % on the
+  full page (medium 2026 -> 2070 /s, small 16103 -> 16400 /s at 8 threads), keeps single-thread
+  speed and conformance (483/483). `RwLock` alone gave `include` only 29k /s.
+- **Hypothesis, not proven** (`perf` is not permitted on this machine): the remaining gap for macros is
+  atomic refcount traffic on `Arc<Template>`/macro namespaces cloned per call (`Scope::new(.., tpl.clone())`);
+  the loop template has neither macro nor include, so another shared structure is involved there and was
+  not identified. Fixing the macro case means borrowing templates in scopes instead of cloning `Arc`s,
+  a larger refactor that was not attempted.
+
+Practical consequence: use an environment per thread when throughput matters (it costs a template
+cache per thread, 13 templates parse in ~1.5 ms), otherwise a shared environment is fine.
 
 ## Intra-render upper bound (emulated, not an engine feature)
 
-The two big loops of the page (article cards, overview table) were rendered as separate chunk
-templates and split over K rayon workers; estimate = serial rest + parallel part.
+The harness mirrors the page: card chunks for all non-archived articles (1579 on large, 157 on
+medium) and a table chunk for the first 1000 of them, rendered as separate templates and split over K
+rayon workers; estimate = serial page - serial loop work + parallel loop work. The concatenated parallel
+card output is byte-identical to the serial card render in every run; the table chunks (one header each)
+were not compared, and no purity check was costed, so this is an upper bound.
 
-| threads | medium page (94 % in the loops) | large page (54 % in the loops) |
+| threads | medium page | large page |
 |---|---|---|
-| 2 | 1.64x | 1.30x |
-| 4 | 2.77x | 1.58x |
-| 8 | 4.17x | 1.81x |
-| 16 | 4.63x | 1.86x |
-| 28 | 5.02x | 1.83x |
+| 2 | 1.30x | 1.37x |
+| 4 | 1.88x | 1.79x |
+| 8 | 2.44x | 2.31x |
+| 16 | 2.57x | 2.65x |
+| 28 | 2.83x | 2.91x |
 
-Amdahl applies: the large page spends 46 % in `filter`/`sort`/`map` over the whole list, which does
-not split. A real implementation needs the loop body to be pure: no writes to outer variables
-(they persist across iterations in Twig), no `random`/clock/deprecation-order dependence, no
-sandbox state, deterministic error order. Small pages (0.4 ms) cannot pay for the dispatch.
-Not prototyped in the engine; the conformance suite (forced on) would be the gate.
+About 75 % of the render time (cards and table) can be split; the other 25 % (filter/sort/map over the
+whole list, the rest of the layout) is serial, so Amdahl caps the speedup at 4x. A real implementation needs the loop body to be pure: no
+writes to outer variables (they persist across iterations in Twig), no `random`/clock/deprecation-order
+dependence, no sandbox state, deterministic error order. Small pages (0.4 ms) cannot pay for the dispatch.
+Whether to build this in the engine (opt-in, with a purity check and serial fallback, gated by
+running the whole conformance suite with it forced on) is a decision for the project owner; it was not prototyped.
 
 ## Cold path
 
@@ -116,8 +130,9 @@ gains nothing over workers for independent renders).
 
 ## PHP context
 
-PHP 8.5 + Twig 3.31.1, opcache, medium page, one container process pinned per cpu: 222 /s with 1
-process, 1786 /s with 8, 1763 /s with 16 (SMT adds nothing for PHP here). Native twig-rs with a
+Context only (2 repeats, throughput = sum of 1/mean per process, pinning through the inherited
+affinity of the `podman` process and not verified inside the container, so the flat 8 -> 16 result
+needs a second look): PHP 8.5 + Twig 3.31.1, opcache, medium page, 222 /s with 1 process, 1786 /s with 8, 1763 /s with 16. Native twig-rs with a
 shared environment does 2026 /s at 8 threads (1.13x), with an environment per thread 2446 /s (1.37x).
 
 ## Reproduce
@@ -125,6 +140,8 @@ shared environment does 2026 /s at 8 threads (1.13x), with an environment per th
 ```
 bench/parallel.sh                      # ~25 min, serial; writes bench/results/parallel.jsonl
 python3 bench/aggregate-parallel.py    # -> bench/results/parallel.json
+bench/micro.sh BIN_A [BIN_B]           # shared-environment contention micro templates
 cd packages/twig-wasm && node bench/workers.mjs --workers 8 --size medium
+python3 bench/matrix.py                # regenerates docs/benchmark-matrix.md
 ```
 Quiet machine required; adjust `SETS` for other CPU layouts.

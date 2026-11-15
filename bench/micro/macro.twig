@@ -1,0 +1,1 @@
+{% macro m(a) %}<p>{{ a.title }}</p>{% endmacro %}{% import _self as x %}{% for a in articles %}{{ x.m(a) }}{% endfor %}

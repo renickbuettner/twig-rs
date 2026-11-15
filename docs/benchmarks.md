@@ -170,6 +170,8 @@ looked like a bug but is PHP-identical: macros imported at the top of a child te
 
 ## WebAssembly (twig-wasm) vs native
 
+Newer numbers for Node, Bun and Chrome, regenerated from the JSON results, are in [benchmark-matrix.md](benchmark-matrix.md); the table below is the earlier Node-only run.
+
 Same workload (`examples/complex-layout`), rendered through the npm package in Node v24.22.1 (default artifact, release profile `wasm`: opt-level z) and by the native `rust-bench` (warm = template loaded, render only; cold = fresh environment + template registration + first render; 30 timed iterations after 5 warm-up). Outputs are byte-identical (`packages/twig-wasm/test/layout.test.js`). The wasm numbers include converting the JSON context to template values on every `render` call and the string copy to JS; the native warm numbers do not. Reproduce: `cargo build --release --manifest-path bench/rust-bench/Cargo.toml && node packages/twig-wasm/bench/bench.mjs`. One run on a shared developer machine; treat differences below roughly 10 % as noise.
 
 | Size | Output | wasm warm median (ms) | native warm median (ms) | wasm/native | wasm cold median (ms) | native cold median (ms) |

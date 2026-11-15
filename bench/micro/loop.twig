@@ -1,0 +1,1 @@
+{% for a in articles %}<p>{{ a.title|upper }} {{ a.views|number_format }} {{ a.slug|length }}</p>{% endfor %}

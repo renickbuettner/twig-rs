@@ -1,0 +1,24 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>twig-wasm benchmark</title>
+<style>body{font:14px system-ui;margin:2rem;max-width:60rem}pre{background:#f4f4f4;padding:1rem;overflow:auto}</style>
+<h1>twig-wasm: complex-layout benchmark</h1>
+<p>Serve with <code>node bench/wasm-runtimes/serve.mjs</code>. Close other tabs and keep this one in the foreground (background tabs are throttled).</p>
+<button id="run">Run (about 25 s)</button> <label>seconds per size <input id="secs" type="number" value="3" min="1" style="width:4rem"></label>
+<pre id="out">idle</pre>
+<script type="module">
+import { createTwig } from "../../packages/twig-wasm/src/index.js";
+import { runCore } from "./core.js";
+const out = document.getElementById("out");
+document.getElementById("run").onclick = async () => {
+  out.textContent = "loading data...";
+  const base = "../../examples/complex-layout/data/";
+  const data = {};
+  for (const s of ["small", "medium", "large"]) data[s] = await (await fetch(`${base}${s}.json`)).json();
+  const templates = await (await fetch("/__templates.json")).json();
+  out.textContent = "running...";
+  const r = await runCore({ createTwig, templates, data, secs: Number(document.getElementById("secs").value) });
+  const rows = Object.entries(r.sizes).map(([k, v]) => `${k.padEnd(7)} warm ${v.warm_median_ms.toFixed(3).padStart(8)} ms   cold ${v.cold_median_ms.toFixed(2).padStart(8)} ms   digest ${v.output_digest}`);
+  out.textContent = `${navigator.userAgent}\ninit ${r.init_ms.toFixed(1)} ms\n${rows.join("\n")}\n\n${JSON.stringify({ ua: navigator.userAgent, ...r })}`;
+};
+</script>
