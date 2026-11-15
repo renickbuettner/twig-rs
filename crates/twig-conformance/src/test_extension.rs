@@ -2,7 +2,7 @@
 //! (metadata only: names and options, no runtime implementation).
 
 use std::sync::Arc;
-use twig_rs::ast::{Node, expr, stmt};
+use twig_rs::ast::{LINE_UNKNOWN, Node, expr, stmt};
 use twig_rs::env::{DeprecatedCallableInfo, Extension, Filter, Function, Test};
 use twig_rs::error::Error;
 use twig_rs::parser::Parser;
@@ -19,8 +19,8 @@ impl TokenParser for SectionTokenParser {
 
     fn parse(&self, parser: &mut Parser<'_>, _token: Token) -> Result<Node, Error> {
         parser.expect(TokenType::BlockEnd)?;
-        // PHP uses line -1 here; lines are unsigned in this AST.
-        Ok(stmt::print(expr::constant("§", 0), 0))
+        // PHP uses line -1 here.
+        Ok(stmt::print(expr::constant("§", LINE_UNKNOWN), LINE_UNKNOWN))
     }
 }
 

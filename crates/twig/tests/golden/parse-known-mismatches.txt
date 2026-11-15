@@ -1,0 +1,9 @@
+# Golden cases where the Rust parser knowingly differs from PHP: <json template><TAB><reason>.
+# The test fails when an entry starts matching PHP, so stale entries get removed.
+"{{ a matches '/[/' }}"	regex bodies are not validated: PHP reports the PCRE compile error, the Rust port has no PCRE parser
+"{{ a|default(x=1, x=2) }}"	PHP throws LogicException (not a Twig error) from Nodes::getNode('0'); the Rust error model has no LogicException kind
+"{{ a|default(x=1,) }}"	same as above: LogicException for a missing positional argument of default
+"{{ a|throwing_undefined_filter }}"	fixtures profile: the Rust undefined-filter callback type cannot throw the SyntaxError IntegrationTest's callback throws
+"{{ throwing_undefined_function() }}"	fixtures profile: the Rust undefined-function callback type cannot throw the SyntaxError IntegrationTest's callback throws
+"{{ a is throwing_undefined_test }}"	fixtures profile: the Rust undefined-test callback type cannot throw the SyntaxError IntegrationTest's callback throws
+"{{ a is throwing_undefined_two words_test }}"	fixtures profile: the Rust undefined-test callback type cannot throw the SyntaxError IntegrationTest's callback throws

@@ -33,7 +33,7 @@ fn delimiter_error(pattern: &str) -> Option<String> {
         return Some("Empty regular expression".to_owned());
     };
     if delimiter.is_ascii_alphanumeric() || delimiter == '\\' || delimiter == '\0' {
-        return Some("Delimiter must not be alphanumeric, backslash, or NUL".to_owned());
+        return Some("Delimiter must not be alphanumeric, backslash, or NUL byte".to_owned());
     }
     let end = match delimiter {
         '(' => ')',
