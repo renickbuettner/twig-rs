@@ -43,14 +43,14 @@ o.append("\nThe parsed templates cost about 210 KB for 10 KB of source and do no
 # 2. Process RSS comparison
 o.append("## 2. Process memory while rendering, all runtimes\n")
 o.append("One process (or one page) renders the page once, then 200 times. **Total** = resident memory at the end of the run (browser: the whole process tree). "
-         "**Over empty runtime** = peak minus the same process before the engine was loaded (the runtime's own baseline is shown in the last column).\n")
+         "**Over empty runtime** = peak minus the same process after the context data was loaded and before the engine was set up, so the data itself is not counted for native, PHP, Node and Bun (browsers receive the data inside the page, so their figure includes one copy of it). The baseline is shown in the last column.\n")
 body = []
 for s in SIZES:
     r = pick("rust-mem", build="system", size=s)
-    tot = med(r, lambda x: x["rss_peak"]); base = med(r, lambda x: x["rss_start"])
+    tot = med(r, lambda x: x["rss_peak"]); base = med(r, lambda x: x["rss_after_data"])
     body.append([s, "twig-rs native (system malloc)", mb(tot), mb(tot - base), mb(base)])
     r = pick("rust-mem", build="mimalloc", size=s)
-    tot = med(r, lambda x: x["rss_peak"]); base = med(r, lambda x: x["rss_start"])
+    tot = med(r, lambda x: x["rss_peak"]); base = med(r, lambda x: x["rss_after_data"])
     body.append([s, "twig-rs native (mimalloc)", mb(tot), mb(tot - base), mb(base)])
     for v, name in [("php-plain", "PHP 8.5, no opcache"), ("php-opcache", "PHP 8.5, opcache"), ("php-opcache-jit", "PHP 8.5, opcache + JIT")]:
         r = pick("php-mem", variant=v, size=s, twig_cache="none")
