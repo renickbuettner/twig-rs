@@ -16,7 +16,7 @@ $in = json_decode(stream_get_contents(STDIN), true);
 // Mode "parse": parse templates and dump the AST (see parse.php).
 if (($in['mode'] ?? '') === 'parse') {
     require '/parse.php';
-    run_parse($in);
+    isset($in['fixtures_dir']) ? run_parse_fixtures($in['fixtures_dir']) : run_parse($in);
     exit;
 }
 $twig = new \Twig\Environment(new \Twig\Loader\ArrayLoader($in['templates'] ?? []), $in['config'] ?? []);

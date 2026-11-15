@@ -1,0 +1,4 @@
+# Upstream fixture templates whose Rust parse knowingly differs from PHP.
+# Format: <fixture>#<template name><TAB><one-line reason>. Lines starting with # are comments.
+# crates/twig-conformance/tests/parse_fixtures.rs fails on any mismatch not listed here,
+# and on listed entries that now match.
