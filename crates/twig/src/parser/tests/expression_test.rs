@@ -274,6 +274,7 @@ fn macro_definition_supports_constant_default_values() {
 #[test]
 fn unknown_callables_report_suggestions() {
     let env = Environment::new();
+    // the PHP tests only match a prefix of the message; the full text is asserted here
     let rows = [
         (
             "{{ cycl() }}",
@@ -293,7 +294,7 @@ fn unknown_callables_report_suggestions() {
         ),
         (
             "{{ 1 is nul }}",
-            "Unknown \"nul\" test. Did you mean \"null\" in \"index\" at line 1",
+            "Unknown \"nul\" test. Did you mean \"null\" in \"index\" at line 1?",
         ),
         (
             "{{ 1 is foobar }}",
@@ -302,12 +303,7 @@ fn unknown_callables_report_suggestions() {
     ];
     for (template, expected) in rows {
         let e = parse_error(&env, template);
-        assert!(
-            e.message()
-                .starts_with(expected.trim_end_matches(['.', '?'])),
-            "{template}: {}",
-            e.message()
-        );
+        assert_eq!(e.message(), expected, "{template}");
         assert_eq!(e.template_name(), Some("index"));
         assert_eq!(e.template_line(), Some(1));
     }
