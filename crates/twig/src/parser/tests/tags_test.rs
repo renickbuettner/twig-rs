@@ -109,7 +109,7 @@ fn sandbox_tag_allows_only_includes() {
     assert!(child(body0(&m), "body").flag("sandboxed"));
     let m = module(
         &env,
-        "{% sandbox %}\n{% include 'a' %}\n{% include 'b' %}{% endsandbox %}",
+        "{% sandbox %} {% include 'a' %} {% include 'b' %}{% endsandbox %}",
     );
     assert_eq!(body0(&m).kind(), K::SandboxNode);
     let found = deprecations(&env, "{% sandbox %}{% include 'a' %}{% endsandbox %}");
