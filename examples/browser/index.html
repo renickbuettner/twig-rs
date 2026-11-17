@@ -1,0 +1,12 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>twig-wasm in the browser</title>
+<style>body{font:16px system-ui;max-width:40rem;margin:2rem auto}label{display:block;margin:.5rem 0}#error{color:#b00}</style>
+<h1>Guestbook preview</h1>
+<form id="form">
+  <label>Name <input name="name" value="Ada <script>alert(1)</script>"></label>
+  <label>Comment <textarea name="comment" rows="3">I &lt;3 templates &amp; wasm</textarea></label>
+</form>
+<p id="error" role="alert"></p>
+<section id="out"></section>
+<script type="module" src="./main.js"></script>

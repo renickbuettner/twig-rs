@@ -1,0 +1,3 @@
+{% extends "layout.twig" %}
+{% block head %}<strong>{{ name|default("anonymous") }}</strong> wrote:{% endblock %}
+{% block body %}<p>{{ comment|nl2br }}</p>{% endblock %}
