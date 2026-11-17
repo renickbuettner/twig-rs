@@ -1,0 +1,7 @@
+{% extends "base.twig" %}
+{% block title %}{{ user.name }}{% endblock %}
+{% block content %}
+<h1>Hello {{ user.name }}</h1>
+<ul>{% for tag in user.tags %}<li>{{ tag|upper }}</li>{% endfor %}</ul>
+<p>{{ bio }}</p>
+{% endblock %}
