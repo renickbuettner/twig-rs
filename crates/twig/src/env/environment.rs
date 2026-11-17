@@ -13,7 +13,7 @@ use crate::loader::Loader;
 use crate::parser::Parser;
 use crate::parser::operators::ExpressionParsers;
 use crate::parser::tags::TokenParser;
-use crate::runtime::{Natives, Template};
+use crate::runtime::Natives;
 use crate::source::Source;
 use crate::sync::MaybeSendSync;
 use crate::token::TokenStream;
@@ -83,6 +83,10 @@ pub struct EnvironmentOptions {
     pub autoescape: Autoescape,
     /// Bit set of enabled optimizations (`optimizations`; `-1` is all).
     pub optimizations: i32,
+    /// Byte budget of the template cache (`None`: unlimited). The limit is approximate: sizes
+    /// are estimated and templates in use by a running render outlive their eviction. See
+    /// `docs/template-cache.md`.
+    pub template_cache_limit: Option<super::cache::CacheLimit>,
 }
 
 impl Default for EnvironmentOptions {
@@ -93,6 +97,7 @@ impl Default for EnvironmentOptions {
             strict_variables: false,
             autoescape: Autoescape::Strategy("html".to_owned()),
             optimizations: -1,
+            template_cache_limit: None,
         }
     }
 }
@@ -104,7 +109,7 @@ pub struct Environment {
     lexer_options: LexerOptions,
     lexer: OnceLock<Lexer>,
     pub(crate) loader: Option<Arc<dyn Loader>>,
-    pub(crate) cache: Mutex<HashMap<String, Arc<Template>>>,
+    pub(crate) cache: super::cache::TemplateCache,
     pub(crate) natives: Natives,
     pub(crate) globals: Array,
     /// Extension globals merged with `globals`, computed on first use.
@@ -150,13 +155,14 @@ impl Environment {
 
     /// An environment without any extension (not even the core one).
     pub fn empty(options: EnvironmentOptions) -> Self {
+        let cache = super::cache::TemplateCache::new(options.template_cache_limit);
         Self {
             options,
             set: ExtensionSet::new(),
             lexer_options: LexerOptions::default(),
             lexer: OnceLock::new(),
             loader: None,
-            cache: Mutex::new(HashMap::new()),
+            cache,
             natives: Natives::default(),
             globals: Array::new(),
             merged_globals: Mutex::new(None),
@@ -210,7 +216,7 @@ impl Environment {
 
     /// Whether a template was already compiled by this environment.
     pub(crate) fn has_loaded_templates(&self) -> bool {
-        self.cache.lock().map(|c| !c.is_empty()).unwrap_or(true)
+        self.cache.has_loaded()
     }
 
     /// Whether an extension named `name` is registered (`hasExtension()`).

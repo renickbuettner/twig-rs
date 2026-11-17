@@ -41,6 +41,21 @@ impl Source {
         }
     }
 
+    /// Estimated heap bytes of the shared source data (code, name, path, line table).
+    pub(crate) fn heap_bytes(&self) -> usize {
+        let i = &self.inner;
+        let lines = i
+            .line_starts
+            .get()
+            .map_or(0, |v| v.capacity() * std::mem::size_of::<usize>());
+        std::mem::size_of::<Inner>()
+            + 16
+            + i.code.capacity()
+            + i.name.capacity()
+            + i.path.capacity()
+            + lines
+    }
+
     /// The template code.
     pub fn code(&self) -> &str {
         &self.inner.code

@@ -13,6 +13,7 @@ mod natives;
 mod pcre;
 pub(crate) mod render_sandboxed;
 mod scope;
+mod size;
 mod template;
 mod template_object;
 

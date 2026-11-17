@@ -1,6 +1,7 @@
 //! The environment: configuration, the extension registry and the entry
 //! points that turn template source into an AST.
 
+mod cache;
 mod callable;
 mod callable_info;
 mod core_config;
@@ -12,6 +13,7 @@ mod registry;
 #[cfg(test)]
 mod tests;
 
+pub use cache::{CacheLimit, CacheStats};
 pub use callable::{
     Callable, CallableKind, CallableOptions, DeprecatedCallableInfo, Filter, Function,
     ParserCallable, SafeCallback, Test,

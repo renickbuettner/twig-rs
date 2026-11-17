@@ -106,9 +106,13 @@ impl Environment {
 
     /// Forgets all loaded templates.
     pub fn clear_cache(&self) {
-        if let Ok(mut c) = self.cache.lock() {
-            c.clear();
-        }
+        self.cache.clear();
+    }
+
+    /// A snapshot of the template cache: entries, estimated bytes and, with
+    /// `template_cache_limit` set, hit/miss/eviction counters.
+    pub fn cache_stats(&self) -> crate::env::CacheStats {
+        self.cache.stats()
     }
 
     /// `EscaperRuntime::setEscaper()`: defines a custom strategy for the `escape` filter.
@@ -249,20 +253,15 @@ impl Environment {
 
     /// Loads (parses) a template through the loader, with an in-memory cache.
     pub fn load_template(&self, name: &str) -> Result<Arc<Template>, Error> {
-        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(name).cloned()) {
-            return Ok(t);
-        }
-        let Some(loader) = &self.loader else {
-            return Err(Error::loader(format!(
-                "Template \"{name}\" is not defined."
-            )));
-        };
-        let source = loader.source(name)?;
-        let tpl = self.compile(source)?;
-        if let Ok(mut c) = self.cache.lock() {
-            c.insert(name.to_owned(), tpl.clone());
-        }
-        Ok(tpl)
+        self.cache.get_or_load(name, || {
+            let Some(loader) = &self.loader else {
+                return Err(Error::loader(format!(
+                    "Template \"{name}\" is not defined."
+                )));
+            };
+            let source = loader.source(name)?;
+            self.compile(source)
+        })
     }
 
     /// Parses `source` and applies the escaper.
@@ -324,14 +323,8 @@ impl Environment {
             Some(n) => format!("{n} (string template {hash})"),
             None => format!("__string_template__{hash}"),
         };
-        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(&name).cloned()) {
-            return Ok(t);
-        }
-        let tpl = self.compile(Source::new(code, name.clone()))?;
-        if let Ok(mut c) = self.cache.lock() {
-            c.insert(name, tpl.clone());
-        }
-        Ok(tpl)
+        self.cache
+            .get_or_load(&name, || self.compile(Source::new(code, name.clone())))
     }
 
     /// `Environment::render()` followed by encoding to the environment charset.
