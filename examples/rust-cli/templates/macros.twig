@@ -1,0 +1,1 @@
+{% macro price(cents, currency = "EUR") %}{{ (cents / 100)|number_format(2, ",", ".") }} {{ currency }}{% endmacro %}
