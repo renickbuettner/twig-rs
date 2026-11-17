@@ -117,7 +117,15 @@ fn collect(dir: &Path, base: &Path, out: &mut Vec<(String, String)>) -> Result<(
 }
 
 fn new_env(templates: &[(String, String)]) -> Environment {
-    let mut env = Environment::with_options(EnvironmentOptions::default());
+    // TWIG_CACHE_LIMIT_BYTES=N bounds the template cache (see docs/template-cache.md).
+    let limit = std::env::var("TWIG_CACHE_LIMIT_BYTES")
+        .ok()
+        .and_then(|v| v.parse::<usize>().ok())
+        .map(twig_rs::env::CacheLimit::bytes);
+    let mut env = Environment::with_options(EnvironmentOptions {
+        template_cache_limit: limit,
+        ..EnvironmentOptions::default()
+    });
     env.set_loader(ArrayLoader::with_templates(templates.iter().cloned()));
     env
 }
