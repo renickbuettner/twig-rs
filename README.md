@@ -179,6 +179,12 @@ on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
 Memory added by one render process on the medium page, over the empty runtime, context data excluded ([docs/memory.md](docs/memory.md)):
 twig-rs 1.9 MB, PHP 8.5 with opcache 5.3 MB, twig-wasm in Node 34.5 MB, in Chrome 50.6 MB, in Firefox 88.5 MB (browser numbers are PSS over all processes).
 
+## More
+
+- [docs/examples.md](docs/examples.md): Rust, Node, browser and React use cases, copy-pasteable.
+- [docs/gap-analysis.md](docs/gap-analysis.md): what is still missing to make the library easy to adopt.
+- [docs/memory.md](docs/memory.md), [docs/benchmark-matrix.md](docs/benchmark-matrix.md), [docs/parallelism.md](docs/parallelism.md): measurements.
+
 ## Licence
 
 MIT, see [LICENSE-MIT](LICENSE-MIT). Twig is BSD-3-Clause and
