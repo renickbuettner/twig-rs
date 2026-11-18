@@ -1,6 +1,7 @@
 //! The tree-walking interpreter.
 
 mod api;
+mod api_macros;
 mod closure;
 mod escape_pass;
 mod interp;

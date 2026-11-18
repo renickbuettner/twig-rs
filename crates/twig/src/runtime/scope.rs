@@ -27,6 +27,8 @@ pub struct Scope {
     pub tpl: Arc<Template>,
     pub blocks: Arc<BlockTable>,
     pub macros: Macros,
+    /// Running a macro body: errors without a source belong to the calling template.
+    pub in_macro: bool,
 }
 
 impl Scope {
@@ -37,6 +39,7 @@ impl Scope {
             tpl,
             blocks: Arc::new(HashMap::new()),
             macros: HashMap::new(),
+            in_macro: false,
         }
     }
 }

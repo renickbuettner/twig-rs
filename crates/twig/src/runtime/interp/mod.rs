@@ -97,7 +97,7 @@ impl<'e> Interp<'e> {
         if e.kind() == ErrorKind::NotImplemented {
             return e;
         }
-        if e.template_name().is_none() {
+        if e.template_name().is_none() && !scope.in_macro {
             e.set_source(Some(&scope.tpl.source));
             if e.template_line().is_none() {
                 let l = if line == LINE_UNKNOWN || line == 0 {

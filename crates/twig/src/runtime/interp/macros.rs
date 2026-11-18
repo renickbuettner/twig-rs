@@ -101,8 +101,12 @@ impl Interp<'_> {
             },
             None => Array::new(),
         };
-        self.line = node.line();
-        self.macro_call(&ns, &name, args, scope, node.line())
+        let line = node.line();
+        self.line = line;
+        let result = self.macro_call(&ns, &name, args, scope, line);
+        // A failure inside the macro is located at the call site (`Error::guess()`).
+        self.line = line;
+        result
     }
 
     /// `MacroReferenceExpression` under the `defined` test (`MacroNamespace::has()`).
@@ -117,7 +121,17 @@ impl Interp<'_> {
         let ns = self.macro_namespace(tvar, scope)?;
         let name = self.macro_name(node, scope)?;
         let ctx = scope.ctx.clone();
-        if let Some((declared, tpl_name)) = self.find_declared_name(&ns, &name, &ctx)? {
+        self.macro_has(&ns, &name, &ctx)
+    }
+
+    /// `MacroNamespace::has()`; lookup errors count as "not defined" for the host API.
+    pub(crate) fn has_macro(&mut self, ns: &Arc<Template>, name: &str, ctx: &Array) -> bool {
+        self.macro_has(ns, name, ctx).unwrap_or(false)
+    }
+
+    fn macro_has(&mut self, ns: &Arc<Template>, name: &str, ctx: &Array) -> Result<bool, Error> {
+        let (ns, name) = (ns.clone(), name.to_owned());
+        if let Some((declared, tpl_name)) = self.find_declared_name(&ns, &name, ctx)? {
             if declared != name {
                 self.deprecate(Deprecation::twig(
                     "3.29",
@@ -131,7 +145,7 @@ impl Interp<'_> {
         let Some(bare) = name.strip_prefix("macro_") else {
             return Ok(false);
         };
-        if self.find_declared_name(&ns, bare, &ctx)?.is_none() {
+        if self.find_declared_name(&ns, bare, ctx)?.is_none() {
             return Ok(false);
         }
         self.deprecate(Deprecation::twig(
@@ -288,6 +302,7 @@ impl Interp<'_> {
             self.deprecate(Deprecation::twig("3.29", message));
         }
         let mut scope = Scope::new(Array::new(), owner.clone());
+        scope.in_macro = true;
         scope.macros = self.macros_of(owner);
         let mut ctx = Array::new();
         for (arg, value) in sig.args.iter().zip(plan.values) {
@@ -316,7 +331,7 @@ impl Interp<'_> {
         self.depth += 1;
         let r = self.capture(|this| this.exec(body, &mut scope));
         self.depth -= 1;
-        let ((), text) = r.map_err(|e| self.locate(e, &scope, self.line))?;
+        let ((), text) = r?;
         Ok(if text.is_empty() {
             Value::str("")
         } else {
