@@ -22,4 +22,5 @@ pub fn register_defaults(env: &mut Environment) {
     // Registration of distinct built-in extensions cannot fail on a fresh environment.
     let _ = env.add_extension(CoreExtension);
     let _ = env.add_extension(EscaperExtension::new(strategy));
+    core::register_natives(env.natives_mut());
 }

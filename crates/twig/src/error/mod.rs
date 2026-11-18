@@ -22,6 +22,9 @@ pub enum ErrorKind {
     Loader,
     /// `Twig\Sandbox\SecurityError` (and its subclasses)
     Security,
+    /// A built-in feature that this engine does not implement yet. Never raised by
+    /// PHP Twig; the conformance runner reports it as `skip: not-yet(<feature>)`.
+    NotImplemented,
 }
 
 impl ErrorKind {
@@ -32,6 +35,7 @@ impl ErrorKind {
             ErrorKind::Runtime => "Twig\\Error\\RuntimeError",
             ErrorKind::Loader => "Twig\\Error\\LoaderError",
             ErrorKind::Security => "Twig\\Sandbox\\SecurityError",
+            ErrorKind::NotImplemented => "twig-rs\\NotImplemented",
         }
     }
 }
@@ -73,6 +77,11 @@ impl Error {
 
     pub fn security(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Security, message)
+    }
+
+    /// An unimplemented built-in; `feature` names it (`filter date`, `tag embed`, ...).
+    pub fn not_implemented(feature: impl Into<String>) -> Self {
+        Self::new(ErrorKind::NotImplemented, feature)
     }
 
     /// Sets the template line (builder style).

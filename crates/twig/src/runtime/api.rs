@@ -1,0 +1,206 @@
+//! The public rendering API of [`Environment`].
+
+use super::interp::Interp;
+use super::template::Template;
+use super::{Natives, escape_pass};
+use crate::deprecation::Deprecation;
+use crate::env::Environment;
+use crate::error::Error;
+use crate::loader::Loader;
+use crate::source::Source;
+use crate::value::{Array, Value};
+use std::sync::Arc;
+
+/// The result of a render together with the deprecations it triggered.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RenderOutput {
+    pub output: String,
+    pub deprecations: Vec<Deprecation>,
+}
+
+/// A loaded template bound to its environment (`Twig\TemplateWrapper`).
+#[derive(Clone)]
+pub struct TemplateRef<'e> {
+    env: &'e Environment,
+    tpl: Arc<Template>,
+}
+
+impl<'e> TemplateRef<'e> {
+    pub fn name(&self) -> &str {
+        self.tpl.name()
+    }
+
+    /// Deprecations triggered while the template was parsed.
+    pub fn load_deprecations(&self) -> &[Deprecation] {
+        self.tpl.deprecations()
+    }
+
+    pub fn render(&self, context: &Array) -> Result<String, Error> {
+        Ok(self.render_detailed(context)?.output)
+    }
+
+    pub fn render_detailed(&self, context: &Array) -> Result<RenderOutput, Error> {
+        let mut interp = Interp::new(self.env);
+        let ctx = self.env.merge_globals(context);
+        let output = interp.render(&self.tpl, ctx)?;
+        Ok(RenderOutput {
+            output,
+            deprecations: interp.take_deprecations(),
+        })
+    }
+
+    /// `Template::renderBlock()`.
+    pub fn render_block(&self, name: &str, context: &Array) -> Result<String, Error> {
+        let mut interp = Interp::new(self.env);
+        let ctx = self.env.merge_globals(context);
+        interp.render_block(&self.tpl, name, ctx)
+    }
+
+    /// `Template::hasBlock()` for the template itself (not its parents).
+    pub fn has_block(&self, name: &str) -> bool {
+        self.tpl.has_block_own(name)
+    }
+
+    pub fn block_names(&self) -> Vec<String> {
+        self.tpl.block_names()
+    }
+}
+
+impl Environment {
+    pub fn set_loader(&mut self, loader: impl Loader + 'static) {
+        self.loader = Some(Arc::new(loader));
+        self.clear_cache();
+    }
+
+    pub fn clear_cache(&self) {
+        if let Ok(mut c) = self.cache.lock() {
+            c.clear();
+        }
+    }
+
+    /// `Environment::addGlobal()`.
+    pub fn add_global(&mut self, name: &str, value: Value) {
+        self.globals.insert_str(name, value);
+    }
+
+    /// Registers a constant for `constant('NAME')`.
+    pub fn add_constant(&mut self, name: &str, value: Value) {
+        self.constants.insert(name.to_owned(), value);
+    }
+
+    pub(crate) fn constant(&self, name: &str) -> Option<Value> {
+        if let Some(v) = self.constants.get(name) {
+            return Some(v.clone());
+        }
+        Some(match name {
+            "PHP_INT_MAX" => Value::Int(i64::MAX),
+            "PHP_INT_MIN" => Value::Int(i64::MIN),
+            "PHP_INT_SIZE" => Value::Int(8),
+            "PHP_FLOAT_EPSILON" => Value::Float(f64::EPSILON),
+            "PHP_FLOAT_MAX" => Value::Float(f64::MAX),
+            "PHP_FLOAT_MIN" => Value::Float(f64::MIN_POSITIVE),
+            "INF" => Value::Float(f64::INFINITY),
+            "NAN" => Value::Float(f64::NAN),
+            "PHP_EOL" => Value::str("\n"),
+            "M_PI" => Value::Float(std::f64::consts::PI),
+            "E_ALL" => Value::Int(32767),
+            "JSON_PRETTY_PRINT" => Value::Int(128),
+            "JSON_UNESCAPED_SLASHES" => Value::Int(64),
+            "JSON_UNESCAPED_UNICODE" => Value::Int(256),
+            "JSON_HEX_TAG" => Value::Int(1),
+            "JSON_HEX_QUOT" => Value::Int(8),
+            _ => return None,
+        })
+    }
+
+    /// Default `number_format` arguments (decimals, point, thousands separator).
+    pub fn number_format_defaults(&self) -> (i64, String, String) {
+        (0, ".".to_owned(), ",".to_owned())
+    }
+
+    pub fn natives(&self) -> &Natives {
+        &self.natives
+    }
+
+    /// Registers runtime implementations (filters, functions, tests).
+    pub fn natives_mut(&mut self) -> &mut Natives {
+        &mut self.natives
+    }
+
+    pub(crate) fn merge_globals(&self, context: &Array) -> Array {
+        let mut ctx = self.globals.clone();
+        for (k, v) in context.iter() {
+            ctx.insert(k.clone(), v.clone());
+        }
+        ctx
+    }
+
+    pub fn template_exists(&self, name: &str) -> bool {
+        self.loader.as_ref().is_some_and(|l| l.exists(name))
+    }
+
+    /// Loads (parses) a template through the loader, with an in-memory cache.
+    pub fn load_template(&self, name: &str) -> Result<Arc<Template>, Error> {
+        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(name).cloned()) {
+            return Ok(t);
+        }
+        let Some(loader) = &self.loader else {
+            return Err(Error::loader(format!(
+                "Template \"{name}\" is not defined."
+            )));
+        };
+        let source = loader.source(name)?;
+        let tpl = Arc::new(self.compile(source)?);
+        if let Ok(mut c) = self.cache.lock() {
+            c.insert(name.to_owned(), tpl.clone());
+        }
+        Ok(tpl)
+    }
+
+    /// Parses `source` and applies the escaper.
+    pub(crate) fn compile(&self, source: Source) -> Result<Template, Error> {
+        let module = self.parse(&source)?;
+        let deprecations = module.deprecations().to_vec();
+        let name = source.name().to_owned();
+        let node = escape_pass::apply(self, module.into_node(), &name);
+        Ok(Template::new(source, node, deprecations))
+    }
+
+    /// `Environment::load()`.
+    pub fn load(&self, name: &str) -> Result<TemplateRef<'_>, Error> {
+        Ok(TemplateRef {
+            env: self,
+            tpl: self.load_template(name)?,
+        })
+    }
+
+    /// `Environment::createTemplate()`: a template from a string.
+    pub fn create_template(&self, code: &str) -> Result<TemplateRef<'_>, Error> {
+        self.create_template_named(code, None)
+    }
+
+    pub fn create_template_named(
+        &self,
+        code: &str,
+        name: Option<&str>,
+    ) -> Result<TemplateRef<'_>, Error> {
+        let name = match name {
+            Some(n) => n.to_owned(),
+            None => {
+                let mut h: u64 = 0xcbf2_9ce4_8422_2325;
+                for b in code.bytes() {
+                    h ^= u64::from(b);
+                    h = h.wrapping_mul(0x0100_0000_01b3);
+                }
+                format!("__string_template__{h:016x}")
+            }
+        };
+        let tpl = Arc::new(self.compile(Source::new(code, name))?);
+        Ok(TemplateRef { env: self, tpl })
+    }
+
+    /// `Environment::render()`.
+    pub fn render(&self, name: &str, context: &Array) -> Result<String, Error> {
+        self.load(name)?.render(context)
+    }
+}

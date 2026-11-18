@@ -3,13 +3,24 @@
 //! Only metadata lives here (names and options); runtime implementations are
 //! attached in a later milestone.
 
+pub mod filters;
 mod filters_meta;
 mod function_parsers;
+pub mod functions;
 mod functions_meta;
 mod operators;
+pub mod tests;
 mod tests_meta;
+mod util;
 
 pub use operators::expression_parsers;
+
+/// Registers the runtime implementations of the core filters, functions and tests.
+pub fn register_natives(n: &mut crate::runtime::Natives) {
+    filters::register(n);
+    functions::register(n);
+    tests::register(n);
+}
 
 use crate::ast::NodeVisitor;
 use crate::ast::visitors::CorrectnessNodeVisitor;
