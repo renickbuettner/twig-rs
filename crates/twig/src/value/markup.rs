@@ -1,0 +1,84 @@
+//! `Twig\Markup`: content marked as safe for some escaping strategies.
+
+/// The strategies each declared strategy implies (`EscaperRuntime::IMPLIED_STRATEGIES`).
+fn implied(declared: &str) -> &'static [&'static str] {
+    match declared {
+        "html" => &["html_attr", "html_attr_relaxed"],
+        "html_attr" => &["html_attr_relaxed"],
+        _ => &[],
+    }
+}
+
+/// A string known to be safe for the listed strategies (`["all"]` for every one).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Markup {
+    content: String,
+    safe: Vec<String>,
+}
+
+impl Markup {
+    /// Safe for every strategy.
+    pub fn new(content: impl Into<String>) -> Self {
+        Self::safe_for(content, &["all"])
+    }
+
+    pub fn safe_for(content: impl Into<String>, strategies: &[&str]) -> Self {
+        Markup {
+            content: content.into(),
+            safe: strategies.iter().map(|s| (*s).to_owned()).collect(),
+        }
+    }
+
+    pub fn content(&self) -> &str {
+        &self.content
+    }
+
+    pub fn strategies(&self) -> &[String] {
+        &self.safe
+    }
+
+    /// `Markup::withContent()`: same safety, new content.
+    pub fn with_content(&self, content: impl Into<String>) -> Markup {
+        Markup {
+            content: content.into(),
+            safe: self.safe.clone(),
+        }
+    }
+
+    /// `Markup::isSafeFor()`.
+    pub fn is_safe_for(&self, strategy: &str) -> bool {
+        self.safe
+            .iter()
+            .any(|d| d == "all" || d == strategy || implied(d).contains(&strategy))
+    }
+
+    /// `count()`: the length in characters.
+    pub fn len(&self) -> usize {
+        self.content.chars().count()
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.content.is_empty()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn safety_rules() {
+        let all = Markup::new("<b>");
+        assert!(all.is_safe_for("js"));
+        let html = Markup::safe_for("<b>", &["html"]);
+        assert!(html.is_safe_for("html") && html.is_safe_for("html_attr_relaxed"));
+        assert!(!html.is_safe_for("js"));
+        let attr = Markup::safe_for("x", &["html_attr"]);
+        assert!(attr.is_safe_for("html_attr_relaxed") && !attr.is_safe_for("html"));
+        assert_eq!(html.with_content("a").strategies(), ["html"]);
+        assert_eq!(html.with_content("é").len(), 1);
+        assert!(!html.is_empty());
+        assert!(Markup::new("").is_empty());
+        assert_eq!(all.content(), "<b>");
+    }
+}
