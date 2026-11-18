@@ -30,7 +30,8 @@ pub(super) fn register(n: &mut Natives) {
             let mut out = String::new();
             let mut i = 0;
             while i < chars.len() {
-                if chars[i] != '<' {
+                // A `<` followed by whitespace is text, not a tag (`php_strip_tags`).
+                if chars[i] != '<' || chars.get(i + 1).is_some_and(|c| c.is_whitespace()) {
                     out.push(chars[i]);
                     i += 1;
                     continue;

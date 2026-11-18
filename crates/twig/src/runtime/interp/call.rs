@@ -34,7 +34,10 @@ impl Interp<'_> {
                 if !iterable {
                     return Err(self.runtime_error(
                         scope,
-                        "Only arrays and Traversables can be unpacked",
+                        format!(
+                            "An exception has been thrown during the rendering of a template (\"Only arrays and Traversables can be unpacked, {} given\").",
+                            inner.type_name()
+                        ),
                         n.line(),
                     ));
                 }
@@ -70,10 +73,15 @@ impl Interp<'_> {
             .node("arguments")
             .map(|a| a.children().iter().map(|(k, _)| k.as_str()).collect())
             .unwrap_or_default();
-        precheck(&native.params, &keys, leading, kind, name).map_err(|(e, idx)| {
-            let line = node
-                .node("arguments")
-                .and_then(|a| a.children().get(idx).map(|(_, n)| n.line()))
+        precheck(&native.params, &keys, leading, kind, name).map_err(|boxed| {
+            let (e, idx) = *boxed;
+            let line = idx
+                .and_then(|i| {
+                    node.node("arguments")?
+                        .children()
+                        .get(i)
+                        .map(|(_, n)| n.line())
+                })
                 .unwrap_or_else(|| node.line());
             e.at_line(line).in_source(&scope.tpl.source)
         })

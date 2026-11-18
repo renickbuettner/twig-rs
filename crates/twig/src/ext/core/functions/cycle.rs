@@ -17,14 +17,8 @@ pub(super) fn register(n: &mut Natives) {
             let pos = php::to_int(&a[1]);
             let idx = pos.checked_rem(arr.len() as i64).unwrap_or(0);
             let key = crate::value::Key::Int(idx);
-            Ok(arr
-                .get(&key)
-                .cloned()
-                .or_else(|| {
-                    arr.get_index(idx.unsigned_abs() as usize)
-                        .map(|(_, v)| v.clone())
-                })
-                .unwrap_or(Value::Null))
+            // `$values[$position % $count]`: a missing key is a PHP warning and yields null.
+            Ok(arr.get(&key).cloned().unwrap_or(Value::Null))
         },
     );
 }

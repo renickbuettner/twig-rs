@@ -72,7 +72,7 @@ pub fn range(low: &Value, high: &Value, step: &Value) -> Result<Value, Error> {
     }
     if (h - l).abs() < s && l != h {
         return Err(value_error(
-            "range(): Argument #3 ($step) must not exceed the specified range",
+            "range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)",
         ));
     }
     if (h - l).abs() / s > MAX_ELEMENTS {
@@ -119,7 +119,12 @@ pub fn range(low: &Value, high: &Value, step: &Value) -> Result<Value, Error> {
 pub(super) fn register(n: &mut Natives) {
     n.function(
         "range",
-        Params::new().req("low").req("high").opt("step", 1),
+        Params::new()
+            .req("low")
+            .reflect_as("start")
+            .req("high")
+            .reflect_as("end")
+            .opt("step", 1),
         |_, a| range(&a[0], &a[1], &a[2]),
     );
 }

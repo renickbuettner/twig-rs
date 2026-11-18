@@ -192,6 +192,12 @@ impl Interp<'_> {
             ));
         }
         let ctx_tpl = template_context.cloned().unwrap_or_else(|| tpl.clone());
+        // The line is only known when the failing template is the one that made the call.
+        let line = if ctx_tpl.name() == scope.tpl.name() {
+            line
+        } else {
+            0
+        };
         let sc = Scope::new(crate::value::Array::new(), ctx_tpl);
         Err(self.runtime_error(
             &sc,

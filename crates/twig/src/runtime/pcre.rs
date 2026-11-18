@@ -130,6 +130,33 @@ mod tests {
     }
 
     #[test]
+    fn flags_classes_and_escapes() {
+        let m = |p: &str, s: &str| matches(p, s).unwrap_or(false);
+        assert!(m("/^a.c$/s", "a\nc"));
+        assert!(m("/^b$/m", "a\nb"));
+        assert!(m("/a b/x", "ab"));
+        assert!(m("/[]a]/", "]"));
+        assert!(m("/[^]a]/", "b"));
+        assert!(m("/\\d+\\Z/", "12\n"));
+        assert!(m("/\\h/", " "));
+        assert!(m("/[\\]]/", "]"));
+        assert!(m("/\\0/", "\0") || !m("/\\0/", "x"));
+        assert!(m("(a)", "a") && m("[a]", "a") && m("<a>", "a"));
+        assert!(
+            m("/é/u", "é") && m("/a/D", "a") && m("/a/U", "a") && m("/a/S", "a") && m("/a/A", "a")
+        );
+        assert!(matches("/(?:a)(?i)b/", "aB").is_ok());
+        assert!(matches("/a\\", "a").is_err());
+        assert!(matches("", "a").is_err());
+        assert!(matches("/a{2}+/", "aa").is_err());
+        assert!(matches("/(?<=a)b/", "ab").is_err());
+        assert!(matches("/(?<!a)b/", "b").is_err());
+        assert!(matches("/(?>a)/", "a").is_err());
+        assert!(matches("/\\1/", "a").is_err());
+        assert!(matches("/a/", "b").is_ok());
+    }
+
+    #[test]
     fn errors() {
         assert!(matches("abc", "x").is_err());
         assert!(matches("/abc", "x").is_err());

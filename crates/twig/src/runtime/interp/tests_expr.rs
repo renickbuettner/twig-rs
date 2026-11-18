@@ -29,10 +29,10 @@ impl Interp<'_> {
             K::TrueTest => {
                 // `($tmp = ...) && $tmp instanceof Markup ? (string) $tmp : $tmp`
                 let v = self.eval(inner, scope)?;
-                Ok(Value::Bool(match &v {
-                    Value::Markup(m) => php::truthy(&Value::str(m.content())),
-                    other => php::truthy(other),
-                }))
+                Ok(match &v {
+                    Value::Markup(m) => Value::str(m.content()),
+                    _ => v,
+                })
             }
             K::NullTest => Ok(Value::Bool(self.eval(inner, scope)?.is_null())),
             K::EvenTest | K::OddTest => {

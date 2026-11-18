@@ -1,0 +1,1418 @@
+# php: 8.5.12
+# twig: 3.31.1
+C 0
+T "Hello {{ name }}!"
+D [s:"name"=>s:"World"]
+O "Hello World!"
+C 1
+T "{{ a }}"
+D [s:"a"=>s:"<b>&\"'"]
+O "&lt;b&gt;&amp;&quot;&#039;"
+C 2
+T "{{ a|raw }}"
+D [s:"a"=>s:"<b>"]
+O "<b>"
+C 3
+T "{{ a|e }}"
+D [s:"a"=>s:"<b>"]
+O "&lt;b&gt;"
+C 4
+T "{{ a|escape('html') }}"
+D [s:"a"=>s:"<b>"]
+O "&lt;b&gt;"
+C 5
+T "{{ a|e|e }}"
+D [s:"a"=>s:"<b>"]
+O "&amp;lt;b&amp;gt;"
+C 6
+T "{{ a|raw|e }}"
+D [s:"a"=>s:"<b>"]
+O "&lt;b&gt;"
+C 7
+T "{{ n }}|{{ f }}|{{ t }}|{{ x }}|{{ z }}"
+D [s:"n"=>i:5,s:"f"=>f:1.5,s:"t"=>true,s:"x"=>null,s:"z"=>false]
+O "5|1.5|1||"
+C 8
+T "{{ 1.0 }}|{{ 0.1 + 0.2 }}|{{ 1e20 }}|{{ 1e15 }}|{{ -0.0 }}|{{ 3.0 * 2 }}"
+D []
+O "1|0.3|1.0E+20|1.0E+15|-0|6"
+C 9
+T "{{ 'a' ~ 1 ~ 2.5 ~ true ~ null }}"
+D []
+O "a12.51"
+C 10
+T "{% autoescape false %}{{ a }}{% endautoescape %}"
+D [s:"a"=>s:"<i>"]
+O "<i>"
+C 11
+T "{% autoescape 'html' %}{{ a }}{% endautoescape %}"
+F autoescape false
+D [s:"a"=>s:"<i>"]
+O "&lt;i&gt;"
+C 12
+T "{{ a }}"
+F autoescape false
+D [s:"a"=>s:"<i>"]
+O "<i>"
+C 13
+T "{% set x = '<b>' %}{{ x }}|{{ x|raw }}"
+D []
+O "&lt;b&gt;|<b>"
+C 14
+T "{% set x %}<b>{% endset %}{{ x }}|{{ x|upper }}|{{ x|length }}"
+D []
+O "<b>|&lt;B&gt;|3"
+C 15
+T "{{ '<b>'|upper }}|{{ ('<b>'|upper)|raw }}"
+D []
+O "&lt;B&gt;|<B>"
+C 16
+T "{{ a|length }}|{{ b|length }}|{{ c|length }}|{{ d|length }}"
+D [s:"a"=>s:"héllo",s:"b"=>[i:0=>i:1,i:1=>i:2,i:2=>i:3],s:"c"=>[s:"x"=>i:1],s:"d"=>null]
+O "5|3|1|0"
+C 17
+T "{{ 'a<b'|e('html') }}{{ 5|e }}{{ ''|e }}"
+D []
+O "a&lt;b5"
+C 18
+T "{{ 1 + 2 * 3 }}|{{ (1 + 2) * 3 }}|{{ 7 - 10 }}|{{ 7 / 2 }}|{{ 8 / 2 }}|{{ 7 // 2 }}|{{ -7 // 2 }}|{{ 7 % 3 }}|{{ -7 % 3 }}"
+D []
+O "7|9|-3|3.5|4|3|-4|1|-1"
+C 19
+T "{{ 2 ** 10 }}|{{ 2 ** -1 }}|{{ 2 ** 0.5 }}|{{ -2 ** 2 }}|{{ (-2) ** 2 }}|{{ 2 ** 63 }}|{{ 2 ** 3 ** 2 }}"
+D []
+O "1024|0.5|1.4142135623731|-4|4|9.2233720368548E+18|512"
+C 20
+T "{{ 9223372036854775807 + 1 }}|{{ -9223372036854775807 - 2 }}|{{ 9223372036854775807 * 2 }}"
+D []
+O "9.2233720368548E+18|-9.2233720368548E+18|1.844674407371E+19"
+C 21
+T "{{ 1 / 0 }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Division by zero\") in \"index.twig\" at line 1."
+C 22
+T "{{ 1 // 0 }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Division by zero\") in \"index.twig\" at line 1."
+C 23
+T "{{ 1 % 0 }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Modulo by zero\") in \"index.twig\" at line 1."
+C 24
+T "{{ '5' + '3' }}|{{ '5' ~ '3' }}|{{ '1.5' + 1 }}|{{ '2' * '3' }}|{{ 10 - '3' }}"
+D []
+O "8|53|2.5|6|7"
+C 25
+T "{{ 'abc' + 1 }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unsupported operand types: string + int\") in \"index.twig\" at line 1."
+C 26
+T "{{ [1] + 1 }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unsupported operand types: array + int\") in \"index.twig\" at line 1."
+C 27
+T "{{ 5 b-and 3 }}|{{ 5 b-or 3 }}|{{ 5 b-xor 3 }}"
+D []
+O "1|7|6"
+C 28
+T "{{ 1 < 2 }}|{{ 2 < 1 }}|{{ 1 <= 1 }}|{{ 2 > 1 }}|{{ 1 >= 2 }}|{{ 1 == 1.0 }}|{{ 1 != 2 }}|{{ 1 <=> 2 }}|{{ 2 <=> 2 }}|{{ 3 <=> 2 }}"
+D []
+O "1||1|1||1|1|-1|0|1"
+C 29
+T "{{ 'a' == 'a' }}|{{ 'a' == 'b' }}|{{ '1' == 1 }}|{{ '1e1' == 10 }}|{{ 'abc' == 0 }}|{{ null == false }}|{{ '' == null }}|{{ [] == false }}"
+D []
+O "1||1|1||1|1|1"
+C 30
+T "{{ 0 == 'a' }}|{{ '0' == false }}|{{ '' == 0 }}|{{ 'a' < 'b' }}|{{ 'a' < 'B' }}|{{ '10' < '9' }}|{{ '10' < '9a' }}"
+D []
+O "|1||1|||1"
+C 31
+T "{{ [1, 2] == [1, 2] }}|{{ [1, 2] == [2, 1] }}|{{ [1, 2] < [1, 3] }}|{{ {a: 1} == {a: 1} }}|{{ {a: 1} == {b: 1} }}"
+D []
+O "1||1|1|"
+C 32
+T "{{ true and false }}|{{ true or false }}|{{ true xor true }}|{{ not true }}|{{ 1 and 'a' }}|{{ 0 or '' }}|{{ null and 1 }}"
+D []
+O "|1|||1||"
+C 33
+T "{{ 'a' in 'abc' }}|{{ 'x' in 'abc' }}|{{ 1 in [1, 2] }}|{{ '1' in [1, 2] }}|{{ 3 not in [1, 2] }}|{{ 'a' in {x: 'a'} }}|{{ 1 in null }}"
+D []
+O "1||1|1|1|1|"
+C 34
+T "{{ 'abc' starts with 'ab' }}|{{ 'abc' ends with 'bc' }}|{{ 'abc' starts with 'x' }}|{{ 'abc' matches '/^a.c$/' }}|{{ 'abc' matches '/B/i' }}|{{ 'abc' matches '/x/' }}"
+D []
+O "1|1||1|1|0"
+C 35
+T "{{ 'abc' matches 'abc' }}"
+D []
+E "Twig\\Error\\SyntaxError: Regexp \"abc\" passed to \"matches\" is not valid: Delimiter must not be alphanumeric, backslash, or NUL byte in \"index.twig\" at line 1."
+C 36
+T "{{ (1..4)|join(',') }}|{{ ('a'..'e')|join }}|{{ (4..1)|join(',') }}|{{ (1..3)|length }}"
+D []
+O "1,2,3,4|abcde|4,3,2,1|3"
+C 37
+T "{{ true ? 'y' : 'n' }}|{{ 0 ? 'y' : 'n' }}|{{ '' ?: 'e' }}|{{ 'v' ?: 'e' }}|{{ null ?? 'd' }}|{{ x ?? 'u' }}|{{ x.y ?? 'u' }}|{{ x ? 'a' }}|"
+D [s:"x"=>null]
+O "y|n|e|v|d|u|u||"
+C 38
+T "{{ a.b ?? 'dflt' }}|{{ a.b.c ?? 'dflt' }}|{{ z ?? 'dflt' }}|{{ a.x ?? 'dflt' }}"
+D [s:"a"=>[s:"b"=>null]]
+O "dflt|dflt|dflt|dflt"
+C 39
+T "{{ [1, 2, 3]|join }}"
+D []
+O "123"
+C 40
+T "{{ {a: 1, b: 2}|join('/') }}"
+D []
+O "1/2"
+C 41
+T "{{ {'a': 1}.a }}|{{ [10, 20][1] }}|{{ {(1+1): 'two'}[2] }}|{{ {a: {b: 'deep'}}.a.b }}"
+D []
+O "1|20|two|deep"
+C 42
+T "{% set a = [1, 2] %}{% set b = [...a, 3, ...a] %}{{ b|join(',') }}|{% set m = {x: 1, ...{y: 2, x: 3}} %}{{ m|join(',') }}"
+D []
+O "1,2,3,1,2|3,2"
+C 43
+T "{{ \"a#{1 + 2}b\" }}|{{ \"#{x}\" }}|{{ 'a#{x}' }}"
+D [s:"x"=>s:"X"]
+O "a3b|X|a#{x}"
+C 44
+T "{{ a?.b }}|{{ a?.b?.c }}|{{ n?.b }}|{{ n?.b.c }}|{{ n?.b() }}"
+D [s:"a"=>[s:"b"=>null],s:"n"=>null]
+O "||||"
+C 45
+T "{{ (-1)|abs }}|{{ -1|abs }}|{{ - 3 }}|{{ + 3 }}|{{ not 0 }}|{{ -x }}"
+D [s:"x"=>i:4]
+O "1|-1|-3|3|1|-4"
+C 46
+T "{{ 1 ~ 2 + 3 }}"
+D []
+O "15"
+C 47
+T "{{ 'a' ~ 'b' == 'ab' }}"
+D []
+O "1"
+C 48
+T "{{ x is defined }}|{{ y is defined }}|{{ x.a is defined }}|{{ x.b is defined }}|{{ x.a.b is defined }}|{{ y.a is defined }}|{{ x is not defined }}"
+D [s:"x"=>[s:"a"=>i:1]]
+O "1||1||||"
+C 49
+T "{{ x is null }}|{{ x is none }}|{{ y is null }}|{{ 0 is null }}|{{ '' is null }}"
+D [s:"x"=>null,s:"y"=>i:1]
+O "1|1|||"
+C 50
+T "{{ 2 is even }}|{{ 3 is even }}|{{ 3 is odd }}|{{ 2 is odd }}|{{ -2 is even }}|{{ 0 is even }}"
+D []
+O "1||1||1|1"
+C 51
+T "{{ '' is empty }}|{{ [] is empty }}|{{ 0 is empty }}|{{ '0' is empty }}|{{ null is empty }}|{{ false is empty }}|{{ [0] is empty }}|{{ 'a' is empty }}|{{ {} is empty }}"
+D []
+O "1|1|||1|1|||1"
+C 52
+T "{{ [1] is iterable }}|{{ 'a' is iterable }}|{{ 1 is iterable }}|{{ null is iterable }}|{{ {a: 1} is iterable }}"
+D []
+O "1||||1"
+C 53
+T "{{ [1, 2] is sequence }}|{{ {a: 1} is sequence }}|{{ [] is sequence }}|{{ 'a' is sequence }}|{{ {1: 'a'} is sequence }}|{{ {1: 'a', 0: 'b'} is sequence }}"
+D []
+O "1||1|||"
+C 54
+T "{{ {a: 1} is mapping }}|{{ [1] is mapping }}|{{ 'a' is mapping }}|{{ [] is mapping }}|{{ null is mapping }}"
+D []
+O "1||||"
+C 55
+T "{{ 6 is divisible by(3) }}|{{ 7 is divisible by(3) }}|{{ 7 is not divisible by(3) }}|{{ 0 is divisible by(5) }}"
+D []
+O "1||1|1"
+C 56
+T "{{ 1 is divisible by(0) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Modulo by zero\") in \"index.twig\" at line 1."
+C 57
+T "{{ 1 is same as(1) }}|{{ 1 is same as('1') }}|{{ 1 is same as(1.0) }}|{{ 'a' is same as('a') }}|{{ null is same as(null) }}|{{ [1] is same as([1]) }}"
+D []
+O "1|||1|1|1"
+C 58
+T "{{ true is true }}|{{ 1 is true }}|{{ 'a' is true }}|{{ 0 is true }}"
+D []
+O "1|1|a|0"
+C 59
+T "{{ 8 is constant('E_NOTICE') ? 'a' : 'b' }}|{{ constant('PHP_INT_MAX') }}|{{ constant('PHP_EOL')|length }}|{{ constant('NOPE') is defined ? 'y' : 'n' }}"
+D []
+O "a|9223372036854775807|1|n"
+C 60
+T "{{ constant('NOPE') }}"
+D []
+E "Twig\\Error\\RuntimeError: Constant \"NOPE\" is undefined in \"index.twig\" at line 1."
+C 61
+T "{{ 'héllo wörld'|upper }}|{{ 'HÉLLO'|lower }}|{{ 'hello wORLD'|capitalize }}|{{ 'hello wORLD-foo bar_baz'|title }}|{{ ''|upper }}|{{ null|upper }}"
+D []
+O "HÉLLO WÖRLD|héllo|Hello world|Hello World-Foo Bar_Baz||"
+C 62
+T "{{ '  x  '|trim }}|{{ '  x  '|trim('') }}|{{ 'xxhixx'|trim('x') }}|{{ 'xxhixx'|trim('x', 'left') }}|{{ 'xxhixx'|trim('x', 'right') }}|{{ '--a--'|trim('-') }}|{{ 'abc'|trim('a..b') }}"
+D []
+O "x|  x  |hi|hixx|xxhi|a|c"
+C 63
+T "{{ 'x'|trim('', 'middle') }}"
+D []
+E "Twig\\Error\\RuntimeError: Trimming side must be \"left\", \"right\" or \"both\" in \"index.twig\" at line 1."
+C 64
+T "{{ 'a-b-c'|split('-')|join('|') }}|{{ 'a-b-c'|split('-', 2)|join('|') }}|{{ 'abc'|split('')|join('|') }}|{{ 'abcdef'|split('', 4)|join('|') }}|{{ 'abc'|split('', 5)|join('|') }}|{{ 'a-b-c'|split('-', -1)|join('|') }}|{{ ''|split(',')|length }}"
+D []
+O "a|b|c|a|b-c|a|b|c|abcd|ef|abc|a|b|1"
+C 65
+T "{{ 'hello'|replace({'h': 'j', 'o': '0'}) }}|{{ 'aaa'|replace({'a': 'b', 'b': 'c'}) }}|{{ 'abc'|replace({'ab': 'X', 'a': 'Y'}) }}|{{ 'abc'|replace({}) }}"
+D []
+O "jell0|bbb|Xc|abc"
+C 66
+T "{{ 'abc'|replace('x') }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"replace\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 67
+T "{{ 'a\\nb'|nl2br }}|{{ '<p>a</p>'|striptags }}|{{ '<p>a<b>b</b></p>'|striptags('<b>') }}|{{ 'a<!-- c -->b'|striptags }}"
+D []
+O "a<br />\nb|a|a&lt;b&gt;b&lt;/b&gt;|ab"
+C 68
+T "{{ 'a b&c'|url_encode }}|{{ {a: 'x y', b: [1, 2]}|url_encode }}|{{ 'é/'|url_encode }}"
+D []
+O "a%20b%26c|a=x%20y&amp;b%5B0%5D=1&amp;b%5B1%5D=2|%C3%A9%2F"
+C 69
+T "{{ 'abc'|reverse }}|{{ 'héé'|reverse }}|{{ [1, 2, 3]|reverse|join(',') }}|{{ {a: 1, 2: 'x', 3: 'y'}|reverse|join(',') }}|{{ [1, 2]|reverse(true)|keys|join(',') }}"
+D []
+O "cba|ééh|3,2,1|y,x,1|1,0"
+C 70
+T "{{ 'hello'|slice(1, 3) }}|{{ 'hello'|slice(-2) }}|{{ 'hello'|slice(1) }}|{{ 'hello'|slice(0, -1) }}|{{ 'hello'|slice(10) }}|{{ 'héllo'|slice(1, 2) }}|{{ [1, 2, 3, 4]|slice(1, 2)|join(',') }}|{{ [1, 2, 3, 4]|slice(-2)|join(',') }}|{{ {a: 1, b: 2, c: 3}|slice(1)|join(',') }}|{{ [1, 2, 3]|slice(1, null, true)|keys|join(',') }}"
+D []
+O "ell|lo|ello|hell||él|2,3|3,4|2,3|1,2"
+C 71
+T "{{ 'abc'[0] }}"
+D []
+E "Twig\\Error\\RuntimeError: Impossible to access a key (\"0\") on a string variable (\"abc\") in \"index.twig\" at line 1."
+C 72
+T "{{ 'abc'|first }}|{{ 'abc'|last }}|{{ [1, 2, 3]|first }}|{{ [1, 2, 3]|last }}|{{ {a: 'x', b: 'y'}|first }}|{{ {a: 'x', b: 'y'}|last }}|{{ []|first }}|{{ ''|first }}|{{ 'héé'|last }}"
+D []
+O "a|c|1|3|x|y|||é"
+C 73
+T "{{ 'a,b'|format }}|{{ '%s-%s'|format('a', 'b') }}|{{ '%05.1f|%d|%5s|%-5s|%x|%o|%b|%c|%e|%u|%%|%+d' |format(3.14159, '12abc', 'r', 'l', 255, 8, 5, 65, 1234.5678, 3, 7) }}|{{ '%2$s %1$s'|format('a', 'b') }}|{{ '%s'|format(true) }}|{{ '%s'|format(null) }}|{{ \"%'*8s\"|format('x') }}"
+D []
+O "a,b|a-b|003.1|12|    r|l    |ff|10|101|A|1.234568e+3|3|%|+7|b a|1||*******x"
+C 74
+T "{{ '%s %s'|format('a') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"3 arguments are required, 2 given\") in \"index.twig\" at line 1."
+C 75
+T "{{ 'x'|default('d') }}|{{ ''|default('d') }}|{{ null|default('d') }}|{{ 0|default('d') }}|{{ []|default('d') }}|{{ false|default('d') }}|{{ z|default('d') }}|{{ a.b|default('d') }}|{{ ''|default }}|{{ z.y.x|default('q') }}"
+D [s:"a"=>[]]
+O "x|d|d|0|d|d|d|d||q"
+C 76
+T "{{ 'a'|json_encode }}|{{ 1|json_encode }}|{{ 1.5|json_encode }}|{{ null|json_encode }}|{{ true|json_encode }}|{{ [1, 2]|json_encode }}|{{ {a: 1, b: [1]}|json_encode }}|{{ []|json_encode }}|{{ {}|json_encode }}|{{ 'é/\"<>&'|json_encode }}|{{ 'é/'|json_encode(320) }}|{{ 1.0|json_encode }}"
+D []
+O "&quot;a&quot;|1|1.5|null|true|[1,2]|{&quot;a&quot;:1,&quot;b&quot;:[1]}|[]|[]|&quot;\\u00e9\\/\\&quot;&lt;&gt;&amp;&quot;|&quot;é/&quot;|1"
+C 77
+T "{{ {a: 1, b: [1, {c: 2}]}|json_encode(128) }}"
+D []
+O "{\n    &quot;a&quot;: 1,\n    &quot;b&quot;: [\n        1,\n        {\n            &quot;c&quot;: 2\n        }\n    ]\n}"
+C 78
+T "{{ -5|abs }}|{{ 5.5|abs }}|{{ '-3'|abs }}|{{ 0|abs }}|{{ -0.0|abs }}"
+D []
+O "-5|5.5|3|0|-0"
+C 79
+T "{{ 'x'|abs }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"abs(): Argument #1 ($num) must be of type int|float, string given\") in \"index.twig\" at line 1."
+C 80
+T "{{ 2.5|round }}|{{ 3.5|round }}|{{ -2.5|round }}|{{ 1.955|round(2) }}|{{ 5.055|round(2) }}|{{ 1234|round(-2) }}|{{ 1.2|round(0, 'ceil') }}|{{ 1.8|round(0, 'floor') }}|{{ 1.234|round(2, 'ceil') }}|{{ 1.239|round(2, 'floor') }}|{{ '2.5'|round }}|{{ 5|round }}"
+D []
+O "3|4|-3|1.96|5.06|1200|2|1|1.24|1.23|3|5"
+C 81
+T "{{ 1|round(0, 'x') }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"round\" filter only supports the \"common\", \"ceil\", and \"floor\" methods in \"index.twig\" at line 1."
+C 82
+T "{{ 1234567.891|number_format }}|{{ 1234567.891|number_format(2) }}|{{ 1234567.891|number_format(2, ',', '.') }}|{{ 0.5|number_format }}|{{ (-1234.567)|number_format(1) }}|{{ 1234|number_format(2, '.', '') }}|{{ -0.4|number_format }}|{{ 999.999|number_format(2) }}|{{ 12|number_format(0, '', ' ') }}"
+D []
+O "1,234,568|1,234,567.89|1.234.567,89|1|-1,234.6|1234.00|0|1,000.00|12"
+C 83
+T "{{ [1, 2, 3]|join }}|{{ [1, 2, 3]|join(', ') }}|{{ [1, 2, 3]|join(', ', ' and ') }}|{{ [1, 2]|join(', ', ' and ') }}|{{ [1]|join(', ', ' and ') }}|{{ []|join(', ', ' and ') }}|{{ 'a'|join(',') }}|{{ null|join(',') }}|{{ {a: 'x', b: 'y'}|join('-') }}|{{ [1.5, true, null, 'z']|join('|') }}"
+D []
+O "123|1, 2, 3|1, 2 and 3|1 and 2|1||a||x-y|1.5|1||z"
+C 84
+T "{{ {a: 1, b: 2}|keys|join(',') }}|{{ [5, 6]|keys|join(',') }}|{{ 'x'|keys|length }}|{{ null|keys|length }}"
+D []
+O "a,b|0,1|0|0"
+C 85
+T "{{ [1, 2]|merge([3])|join(',') }}|{{ {a: 1}|merge({a: 2, b: 3})|join(',') }}|{{ [1, 2]|merge({a: 3})|keys|join(',') }}|{{ {5: 'a'}|merge({5: 'b'})|keys|join(',') }}|{{ []|merge([])|length }}|{{ [1]|merge([2], [3])|join(',') }}"
+D []
+O "1,2,3|2,3|0,1,a|0,1|0|1,2,3"
+C 86
+T "{{ [1]|merge('x') }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"merge\" filter expects a sequence or a mapping, got \"string\" for argument 2 in \"index.twig\" at line 1."
+C 87
+T "{{ [3, 1, 2]|sort|join(',') }}|{{ ['b', 'a', 'C']|sort|join(',') }}|{{ {b: 2, a: 1}|sort|keys|join(',') }}|{{ [3, 1, 2]|sort((a, b) => b <=> a)|join(',') }}|{{ ['10', '9', 'a']|sort|join(',') }}|{{ [1.5, 1, '1']|sort|join(',') }}"
+D []
+O "1,2,3|C,a,b|a,b|3,2,1|9,10,a|1,1,1.5"
+C 88
+T "{{ 'x'|sort }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"sort\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 89
+T "{{ [1, 2, 3, 4]|batch(2)|length }}|{{ [1, 2, 3]|batch(2)|last|join(',') }}|{{ [1, 2, 3]|batch(2, 'x')|last|join(',') }}|{{ {a: 1, b: 2, c: 3}|batch(2)|first|keys|join(',') }}|{{ {a: 1, b: 2, c: 3}|batch(2, 'z', false)|first|keys|join(',') }}|{{ []|batch(3)|length }}|{{ [1, 2, 3]|batch(1.5)|length }}"
+D []
+O "2|3|3,x|a,b|0,1|0|2"
+C 90
+T "{{ 'x'|batch(2) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"batch\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 91
+T "{{ [1, 2, 3]|batch(0) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"array_chunk(): Argument #2 ($length) must be greater than 0\") in \"index.twig\" at line 1."
+C 92
+T "{{ [{a: 1, b: 'x'}, {a: 2, b: 'y'}]|column('a')|join(',') }}|{{ [{a: 1, b: 'x'}, {a: 2, b: 'y'}]|column('b', 'a')|join(',') }}|{{ [{a: 1, b: 'x'}, {a: 2}]|column('b')|join(',') }}|{{ [{a: 1, b: 'x'}, {a: 2}]|column('b', 'a')|keys|join(',') }}"
+D []
+O "1,2|x,y|x|1"
+C 93
+T "{{ [1, 2, 3, 4]|filter(v => v % 2 == 0)|join(',') }}|{{ {a: 1, b: 2}|filter((v, k) => k == 'b')|keys|join(',') }}|{{ [1, 2, 3]|map(v => v * 2)|join(',') }}|{{ {a: 1}|map((v, k) => k ~ v)|join(',') }}|{{ [1, 2, 3]|reduce((c, v) => c + v)  }}|{{ [1, 2, 3]|reduce((c, v) => c + v, 10) }}|{{ [1, 2, 3]|find(v => v > 1) }}|{{ [1]|find(v => v > 5) is null ? 'none' : 'some' }}|{{ []|reduce((c, v) => c + v) is null ? 'null' : 'x' }}"
+D []
+O "2,4|b|2,4,6|a1|6|16|2|none|null"
+C 94
+T "{{ 'x'|filter(v => v) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"filter\" filter expects a sequence/mapping or \"Traversable\", got \"string\" in \"index.twig\" at line 1."
+C 95
+T "{{ 'x'|map(v => v) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"map\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 96
+T "{{ 'x'|reduce(v => v) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"reduce\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 97
+T "{{ 'x'|find(v => v) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"find\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 98
+T "{{ [1, 2] has some v => v > 1 }}|{{ [1, 2] has every v => v > 1 }}|{{ [] has some v => v }}|{{ [] has every v => v }}"
+D []
+O "1|||1"
+C 99
+T "{{ 'x' has some v => v }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"has some\" test expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 100
+T "{{ [1, 2]|length }}|{{ [1, 2]|first }}|{{ 'ab'|length }}"
+D []
+O "2|1|2"
+C 101
+T "{{ range(1, 3)|join(',') }}|{{ range(3, 1)|join(',') }}|{{ range(0, 10, 5)|join(',') }}|{{ range(10, 0, -5)|join(',') }}|{{ range('a', 'c')|join(',') }}|{{ range(1, 1)|join(',') }}|{{ range(0.5, 2.5)|join(',') }}|{{ range(1, 2, 0.5)|join(',') }}|{{ range('1', '3')|join(',') }}"
+D []
+O "1,2,3|3,2,1|0,5,10|10,5,0|a,b,c|1|0.5,1.5,2.5|1,1.5,2|1,2,3"
+C 102
+T "{{ range(1, 3, 0) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"range(): Argument #3 ($step) cannot be 0\") in \"index.twig\" at line 1."
+C 103
+T "{{ range(1, 10, 20) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)\") in \"index.twig\" at line 1."
+C 104
+T "{{ min(3, 1, 2) }}|{{ max(3, 1, 2) }}|{{ min([5, 4]) }}|{{ max([5, 4]) }}|{{ max('a', 'b') }}|{{ min(1, '0.5') }}|{{ max(1, 1.0) }}|{{ max([1, 2], [1, 3])|join(',') }}|{{ min({a: 3, b: 2}) }}|{{ max(0, 'a') }}"
+D []
+O "1|3|4|5|b|0.5|1|1,3|2|a"
+C 105
+T "{{ max([]) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"max(): Argument #1 ($value) must contain at least one element\") in \"index.twig\" at line 1."
+C 106
+T "{{ max(1) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"max(): Argument #1 ($value) must be of type array, int given\") in \"index.twig\" at line 1."
+C 107
+T "{{ cycle(['a', 'b'], 0) }}|{{ cycle(['a', 'b'], 3) }}|{{ cycle([1, 2, 3], 7) }}"
+D []
+O "a|b|2"
+C 108
+T "{{ cycle([], 0) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"cycle\" function expects a non-empty sequence in \"index.twig\" at line 1."
+C 109
+T "{{ cycle('a', 0) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"cycle\" function expects an array or \"ArrayAccess\" as first argument in \"index.twig\" at line 1."
+C 110
+T "{% for i in 1..4 %}{{ cycle(['odd', 'even'], loop.index0) }},{% endfor %}"
+D []
+O "odd,even,odd,even,"
+C 111
+T "{{ source('other') }}|{{ source('nope', true) }}"
+X other "{{ raw }}"
+D []
+O "{{ raw }}|"
+C 112
+T "{{ source('nope') }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 113
+T "{{ include('other') }}|{{ include('other', {n: 3}) }}|{{ include('other', {n: 3}, false) }}|{{ include('nope', ignore_missing = true) }}|[{{ include(['nope', 'other']) }}]"
+X other "o{{ n ?? 'u' }}"
+D [s:"n"=>i:1]
+O "o1|o3|o3||[o1]"
+C 114
+T "{{ include('nope') }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 115
+T "{{ include(['nope', 'nada']) }}"
+D []
+E "Twig\\Error\\LoaderError: Unable to find one of the following templates: \"nope\", \"nada\" in \"index.twig\" at line 1."
+C 116
+T "{% include 'other' %}|{% include 'other' with {n: 2} %}|{% include 'other' with {n: 2} only %}|{% include 'other' only %}|{% include 'nope' ignore missing %}|{% include ['nope', 'other'] %}"
+X other "o{{ n ?? 'u' }}"
+D [s:"n"=>i:1]
+O "o1|o2|o2|ou||o1"
+C 117
+T "{% include 'other' with 5 %}"
+X other "x"
+D []
+E "Twig\\Error\\RuntimeError: The \"merge\" filter expects a sequence or a mapping, got \"int\" for argument 2 in \"index.twig\" at line 1."
+C 118
+T "{{ include('other', {x: '<b>'}) }}|{{ include('other', {x: '<b>'})|raw }}"
+X other "{{ x }}"
+D []
+O "&lt;b&gt;|&lt;b&gt;"
+C 119
+T "{{ include('other') }}"
+X other "{{ unknown }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"unknown\" does not exist in \"other\" at line 1."
+C 120
+T "{{ include('other') }}"
+X other "{% set a = 1 %}{{ a }}"
+D []
+O "1"
+C 121
+T "{{ a }}"
+D [s:"a"=>i:1]
+O "1"
+C 122
+T "{% if a %}A{% elseif b %}B{% else %}C{% endif %}|{% if not a and not b %}none{% endif %}|{% if a is defined %}d{% endif %}"
+D [s:"a"=>i:0,s:"b"=>s:""]
+O "C|none|d"
+C 123
+T "{% if x %}x{% endif %}"
+D [s:"x"=>s:"0"]
+O ""
+C 124
+T "{% if x %}x{% else %}no{% endif %}"
+D [s:"x"=>[]]
+O "no"
+C 125
+T "{% for i in [1, 2, 3] %}{{ i }}{% if not loop.last %},{% endif %}{% endfor %}"
+D []
+O "1,2,3"
+C 126
+T "{% for k, v in {a: 1, b: 2} %}{{ k }}={{ v }};{% endfor %}"
+D []
+O "a=1;b=2;"
+C 127
+T "{% for i in [] %}x{% else %}empty{% endfor %}|{% for i in [1] %}x{% else %}empty{% endfor %}|{% for i in null %}x{% else %}nul{% endfor %}|{% for i in 'abc' %}x{% else %}str{% endfor %}"
+D []
+O "empty|x|nul|str"
+C 128
+T "{% for i in [1, 2, 3] %}{{ loop.index }}/{{ loop.index0 }}/{{ loop.revindex }}/{{ loop.revindex0 }}/{{ loop.first ? 'F' : '-' }}/{{ loop.last ? 'L' : '-' }}/{{ loop.length }};{% endfor %}"
+D []
+O "1/0/3/2/F/-/3;2/1/2/1/-/-/3;3/2/1/0/-/L/3;"
+C 129
+T "{% for i in [1, 2] %}{% for j in [3, 4] %}{{ loop.parent.loop.index }}{{ loop.index }}{{ i }}{{ j }} {% endfor %}{% endfor %}"
+D []
+O "1113 1214 2123 2224 "
+C 130
+T "{% set n = 5 %}{% for i in [1, 2] %}{% set n = n + i %}{{ n }}{% endfor %}|{{ n }}"
+D []
+O "68|8"
+C 131
+T "{% for i in [1, 2] %}{% set inner = i %}{% endfor %}{{ inner is defined ? 'leak' : 'scoped' }}|{{ i is defined ? 'leak' : 'scoped' }}"
+D []
+O "scoped|scoped"
+C 132
+T "{% for i in 1..3 %}{{ i }}{% endfor %}|{% for c in 'a'..'c' %}{{ c }}{% endfor %}"
+D []
+O "123|abc"
+C 133
+T "{% for k in {b: 1, a: 2}|keys|sort %}{{ k }}{% endfor %}"
+D []
+O "ab"
+C 134
+T "{% set a = 1 %}{% set b = a + 1 %}{{ a }}{{ b }}|{% set c, d = 1, 2 %}{{ c }}{{ d }}|{% set e = [1, 2] %}{{ e|join }}"
+D []
+O "12|12|12"
+C 135
+T "{% set a = 'x' %}{% set a = a ~ 'y' %}{{ a }}"
+D []
+O "xy"
+C 136
+T "{% with {x: 1} %}{{ x }}{% endwith %}|{{ x is defined ? 'leak' : 'ok' }}|{% with {x: 2} only %}{{ x }}{{ y is defined ? 'y' : 'n' }}{% endwith %}|{% set y = 3 %}{% with {x: 2} %}{{ x }}{{ y }}{% endwith %}|{% with %}{{ y }}{% endwith %}"
+D []
+O "1|ok|2n|23|3"
+C 137
+T "{% with x %}{{ x }}{% endwith %}"
+D [s:"x"=>i:5]
+E "Twig\\Error\\RuntimeError: Variables passed to the \"with\" tag must be a mapping in \"index.twig\" at line 1."
+C 138
+T "{% with {x: 1} %}{% set x = 5 %}{% set z = 6 %}{{ x }}{{ z }}{% endwith %}{{ x is defined ? 'leak' : 'ok' }}{{ z is defined ? 'leak' : 'ok' }}"
+D []
+O "56okok"
+C 139
+T "{% do 1 + 2 %}{% set a = [] %}{% do a|length %}ok"
+D []
+O "ok"
+C 140
+T "{% apply upper %}hello {{ name }}{% endapply %}|{% apply lower|title %}HELLO wORLD{% endapply %}|{% apply upper|escape %}<a>{% endapply %}|{% apply trim %}  x  {% endapply %}"
+D [s:"name"=>s:"bob"]
+O "HELLO BOB|Hello World|&lt;A&gt;|x"
+C 141
+T "{% apply upper %}{% for i in [1, 2] %}{{ i }}a{% endfor %}{% endapply %}"
+D []
+O "1A2A"
+C 142
+T "{% apply default('empty') %}{% endapply %}"
+D []
+O "empty"
+C 143
+T "{% apply replace({'a': 'b'}) %}banana{% endapply %}"
+D []
+O "bbnbnb"
+C 144
+T "{% verbatim %}{{ not parsed }} {% tags %}{% endverbatim %}"
+D []
+O "{{ not parsed }} {% tags %}"
+C 145
+T "a{% flush %}b"
+D []
+O "ab"
+C 146
+T "{% autoescape 'html' %}{{ '<a>' }}{% endautoescape %}{% autoescape false %}{{ '<a>' }}{% endautoescape %}{% autoescape 'js' %}{{ 'a' }}{% endautoescape %}"
+D []
+O "<a><a>a"
+C 147
+T "{# comment #}a{# multi\nline #}b"
+D []
+O "ab"
+C 148
+T "a  {{- 'b' -}}  c {{~ 'd' ~}} e"
+D []
+O "abcde"
+C 149
+T "{%- if true -%}  x  {%- endif -%}"
+D []
+O "x"
+C 150
+T "line1\n{% if true %}\nx\n{% endif %}\nline2"
+D []
+O "line1\nx\nline2"
+C 151
+T "{% set x = 'a' %}\n{{ x }}\n"
+D []
+O "a\n"
+C 152
+T "{{ _self }}|{{ _charset }}|{{ _context|keys|join(',') }}"
+D [s:"a"=>i:1,s:"b"=>i:2]
+O "index.twig|UTF-8|a,b"
+C 153
+T "{{ global }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"global\" does not exist in \"index.twig\" at line 1."
+C 154
+T "{{ a.b }}|{{ a['b'] }}|{{ a.0 }}|{{ l[0] }}|{{ l.1 }}|{{ a[k] }}|{{ attribute(a, 'b') }}"
+D [s:"a"=>[s:"b"=>s:"B",i:0=>s:"Z"],s:"l"=>[i:0=>i:10,i:1=>i:20],s:"k"=>s:"b"]
+O "B|B|Z|10|20|B|B"
+C 155
+T "{{ a.c }}"
+D [s:"a"=>[s:"b"=>i:1]]
+E "Twig\\Error\\RuntimeError: Key \"c\" for sequence/mapping with keys \"b\" does not exist in \"index.twig\" at line 1."
+C 156
+T "{{ a.c }}"
+D [s:"a"=>[]]
+E "Twig\\Error\\RuntimeError: Key \"c\" does not exist as the sequence/mapping is empty in \"index.twig\" at line 1."
+C 157
+T "{{ a.c }}"
+D [s:"a"=>[i:0=>i:1,i:1=>i:2]]
+E "Twig\\Error\\RuntimeError: Key \"c\" for sequence/mapping with keys \"0, 1\" does not exist in \"index.twig\" at line 1."
+C 158
+T "{{ a.b }}"
+D [s:"a"=>s:"str"]
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"b\") on a string variable (\"str\") in \"index.twig\" at line 1."
+C 159
+T "{{ a.b }}"
+D [s:"a"=>i:5]
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"b\") on a int variable (\"5\") in \"index.twig\" at line 1."
+C 160
+T "{{ a.b }}"
+D [s:"a"=>null]
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"b\") on a null variable in \"index.twig\" at line 1."
+C 161
+T "{{ a['b'] }}"
+D [s:"a"=>null]
+E "Twig\\Error\\RuntimeError: Impossible to access a key (\"b\") on a null variable in \"index.twig\" at line 1."
+C 162
+T "{{ a.b() }}"
+D [s:"a"=>[s:"b"=>i:1]]
+E "Twig\\Error\\RuntimeError: Impossible to invoke a method (\"b\") on a sequence/mapping in \"index.twig\" at line 1."
+C 163
+T "{{ a.b() }}"
+D [s:"a"=>null]
+E "Twig\\Error\\RuntimeError: Impossible to invoke a method (\"b\") on a null variable in \"index.twig\" at line 1."
+C 164
+T "{{ a.b() }}"
+D [s:"a"=>s:"s"]
+E "Twig\\Error\\RuntimeError: Impossible to invoke a method (\"b\") on a string variable (\"s\") in \"index.twig\" at line 1."
+C 165
+T "{{ a.b() }}"
+D [s:"a"=>[i:0=>i:1]]
+E "Twig\\Error\\RuntimeError: Impossible to invoke a method (\"b\") on a sequence/mapping in \"index.twig\" at line 1."
+C 166
+T "{{ a.c|default('d') }}|{{ a.c is defined ? 'y' : 'n' }}|{{ a.c ?? 'q' }}"
+F strict_variables false
+D [s:"a"=>[s:"b"=>i:1]]
+O "d|n|q"
+C 167
+T "{{ a.c }}|{{ nope }}|{{ a.b.c }}|[{{ nope.x }}]"
+F strict_variables false
+D [s:"a"=>[s:"b"=>i:1]]
+O "|||[]"
+C 168
+T "{{ [1, 2, 3][5] }}"
+D []
+E "Twig\\Error\\RuntimeError: Key \"5\" for sequence/mapping with keys \"0, 1, 2\" does not exist in \"index.twig\" at line 1."
+C 169
+T "{{ {a: 1}['b'] }}"
+D []
+E "Twig\\Error\\RuntimeError: Key \"b\" for sequence/mapping with keys \"a\" does not exist in \"index.twig\" at line 1."
+C 170
+T "{{ [][0] }}"
+D []
+E "Twig\\Error\\RuntimeError: Key \"0\" does not exist as the sequence/mapping is empty in \"index.twig\" at line 1."
+C 171
+T "{{ a[1.5] }}|{{ a[true] }}"
+D [s:"a"=>[i:0=>i:10,i:1=>i:20,i:2=>i:30]]
+O "20|20"
+C 172
+T "{{ nope }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 173
+T "{{ nope.x }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 174
+T "{{ nope|upper }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 175
+T "{{ nope + 1 }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 176
+T "{% extends 'base' %}{% block a %}A{% endblock %}"
+X base "[{% block a %}x{% endblock %}|{% block b %}b{% endblock %}]"
+D []
+O "[A|b]"
+C 177
+T "{% extends 'base' %}{% block a %}<{{ parent() }}>{% endblock %}"
+X base "{% block a %}base{% endblock %}"
+D []
+O "<base>"
+C 178
+T "{% extends 'mid' %}{% block a %}C{{ parent() }}{% endblock %}"
+X mid "{% extends 'base' %}{% block a %}M{{ parent() }}{% endblock %}"
+X base "{% block a %}B{% endblock %}"
+D []
+O "CMB"
+C 179
+T "{% extends 'base' %}{% block a %}{{ block('b') }}{% endblock %}{% block b %}BB{% endblock %}"
+X base "{% block a %}{% endblock %}{% block b %}no{% endblock %}"
+D []
+O "BBBB"
+C 180
+T "{% extends 'base' %}{% block a %}{{ block('a', 'other') }}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+X other "{% block a %}OTHER{% endblock %}"
+D []
+O "OTHER"
+C 181
+T "{% extends 'base' %}{% set v = 'set-in-child' %}{% block a %}{{ v }}{{ w ?? 'nw' }}{% endblock %}"
+X base "{{ v is defined ? 'def' : 'undef' }}{% block a %}{% endblock %}"
+D [s:"w"=>s:"W"]
+O "defset-in-childW"
+C 182
+T "{% block x %}one{% endblock %}|{{ block('x') }}|{{ block('x') is defined ? 'y' : 'n' }}|{{ block('nope') is defined ? 'y' : 'n' }}"
+D []
+O "one|one|y|n"
+C 183
+T "{{ block('nope') }}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"nope\" on template \"index.twig\" does not exist in \"index.twig\" at line 1."
+C 184
+T "{% block a %}{{ parent() }}{% endblock %}"
+D []
+E "Twig\\Error\\SyntaxError: Calling the \"parent\" function on a template that does not call \"extends\" or \"use\" is forbidden in \"index.twig\" at line 1."
+C 185
+T "{% extends 'base' %}{% block a %}{{ parent() }}{% endblock %}"
+X base "no blocks"
+D []
+O "no blocks"
+C 186
+T "{% extends 'nope' %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 187
+T "{% extends ['nope', 'base'] %}{% block a %}A{% endblock %}"
+X base "[{% block a %}{% endblock %}]"
+D []
+O "[A]"
+C 188
+T "{% extends cond ? 'b1' : 'b2' %}{% block a %}A{% endblock %}"
+X b1 "1{% block a %}{% endblock %}"
+X b2 "2{% block a %}{% endblock %}"
+D [s:"cond"=>false]
+O "2A"
+C 189
+T "{% extends 'base' %}{% block a %}{% for i in [1, 2] %}{{ i }}{{ parent() }}{% endfor %}{% endblock %}"
+X base "{% block a %}b{% endblock %}"
+D []
+O "1b2b"
+C 190
+T "{% extends 'base' %}{% block a %}X{% endblock %}"
+X base "{% block a %}{% endblock %}{{ v }}"
+D [s:"v"=>i:1]
+O "X1"
+C 191
+T "{% use 'blocks' %}{{ block('x') }}|{% block y %}own-{{ parent() }}{% endblock %}"
+X blocks "{% block x %}X{% endblock %}{% block y %}Y{% endblock %}"
+D []
+O "X|own-Y"
+C 192
+T "{% use 'blocks' with x as renamed %}{{ block('renamed') }}"
+X blocks "{% block x %}X{% endblock %}"
+D []
+O "X"
+C 193
+T "{% use 'nope' %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 194
+T "{% use 'blocks' %}"
+X blocks "{{ 1 }}"
+D []
+O ""
+C 195
+T "{% use 'blocks' with nope as z %}"
+X blocks "{% block x %}X{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"nope\" is not defined in trait \"blocks\" in \"index.twig\" at line 1."
+C 196
+T "{{ range(1, 3, step=2)|join(',') }}|{{ range(low=1, high=3)|join(',') }}|{{ 'abc'|replace(from={'a': 'x'}) }}|{{ [3, 1]|sort(arrow=(a, b) => a <=> b)|join(',') }}|{{ 1234.5|number_format(decimal=1, decimal_point=',') }}"
+D []
+O "1,3|1,2,3|xbc|1,3|1,234,5"
+C 197
+T "{{ max(...[1, 5, 3]) }}|{{ range(...[1, 3])|join(',') }}|{{ range(...{low: 1, high: 3})|join(',') }}|{{ '%s-%s'|format(...['a', 'b']) }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"end\" is required for function \"range\" in \"index.twig\" at line 1."
+C 198
+T "{{ range(1, 3, low=2) }}"
+D []
+E "Twig\\Error\\SyntaxError: Argument \"low\" is defined twice for function \"range\" in \"index.twig\" at line 1."
+C 199
+T "{{ range(1, nope=3) }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"high\" is required for function \"range\" in \"index.twig\" at line 1."
+C 200
+T "{{ range(low=1, 3) }}"
+D []
+E "Twig\\Error\\SyntaxError: Positional arguments cannot be used after named arguments for function \"range\" in \"index.twig\" at line 1."
+C 201
+T "{{ 'a'|replace(nope={}) }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"from\" is required for filter \"replace\" in \"index.twig\" at line 1."
+C 202
+T "{{ 'a'|upper(1) }}"
+D []
+O "A"
+C 203
+T "{{ max(...5) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Only arrays and Traversables can be unpacked, int given\") in \"index.twig\" at line 1."
+C 204
+T "{{ range() }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"start\" is required for function \"range\" in \"index.twig\" at line 1."
+C 205
+T "{{ 'a'|replace() }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"from\" is required for filter \"replace\" in \"index.twig\" at line 1."
+C 206
+T "{{ [1, 2]|join(glue='-', and='+') }}|{{ ''|default(default='x') }}"
+D []
+O "1+2|x"
+C 207
+T "{{ 'a'|e(strategy='html') }}|{{ include(template='other', variables={n: 4}) }}"
+X other "n={{ n }}"
+D []
+O "a|n=4"
+C 208
+T "{% deprecated 'old' package='a/b' version='1.0' %}ok"
+D []
+O "ok"
+C 209
+T "{% deprecated 'old' %}ok{{ 1 }}"
+D []
+O "ok1"
+C 210
+T "{% set a, b = 1, 2 %}{{ a }}{{ b }}{% set c, d = [3, 4] %}{{ c is defined ? 'y' : 'n' }}"
+D []
+E "Twig\\Error\\SyntaxError: When using set, you must have the same number of variables and assignments in \"index.twig\" at line 1."
+C 211
+T "{% set a = 1 %}{% set b %}{{ a }}x{% endset %}{{ b }}|{% set c %}{% endset %}{{ c is empty ? 'e' : 'n' }}"
+D []
+O "1x|e"
+C 212
+T "{% set x %} a {% endset %}[{{ x|trim }}]|[{{ x|raw }}]|[{{ x }}]"
+D []
+O "[a]|[ a ]|[ a ]"
+C 213
+T "{% set l = [1, 2, 3] %}{% for i in l %}{% if loop.first %}[{% endif %}{{ i }}{% if loop.last %}]{% else %},{% endif %}{% endfor %}"
+D []
+O "[1,2,3]"
+C 214
+T "{% for k, v in m %}{{ loop.index }}{{ k }}{{ v }}{% if loop.length > 1 %}.{% endif %}{% endfor %}"
+D [s:"m"=>[s:"x"=>i:1,s:"y"=>i:2]]
+O "1x1.2y2."
+C 215
+T "{% for i in l %}{{ i }}{{ loop.revindex }}{% else %}none{% endfor %}"
+D [s:"l"=>[i:0=>i:5,i:1=>i:6]]
+O "5261"
+C 216
+T "{% for i in [1, 2, 3] %}{% if i == 2 %}{% else %}{{ i }}{% endif %}{% endfor %}"
+D []
+O "13"
+C 217
+T "{% for i in l %}{{ loop.length is defined ? 'L' : 'n' }}{% endfor %}"
+D [s:"l"=>[i:0=>i:1]]
+O "L"
+C 218
+T "{% for i in range(1, 3) %}{% for j in range(i, 3) %}{{ i }}{{ j }},{% endfor %}{% endfor %}"
+D []
+O "11,12,13,22,23,33,"
+C 219
+T "{% if a is defined and a is not null %}A{% elseif b is defined %}B{% else %}C{% endif %}"
+D [s:"a"=>null,s:"b"=>i:1]
+O "B"
+C 220
+T "{% if (a or b) and not c %}y{% endif %}|{{ a ? 'a' : (b ? 'b' : 'c') }}"
+D [s:"a"=>i:0,s:"b"=>i:1,s:"c"=>i:0]
+O "y|b"
+C 221
+T "{{ a|default('x') ~ b|default('y') }}|{{ (a ?: 'e') ~ '!' }}"
+D [s:"a"=>s:"",s:"b"=>s:"B"]
+O "xB|e!"
+C 222
+T "{{ a|length > 1 ? 'long' : 'short' }}|{{ a|first ~ a|last }}"
+D [s:"a"=>s:"abc"]
+O "long|ac"
+C 223
+T "{{ (a + b)|round(1) }}|{{ a * b }}|{{ a / b }}|{{ a % b }}|{{ a ** b }}|{{ a // b }}"
+D [s:"a"=>i:7,s:"b"=>i:2]
+O "9|14|3.5|1|49|3"
+C 224
+T "{{ a + b }}|{{ a - b }}|{{ a * b }}|{{ a / b }}|{{ a // b }}|{{ a ** b }}"
+D [s:"a"=>f:7.5,s:"b"=>f:2.5]
+O "10|5|18.75|3|3|154.04696929833"
+C 225
+T "{{ 10 / 4 }}|{{ 10 / 5 }}|{{ 0.1 * 3 }}|{{ 1 / 3 }}|{{ 100000000000000000000 }}|{{ 1.5e3 }}|{{ 0xff }}|{{ 0b11 }}|{{ 1_000 }}"
+D []
+E "Twig\\Error\\SyntaxError: Unexpected token \"name\" of value \"xff\" (\"end of print statement\" expected) in \"index.twig\" at line 1 column 97."
+C 226
+T "{{ 'x'|upper|lower|capitalize|length }}|{{ [1, 2, 3]|reverse|first }}|{{ 'abc'|slice(1, 1)|upper }}"
+D []
+O "1|3|B"
+C 227
+T "{{ [1, 2, 3]|map(v => v * v)|filter(v => v > 1)|reduce((c, v) => c + v) }}|{{ ['a', 'b']|map(v => v|upper)|join('') }}|{{ {a: 1, b: 2}|map((v, k) => k ~ '=' ~ v)|join('&') }}"
+D []
+O "13|AB|a=1&amp;b=2"
+C 228
+T "{% set double = v => v * 2 %}{{ [1, 2]|map(double)|join(',') }}"
+D []
+O "2,4"
+C 229
+T "{{ [1, 2, 3]|filter((v, k) => k > 0)|join(',') }}|{{ [[1, 2], [3]]|map(l => l|length)|join(',') }}|{{ [1, 2]|map(v => v > 1 ? 'y' : 'n')|join }}"
+D []
+O "2,3|2,1|ny"
+C 230
+T "{{ [1, 2, 3]|map(v => nope)|join }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 231
+T "{{ [1, 2]|map(v => v.x)|join }}"
+D []
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"x\") on a int variable (\"1\") in \"index.twig\" at line 1."
+C 232
+T "{{ items|map(i => i.n)|join(',') }}|{{ items|column('n')|join(',') }}|{{ items|filter(i => i.n > 1)|length }}"
+D [s:"items"=>[i:0=>[s:"n"=>i:1],i:1=>[s:"n"=>i:2]]]
+O "1,2|1,2|1"
+C 233
+T "{{ spaceless_in|spaceless }}|{{ ' <a> <b> </b> </a> '|spaceless }}"
+D [s:"spaceless_in"=>s:"<div>  <b>x</b>  </div>"]
+O "&lt;div&gt;  &lt;b&gt;x&lt;/b&gt;  &lt;/div&gt;|<a><b></b></a>"
+C 234
+T "{{ 12|length }}|{{ 1.5|length }}|{{ true|length }}|{{ false|length }}|{{ ''|length }}"
+D []
+O "2|3|1|0|0"
+C 235
+T "{{ 'abc'|title }}|{{ 'ABC dEF'|capitalize }}|{{ 'o\\'neil mc-donald'|title }}|{{ 'ǆ'|title }}|{{ 'straße'|upper }}"
+D []
+O "Abc|Abc def|O&#039;neil Mc-Donald|ǅ|STRASSE"
+C 236
+T "{{ 'hello world'|split(' ')|map(w => w|capitalize)|join(' ') }}"
+D []
+O "Hello World"
+C 237
+T "{{ 'a b'|url_encode }}|{{ {a: 1, b: {c: 2, d: [3]}}|url_encode }}|{{ {a: true, b: false, c: null}|url_encode }}|{{ 'x~y.z-_'|url_encode }}"
+D []
+O "a%20b|a=1&amp;b%5Bc%5D=2&amp;b%5Bd%5D%5B0%5D=3|a=1&amp;b=0|x~y.z-_"
+C 238
+T "{{ 'x'|json_encode }}|{{ {0: 'a', 1: 'b'}|json_encode }}|{{ {1: 'a'}|json_encode }}|{{ [1.5, 2.0]|json_encode }}|{{ 'a/b'|json_encode(64) }}|{{ '<>&\\'\"'|json_encode(15) }}|{{ [[]]|json_encode }}|{{ {a: []}|json_encode(16) }}|{{ 'ü'|json_encode(256) }}|{{ '\\u0001'|json_encode }}"
+D []
+O "&quot;x&quot;|[&quot;a&quot;,&quot;b&quot;]|{&quot;1&quot;:&quot;a&quot;}|[1.5,2]|&quot;a/b&quot;|&quot;\\u003C\\u003E\\u0026\\u0027\\u0022&quot;|[[]]|{&quot;a&quot;:{}}|&quot;ü&quot;|&quot;u0001&quot;"
+C 239
+T "{{ [{a: 1}, [2], 'z']|json_encode(128) }}"
+D []
+O "[\n    {\n        &quot;a&quot;: 1\n    },\n    [\n        2\n    ],\n    &quot;z&quot;\n]"
+C 240
+T "{{ [1, 2, 3, 4, 5]|slice(1, 3)|join(',') }}|{{ [1, 2, 3]|slice(5)|length }}|{{ [1, 2, 3]|slice(-5, 2)|join(',') }}|{{ [1, 2, 3]|slice(0, -1)|join(',') }}|{{ 'abc'|slice(-5, 2) }}|{{ 'abc'|slice(1, -5) }}|{{ {a: 1, b: 2}|slice(0, 1)|keys|join }}"
+D []
+O "2,3,4|0|1,2|1,2|ab||a"
+C 241
+T "{{ {b: 1, a: 2}|sort|keys|join(',') }}|{{ [[2, 1], [1, 2]]|sort|first|join(',') }}|{{ ['b', 'a']|sort((x, y) => x <=> y)|join }}|{{ [3, 2, 1]|sort|keys|join(',') }}|{{ [true, false]|sort|length }}"
+D []
+O "b,a|1,2|ab|2,1,0|2"
+C 242
+T "{{ [1, 2, 3]|sort((a, b) => nope) }}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"nope\" does not exist in \"index.twig\" at line 1."
+C 243
+T "{{ [10, 2]|sort((a, b) => a - b)|join(',') }}"
+D []
+O "2,10"
+C 244
+T "{{ [1, 2, 3]|merge([4, 5])|batch(2, 'x')|map(b => b|join(''))|join(',') }}"
+D []
+O "12,34,5x"
+C 245
+T "{{ [1, 2, 3, 4]|batch(2, 'x', true)|first|keys|join(',') }}|{{ [1, 2, 3]|batch(5)|first|length }}|{{ 'a b c'|split(' ')|batch(2)|length }}"
+D []
+O "0,1|3|2"
+C 246
+T "{{ [[1, 2], [3, 4]]|column(0)|join(',') }}|{{ [{a: 1}, 5, 'x']|column('a')|join(',') }}|{{ [{a: 'k', v: 1}, {a: 'j', v: 2}]|column('v', 'a')|keys|join(',') }}|{{ [{a: 1}]|column(null)|length }}"
+D []
+O "1,3|1|k,j|1"
+C 247
+T "{{ 'x'|column('a') }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"column\" filter expects a sequence or a mapping, got \"string\" in \"index.twig\" at line 1."
+C 248
+T "{{ [{a: 1}]|column('a', 'b')|length }}"
+D []
+O "1"
+C 249
+T "{{ {a: 'x'}|reverse|join }}|{{ [1, 2]|reverse|reverse|join }}|{{ 5|reverse }}"
+D []
+O "x|12|5"
+C 250
+T "{{ [1, 2]|keys|join }}|{{ 5|keys|length }}|{{ [1, 2]|first|default('z') }}|{{ []|last|default('z') }}"
+D []
+O "01|0|1|z"
+C 251
+T "{{ [1, 2]|join('-') ~ 'x' }}|{{ ['a', 'b']|join|upper }}|{{ [1, [2]]|merge([3])|length }}"
+D []
+O "1-2x|AB|3"
+C 252
+T "{{ 'ab'|nl2br }}|{{ \"a\\r\\nb\\rc\\nd\"|nl2br|raw|replace({'<br />': '#'})|e }}"
+D []
+O "ab|a#\r\nb#\rc#\nd"
+C 253
+T "{{ '<b>x</b>'|striptags }}|{{ 'a <br/> b'|striptags }}|{{ '<?php echo 1 ?>x'|striptags }}|{{ '<a href=\"x\">y</a>'|striptags('<a>') }}|{{ '1 < 2'|striptags }}|{{ '<p>a</p><i>b</i>'|striptags(['p', 'i']) }}"
+D []
+O "x|a  b|x|&lt;a href=&quot;x&quot;&gt;y&lt;/a&gt;|1 &lt; 2|&lt;p&gt;a&lt;/p&gt;&lt;i&gt;b&lt;/i&gt;"
+C 254
+T "{{ 'abc'|first }}|{{ 'abc'|slice(0, 1) }}|{{ 'abc'|last }}|{{ '12'|first + 1 }}"
+D []
+O "a|a|c|2"
+C 255
+T "{{ 1|round }}|{{ 1.5|round }}|{{ -1.5|round }}|{{ 0.5|round }}|{{ 1.4999999|round }}|{{ 3|round(2) }}|{{ 1234.5678|round(-2) }}|{{ 1234.5678|round(2, 'floor') }}|{{ 1234.5678|round(-2, 'ceil') }}|{{ 'abc'|round }}"
+D []
+O "1|2|-2|1|1|3|1200|1234.56|1300|0"
+C 256
+T "{{ 10|abs }}|{{ -10.5|abs }}|{{ '-7.5'|abs }}|{{ -9223372036854775807|abs }}|{{ [1]|abs }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"abs(): Argument #1 ($num) must be of type int|float, array given\") in \"index.twig\" at line 1."
+C 257
+T "{{ 3.14159|number_format(2) }}|{{ 1000|number_format }}|{{ 1000.5|number_format(0) }}|{{ 0|number_format(2) }}|{{ 1e15|number_format }}|{{ 123456789|number_format(0, '.', ' ') }}|{{ '12.345'|number_format(1) }}|{{ 0.125|number_format(2) }}|{{ 2.675|number_format(2) }}|{{ 1.005|number_format(2) }}"
+D []
+O "3.14|1,000|1,001|0.00|1,000,000,000,000,000|123 456 789|12.3|0.13|2.68|1.01"
+C 258
+T "{{ [1, 2, 3]|reduce((carry, v) => carry ~ v, '') }}|{{ [1, 2]|reduce((c, v, k) => c + k, 0) }}"
+D []
+O "123|1"
+C 259
+T "{{ 'x' in ['x', 'y'] ? 'in' : 'out' }}|{{ 'x' not in 'abc' ? 'out' : 'in' }}|{{ [1, 2] in [[1, 2]] ? 'a' : 'b' }}|{{ 1 in {a: 1} ? 'a' : 'b' }}|{{ '' in 'abc' ? 'a' : 'b' }}|{{ null in [null] ? 'a' : 'b' }}"
+D []
+O "in|out|a|a|a|a"
+C 260
+T "{{ 1 in 'abc' }}"
+D []
+O ""
+C 261
+T "{{ [1] in 'abc' }}"
+D []
+O ""
+C 262
+T "{{ a is empty ? 'e' : 'n' }}|{{ a is not empty ? 'ne' : 'e' }}|{{ a is not null ? 'nn' : 'n' }}|{{ a is not even ? 'ne' : 'e' }}"
+D [s:"a"=>i:0]
+O "n|ne|nn|e"
+C 263
+T "{{ 4 is divisible by 2 ? 'y' : 'n' }}|{{ x is same as null ? 's' : 'd' }}"
+D [s:"x"=>null]
+O "y|s"
+C 264
+T "{{ constant('E_ALL') }}|{{ constant('PHP_INT_SIZE') }}|{{ constant('M_PI')|round(2) }}|{{ constant('INF') }}|{{ constant('JSON_PRETTY_PRINT') }}|{{ constant('DATE_W3C') }}"
+D []
+O "30719|8|3.14|INF|128|Y-m-d\\TH:i:sP"
+C 265
+T "{{ constant('class') }}"
+D []
+E "Twig\\Error\\RuntimeError: Constant \"class\" is undefined in \"index.twig\" at line 1."
+C 266
+T "{{ constant(5) }}"
+D []
+E "Twig\\Error\\RuntimeError: Constant \"5\" is undefined in \"index.twig\" at line 1."
+C 267
+T "{{ _context.a }}|{{ _context['b'] }}|{{ _context|length }}"
+D [s:"a"=>i:1,s:"b"=>i:2]
+O "1|2|2"
+C 268
+T "{% set _a = 1 %}{{ _a }}"
+D []
+O "1"
+C 269
+T "{{ [1, 2][0] }}{{ [1, 2][1] }}|{{ 'str'|length }}|{{ {'a b': 1}['a b'] }}|{{ {'1': 'one', 2: 'two'}[1] }}"
+D []
+O "12|3|1|one"
+C 270
+T "{{ {1: 'a', '1': 'b'}|length }}|{{ {true: 'a'}|keys|join }}|{{ {null: 'a'}|keys|length }}"
+D []
+O "1|true|1"
+C 271
+T "{{ [1, 2, 3]|slice(1)|first }}|{{ x.y|default('none') }}|{{ x['y']|default('none') }}"
+D [s:"x"=>[]]
+O "2|none|none"
+C 272
+T "{% for x in items %}{{ x.name }}:{{ x.tags|join('+') }}{% if not loop.last %};{% endif %}{% endfor %}"
+D [s:"items"=>[i:0=>[s:"name"=>s:"a",s:"tags"=>[i:0=>s:"x",i:1=>s:"y"]],i:1=>[s:"name"=>s:"b",s:"tags"=>[]]]]
+O "a:x+y;b:"
+C 273
+T "{% for key, value in {a: {b: 1}} %}{{ key }}{{ value.b }}{% endfor %}"
+D []
+O "a1"
+C 274
+T "{% set total = 0 %}{% for i in [1, 2, 3] %}{% set total = total + i %}{% endfor %}{{ total }}"
+D []
+O "6"
+C 275
+T "{% for i in 1..3 %}{% set x = i %}{% endfor %}{{ x ?? 'undefined' }}"
+D []
+O "undefined"
+C 276
+T "{% if true %}{% set inner = 1 %}{% endif %}{{ inner }}"
+D []
+O "1"
+C 277
+T "{% with {a: 1} %}{% with {b: 2} %}{{ a }}{{ b }}{% endwith %}{{ b is defined ? 'leak' : 'ok' }}{% endwith %}"
+D []
+O "12ok"
+C 278
+T "{% with {a: 1} %}{% for i in [1] %}{{ a }}{% endfor %}{% endwith %}"
+D []
+O "1"
+C 279
+T "{% apply upper %}{% apply lower %}A{% endapply %}b{% endapply %}"
+D []
+O "AB"
+C 280
+T "{% apply upper %}{% include 'other' %}{% endapply %}"
+X other "inc{{ 1 }}"
+D []
+O "INC1"
+C 281
+T "{% apply e('html') %}<b>{% endapply %}|{% apply raw %}<b>{% endapply %}"
+D []
+O "&lt;b&gt;|<b>"
+C 282
+T "{% autoescape 'html' %}{% apply upper %}<a>{% endapply %}{% endautoescape %}"
+D []
+O "&lt;A&gt;"
+C 283
+T "{% autoescape false %}{% apply upper %}<a>{% endapply %}{% endautoescape %}"
+D []
+O "<A>"
+C 284
+T "{% set x %}<b>{% endset %}{% apply upper %}{{ x }}{% endapply %}"
+D []
+O "&lt;B&gt;"
+C 285
+T "{{ '<b>'|e|upper }}|{{ ('<b>'|e)|raw|upper }}|{{ '<b>'|raw|upper }}"
+D []
+O "&amp;LT;B&amp;GT;|&amp;LT;B&amp;GT;|&lt;B&gt;"
+C 286
+T "{{ a ~ b }}|{{ (a ~ b)|raw }}|{{ [a, b]|join }}|{{ [a, b]|join|raw }}"
+D [s:"a"=>s:"<",s:"b"=>s:">"]
+O "&lt;&gt;|<>|&lt;&gt;|<>"
+C 287
+T "{{ a|default('<d>') }}|{{ a|default('<d>')|raw }}|{{ b|default('<d>') }}"
+D [s:"a"=>s:""]
+O "&lt;d&gt;|<d>|&lt;d&gt;"
+C 288
+T "{{ (a ? '<y>' : '<n>') }}|{{ a ? '<y>'|raw : '<n>' }}|{{ a ?: '<e>' }}|{{ x ?? '<u>' }}"
+D [s:"a"=>i:0]
+O "<n>|<n>|<e>|<u>"
+C 289
+T "{{ ['<a>', '<b>']|join(',') }}|{{ ['<a>']|first }}|{{ {k: '<v>'}.k }}|{{ ['<a>', '<b>']|map(v => v)|join }}|{{ ['<a>']|reverse|first }}"
+D []
+O "&lt;a&gt;,&lt;b&gt;|&lt;a&gt;|&lt;v&gt;|&lt;a&gt;&lt;b&gt;|&lt;a&gt;"
+C 290
+T "{{ '<a>'|upper|trim }}|{{ '<a> '|trim }}|{{ '<a>'|length }}|{{ '<a>'|title }}|{{ '<a>'|lower|capitalize }}"
+D []
+O "&lt;A&gt;|&lt;a&gt;|3|&lt;A&gt;|&lt;a&gt;"
+C 291
+T "{{ '<a>'|nl2br }}|{{ '<a>'|spaceless }}|{{ '<a>'|striptags }}|{{ '<a>'|url_encode }}|{{ ['<a>']|json_encode }}"
+D []
+O "<a>|<a>||%3Ca%3E|[&quot;&lt;a&gt;&quot;]"
+C 292
+T "{{ 'x'|escape('html', 'UTF-8') }}|{{ '<'|escape('html')|escape('html') }}|{{ '<'|escape }}"
+D []
+O "x|&amp;lt;|&lt;"
+C 293
+T "{{ '<'|escape('nope') }}"
+D []
+E "Twig\\Error\\RuntimeError: Invalid escaping strategy \"nope\" (valid ones: \"html\", \"js\", \"url\", \"css\", \"html_attr\", \"html_attr_relaxed\") in \"index.twig\" at line 1."
+C 294
+T "{{ 'a<'|e('js') }}|{{ 'a<'|e('css') }}|{{ 'a<'|e('url') }}|{{ 'a<'|e('html_attr') }}|{{ 'a b'|escape('js') }}"
+D []
+O "a\\u003C|a\\3C |a%3C|a&lt;|a\\u0020b"
+C 295
+T "{% autoescape 'js' %}{{ 'a<' }}{% endautoescape %}"
+D []
+O "a<"
+C 296
+T "{% autoescape 'name' %}{{ '<' }}{% endautoescape %}"
+D []
+O "<"
+C 297
+T "{{ '<' }}"
+F autoescape s:"js"
+D []
+O "<"
+C 298
+T "{{ '<' }}"
+F autoescape s:"name"
+D []
+O "<"
+C 299
+T "{% block a %}{{ '<' }}{% endblock %}|{{ block('a') }}|{{ block('a')|raw }}|{{ block('a')|upper }}"
+D []
+O "<|<|<|&lt;"
+C 300
+T "{% extends 'base' %}{% block a %}{{ parent() }}{{ parent()|upper }}{% endblock %}"
+X base "{% block a %}<b>{% endblock %}"
+D []
+O "<b>&lt;B&gt;"
+C 301
+T "{% extends 'base' %}{% block a %}{% block b %}inner{% endblock %}{% endblock %}"
+X base "{% block a %}{% endblock %}|{{ block('b') }}"
+D []
+O "inner|inner"
+C 302
+T "{% extends 'base' %}{% block b %}B{% endblock %}"
+X base "{% block a %}A{% block b %}b{% endblock %}{% endblock %}"
+D []
+O "AB"
+C 303
+T "{% extends 'base' %}{% block a %}{% include 'inc' %}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+X inc "[{{ v }}]"
+D [s:"v"=>s:"V"]
+O "[V]"
+C 304
+T "{% extends 'a' %}{% block x %}1{{ parent() }}{% endblock %}"
+X a "{% extends 'b' %}{% block x %}2{{ parent() }}{% endblock %}"
+X b "{% extends 'c' %}{% block x %}3{{ parent() }}{% endblock %}"
+X c "{% block x %}4{% endblock %}"
+D []
+O "1234"
+C 305
+T "{% extends 'base' %}{% block a %}{{ block('a', 'base2') }}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+X base2 "{% block a %}base2{% endblock %}"
+D []
+O "base2"
+C 306
+T "{% extends 'base' %}{% block a %}{{ block('missing', 'base2') }}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+X base2 "{% block a %}base2{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"missing\" on template \"base2\" does not exist in \"base2\"."
+C 307
+T "{% extends 'base' %}{% block a %}{{ block('a', 'nope') }}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 308
+T "{% extends 'base' %}{% block a %}{{ block('a', 'base') is defined ? 'y' : 'n' }}{{ block('zz', 'base') is defined ? 'y' : 'n' }}{% endblock %}"
+X base "{% block a %}{% endblock %}"
+D []
+O "yn"
+C 309
+T "{% extends 'base' %}{% block a %}[{{ x }}]{% endblock %}"
+X base "{% set x = 2 %}{% block a %}{% endblock %}{{ x }}"
+D [s:"x"=>i:1]
+O "[2]2"
+C 310
+T "{% extends 'base' %}{% block a %}{% set z = 5 %}{{ z }}{% endblock %}{{ z is defined ? 'leak' : 'ok' }}"
+X base "{% block a %}{% endblock %}"
+D []
+E "Twig\\Error\\SyntaxError: A template that extends another one cannot include content outside Twig blocks. Did you forget to put the content inside a {% block %} tag in \"index.twig\" at line 1?"
+C 311
+T "{% use 'b1' %}{% use 'b2' %}{{ block('x') }}{{ block('y') }}"
+X b1 "{% block x %}1{% endblock %}"
+X b2 "{% block y %}2{% endblock %}{% block x %}3{% endblock %}"
+D []
+O "32"
+C 312
+T "{% use 'b1' with x as a, y as b %}{{ block('a') }}{{ block('b') }}{{ block('x') is defined ? 'x' : '-' }}"
+X b1 "{% block x %}1{% endblock %}{% block y %}2{% endblock %}"
+D []
+O "12-"
+C 313
+T "{% extends 'base' %}{% use 'b1' %}"
+X base "{% block x %}base{% endblock %}"
+X b1 "{% block x %}trait{% endblock %}"
+D []
+O "trait"
+C 314
+T "{% extends 'base' %}{% use 'b1' %}{% block x %}own+{{ parent() }}{% endblock %}"
+X base "{% block x %}base{% endblock %}"
+X b1 "{% block x %}trait{% endblock %}"
+D []
+O "own+trait"
+C 315
+T "{% use 'b2' %}{% block x %}own+{{ parent() }}{% endblock %}{{ block('y') }}"
+X b2 "{% use 'b1' %}{% block y %}Y{{ parent() }}{% endblock %}"
+X b1 "{% block x %}X{% endblock %}{% block y %}y1{% endblock %}"
+D []
+O "own+XYy1"
+C 316
+T "{% use 'b1' %}{% block x %}{% endblock %}"
+X b1 "{% extends 'zz' %}"
+D []
+E "Twig\\Error\\RuntimeError: Template \"b1\" cannot be used as a trait in \"index.twig\" at line 1."
+C 317
+T "{% include 'a' %}{{ n }}"
+X a "{% set n = 1 %}{{ n }}"
+D [s:"n"=>i:0]
+O "10"
+C 318
+T "{% include 'a' with {n: n + 1} %}"
+X a "{{ n }}"
+D [s:"n"=>i:1]
+O "2"
+C 319
+T "{% include 'a' with {n: 5} only %}{{ n }}"
+X a "{{ n }}"
+D [s:"n"=>i:1]
+O "51"
+C 320
+T "{% include 'a' %}"
+X a "{% for i in items %}{{ i }}{% endfor %}"
+D [s:"items"=>[i:0=>i:1,i:1=>i:2]]
+O "12"
+C 321
+T "{% for i in [1, 2] %}{% include 'a' %}{% endfor %}"
+X a "[{{ i }}|{{ loop.index }}]"
+D []
+O "[1|1][2|2]"
+C 322
+T "{{ include(template) }}"
+X a "A"
+D [s:"template"=>s:"a"]
+O "A"
+C 323
+T "{{ include('a', {x: 1}|merge({y: 2})) }}"
+X a "{{ x }}{{ y }}"
+D []
+O "12"
+C 324
+T "{{ include('a', 5) }}"
+X a "A"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"array_merge(): Argument #2 must be of type array, int given\") in \"index.twig\" at line 1."
+C 325
+T "{{ source('a') }}|{{ source('a')|length }}"
+X a "{{ raw }}\n"
+D []
+O "{{ raw }}\n|10"
+C 326
+T "{{ include('a')|upper }}|{{ include('a') ~ '!' }}|{{ include('a')|length }}"
+X a "<b>"
+D []
+O "&lt;B&gt;|&lt;b&gt;!|3"
+C 327
+T "{{ include('') }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"\" is not defined in \"index.twig\" at line 1."
+C 328
+T "{{ include('a') }}"
+X a "{% extends 'b' %}{% block x %}X{% endblock %}"
+X b "[{% block x %}{% endblock %}]"
+D []
+O "[X]"
+C 329
+T "{% include ['a', 'b'] ignore missing %}x"
+D []
+O "x"
+C 330
+T "{% include 'a' ignore missing with {x: 1} %}"
+X a "{{ x }}"
+D []
+O "1"
+C 331
+T "{% set f = x => x + 1 %}{{ f|invoke(2) }}"
+D []
+O "3"
+C 332
+T "{% set f = (a, b) => a ~ b %}{{ f|invoke('x', 'y') }}"
+D []
+O "xy"
+C 333
+T "{{ [1, 2, 3]|slice(1, 1)|join }}|{{ 'ab'|slice(0, 1) }}"
+D []
+O "2|a"
+C 334
+T "{{ [1, 2]|merge({'a': 1})|keys|join(',') }}"
+D []
+O "0,1,a"
+C 335
+T "{{ {a: 1}|merge({b: 2}, {c: 3})|keys|join(',') }}"
+D []
+O "a,b,c"

@@ -12,7 +12,7 @@ pub(super) fn register(n: &mut Natives) {
                 if in_word {
                     out.extend(ch.to_lowercase());
                 } else {
-                    out.extend(ch.to_uppercase());
+                    push_title(&mut out, ch);
                 }
                 in_word = true;
             } else {
@@ -22,4 +22,15 @@ pub(super) fn register(n: &mut Natives) {
         }
         Ok(s(out))
     });
+}
+
+/// Title-cases one character: the Latin digraphs have a distinct titlecase form.
+fn push_title(out: &mut String, ch: char) {
+    match ch {
+        '\u{01C4}'..='\u{01C6}' => out.push('\u{01C5}'),
+        '\u{01C7}'..='\u{01C9}' => out.push('\u{01C8}'),
+        '\u{01CA}'..='\u{01CC}' => out.push('\u{01CB}'),
+        '\u{01F1}'..='\u{01F3}' => out.push('\u{01F2}'),
+        c => out.extend(c.to_uppercase()),
+    }
 }
