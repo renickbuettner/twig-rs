@@ -20,6 +20,23 @@ use crate::error::Error;
 use crate::source::Source;
 use std::collections::HashMap;
 use std::path::Path;
+
+/// The path as the `&str` the loader stores (non-UTF-8 parts are replaced).
+fn path_str(path: &(impl AsRef<Path> + ?Sized)) -> String {
+    path.as_ref().to_string_lossy().into_owned()
+}
+
+/// `(mtime in nanoseconds, size)` of `path`: what `is_fresh` compares.
+fn stamp(path: &str) -> Option<(u128, u64)> {
+    let meta = std::fs::metadata(path).ok()?;
+    let nanos = meta
+        .modified()
+        .ok()?
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_nanos();
+    Some((nanos, meta.len()))
+}
 use std::sync::Mutex;
 
 #[derive(Default)]
@@ -28,6 +45,8 @@ struct State {
     paths: Vec<(String, Vec<String>)>,
     cache: HashMap<String, String>,
     error_cache: HashMap<String, String>,
+    /// `(mtime in nanoseconds, size)` of each file when it was last read (`is_fresh`).
+    stamps: HashMap<String, (u128, u64)>,
 }
 
 impl State {
@@ -71,7 +90,7 @@ pub struct FilesystemLoader {
 impl FilesystemLoader {
     /// A loader for `paths` in the main namespace (`root` defaults to the current directory;
     /// an existing `root` is canonicalised). Fails when a path is not a directory.
-    pub fn new<P: AsRef<str>>(
+    pub fn new<P: AsRef<Path>>(
         paths: impl IntoIterator<Item = P>,
         root: Option<&str>,
     ) -> Result<Self, Error> {
@@ -81,6 +100,18 @@ impl FilesystemLoader {
             loader.set_paths(paths, MAIN_NAMESPACE)?;
         }
         Ok(loader)
+    }
+
+    /// A loader for one directory in the main namespace, relative paths resolved against the
+    /// current directory: `FilesystemLoader::from_dir("templates")?`. Accepts `&str`, `String`,
+    /// `&Path` and `PathBuf`.
+    pub fn from_dir(dir: impl AsRef<Path>) -> Result<Self, Error> {
+        Self::new([dir], None)
+    }
+
+    /// A loader without paths whose relative directories resolve against `root`.
+    pub fn rooted(root: impl AsRef<Path>) -> Self {
+        Self::empty(Some(&path_str(root.as_ref())))
     }
 
     /// A loader without paths.
@@ -118,45 +149,47 @@ impl FilesystemLoader {
     }
 
     /// Replaces the directories of `namespace`.
-    pub fn set_paths<P: AsRef<str>>(
+    pub fn set_paths<P: AsRef<Path>>(
         &self,
         paths: impl IntoIterator<Item = P>,
         namespace: &str,
     ) -> Result<(), Error> {
         self.with_state(|s| s.reset(namespace));
         for p in paths {
-            self.add_path(p.as_ref(), namespace)?;
+            self.add_path(p, namespace)?;
         }
         Ok(())
     }
 
     /// Appends a directory; it must exist.
-    pub fn add_path(&self, path: &str, namespace: &str) -> Result<(), Error> {
+    pub fn add_path(&self, path: impl AsRef<Path>, namespace: &str) -> Result<(), Error> {
         self.insert_path(path, namespace, true, true)
     }
 
     /// Appends a directory without checking that it exists.
-    pub fn add_path_unchecked(&self, path: &str, namespace: &str) {
+    pub fn add_path_unchecked(&self, path: impl AsRef<Path>, namespace: &str) {
         let _ = self.insert_path(path, namespace, true, false);
     }
 
     /// Prepends a directory; it must exist.
-    pub fn prepend_path(&self, path: &str, namespace: &str) -> Result<(), Error> {
+    pub fn prepend_path(&self, path: impl AsRef<Path>, namespace: &str) -> Result<(), Error> {
         self.insert_path(path, namespace, false, true)
     }
 
     /// Prepends a directory without checking that it exists.
-    pub fn prepend_path_unchecked(&self, path: &str, namespace: &str) {
+    pub fn prepend_path_unchecked(&self, path: impl AsRef<Path>, namespace: &str) {
         let _ = self.insert_path(path, namespace, false, false);
     }
 
     fn insert_path(
         &self,
-        path: &str,
+        path: impl AsRef<Path>,
         namespace: &str,
         append: bool,
         check: bool,
     ) -> Result<(), Error> {
+        let path = path_str(path.as_ref());
+        let path = path.as_str();
         self.with_state(State::invalidate);
         if check {
             let full = if names::is_absolute(path) {
@@ -195,11 +228,13 @@ impl FilesystemLoader {
 impl Loader for FilesystemLoader {
     fn source(&self, name: &str) -> Result<Source, Error> {
         let path = self.template_path(name)?;
-        Ok(Source::with_path(
-            Self::read(&path, name)?,
-            names::normalize(name),
-            path,
-        ))
+        // stat before reading: a change in between only causes a spurious reload
+        let stamp = stamp(&path);
+        let code = Self::read(&path, name)?;
+        if let Some(stamp) = stamp {
+            self.with_state(|s| s.stamps.insert(path.clone(), stamp));
+        }
+        Ok(Source::with_path(code, names::normalize(name), path))
     }
 
     fn exists(&self, name: &str) -> bool {
@@ -217,14 +252,18 @@ impl Loader for FilesystemLoader {
             .map_or(path.clone(), str::to_owned))
     }
 
+    /// One `stat`: the template is fresh when its modification time and size are those seen
+    /// when it was read; for a file never read through this loader, when it was not modified
+    /// before `time`.
     fn is_fresh(&self, name: &str, time: i64) -> Result<bool, Error> {
         let path = self.template_path(name)?;
-        let modified = std::fs::metadata(&path)
-            .and_then(|m| m.modified())
-            .ok()
-            .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
-            .map_or(i64::MAX, |d| d.as_secs() as i64);
-        Ok(modified < time)
+        let Some(current) = stamp(&path) else {
+            return Ok(false);
+        };
+        Ok(match self.with_state(|s| s.stamps.get(&path).copied()) {
+            Some(seen) => seen == current,
+            None => i64::try_from(current.0 / 1_000_000_000).is_ok_and(|secs| secs < time),
+        })
     }
 
     fn class_name(&self) -> String {

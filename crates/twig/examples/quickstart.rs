@@ -28,7 +28,7 @@ fn main() -> Result<(), twig_rs::Error> {
     std::fs::write(dir.join("admin/index.twig"), "admin: {{ 1 + 2 }}")
         .map_err(|e| twig_rs::Error::loader(e.to_string()))?;
     let files = FilesystemLoader::empty(None);
-    files.add_path(&dir.join("admin").to_string_lossy(), "admin")?;
+    files.add_path(dir.join("admin"), "admin")?;
 
     let chain = ChainLoader::new();
     chain.add_loader(ArrayLoader::with_templates([("greeting.twig", "hi")]));
