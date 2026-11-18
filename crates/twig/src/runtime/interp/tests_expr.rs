@@ -128,7 +128,7 @@ impl Interp<'_> {
                 let name = php::to_php_string(&self.access(), &name).map_err(Error::from)?;
                 self.has_block(&name, node, scope)
             }
-            K::MacroReferenceExpression => Err(Error::not_implemented("macro references")),
+            K::MacroReferenceExpression => self.eval_macro_defined(node, scope),
             K::ArrayExpression | K::ConstantExpression => Ok(true),
             K::FunctionExpression => {
                 let name = node.name_attr().unwrap_or_default();

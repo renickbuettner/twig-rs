@@ -73,7 +73,7 @@ impl Interp<'_> {
             }
             K::EnumCasesFunction | K::EnumFunction => Err(Error::not_implemented("function enum")),
             K::RenderSandboxedFunction => Err(Error::not_implemented("function render_sandboxed")),
-            K::MacroReferenceExpression => Err(Error::not_implemented("macro call")),
+            K::MacroReferenceExpression => self.eval_macro_call(node, scope),
             K::CaptureNode => self.eval_capture(node, scope),
             K::ListExpression | K::AssignContextVariable | K::AssignMacroVariable => Err(
                 Error::not_implemented(format!("expression {}", kind.php_name())),
@@ -237,6 +237,7 @@ impl Interp<'_> {
             captured: scope.ctx.clone(),
             tpl: scope.tpl.clone(),
             blocks: scope.blocks.clone(),
+            macros: scope.macros.clone(),
         };
         Ok(Value::Object(Arc::new(closure)))
     }

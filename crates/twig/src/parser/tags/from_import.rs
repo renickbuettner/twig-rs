@@ -59,10 +59,10 @@ impl TokenParser for FromTokenParser {
             }
         }
         parser.expect(TokenType::BlockEnd)?;
-        let internal_ref = expr::assign_macro_variable(
-            expr::macro_variable(None, token.line())?,
-            parser.is_main_scope(),
-        );
+        let mut internal_var = expr::macro_variable(None, token.line())?;
+        // Hidden attribute (not dumped): links the references to this tag's namespace.
+        internal_var.set_attr("_ns", parser.next_macro_namespace_id());
+        let internal_ref = expr::assign_macro_variable(internal_var, parser.is_main_scope());
         let node = stmt::import(template, internal_ref.clone(), token.line());
         // Each alias is registered as a "function" imported symbol mapping the local name
         // to the macro name and the internal macro variable: a bare call like "my_macro()"

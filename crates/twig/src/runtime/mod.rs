@@ -4,14 +4,17 @@ mod api;
 mod closure;
 mod escape_pass;
 mod interp;
+mod macros;
 mod natives;
 mod pcre;
 mod scope;
 mod template;
+mod template_object;
 
 pub use api::{RenderOutput, TemplateRef};
 pub use closure::Closure;
 pub use interp::Interp;
 pub use natives::{Arg, Call, Native, NativeFn, Natives, Param, Params, bind, precheck};
-pub use scope::{BlockOwner, BlockTable, Scope};
+pub use scope::{BlockOwner, BlockTable, Macros, Scope};
 pub use template::Template;
+pub use template_object::TemplateObject;

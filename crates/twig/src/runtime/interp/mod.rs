@@ -6,6 +6,8 @@ mod call;
 mod expr;
 mod for_loop;
 mod include;
+mod macros;
+mod sandbox;
 mod ops;
 mod stmt;
 mod tests_expr;
@@ -17,6 +19,7 @@ use crate::deprecation::Deprecation;
 use crate::env::Environment;
 use crate::error::{Error, ErrorKind};
 use crate::value::{Access, Array, Value};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// Maximum nesting of template displays and closure calls.
@@ -30,6 +33,8 @@ pub struct Interp<'e> {
     /// The line of the statement or call being evaluated (for error locations).
     pub(crate) line: usize,
     pub(crate) deprecations: Vec<Deprecation>,
+    /// `$this->macros` per template (keyed by `Template::id`): namespaces imported in a body.
+    pub(crate) global_macros: HashMap<u64, super::scope::Macros>,
     depth: usize,
 }
 
@@ -40,6 +45,7 @@ impl<'e> Interp<'e> {
             out: vec![String::new()],
             line: 0,
             deprecations: Vec::new(),
+            global_macros: HashMap::new(),
             depth: 0,
         }
     }
@@ -150,6 +156,7 @@ impl<'e> Interp<'e> {
         let table = Arc::new(table);
         scope.tpl = tpl.clone();
         scope.blocks = table.clone();
+        scope.macros = self.macros_of(tpl);
         if let Some(parent_expr) = tpl.parent_node() {
             if let Some(body) = tpl.body() {
                 self.exec(body, scope)?;

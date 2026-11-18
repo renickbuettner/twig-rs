@@ -1,6 +1,6 @@
 //! Arrow functions as values.
 
-use super::scope::{BlockTable, Scope};
+use super::scope::{BlockTable, Macros, Scope};
 use super::template::Template;
 use crate::ast::Node;
 use crate::value::{Array, Object};
@@ -15,12 +15,14 @@ pub struct Closure {
     pub(crate) captured: Array,
     pub(crate) tpl: Arc<Template>,
     pub(crate) blocks: Arc<BlockTable>,
+    pub(crate) macros: Macros,
 }
 
 impl Closure {
     pub(crate) fn scope(&self) -> Scope {
         let mut s = Scope::new(self.captured.clone(), self.tpl.clone());
         s.blocks = self.blocks.clone();
+        s.macros = self.macros.clone();
         s
     }
 }
