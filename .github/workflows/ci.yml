@@ -1,8 +1,8 @@
 name: CI
+# Manual only: CI minutes cost money. Start it from the Actions tab ("Run workflow") or with
+# `gh workflow run CI --ref <branch>`.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
