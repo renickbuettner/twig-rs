@@ -20,7 +20,7 @@ fn env_with(relative: bool, templates: &[(&str, &str)]) -> Environment {
 }
 
 fn render(env: &Environment, name: &str) -> String {
-    env.render(name, &Array::new())
+    env.render(name, Array::new())
         .unwrap_or_else(|e| e.to_string())
 }
 

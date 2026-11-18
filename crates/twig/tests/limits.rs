@@ -12,7 +12,7 @@ fn env(limits: Limits, code: &str) -> Environment {
 }
 
 fn render(limits: Limits, code: &str) -> Result<String, Error> {
-    env(limits, code).render("t", &Array::new())
+    env(limits, code).render("t", Array::new())
 }
 
 /// Runs `f` on a thread with a fixed 8 MiB stack (unoptimised frames are large).

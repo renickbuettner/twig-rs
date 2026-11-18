@@ -137,7 +137,7 @@ mod tests {
         assert!(o.debug && o.strict_variables && o.auto_reload && o.relative_template_names);
         assert_eq!(o.autoescape, Autoescape::Off);
         assert_eq!(
-            env.render("a", &crate::Array::new()).ok().as_deref(),
+            env.render("a", crate::Array::new()).ok().as_deref(),
             Some("2")
         );
     }

@@ -34,7 +34,7 @@ fn main() -> Result<(), twig_rs::Error> {
     chain.add_loader(ArrayLoader::with_templates([("greeting.twig", "hi")]));
     chain.add_loader(files);
     env.set_loader(chain);
-    println!("{}", env.render("@admin/index.twig", &Array::new())?);
+    println!("{}", env.render("@admin/index.twig", Array::new())?);
     // admin: 3
     let _ = std::fs::remove_dir_all(dir);
     Ok(())

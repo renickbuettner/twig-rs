@@ -72,7 +72,7 @@ fn main() -> Result<(), String> {
         "{{ shop_name }}: {{ 5|money }} / {{ 5|money(currency='USD') }} / {{ greet('Ada') }} / {{ 0 is free ? 'free' : 'paid' }}",
     )]));
     let out = env
-        .render("t.twig", &Array::new())
+        .render("t.twig", Array::new())
         .map_err(|e| e.to_string())?;
     println!("{out}");
     // Twig Shop: 5.00 EUR / 5.00 USD / Hello Ada / free

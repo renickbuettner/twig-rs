@@ -31,10 +31,7 @@ fn load_render_and_blocks() {
     )]);
     let t = env.load("a").expect("loads");
     assert_eq!(t.name(), "a");
-    assert_eq!(
-        t.render(&ctx("n", Value::Int(1))).unwrap_or_default(),
-        "X1Y"
-    );
+    assert_eq!(t.render(ctx("n", Value::Int(1))).unwrap_or_default(), "X1Y");
     assert_eq!(
         t.render_block("x", &ctx("n", Value::Int(2)))
             .unwrap_or_default(),
@@ -50,8 +47,7 @@ fn load_render_and_blocks() {
         .map(|e| e.to_string());
     assert!(err.is_some_and(|m| m.contains("Block \"z\" on template \"a\" does not exist")));
     assert_eq!(
-        env.render("a", &ctx("n", Value::Int(3)))
-            .unwrap_or_default(),
+        env.render("a", ctx("n", Value::Int(3))).unwrap_or_default(),
         "X3Y"
     );
 }
@@ -61,12 +57,12 @@ fn create_template_and_names() {
     let env = env_with(&[]);
     let t = env.create_template("{{ 1 + 1 }}").expect("compiles");
     assert!(t.name().starts_with("__string_template__"));
-    assert_eq!(t.render(&Array::new()).unwrap_or_default(), "2");
+    assert_eq!(t.render(Array::new()).unwrap_or_default(), "2");
     let named = env
         .create_template_named("{{ x }}", Some("mine"))
         .expect("compiles");
     assert!(named.name().starts_with("mine (string template "));
-    let err = named.render(&Array::new()).err();
+    let err = named.render(Array::new()).err();
     assert!(err.is_some_and(|e| e.to_string().contains("in \"mine (string template ")));
     // `xxh128("{{ 1 + 1 }}")`, the name PHP derives
     assert_eq!(t.name().len(), "__string_template__".len() + 32);
@@ -108,8 +104,7 @@ fn globals_and_constants() {
         "override|42|9223372036854775807|1"
     );
     assert_eq!(
-        env.render("g", &ctx("n", Value::Int(1)))
-            .unwrap_or_default(),
+        env.render("g", ctx("n", Value::Int(1))).unwrap_or_default(),
         "S|42|9223372036854775807|1"
     );
 }
@@ -117,7 +112,7 @@ fn globals_and_constants() {
 #[test]
 fn loader_errors_and_cache() {
     let mut env = Environment::new();
-    let e = env.render("x", &Array::new()).err();
+    let e = env.render("x", Array::new()).err();
     assert!(e.is_some_and(|e| e.kind() == ErrorKind::Loader));
     assert!(!env.template_exists("x"));
     assert!(env.template_source("x").is_err());
@@ -126,9 +121,9 @@ fn loader_errors_and_cache() {
     env.set_loader(l);
     assert!(env.template_exists("x"));
     assert_eq!(env.template_source("x").unwrap_or_default(), "v1");
-    assert_eq!(env.render("x", &Array::new()).unwrap_or_default(), "v1");
+    assert_eq!(env.render("x", Array::new()).unwrap_or_default(), "v1");
     let missing = env
-        .render("nope", &Array::new())
+        .render("nope", Array::new())
         .err()
         .map(|e| e.to_string());
     assert_eq!(
@@ -136,7 +131,7 @@ fn loader_errors_and_cache() {
         Some("Template \"nope\" is not defined.")
     );
     env.clear_cache();
-    assert_eq!(env.render("x", &Array::new()).unwrap_or_default(), "v1");
+    assert_eq!(env.render("x", Array::new()).unwrap_or_default(), "v1");
 }
 
 #[test]
@@ -157,7 +152,7 @@ fn autoescape_strategies() {
     l.set_template("t.twig", "{{ a }}");
     env.set_loader(l);
     assert_eq!(
-        env.render("t.twig", &ctx("a", Value::str("<")))
+        env.render("t.twig", ctx("a", Value::str("<")))
             .unwrap_or_default(),
         "<"
     );
@@ -177,5 +172,5 @@ fn natives_are_extensible() {
     );
     assert!(env.natives().get_filter("shout").is_some());
     assert!(env.natives().get_filter("nope").is_none());
-    assert!(env.render("n", &Array::new()).is_err());
+    assert!(env.render("n", Array::new()).is_err());
 }
