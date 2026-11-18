@@ -14,7 +14,7 @@ static HITS: AtomicU64 = AtomicU64::new(0);
 fn build_environment() -> Result<Environment, twig_rs::Error> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
     let mut env = Environment::new();
-    env.set_loader(FilesystemLoader::new([dir.to_string_lossy()], None)?);
+    env.set_loader(FilesystemLoader::from_dir(&dir)?);
     Ok(env)
 }
 

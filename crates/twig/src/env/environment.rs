@@ -107,6 +107,28 @@ impl Default for EnvironmentOptions {
 }
 
 /// Holds the options and the registry of tags, filters, functions, tests and operators.
+///
+/// # Configure first, then share
+///
+/// `set_loader`, `add_global`, `add_filter`, `add_function`, `add_test`, `add_extension` and the
+/// other registration methods take `&mut self`. Rendering takes `&self` and the environment is
+/// `Send + Sync`, so the usual shape is: configure a plain `Environment`, then wrap it in an
+/// `Arc` (or a `static`/`OnceLock`) and share it. Once it is in an `Arc` it can no longer be
+/// configured (`Arc::get_mut` fails while there is a second handle); build it in one function
+/// or with [`Environment::builder`].
+///
+/// ```
+/// use std::sync::Arc;
+/// use twig_rs::{context, Environment, Value};
+/// use twig_rs::loader::ArrayLoader;
+///
+/// let mut env = Environment::new();
+/// env.set_loader(ArrayLoader::with_templates([("t", "{{ site }}: {{ n }}")]));
+/// env.add_global("site", Value::str("docs"));
+/// let env = Arc::new(env); // from here on: render only
+/// assert_eq!(env.render("t", context! { "n" => 1 })?, "docs: 1");
+/// # Ok::<(), twig_rs::Error>(())
+/// ```
 pub struct Environment {
     options: EnvironmentOptions,
     set: ExtensionSet,

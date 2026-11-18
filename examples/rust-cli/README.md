@@ -1,7 +1,8 @@
 # rust-cli
 
-Renders a small order page from templates on disk. It shows `FilesystemLoader` (paths relative to
-`CARGO_MANIFEST_DIR`, so it works from any directory), a context built in Rust, template
+Renders a small order page from templates on disk. It shows `Environment::builder().templates_dir(..)` (a path relative to
+`CARGO_MANIFEST_DIR`, so it works from any directory), a context written with the `context!`
+macro, template
 inheritance (`extends` + blocks), a macro (`import`), an `include`, global variables and
 the default HTML autoescaping.
 
@@ -32,7 +33,7 @@ Expected output:
 
 ## Files
 
-* `src/main.rs`: environment, loader, context, render, error handling.
+* `src/main.rs`: builder, global, `context!`, render, error handling.
 * `templates/base.twig`, `page.twig`, `macros.twig`, `partials/footer.twig`.
 
 ## Copy-paste notes
