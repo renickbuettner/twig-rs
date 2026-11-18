@@ -76,7 +76,7 @@ fn source_has_name_and_path() {
 fn source_name_is_normalized() {
     let t = Tree::new("norm");
     let l = FilesystemLoader::new([t.p("")], None).expect("dir");
-    l.add_path(&t.p(""), "foo").expect("dir");
+    l.add_path(t.p(""), "foo").expect("dir");
     for (expected, name) in [
         ("errors/index.html", "errors\\index.html"),
         ("errors/index.html", "/errors/index.html"),
@@ -101,7 +101,7 @@ fn source_name_is_normalized() {
 fn normalizing_keeps_the_namespace() {
     let t = Tree::new("ns");
     let l = FilesystemLoader::new([t.p("normal")], None).expect("dir");
-    l.add_path(&t.p("named"), "named").expect("dir");
+    l.add_path(t.p("named"), "named").expect("dir");
     assert!(l.exists("@named/index.html"));
     assert!(!l.exists("/@named/index.html"));
     assert!(!l.exists("./@named/index.html"));
@@ -150,7 +150,7 @@ fn error_messages_use_the_name_as_passed() {
 fn security() {
     let t = Tree::new("sec");
     let l = FilesystemLoader::new([t.p("")], None).expect("dir");
-    l.add_path(&t.p(""), "foo").expect("dir");
+    l.add_path(t.p(""), "foo").expect("dir");
     for name in [
         "AutoloaderTest\0.php",
         "..\\AutoloaderTest.php",
@@ -200,15 +200,15 @@ fn paths_and_prepending() {
         "named",
     )
     .expect("dirs");
-    l.add_path(&format!("{base}/named_ter"), "named")
+    l.add_path(format!("{base}/named_ter"), "named")
         .expect("dir");
-    l.add_path(&format!("{base}/normal_ter"), MAIN_NAMESPACE)
+    l.add_path(format!("{base}/normal_ter"), MAIN_NAMESPACE)
         .expect("dir");
-    l.prepend_path(&format!("{base}/normal_final"), MAIN_NAMESPACE)
+    l.prepend_path(format!("{base}/normal_final"), MAIN_NAMESPACE)
         .expect("dir");
-    l.prepend_path(&format!("{base}/named/../named_quater"), "named")
+    l.prepend_path(format!("{base}/named/../named_quater"), "named")
         .expect("dir");
-    l.prepend_path(&format!("{base}/named_final"), "named")
+    l.prepend_path(format!("{base}/named_final"), "named")
         .expect("dir");
     assert_eq!(
         l.paths(MAIN_NAMESPACE),
@@ -340,7 +340,7 @@ fn adding_a_path_invalidates_the_caches() {
 fn namespaces_do_not_share_the_cache() {
     let t = Tree::new("cache");
     let l = FilesystemLoader::new([t.p("normal")], None).expect("dir");
-    l.add_path(&t.p("named"), "named").expect("dir");
+    l.add_path(t.p("named"), "named").expect("dir");
     assert_eq!(code(&l, "@named/index.html"), "named path\n");
     assert_eq!(code(&l, "index.html"), "path\n");
     assert!(
@@ -361,9 +361,9 @@ fn exists_always_returns_a_bool() {
     for name in ["foo\0.twig", "../foo.twig", "@foo", "foo", "@foo/bar.twig"] {
         assert!(!l.exists(name), "{name:?}");
     }
-    l.add_path(&t.p("normal"), MAIN_NAMESPACE).expect("dir");
+    l.add_path(t.p("normal"), MAIN_NAMESPACE).expect("dir");
     assert!(l.exists("index.html") && l.exists("index.html"));
-    l.add_path(&t.p("normal"), "foo").expect("dir");
+    l.add_path(t.p("normal"), "foo").expect("dir");
     assert!(l.exists("@foo/index.html"));
 }
 
@@ -396,11 +396,11 @@ fn environment_renders_blocks_through_namespaces() {
     use crate::{Array, Environment};
     let t = Tree::new("env");
     let l = FilesystemLoader::empty(None);
-    l.add_path(&t.p("themes/theme2"), MAIN_NAMESPACE)
+    l.add_path(t.p("themes/theme2"), MAIN_NAMESPACE)
         .expect("dir");
-    l.add_path(&t.p("themes/theme1"), MAIN_NAMESPACE)
+    l.add_path(t.p("themes/theme1"), MAIN_NAMESPACE)
         .expect("dir");
-    l.add_path(&t.p("themes/theme1"), "default_theme")
+    l.add_path(t.p("themes/theme1"), "default_theme")
         .expect("dir");
     let mut env = Environment::new();
     env.set_loader(l);

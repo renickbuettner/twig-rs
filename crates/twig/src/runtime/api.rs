@@ -260,10 +260,10 @@ impl Environment {
         name: &str,
         check_fresh: bool,
     ) -> Result<Arc<Template>, Error> {
-        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(name).cloned()) {
-            if !check_fresh || self.reload_is_fresh(name) {
-                return Ok(t);
-            }
+        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(name).cloned())
+            && (!check_fresh || self.reload_is_fresh(name))
+        {
+            return Ok(t);
         }
         let Some(loader) = &self.loader else {
             return Err(Error::loader(format!(
