@@ -47,10 +47,11 @@ Same workload through the npm package (default variant, 330 KB gzip), `bench/was
 | chrome 156.0.8078.80 (V8) | 28 | 1.08 (2.9x) | 8.42 (2.6x) | 73.20 (2.6x) | 4.80 | 11.90 | 77.40 |
 | firefox 157.0 (SpiderMonkey) | 17 | 1.23 (3.2x) | 9.50 (2.9x) | 85.00 (3.0x) | 5.00 | 13.00 | 88.00 |
 | webkit 27.2 (JavaScriptCore) | 26 | 1.12 (3.0x) | 8.75 (2.7x) | 76.00 (2.7x) | 5.00 | 12.00 | 80.00 |
+| ladybird 2026.50.0 (browserVersion 0.1.0) (LibJS) | 13 | 3.29 (8.7x) | 25.73 (8.0x) | 236.4 (8.4x) | 8.80 | 30.00 | 237.2 |
 
 Factor in brackets = wasm time / native time. PHP opcache warm for comparison: small 0.53, medium 4.45, large 41.57 ms.
 
-Not measured here: **Ladybird** (alpha since November 2026) has no automated run in this table yet; use `node bench/wasm-runtimes/serve.mjs` and open the printed page in it, press Run, and add the result line.
+Ladybird 2026.50.0 (alpha, engine LibJS) has no prebuilt Linux binary: it is built from source in a podman image (about 23 minutes, 11.6 GB) and driven over WebDriver, see `bench/wasm-runtimes/ladybird/`. It runs twig-wasm with identical output and is about 8x slower than native, 3x slower than the other browsers.
 Bun covers JavaScriptCore as an engine data point; the WebKit row is Playwright's WebKit build (the engine Safari uses, not Safari itself). Firefox and WebKit round their timers to 1 ms, so their cold values (one render per sample) are whole milliseconds; warm values are batched and not affected. Memory of all runtimes: [memory.md](memory.md).
 
 ## 3. Multi-threaded throughput (renders per second)
