@@ -45,6 +45,8 @@ pub struct Interp<'e> {
     pub(crate) warm_parents: std::collections::HashSet<u64>,
     /// Templates whose `use` tags were already checked against the sandbox.
     pub(crate) traits_checked: std::collections::HashSet<u64>,
+    /// Names whose freshness was already checked in this render (`auto_reload`).
+    pub(crate) fresh_seen: std::collections::HashSet<String>,
     depth: usize,
     steps: u64,
     out_bytes: usize,
@@ -63,6 +65,7 @@ impl<'e> Interp<'e> {
             sandboxed: false,
             warm_parents: std::collections::HashSet::new(),
             traits_checked: std::collections::HashSet::new(),
+            fresh_seen: std::collections::HashSet::new(),
             depth: 0,
             steps: 0,
             out_bytes: 0,

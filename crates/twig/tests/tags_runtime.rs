@@ -220,7 +220,7 @@ fn the_use_tag_is_checked_in_non_strict_sandboxes() {
         true,
     ))
     .unwrap();
-    let e = env.render("index", &Array::new()).unwrap_err();
+    let e = env.render("index", Array::new()).unwrap_err();
     assert_eq!(
         e.to_string(),
         "Tag \"use\" is not allowed in \"index\" at line 1."

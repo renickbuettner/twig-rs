@@ -110,7 +110,7 @@ mod tests {
         let loader = ArrayLoader::new();
         loader.set_template("index", template);
         env.set_loader(loader);
-        env.render("index", &Array::new())
+        env.render("index", Array::new())
     }
 
     #[test]
