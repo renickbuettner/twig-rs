@@ -2,13 +2,14 @@
 //!
 //! Port of `Twig\Source`.
 
+use std::borrow::Cow;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 struct Inner {
-    code: String,
-    name: String,
-    path: String,
+    code: Cow<'static, str>,
+    name: Cow<'static, str>,
+    path: Cow<'static, str>,
     /// Byte offsets at which a line starts, computed on first use.
     line_starts: OnceLock<Vec<usize>>,
 }
@@ -33,9 +34,22 @@ impl Source {
     ) -> Self {
         Self {
             inner: Arc::new(Inner {
-                code: code.into(),
-                name: name.into(),
-                path: path.into(),
+                code: Cow::Owned(code.into()),
+                name: Cow::Owned(name.into()),
+                path: Cow::Owned(path.into()),
+                line_starts: OnceLock::new(),
+            }),
+        }
+    }
+
+    /// A source over `&'static` text (templates compiled into the binary): the code and the
+    /// name are borrowed, not copied. Only the shared handle is allocated.
+    pub fn from_static(code: &'static str, name: &'static str) -> Self {
+        Self {
+            inner: Arc::new(Inner {
+                code: Cow::Borrowed(code),
+                name: Cow::Borrowed(name),
+                path: Cow::Borrowed(""),
                 line_starts: OnceLock::new(),
             }),
         }
