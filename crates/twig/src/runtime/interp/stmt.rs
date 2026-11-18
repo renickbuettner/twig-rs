@@ -67,7 +67,7 @@ impl Interp<'_> {
             | K::CheckToStringNode
             | K::ForLoopNode => Ok(()),
             K::ImportNode => Err(Error::not_implemented("tag import")),
-            K::IncludeNode => Err(Error::not_implemented("tag include")),
+            K::IncludeNode => self.exec_include(node, scope),
             K::EmbedNode => Err(Error::not_implemented("tag embed")),
             K::ModuleNode => Err(Error::not_implemented("nested module")),
             other => Err(Error::not_implemented(format!(
@@ -119,7 +119,11 @@ impl Interp<'_> {
         let (Some(names), Some(values)) = (node.node("names"), node.node("values")) else {
             return Ok(());
         };
-        let targets: Vec<&Node> = names.children().iter().map(|(_, n)| n).collect();
+        let targets: Vec<&Node> = if names.kind() == K::Nodes {
+            names.children().iter().map(|(_, n)| n).collect()
+        } else {
+            vec![names]
+        };
         let capture = node.flag("capture");
         let safe = node.flag("safe");
         if targets.len() > 1 {
@@ -157,37 +161,45 @@ impl Interp<'_> {
     fn exec_with(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
         self.line = node.line();
         let only = node.flag("only");
-        let vars = match node.node("variables") {
-            Some(v) => {
-                let val = self.eval(v, scope)?;
-                match val {
-                    Value::Array(a) => Some((*a).clone()),
-                    other => {
-                        return Err(self.runtime_error(
-                            scope,
-                            format!(
-                                "Variables passed to the \"with\" tag must be a mapping, got \"{}\".",
-                                other.type_name()
-                            ),
-                            node.line(),
-                        ));
+        let parent = scope.ctx.clone();
+        if let Some(v) = node.node("variables") {
+            let val = self.eval(v, scope)?;
+            let vars = match &val {
+                Value::Array(a) => Some((**a).clone()),
+                Value::Object(o) => self.access().iterate(&**o).map(|pairs| {
+                    let mut a = crate::value::Array::new();
+                    for (k, v) in pairs {
+                        if let Some(k) = crate::value::Key::from_value(&k) {
+                            a.insert(k, v);
+                        }
+                    }
+                    a
+                }),
+                _ => None,
+            };
+            let Some(vars) = vars else {
+                return Err(self.runtime_error(
+                    scope,
+                    "Variables passed to the \"with\" tag must be a mapping.",
+                    v.line(),
+                ));
+            };
+            // `$context = $vars + ($only ? [] : $context); $context += globals;`
+            let mut inner = vars;
+            if !only {
+                for (k, val) in parent.iter() {
+                    if !inner.contains_key(k) {
+                        inner.insert(k.clone(), val.clone());
                     }
                 }
             }
-            None => None,
-        };
-        let parent = scope.ctx.clone();
-        let mut inner = if only {
-            crate::value::Array::new()
-        } else {
-            parent.clone()
-        };
-        if let Some(v) = vars {
-            for (k, val) in v.iter() {
-                inner.insert(k.clone(), val.clone());
+            for (k, val) in self.env.globals().iter() {
+                if !inner.contains_key(k) {
+                    inner.insert(k.clone(), val.clone());
+                }
             }
+            scope.ctx = inner;
         }
-        scope.ctx = inner;
         let r = match node.node("body") {
             Some(b) => self.exec(b, scope),
             None => Ok(()),

@@ -50,6 +50,9 @@ pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
 }
 
 fn translate(body: &str) -> Result<String, Error> {
+    if body.starts_with("(*") {
+        return Err(Error::not_implemented("PCRE backtracking control verbs"));
+    }
     let mut out = String::with_capacity(body.len());
     let chars: Vec<char> = body.chars().collect();
     let mut i = 0;
@@ -134,5 +137,6 @@ mod tests {
         assert!(matches("/(a)\\1/", "aa").is_err());
         assert!(matches("/a(?=b)/", "ab").is_err());
         assert!(matches("/a++/", "a").is_err());
+        assert!(matches("/(*LIMIT_MATCH=1)a/", "a").is_err());
     }
 }

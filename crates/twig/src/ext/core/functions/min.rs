@@ -4,11 +4,16 @@ use crate::runtime::{Call, Natives, Params};
 use crate::value::{Value, php};
 
 /// The candidates of `min()`/`max()`: the elements of a single array argument, else the arguments.
-pub(super) fn items(c: &Call<'_, '_>, args: &Value, name: &str) -> Result<Vec<Value>, Error> {
-    let all: Vec<Value> = args
-        .as_array()
-        .map(|a| a.values().cloned().collect())
-        .unwrap_or_default();
+pub(super) fn items(
+    c: &Call<'_, '_>,
+    first: &Value,
+    rest: &Value,
+    name: &str,
+) -> Result<Vec<Value>, Error> {
+    let mut all: Vec<Value> = vec![first.clone()];
+    if let Value::Array(r) = rest {
+        all.extend(r.values().cloned());
+    }
     let list = if all.len() == 1 {
         match pairs(c, &all[0]) {
             Some(p) => p.into_iter().map(|(_, v)| v).collect(),
@@ -31,8 +36,8 @@ pub(super) fn items(c: &Call<'_, '_>, args: &Value, name: &str) -> Result<Vec<Va
 }
 
 pub(super) fn register(n: &mut Natives) {
-    n.function("min", Params::new().variadic(), |c, a| {
-        let list = items(c, &a[0], "min")?;
+    n.function("min", Params::new().req("value").variadic(), |c, a| {
+        let list = items(c, &a[0], &a[1], "min")?;
         let acc = c.interp.environment_access();
         let mut best: Option<Value> = None;
         for v in list {

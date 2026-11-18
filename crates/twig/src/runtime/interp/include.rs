@@ -1,0 +1,121 @@
+//! `{% include %}` and the `include()` / `source()` functions.
+
+use super::Interp;
+use crate::ast::Node;
+use crate::error::{Error, ErrorKind};
+use crate::runtime::scope::{BlockTable, Scope};
+use crate::runtime::template::Template;
+use crate::value::{Array, Value, php};
+use std::sync::Arc;
+
+impl Interp<'_> {
+    /// `Environment::resolveTemplate()`: a name, or the first existing name of a list.
+    pub(crate) fn resolve_template(
+        &mut self,
+        names: &Value,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Arc<Template>, Error> {
+        let acc = self.access();
+        let Value::Array(list) = names else {
+            let name = php::to_php_string(&acc, names).map_err(Error::from)?;
+            return self.load_for(&name, scope, line);
+        };
+        let count = list.len();
+        let mut tried = Vec::new();
+        for v in list.values() {
+            let name = php::to_php_string(&acc, v).map_err(Error::from)?;
+            if count != 1 && !self.env.template_exists(&name) {
+                tried.push(name);
+                continue;
+            }
+            return self.load_for(&name, scope, line);
+        }
+        Err(Error::new(
+            ErrorKind::Loader,
+            format!(
+                "Unable to find one of the following templates: \"{}\".",
+                tried.join("\", \"")
+            ),
+        )
+        .in_source(&scope.tpl.source)
+        .at_line(line))
+    }
+
+    /// Renders `names` with `variables` (merged over `context` unless `only`) into the output.
+    pub(crate) fn include_into_output(
+        &mut self,
+        names: &Value,
+        variables: Option<Array>,
+        only: bool,
+        ignore_missing: bool,
+        scope: &mut Scope,
+        line: usize,
+    ) -> Result<(), Error> {
+        let tpl = match self.resolve_template(names, scope, line) {
+            Ok(t) => t,
+            Err(e) if ignore_missing && e.kind() == ErrorKind::Loader => return Ok(()),
+            Err(e) => return Err(e),
+        };
+        let mut ctx = if only {
+            Array::new()
+        } else {
+            scope.ctx.clone()
+        };
+        if let Some(v) = variables {
+            for (k, val) in v.iter() {
+                ctx.insert(k.clone(), val.clone());
+            }
+        }
+        for (k, val) in self.env.globals().iter() {
+            if !ctx.contains_key(k) {
+                ctx.insert(k.clone(), val.clone());
+            }
+        }
+        let mut inner = Scope::new(ctx, tpl.clone());
+        self.line = line;
+        self.display(&tpl, &mut inner, Arc::new(BlockTable::new()))
+    }
+
+    /// `{% include expr [with vars] [only] [ignore missing] %}`.
+    pub(crate) fn exec_include(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
+        let Some(expr) = node.node("expr") else {
+            return Ok(());
+        };
+        self.line = node.line();
+        let names = self.eval(expr, scope)?;
+        let variables = match node.node("variables") {
+            Some(v) => match self.eval(v, scope)? {
+                Value::Array(a) => Some((*a).clone()),
+                Value::Object(o) => {
+                    let mut a = Array::new();
+                    for (k, v) in self.access().iterate(&*o).unwrap_or_default() {
+                        if let Some(k) = crate::value::Key::from_value(&k) {
+                            a.insert(k, v);
+                        }
+                    }
+                    Some(a)
+                }
+                other => {
+                    return Err(self.runtime_error(
+                        scope,
+                        format!(
+                            "Variables passed to the \"include\" tag must be a mapping, got \"{}\".",
+                            other.type_name()
+                        ),
+                        node.line(),
+                    ));
+                }
+            },
+            None => None,
+        };
+        self.include_into_output(
+            &names,
+            variables,
+            node.flag("only"),
+            node.flag("ignore_missing"),
+            scope,
+            node.line(),
+        )
+    }
+}

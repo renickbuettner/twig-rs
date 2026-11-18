@@ -3,7 +3,7 @@
 use super::Interp;
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::error::Error;
-use crate::runtime::natives::{Arg, Call, Native, bind};
+use crate::runtime::natives::{Arg, Call, Native, bind, precheck};
 use crate::runtime::scope::Scope;
 use crate::value::Value;
 
@@ -26,23 +26,22 @@ impl Interp<'_> {
                     Some(i) => self.eval(i, scope)?,
                     None => Value::Null,
                 };
-                match inner {
-                    Value::Array(a) => {
-                        for (k, v) in a.iter() {
-                            match k {
-                                crate::value::Key::Int(_) => out.push(Arg::Pos(v.clone())),
-                                crate::value::Key::Str(s) => {
-                                    out.push(Arg::Named(s.to_string(), v.clone()))
-                                }
-                            }
-                        }
-                    }
-                    _ => {
-                        return Err(self.runtime_error(
-                            scope,
-                            "Only arrays and Traversables can be unpacked",
-                            n.line(),
-                        ));
+                let iterable = match &inner {
+                    Value::Array(_) => true,
+                    Value::Object(o) => self.access().iterate(&**o).is_some(),
+                    _ => false,
+                };
+                if !iterable {
+                    return Err(self.runtime_error(
+                        scope,
+                        "Only arrays and Traversables can be unpacked",
+                        n.line(),
+                    ));
+                }
+                for (k, v) in self.iterable_pairs(&inner) {
+                    match k {
+                        Value::Str(s) => out.push(Arg::Named(s.to_string(), v)),
+                        _ => out.push(Arg::Pos(v)),
                     }
                 }
                 continue;
@@ -55,6 +54,29 @@ impl Interp<'_> {
             }
         }
         Ok(out)
+    }
+
+    /// Validates named arguments before evaluating any argument expression.
+    fn precheck_args(
+        &self,
+        native: &Native,
+        node: &Node,
+        leading: usize,
+        kind: &str,
+        name: &str,
+        scope: &Scope,
+    ) -> Result<(), Error> {
+        let keys: Vec<&str> = node
+            .node("arguments")
+            .map(|a| a.children().iter().map(|(k, _)| k.as_str()).collect())
+            .unwrap_or_default();
+        precheck(&native.params, &keys, leading, kind, name).map_err(|(e, idx)| {
+            let line = node
+                .node("arguments")
+                .and_then(|a| a.children().get(idx).map(|(_, n)| n.line()))
+                .unwrap_or_else(|| node.line());
+            e.at_line(line).in_source(&scope.tpl.source)
+        })
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -90,11 +112,6 @@ impl Interp<'_> {
             return Err(Error::not_implemented("filter without callable"));
         };
         let filter = filter.clone();
-        let input = match node.node("node") {
-            Some(n) => self.eval(n, scope)?,
-            None => Value::Null,
-        };
-        let args = self.eval_args(node.node("arguments"), scope)?;
         let Some(native) = self
             .env
             .natives()
@@ -106,6 +123,13 @@ impl Interp<'_> {
                 filter.dynamic_name()
             )));
         };
+        self.precheck_args(&native, node, 1, "filter", filter.name(), scope)?;
+        let input = match node.node("node") {
+            Some(n) => self.eval(n, scope)?,
+            None => Value::Null,
+        };
+        self.precheck_args(&native, node, 1, "filter", filter.name(), scope)?;
+        let args = self.eval_args(node.node("arguments"), scope)?;
         self.run_native(
             &native,
             Some(input),
@@ -123,7 +147,6 @@ impl Interp<'_> {
             return Err(Error::not_implemented("function without callable"));
         };
         let function = function.clone();
-        let args = self.eval_args(node.node("arguments"), scope)?;
         let Some(native) = self
             .env
             .natives()
@@ -135,6 +158,8 @@ impl Interp<'_> {
                 function.dynamic_name()
             )));
         };
+        self.precheck_args(&native, node, 0, "function", function.name(), scope)?;
+        let args = self.eval_args(node.node("arguments"), scope)?;
         self.run_native(
             &native,
             None,
@@ -157,13 +182,13 @@ impl Interp<'_> {
             return Err(Error::not_implemented("test without callable"));
         };
         let test = test.clone();
-        let args = self.eval_args(node.node("arguments"), scope)?;
         let Some(native) = self.env.natives().get_test(test.dynamic_name()).cloned() else {
             return Err(Error::not_implemented(format!(
                 "test {}",
                 test.dynamic_name()
             )));
         };
+        let args = self.eval_args(node.node("arguments"), scope)?;
         self.run_native(
             &native,
             Some(input),

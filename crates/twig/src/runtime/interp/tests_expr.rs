@@ -26,7 +26,14 @@ impl Interp<'_> {
             }
         };
         match kind {
-            K::TrueTest => Ok(Value::Bool(php::truthy(&self.eval(inner, scope)?))),
+            K::TrueTest => {
+                // `($tmp = ...) && $tmp instanceof Markup ? (string) $tmp : $tmp`
+                let v = self.eval(inner, scope)?;
+                Ok(Value::Bool(match &v {
+                    Value::Markup(m) => php::truthy(&Value::str(m.content())),
+                    other => php::truthy(other),
+                }))
+            }
             K::NullTest => Ok(Value::Bool(self.eval(inner, scope)?.is_null())),
             K::EvenTest | K::OddTest => {
                 let v = self.eval(inner, scope)?;
@@ -70,6 +77,9 @@ impl Interp<'_> {
     /// Constant lookup without error reporting (for the `constant()` function).
     pub fn lookup_constant_value(&self, name: &Value, object: Option<&Value>) -> Option<Value> {
         let name = php::to_php_string(&self.access(), name).ok()?;
+        if let (Some(Value::Object(o)), "class") = (object, name.as_str()) {
+            return Some(Value::str(o.type_name()));
+        }
         let full = match object {
             Some(Value::Object(o)) => format!("{}::{name}", o.type_name()),
             _ => name,
@@ -118,9 +128,21 @@ impl Interp<'_> {
                 let name = php::to_php_string(&self.access(), &name).map_err(Error::from)?;
                 self.has_block(&name, node, scope)
             }
+            K::MacroReferenceExpression => Err(Error::not_implemented("macro references")),
             K::ArrayExpression | K::ConstantExpression => Ok(true),
             K::FunctionExpression => {
                 let name = node.name_attr().unwrap_or_default();
+                if name == "constant" {
+                    // `constant(name, object, true)`: the check-defined mode.
+                    let args = self.eval_args(node.node("arguments"), scope)?;
+                    let mut vals = args.into_iter().map(|a| match a {
+                        crate::runtime::Arg::Pos(v) | crate::runtime::Arg::Named(_, v) => v,
+                    });
+                    let (Some(c), obj) = (vals.next(), vals.next()) else {
+                        return Ok(false);
+                    };
+                    return Ok(self.lookup_constant_value(&c, obj.as_ref()).is_some());
+                }
                 Ok(self.env.function(name).is_some())
             }
             _ => Ok(true),

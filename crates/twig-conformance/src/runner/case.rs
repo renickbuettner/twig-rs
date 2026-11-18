@@ -35,6 +35,14 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     // Every case recompiles: one more space than the previous case, as in PHP.
     let loader = ArrayLoader::new();
     for (name, source) in &fx.templates {
+        let is_last = fx.template_order.last() == Some(name);
+        // The last template ends where the next marker starts: `\s*` (exception fixtures) or
+        // PCRE's `$`, which stops before a final newline.
+        let source = match (is_last, fx.exception.is_some()) {
+            (true, true) => source.trim_end(),
+            (true, false) => source.strip_suffix('\n').unwrap_or(source),
+            _ => source.as_str(),
+        };
         loader.set_template(
             name.clone(),
             format!("\n{source}{}", " ".repeat(index * (index + 1) / 2)),
@@ -42,12 +50,13 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     }
     let mut env = crate::fixture_environment_with(options);
     env.add_global("global", Value::str("global"));
+    env.add_constant("Twig\\Tests\\TwigTestFoo::BAR_NAME", Value::str("bar"));
     crate::test_natives::register(env.natives_mut());
     env.set_loader(loader);
 
     let mut deprecations: Vec<String> = Vec::new();
     let mut loaded = Vec::new();
-    for name in fx.templates.keys() {
+    for name in &fx.template_order {
         match env.load(name) {
             Ok(t) => {
                 deprecations.extend(t.load_deprecations().iter().map(ToString::to_string));
@@ -107,7 +116,11 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     let output = output.trim_matches(['\n', ' ']);
     let expected = case.expect.trim_matches(['\n', ' ']);
     if output != expected {
-        return Outcome::fail(mismatch_reason(output));
+        let mut reason = mismatch_reason(output);
+        if reason == "output mismatch" && std::env::var_os("CONFORMANCE_DIFF").is_some() {
+            reason = format!("output mismatch: expected {expected:?} got {output:?}");
+        }
+        return Outcome::fail(reason);
     }
     check_deprecations(fx, &deprecations)
 }
