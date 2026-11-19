@@ -2,7 +2,7 @@
 
 use super::interp::Interp;
 use super::template::Template;
-use super::{Natives, escape_pass};
+use super::{Natives, embed, escape_pass};
 use crate::deprecation::Deprecation;
 use crate::env::Environment;
 use crate::error::Error;
@@ -176,7 +176,7 @@ impl Environment {
             )));
         };
         let source = loader.source(name)?;
-        let tpl = Arc::new(self.compile(source)?);
+        let tpl = self.compile(source)?;
         if let Ok(mut c) = self.cache.lock() {
             c.insert(name.to_owned(), tpl.clone());
         }
@@ -184,12 +184,18 @@ impl Environment {
     }
 
     /// Parses `source` and applies the escaper.
-    pub(crate) fn compile(&self, source: Source) -> Result<Template, Error> {
+    pub(crate) fn compile(&self, source: Source) -> Result<Arc<Template>, Error> {
         let module = self.parse(&source)?;
         let deprecations = module.deprecations().to_vec();
         let name = source.name().to_owned();
-        let node = escape_pass::apply(self, module.into_node(), &name);
-        Ok(Template::new(source, node, deprecations))
+        let mut node = escape_pass::apply(self, module.into_node(), &name);
+        let mut embedded = Vec::new();
+        embed::collect_embedded(&mut node, &mut embedded);
+        let embedded = embedded
+            .into_iter()
+            .map(|(i, n)| (i, escape_pass::apply(self, n, &name)))
+            .collect();
+        Ok(embed::build(source, node, deprecations, embedded))
     }
 
     /// `Environment::load()`.
@@ -210,19 +216,31 @@ impl Environment {
         code: &str,
         name: Option<&str>,
     ) -> Result<TemplateRef<'_>, Error> {
+        Ok(TemplateRef {
+            env: self,
+            tpl: self.create_template_arc(code, name)?,
+        })
+    }
+
+    /// `createTemplate()`: the name embeds the `xxh128` hash of the code, like PHP.
+    pub(crate) fn create_template_arc(
+        &self,
+        code: &str,
+        name: Option<&str>,
+    ) -> Result<Arc<Template>, Error> {
+        let hash = format!("{:032x}", xxhash_rust::xxh3::xxh3_128(code.as_bytes()));
         let name = match name {
-            Some(n) => n.to_owned(),
-            None => {
-                let mut h: u64 = 0xcbf2_9ce4_8422_2325;
-                for b in code.bytes() {
-                    h ^= u64::from(b);
-                    h = h.wrapping_mul(0x0100_0000_01b3);
-                }
-                format!("__string_template__{h:016x}")
-            }
+            Some(n) => format!("{n} (string template {hash})"),
+            None => format!("__string_template__{hash}"),
         };
-        let tpl = Arc::new(self.compile(Source::new(code, name))?);
-        Ok(TemplateRef { env: self, tpl })
+        if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(&name).cloned()) {
+            return Ok(t);
+        }
+        let tpl = self.compile(Source::new(code, name.clone()))?;
+        if let Ok(mut c) = self.cache.lock() {
+            c.insert(name, tpl.clone());
+        }
+        Ok(tpl)
     }
 
     /// `Environment::render()`.

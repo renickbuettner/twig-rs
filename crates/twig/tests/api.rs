@@ -65,9 +65,11 @@ fn create_template_and_names() {
     let named = env
         .create_template_named("{{ x }}", Some("mine"))
         .expect("compiles");
-    assert_eq!(named.name(), "mine");
+    assert!(named.name().starts_with("mine (string template "));
     let err = named.render(&Array::new()).err();
-    assert!(err.is_some_and(|e| e.to_string().contains("in \"mine\" at line 1")));
+    assert!(err.is_some_and(|e| e.to_string().contains("in \"mine (string template ")));
+    // `xxh128("{{ 1 + 1 }}")`, the name PHP derives
+    assert_eq!(t.name().len(), "__string_template__".len() + 32);
     assert!(env.create_template("{{ ").is_err());
 }
 

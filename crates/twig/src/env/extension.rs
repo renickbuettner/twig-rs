@@ -44,6 +44,10 @@ pub trait Extension: Send + Sync {
         Vec::new()
     }
 
+    /// Registers the runtime implementations of the filters, functions and tests of the
+    /// extension (called by `Environment::add_extension`).
+    fn register_natives(&self, _natives: &mut crate::runtime::Natives) {}
+
     /// Global variables. Placeholder until the runtime value type exists.
     fn globals(&self) -> Vec<(String, Attr)> {
         Vec::new()

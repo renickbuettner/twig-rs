@@ -158,7 +158,7 @@ impl Interp<'_> {
     }
 
     /// `Template::getParent($context)` as seen from a macro namespace.
-    fn parent_namespace(
+    pub(crate) fn parent_namespace(
         &mut self,
         ns: &Arc<Template>,
         ctx: &Array,
@@ -257,18 +257,17 @@ impl Interp<'_> {
                 None => None,
             },
         };
-        if target.is_none() {
-            if let Some(bare) = name.strip_prefix("macro_") {
-                if let Some(found) = self.resolve_macro(ns, bare, &ctx)? {
-                    self.deprecate(Deprecation::twig(
-                        "3.29",
-                        format!(
-                            "Calling the macro \"{bare}\" via the \"macro_\"-prefixed name \"{name}\" is deprecated; pass the bare macro name to \"{MACRO_REFERENCE_CLASS}\" instead."
-                        ),
-                    ));
-                    target = Some(found);
-                }
-            }
+        if target.is_none()
+            && let Some(bare) = name.strip_prefix("macro_")
+            && let Some(found) = self.resolve_macro(ns, bare, &ctx)?
+        {
+            self.deprecate(Deprecation::twig(
+                "3.29",
+                format!(
+                    "Calling the macro \"{bare}\" via the \"macro_\"-prefixed name \"{name}\" is deprecated; pass the bare macro name to \"{MACRO_REFERENCE_CLASS}\" instead."
+                ),
+            ));
+            target = Some(found);
         }
         let Some((owner, declared)) = target else {
             return Err(self.runtime_error(

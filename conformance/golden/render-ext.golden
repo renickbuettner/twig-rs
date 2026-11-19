@@ -318,3 +318,480 @@ C 68
 T "{% macro m(a, ...v) %}{{ a }}{% endmacro %}{{ _self.m(1, 2, k=3) }}"
 D []
 O "1"
+C 69
+T "{% embed 'p' %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|B]"
+C 70
+T "{% embed 'p' %}{% block a %}X{{ parent() }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[XA|B]"
+C 71
+T "{% embed 'p' with {'v': 1} %}{% block a %}{{ v }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1|B]"
+C 72
+T "{% set v = 5 %}{% embed 'p' %}{% block a %}{{ v }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[5|B]"
+C 73
+T "{% set v = 5 %}{% embed 'p' only %}{% block a %}{{ v|default('none') }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[none|B]"
+C 74
+T "{% embed 'p' with {'v': 1} only %}{% block a %}{{ v }}{{ g|default('x') }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1x|B]"
+C 75
+T "{% embed 'nope' ignore missing %}{% block a %}X{% endblock %}{% endembed %}done"
+D []
+O "done"
+C 76
+T "{% embed 'nope' %}{% block a %}X{% endblock %}{% endembed %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 77
+T "{% embed ['nope', 'p'] %}{% block a %}X{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[X|B]"
+C 78
+T "{% set t = 'p' %}{% embed t %}{% block b %}Y{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|Y]"
+C 79
+T "{% embed 'p' %}{% block a %}1{% endblock %}{% endembed %}{% embed 'p' %}{% block b %}2{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1|B][A|2]"
+C 80
+T "{% embed 'p' %}{% block a %}{% embed 'q' %}{% block x %}NESTED{% endblock %}{% endembed %}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X q "<{% block x %}x{% endblock %}>"
+D []
+O "[<NESTED>|B]"
+C 81
+T "{% embed 'p' %}{% block a %}{{ _self }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[index.twig|B]"
+C 82
+T "{% embed 'p' %}{% block a %}{{ block('b') }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[B|B]"
+C 83
+T "{% embed 'p' %}{% block c %}never{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|B]"
+C 84
+T "{% embed 'p' %}{% block a %}{{ undefined_thing }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"undefined_thing\" does not exist in \"index.twig\" at line 1."
+C 85
+T "{% embed 'p' %}{% block a %}{{ parent() }}{{ parent() }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[AA|B]"
+C 86
+T "{% embed 'p' %}{% block a %}{% set z = 1 %}{{ z }}{% endblock %}{% endembed %}{{ z|default('unset') }}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1|B]unset"
+C 87
+T "{% embed 'p' with 5 %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+E "Twig\\Error\\RuntimeError: The \"merge\" filter expects a sequence or a mapping, got \"int\" for argument 2 in \"index.twig\" at line 1."
+C 88
+T "{% embed 'p' %}Ignored text{% block a %}X{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+E "Twig\\Error\\SyntaxError: A template that extends another one cannot include content outside Twig blocks. Did you forget to put the content inside a {% block %} tag in \"index.twig\" at line 1?"
+C 89
+T "{% embed 'child' %}{% block c %}C{% endblock %}{% endembed %}"
+X child "{% extends 'p' %}{% block a %}CA{% block c %}{% endblock %}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[CAC|B]"
+C 90
+T "{% embed 'p' %}{% import _self as m %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|B]"
+C 91
+T "{% import 'm' as h %}{% embed 'p' %}{% block a %}{{ h.x() }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+E "Twig\\Error\\RuntimeError: Variable \"h\" does not exist in \"index.twig\" at line 1."
+C 92
+T "{% embed 'p' %}{% from 'm' import x %}{% block a %}{{ x() }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "[X|B]"
+C 93
+T "{% embed 'p' %}{% block a %}{% from 'm' import x %}{{ x() }}{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X m "{% macro x() %}X{% endmacro %}"
+D []
+O "[X|B]"
+C 94
+T "{% for i in 1..2 %}{% embed 'p' %}{% block a %}{{ i }}{% endblock %}{% endembed %}{% endfor %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1|B][2|B]"
+C 95
+T "{% embed 'p' %}{% block a %}<b>{{ x }}</b>{% endblock %}{% endembed %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+F autoescape s:"html"
+D [s:"x"=>s:"<"]
+O "[<b>&lt;</b>|B]"
+C 96
+T "{% include 'i' %}|{% include 'i' with {'v': 2} %}|{% include 'i' only %}"
+X i "{{ v|default('-') }}"
+D [s:"v"=>i:1]
+O "1|2|-"
+C 97
+T "{% include 'nope' ignore missing %}x"
+D []
+O "x"
+C 98
+T "{% include ['nope', 'i'] %}"
+X i "I"
+D []
+O "I"
+C 99
+T "{% include ['nope', 'nope2'] %}"
+D []
+E "Twig\\Error\\LoaderError: Unable to find one of the following templates: \"nope\", \"nope2\" in \"index.twig\" at line 1."
+C 100
+T "{% include ['nope', 'nope2'] ignore missing %}x"
+D []
+O "x"
+C 101
+T "{% include 'nope' %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 102
+T "{{ include('i', {'v': 3}) }}|{{ include('i', {'v': 3}, false) }}"
+X i "{{ v|default('-') }}"
+D [s:"v"=>i:1]
+O "3|3"
+C 103
+T "{{ include('i', with_context=false, variables={'v': 4}) }}"
+X i "{{ v|default('-') }}"
+D []
+O "4"
+C 104
+T "{{ include('nope', ignore_missing=true) }}|x"
+D []
+O "|x"
+C 105
+T "{{ include_only('i', {'v': 1}) }}"
+X i "{{ v|default('-') }}{{ w|default('-') }}"
+D [s:"v"=>i:9]
+O "1-"
+C 106
+T "{{ source('i') }}"
+X i "{{ raw }}"
+D []
+O "{{ raw }}"
+C 107
+T "{{ source('nope') }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 108
+T "[{{ source('nope', ignore_missing=true) }}]"
+D []
+O "[]"
+C 109
+T "{% include 'i' with 5 %}"
+X i "I"
+D []
+E "Twig\\Error\\RuntimeError: The \"merge\" filter expects a sequence or a mapping, got \"int\" for argument 2 in \"index.twig\" at line 1."
+C 110
+T "{% include template_from_string('A{{ 1 + 1 }}B') %}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 111
+T "{{ include(template_from_string('A{{ x }}B'), {'x': 3}) }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 112
+T "{% set t = template_from_string('{% macro m() %}M{% endmacro %}') %}{% import t as h %}{{ h.m() }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 113
+T "{% extends template_from_string('{% block a %}PA{% endblock %}') %}{% block a %}CA{% endblock %}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 114
+T "{{ include(template_from_string('{{ nope(', 'x')) }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 115
+T "{% include template_from_string(['a']) %}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"template_from_string\" function in \"index.twig\" at line 1."
+C 116
+T "{{ include('i') }}"
+X i "{% block b %}1{% endblock %}"
+D []
+O "1"
+C 117
+T "{% include 'i' %}{{ y }}"
+X i "{% set y = 1 %}"
+D [s:"y"=>i:0]
+O "0"
+C 118
+T "{% extends 'p' %}{% block a %}CA{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[CA|B]"
+C 119
+T "{% extends 'p' %}{% block a %}CA{{ parent() }}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[CAA|B]"
+C 120
+T "{% extends 'p' %}{% block a %}{{ parent() }}{% endblock %}{% block b %}{{ block('a') }}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|A]"
+C 121
+T "{% extends ['nope', 'p'] %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[A|B]"
+C 122
+T "{% extends ['nope', 'nope2'] %}"
+D []
+E "Twig\\Error\\LoaderError: Unable to find one of the following templates: \"nope\", \"nope2\" in \"index.twig\" at line 1."
+C 123
+T "{% extends 'nope' %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 124
+T "{% extends t %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D [s:"t"=>s:"p"]
+O "[A|B]"
+C 125
+T "{% extends t ~ 'x' %}"
+X px "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D [s:"t"=>s:"p"]
+O "[A|B]"
+C 126
+T "{% extends cond ? 'p' : 'q' %}"
+X p "P"
+X q "Q"
+D [s:"cond"=>false]
+O "Q"
+C 127
+T "{% extends 'p' %}{% block a %}CA{% endblock %}"
+X p "{% extends 'g' %}{% block b %}PB{% endblock %}"
+X g "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[CA|PB]"
+C 128
+T "{% extends 'p' %}{% block a %}{{ parent() }}!{% endblock %}"
+X p "{% extends 'g' %}{% block a %}PA{{ parent() }}{% endblock %}"
+X g "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[PAA!|B]"
+C 129
+T "{% extends 'p' %}{% block a %}{{ parent() }}{% endblock %}"
+X p "no blocks"
+D []
+O "no blocks"
+C 130
+T "{% extends 'p' %}{% block z %}{{ parent() }}{% endblock %}"
+X p "no blocks"
+D []
+O "no blocks"
+C 131
+T "{{ parent() }}"
+D []
+E "Twig\\Error\\SyntaxError: Calling the \"parent\" function outside of a block is forbidden in \"index.twig\" at line 1."
+C 132
+T "{% block a %}{{ parent() }}{% endblock %}"
+D []
+E "Twig\\Error\\SyntaxError: Calling the \"parent\" function on a template that does not call \"extends\" or \"use\" is forbidden in \"index.twig\" at line 1."
+C 133
+T "{{ block('a') }}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"a\" on template \"index.twig\" does not exist in \"index.twig\" at line 1."
+C 134
+T "{% block a %}A{% endblock %}{{ block('a') }}{{ block('a', _self) }}"
+D []
+O "AAA"
+C 135
+T "{% block a %}A{% endblock %}{{ block('a', 'o') }}"
+X o "{% block a %}OA{% endblock %}"
+D []
+O "AOA"
+C 136
+T "{{ block('zz', 'o') }}"
+X o "{% block a %}OA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"zz\" on template \"o\" does not exist in \"o\"."
+C 137
+T "{{ block('a', 'nope') }}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 138
+T "{% block a %}A{% endblock %}{% if block('a') is defined %}Y{% else %}N{% endif %}{% if block('q') is defined %}Y{% else %}N{% endif %}"
+D []
+O "AYN"
+C 139
+T "{% if block('a', 'o') is defined %}Y{% else %}N{% endif %}{% if block('q', 'o') is defined %}Y{% else %}N{% endif %}"
+X o "{% block a %}OA{% endblock %}"
+D []
+O "YN"
+C 140
+T "{% extends 'p' %}{% block a %}x{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[x|B]"
+C 141
+T "{% extends 'p' %}text before{% set v = 7 %}{% block a %}{{ v }}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+E "Twig\\Error\\SyntaxError: A template that extends another one cannot include content outside Twig blocks. Did you forget to put the content inside a {% block %} tag in \"index.twig\" at line 1?"
+C 142
+T "{% extends 'p' %}{% block a %}{{ v }}{% endblock %}"
+X p "{% set v = 'pv' %}{% block a %}{% endblock %}"
+D []
+O "pv"
+C 143
+T "{% block a %}{% block b %}B{% endblock %}{% endblock %}"
+D []
+O "B"
+C 144
+T "{% block a %}x{% endblock a %}"
+D []
+O "x"
+C 145
+T "{% block a %}{% set x = 1 %}{% endblock %}{{ x|default('unset') }}"
+D []
+O "unset"
+C 146
+T "{% for i in 1..3 %}{% block a %}{{ i }}{% endblock %}{% endfor %}"
+D []
+O "123"
+C 147
+T "{% extends 'p' %}{% block a %}{% for i in 1..2 %}{{ loop.index }}{{ parent() }}{% endfor %}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[1A2A|B]"
+C 148
+T "{% extends 'p' %}{% block a %}{{ block('b') }}{% endblock %}{% block b %}BB{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[BB|BB]"
+C 149
+T "{% extends 'p' %}{% block b %}{% block a %}X{% endblock %}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+D []
+O "[X|X]"
+C 150
+T "{% extends 'p' %}{% block a %}CA{% endblock %}"
+X p "{% if false %}{% block a %}never{% endblock %}{% endif %}{% block b %}{% endblock %}"
+D []
+O ""
+C 151
+T "{% extends 'p' %}{% extends 'q' %}"
+X p "P"
+X q "Q"
+D []
+E "Twig\\Error\\SyntaxError: Multiple extends tags are forbidden in \"index.twig\" at line 1."
+C 152
+T "{% extends 'p' %}{% block a %}{% extends 'q' %}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X q "Q"
+D []
+E "Twig\\Error\\SyntaxError: Cannot use \"extend\" in a block in \"index.twig\" at line 1."
+C 153
+T "{% use 't' %}{{ block('a') }}"
+X t "{% block a %}TA{% endblock %}"
+D []
+O "TA"
+C 154
+T "{% use 't' %}{% block a %}CA{{ parent() }}{% endblock %}{{ block('a') }}"
+X t "{% block a %}TA{% endblock %}"
+D []
+O "CATACATA"
+C 155
+T "{% use 't' with a as ta %}{{ block('ta') }}|{{ block('a') }}"
+X t "{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"a\" on template \"index.twig\" does not exist in \"index.twig\" at line 1."
+C 156
+T "{% use 't' with a as ta %}{% block a %}CA{{ parent() }}{% endblock %}{{ block('a') }}"
+X t "{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: The template has no parent and no traits defining the \"a\" block in \"index.twig\" at line 1."
+C 157
+T "{% use 't' with nope as x %}"
+X t "{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Block \"nope\" is not defined in trait \"t\" in \"index.twig\" at line 1."
+C 158
+T "{% use 't' %}"
+X t "text {% block a %}TA{% endblock %}"
+D []
+O ""
+C 159
+T "{% use 't' %}"
+X t "{% macro m() %}x{% endmacro %}{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: Template \"t\" cannot be used as a trait in \"index.twig\" at line 1."
+C 160
+T "{% use 't' %}"
+X t "{% extends 'q' %}{% block a %}TA{% endblock %}"
+X q "Q"
+D []
+E "Twig\\Error\\RuntimeError: Template \"t\" cannot be used as a trait in \"index.twig\" at line 1."
+C 161
+T "{% use 'nope' %}"
+D []
+E "Twig\\Error\\LoaderError: Template \"nope\" is not defined in \"index.twig\" at line 1."
+C 162
+T "{% use 't' %}{% use 'u' %}{{ block('a') }}{{ block('b') }}"
+X t "{% block a %}TA{% endblock %}"
+X u "{% block a %}UA{% endblock %}{% block b %}UB{% endblock %}"
+D []
+O "UAUB"
+C 163
+T "{% use 't' %}{{ block('a') }}"
+X t "{% use 'u' %}{% block b %}TB{% endblock %}"
+X u "{% block a %}UA{% endblock %}"
+D []
+O "UA"
+C 164
+T "{% extends 'p' %}{% use 't' %}{% block a %}{{ parent() }}{% endblock %}"
+X p "[{% block a %}A{% endblock %}|{% block b %}B{% endblock %}]"
+X t "{% block a %}TA{% endblock %}"
+D []
+O "[TA|B]"
+C 165
+T "{% use 't' %}{% block b %}{{ parent() }}{% endblock %}"
+X t "{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\RuntimeError: The template has no parent and no traits defining the \"b\" block in \"index.twig\" at line 1."
+C 166
+T "{% set n = 't' %}{% use n %}"
+X t "{% block a %}TA{% endblock %}"
+D []
+E "Twig\\Error\\SyntaxError: The template references in a \"use\" statement must be a string in \"index.twig\" at line 1."

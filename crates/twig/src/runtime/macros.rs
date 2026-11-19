@@ -182,13 +182,13 @@ fn legacy_deprecations(
         ));
     }
     for (key, _) in args.iter() {
-        if let Key::Str(name) = key {
-            if sig.index_of(name).is_none() {
-                plan.deprecations.push(format!(
-                    "Passing the unknown named argument \"{name}\" to the macro \"{}\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it {place}.",
-                    sig.name
-                ));
-            }
+        if let Key::Str(name) = key
+            && sig.index_of(name).is_none()
+        {
+            plan.deprecations.push(format!(
+                "Passing the unknown named argument \"{name}\" to the macro \"{}\" is deprecated and will throw in Twig 4.0; declare a variadic argument (\"...name\") in the macro definition to accept it {place}.",
+                sig.name
+            ));
         }
     }
 }

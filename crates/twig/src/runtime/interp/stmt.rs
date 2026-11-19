@@ -68,7 +68,7 @@ impl Interp<'_> {
             | K::ForLoopNode => Ok(()),
             K::ImportNode => self.exec_import(node, scope),
             K::IncludeNode => self.exec_include(node, scope),
-            K::EmbedNode => Err(Error::not_implemented("tag embed")),
+            K::EmbedNode => self.exec_embed(node, scope),
             K::ModuleNode => Err(Error::not_implemented("nested module")),
             other => Err(Error::not_implemented(format!(
                 "statement {}",
