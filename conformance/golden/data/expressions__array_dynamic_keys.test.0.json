@@ -1,0 +1,48 @@
+{
+ "calls": [],
+ "code": "class TwigTestStringy implements \\Stringable {\n    public function __construct(private string $v) {}\n    public function __toString(): string { return $this->v; }\n}\nclass TwigTestHolder {\n    public string $name = 'attr';\n    public TwigTestStringy $stringable;\n    public function __construct() { $this->stringable = new TwigTestStringy('attr_obj'); }\n    public function getStringable(): TwigTestStringy { return new TwigTestStringy('method_obj'); }\n}\nreturn ['obj' => new TwigTestStringy('ctx_obj'), 'holder' => new TwigTestHolder()]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "obj",
+    {
+     "$object": "TwigTestStringy",
+     "parents": [
+      "Stringable"
+     ],
+     "props": [],
+     "string": "ctx_obj"
+    }
+   ],
+   [
+    "holder",
+    {
+     "$object": "TwigTestHolder",
+     "getters": {
+      "getStringable": {
+       "$object": "TwigTestStringy",
+       "parents": [
+        "Stringable"
+       ],
+       "props": [],
+       "string": "method_obj"
+      }
+     },
+     "parents": [],
+     "props": {
+      "name": "attr",
+      "stringable": {
+       "$object": "TwigTestStringy",
+       "parents": [
+        "Stringable"
+       ],
+       "props": [],
+       "string": "attr_obj"
+      }
+     }
+    }
+   ]
+  ]
+ }
+}

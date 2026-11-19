@@ -62,6 +62,12 @@ pub trait Object: Any + Debug + Send + Sync {
     }
 
     /// `Countable::count()`.
+    /// Ordering against another object for `==` and `<`: `Some(-1 | 0 | 1)`; `None` when the
+    /// objects are not comparable (PHP then treats them as different).
+    fn compare_to(&self, _other: &dyn Object) -> Option<i32> {
+        None
+    }
+
     fn count(&self) -> Option<usize> {
         None
     }

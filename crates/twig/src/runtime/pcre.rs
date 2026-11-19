@@ -6,6 +6,24 @@
 use crate::error::Error;
 use regex::RegexBuilder;
 
+/// Whether the pattern carries the `u` modifier.
+pub(crate) fn has_utf8_flag(pattern: &str) -> bool {
+    let Some(open) = pattern.chars().next() else {
+        return false;
+    };
+    let close = match open {
+        '(' => ')',
+        '[' => ']',
+        '{' => '}',
+        '<' => '>',
+        c => c,
+    };
+    pattern
+        .rfind(close)
+        .filter(|e| *e > 0)
+        .is_some_and(|e| pattern[e + close.len_utf8()..].contains('u'))
+}
+
 /// `preg_match($pattern, $subject)` as a boolean.
 pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
     let invalid = |m: String| {

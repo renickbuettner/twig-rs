@@ -1,4 +1,4 @@
-use super::super::util::{s, text, to_array};
+use super::super::util::{ensure_splittable, s, text, to_array};
 use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value, php};
 
@@ -19,6 +19,7 @@ pub(super) fn register(n: &mut Natives) {
                 }
                 return Ok(Value::array(out));
             }
+            ensure_splittable(c, &a[0], "reverse")?;
             Ok(s(text(c, &a[0])?.chars().rev().collect()))
         },
     );

@@ -1,0 +1,33 @@
+{
+ "calls": [
+  {
+   "args": [
+    "Y-m-d",
+    "%d days %h hours"
+   ],
+   "extension": "Twig\\Extension\\CoreExtension",
+   "method": "setDateFormat"
+  }
+ ],
+ "code": "date_default_timezone_set('UTC');\n$twig->getExtension(\\Twig\\Extension\\CoreExtension::class)->setDateFormat('Y-m-d', '%d days %h hours');\nreturn [\n    'date2' => new \\DateInterval('P2D'),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date2",
+    {
+     "$object": "DateInterval",
+     "d": 2,
+     "days": false,
+     "h": 0,
+     "i": 0,
+     "invert": 0,
+     "m": 0,
+     "micro": 0,
+     "s": 0,
+     "y": 0
+    }
+   ]
+  ]
+ }
+}

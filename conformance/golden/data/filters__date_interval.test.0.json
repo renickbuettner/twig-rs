@@ -1,0 +1,31 @@
+{
+ "calls": [],
+ "code": "date_default_timezone_set('UTC');\nreturn [\n    'date1' => new \\DateInterval('P2D'),\n    // This should have no effect on \\DateInterval formatting\n    'timezone1' => new \\DateTimeZone('America/New_York'),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    {
+     "$object": "DateInterval",
+     "d": 2,
+     "days": false,
+     "h": 0,
+     "i": 0,
+     "invert": 0,
+     "m": 0,
+     "micro": 0,
+     "s": 0,
+     "y": 0
+    }
+   ],
+   [
+    "timezone1",
+    {
+     "$object": "DateTimeZone",
+     "name": "America/New_York"
+    }
+   ]
+  ]
+ }
+}

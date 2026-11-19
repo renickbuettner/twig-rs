@@ -5,8 +5,9 @@
 //! classes, `$twig`) is reported as [`Unsupported`] so the runner can skip the fixture
 //! with a precise reason instead of faking the value.
 
+pub mod export;
 mod lexer;
-mod objects;
+pub mod objects;
 
 pub use objects::PhpObject;
 

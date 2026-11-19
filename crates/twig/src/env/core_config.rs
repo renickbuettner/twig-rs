@@ -1,0 +1,119 @@
+//! Settings of `CoreExtension` (`setDateFormat()`, `setTimezone()`, `setNumberFormat()`) and the
+//! host hooks for time and randomness.
+
+use super::Environment;
+use std::sync::Arc;
+
+/// The current time as `(seconds, microseconds)` since the epoch.
+pub type Clock = Arc<dyn Fn() -> (i64, i64) + Send + Sync>;
+
+/// A stream of random 32-bit words (what PHP's `mt_rand()` draws from).
+pub type Rng = Arc<dyn Fn() -> u32 + Send + Sync>;
+
+/// `CoreExtension`'s configurable state plus the clock and random hooks.
+#[derive(Clone)]
+pub struct CoreConfig {
+    pub date_format: String,
+    pub interval_format: String,
+    /// The Twig-level default timezone (`setTimezone()`); `None` falls back to `default_timezone`.
+    pub timezone: Option<String>,
+    /// What PHP's `date_default_timezone_get()` returns.
+    pub default_timezone: String,
+    pub number_format: (i64, String, String),
+    pub clock: Clock,
+    pub rng: Rng,
+}
+
+impl Default for CoreConfig {
+    fn default() -> Self {
+        Self {
+            date_format: "F j, Y H:i".to_owned(),
+            interval_format: "%d days".to_owned(),
+            timezone: None,
+            default_timezone: "UTC".to_owned(),
+            number_format: (0, ".".to_owned(), ",".to_owned()),
+            clock: crate::ext::core::system_clock(),
+            rng: crate::ext::core::system_rng(),
+        }
+    }
+}
+
+impl Environment {
+    /// `CoreExtension::setDateFormat()`: `None` leaves a format unchanged.
+    pub fn set_date_format(&mut self, format: Option<&str>, interval_format: Option<&str>) {
+        if let Some(f) = format {
+            self.core.date_format = f.to_owned();
+        }
+        if let Some(f) = interval_format {
+            self.core.interval_format = f.to_owned();
+        }
+    }
+
+    /// `CoreExtension::setTimezone()`; the name is validated by the `date` feature.
+    pub fn set_timezone(&mut self, timezone: &str) -> Result<(), String> {
+        crate::ext::core::validate_timezone(timezone)?;
+        self.core.timezone = Some(timezone.to_owned());
+        Ok(())
+    }
+
+    /// PHP's `date_default_timezone_set()`: the zone used for strings without one and when no
+    /// Twig-level timezone is configured.
+    pub fn set_default_timezone(&mut self, timezone: &str) -> Result<(), String> {
+        crate::ext::core::validate_timezone(timezone)?;
+        self.core.default_timezone = timezone.to_owned();
+        Ok(())
+    }
+
+    /// `CoreExtension::setNumberFormat()`.
+    pub fn set_number_format(&mut self, decimals: i64, point: &str, thousands: &str) {
+        self.core.number_format = (decimals, point.to_owned(), thousands.to_owned());
+    }
+
+    /// Replaces the clock behind `date()` without arguments, `now` and relative formats.
+    pub fn set_clock(&mut self, clock: impl Fn() -> (i64, i64) + Send + Sync + 'static) {
+        self.core.clock = Arc::new(clock);
+    }
+
+    /// Replaces the random source behind `random` and `shuffle`.
+    pub fn set_rng(&mut self, rng: impl Fn() -> u32 + Send + Sync + 'static) {
+        self.core.rng = Arc::new(rng);
+    }
+
+    /// Like PHP's `mt_srand($seed)`: a deterministic Mersenne Twister stream.
+    pub fn seed_random(&mut self, seed: u32) {
+        self.core.rng = crate::ext::core::seeded_rng(seed);
+    }
+
+    pub fn core_config(&self) -> &CoreConfig {
+        &self.core
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defaults_and_setters() {
+        let mut env = Environment::new();
+        assert_eq!(env.core_config().date_format, "F j, Y H:i");
+        env.set_date_format(Some("Y"), None);
+        env.set_date_format(None, Some("%h"));
+        assert_eq!(
+            (
+                env.core_config().date_format.as_str(),
+                env.core_config().interval_format.as_str()
+            ),
+            ("Y", "%h")
+        );
+        env.set_number_format(2, ",", ".");
+        assert_eq!(
+            env.number_format_defaults(),
+            (2, ",".to_owned(), ".".to_owned())
+        );
+        env.set_clock(|| (5, 6));
+        assert_eq!((env.core_config().clock)(), (5, 6));
+        env.set_rng(|| 7);
+        assert_eq!((env.core_config().rng)(), 7);
+    }
+}

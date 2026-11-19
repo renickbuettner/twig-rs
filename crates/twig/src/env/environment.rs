@@ -35,7 +35,9 @@ pub enum Autoescape {
 
 /// The callable form of the `autoescape` option.
 #[derive(Clone)]
-pub struct StrategyCallback(Arc<dyn Fn(&str) -> Option<String> + Send + Sync>);
+pub struct StrategyCallback(Arc<StrategyFn>);
+
+type StrategyFn = dyn Fn(&str) -> Option<String> + Send + Sync;
 
 impl StrategyCallback {
     pub fn new(f: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
@@ -95,6 +97,7 @@ pub struct Environment {
     pub(crate) globals: Array,
     pub(crate) constants: HashMap<String, Value>,
     pub(crate) escaper: crate::escaper::EscaperRuntime,
+    pub(crate) core: super::core_config::CoreConfig,
 }
 
 impl Default for Environment {
@@ -128,6 +131,7 @@ impl Environment {
             globals: Array::new(),
             constants: HashMap::new(),
             escaper: crate::escaper::EscaperRuntime::default(),
+            core: super::core_config::CoreConfig::default(),
         }
     }
 

@@ -1,0 +1,171 @@
+//! `DateTime::format()`: PHP's `date()` format table, ported by hand.
+
+use super::civil::{DAY_NAMES, Local, MONTH_NAMES, days_in_month, is_leap};
+use super::zone::{Zone, format_offset};
+
+fn suffix(day: i64) -> &'static str {
+    match (day % 10, day % 100) {
+        (_, 11..=13) => "th",
+        (1, _) => "st",
+        (2, _) => "nd",
+        (3, _) => "rd",
+        _ => "th",
+    }
+}
+
+/// `p`: like `P`, but `Z` for a zero offset.
+fn offset_z(offset: i64) -> String {
+    if offset == 0 {
+        "Z".to_owned()
+    } else {
+        format_offset(offset, true)
+    }
+}
+
+/// Formats an instant (`ts` seconds plus `micro`) in `zone`.
+pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
+    let info = zone.info_at(ts);
+    let l = Local::from_utc_seconds(ts + info.offset, micro);
+    let mut out = String::with_capacity(fmt.len() * 2);
+    let mut chars = fmt.chars();
+    while let Some(ch) = chars.next() {
+        match ch {
+            'd' => out.push_str(&format!("{:02}", l.day)),
+            'D' => out.push_str(&DAY_NAMES[l.weekday() as usize][..3]),
+            'j' => out.push_str(&l.day.to_string()),
+            'l' => out.push_str(DAY_NAMES[l.weekday() as usize]),
+            'N' => out.push_str(&(if l.weekday() == 0 { 7 } else { l.weekday() }).to_string()),
+            'S' => out.push_str(suffix(l.day)),
+            'w' => out.push_str(&l.weekday().to_string()),
+            'z' => out.push_str(&l.day_of_year().to_string()),
+            'W' => out.push_str(&format!("{:02}", l.iso_week().1)),
+            'F' => out.push_str(MONTH_NAMES[(l.month - 1) as usize]),
+            'm' => out.push_str(&format!("{:02}", l.month)),
+            'M' => out.push_str(&MONTH_NAMES[(l.month - 1) as usize][..3]),
+            'n' => out.push_str(&l.month.to_string()),
+            't' => out.push_str(&days_in_month(l.year, l.month).to_string()),
+            'L' => out.push(if is_leap(l.year) { '1' } else { '0' }),
+            'o' => out.push_str(&l.iso_week().0.to_string()),
+            'Y' => {
+                if l.year < 0 {
+                    out.push_str(&format!("-{:04}", -l.year));
+                } else {
+                    out.push_str(&format!("{:04}", l.year));
+                }
+            }
+            'y' => out.push_str(&format!("{:02}", l.year.rem_euclid(100))),
+            'a' => out.push_str(if l.hour < 12 { "am" } else { "pm" }),
+            'A' => out.push_str(if l.hour < 12 { "AM" } else { "PM" }),
+            'B' => {
+                let mut x = ((ts % 86_400) + 3600) * 10;
+                if x < 0 {
+                    x += 864_000;
+                }
+                out.push_str(&format!("{:03}", (x / 864) % 1000));
+            }
+            'g' => out.push_str(&(if l.hour % 12 == 0 { 12 } else { l.hour % 12 }).to_string()),
+            'G' => out.push_str(&l.hour.to_string()),
+            'h' => out.push_str(&format!(
+                "{:02}",
+                if l.hour % 12 == 0 { 12 } else { l.hour % 12 }
+            )),
+            'H' => out.push_str(&format!("{:02}", l.hour)),
+            'i' => out.push_str(&format!("{:02}", l.minute)),
+            's' => out.push_str(&format!("{:02}", l.second)),
+            'u' => out.push_str(&format!("{:06}", l.micro)),
+            'v' => out.push_str(&format!("{:03}", l.micro / 1000)),
+            'e' => out.push_str(zone.name()),
+            'I' => out.push(if info.dst { '1' } else { '0' }),
+            'O' => out.push_str(&format_offset(info.offset, false)),
+            'P' => out.push_str(&format_offset(info.offset, true)),
+            'p' => out.push_str(&offset_z(info.offset)),
+            'T' => out.push_str(&info.abbreviation),
+            'Z' => out.push_str(&info.offset.to_string()),
+            'c' => out.push_str(&format_date("Y-m-d\\TH:i:sP", ts, micro, zone)),
+            'r' => out.push_str(&format_date("D, d M Y H:i:s O", ts, micro, zone)),
+            'U' => out.push_str(&ts.to_string()),
+            '\\' => {
+                if let Some(next) = chars.next() {
+                    out.push(next);
+                }
+            }
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TS: i64 = 1_286_199_900; // 2010-10-04 13:45:00 UTC (a Monday)
+
+    fn f(fmt: &str) -> String {
+        format_date(fmt, TS, 123_456, &Zone::utc())
+    }
+
+    #[test]
+    fn day_month_year_characters() {
+        assert_eq!(f("d D j l N S w z W"), "04 Mon 4 Monday 1 th 1 276 40");
+        assert_eq!(
+            f("F m M n t L o Y y"),
+            "October 10 Oct 10 31 0 2010 2010 10"
+        );
+    }
+
+    #[test]
+    fn time_characters() {
+        assert_eq!(f("a A g G h H i s"), "pm PM 1 13 01 13 45 00");
+        assert_eq!(f("u v B U"), "123456 123 614 1286199900");
+        assert_eq!(f("\\Y\\m Y"), "Ym 2010");
+        assert_eq!(f("x\\"), "x");
+    }
+
+    #[test]
+    fn zone_characters() {
+        let paris = Zone::parse("Europe/Paris").expect("zone");
+        let g = |fmt: &str| format_date(fmt, TS, 0, &paris);
+        assert_eq!(
+            g("e I O P p T Z"),
+            "Europe/Paris 1 +0200 +02:00 +02:00 CEST 7200"
+        );
+        assert_eq!(g("c"), "2010-10-04T15:45:00+02:00");
+        assert_eq!(g("r"), "Mon, 04 Oct 2010 15:45:00 +0200");
+        assert_eq!(f("p T"), "Z UTC");
+    }
+
+    #[test]
+    fn ordinals_and_twelve_hour_clock() {
+        let day = |d: i64| {
+            format_date(
+                "jS",
+                Local::new(2010, 1, d, 0, 0, 0, 0).as_utc_seconds(),
+                0,
+                &Zone::utc(),
+            )
+        };
+        assert_eq!(
+            [1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 31].map(day),
+            [
+                "1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "21st", "22nd", "23rd", "31st"
+            ]
+        );
+        let h = |hour: i64| format_date("g h A", hour * 3600, 0, &Zone::utc());
+        assert_eq!([0, 12, 13].map(h), ["12 12 AM", "12 12 PM", "1 01 PM"]);
+    }
+
+    #[test]
+    fn years_outside_four_digits() {
+        let y = |secs: i64| format_date("Y y", secs, 0, &Zone::utc());
+        assert_eq!(
+            y(Local::new(42, 1, 1, 0, 0, 0, 0).as_utc_seconds()),
+            "0042 42"
+        );
+        assert_eq!(
+            y(Local::new(-5, 1, 1, 0, 0, 0, 0).as_utc_seconds()),
+            "-0005 95"
+        );
+        assert_eq!(format_date("B", -3601, 0, &Zone::utc()), "999");
+    }
+}

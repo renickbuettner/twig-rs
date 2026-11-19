@@ -1,0 +1,62 @@
+{
+ "calls": [
+  {
+   "args": [
+    "UTC"
+   ],
+   "extension": "Twig\\Extension\\CoreExtension",
+   "method": "setTimezone"
+  }
+ ],
+ "code": "date_default_timezone_set('Europe/Paris');\n$twig->getExtension(\\Twig\\Extension\\CoreExtension::class)->setTimezone('UTC');\nreturn [\n    'date1' => mktime(13, 45, 0, 10, 4, 2010),\n    'date2' => new \\DateTime('2010-10-04 13:45'),\n    'date3' => '2010-10-04 13:45',\n    'date4' => 1286199900, // \\DateTime::createFromFormat('Y-m-d H:i', '2010-10-04 13:45', new \\DateTimeZone('UTC'))->getTimestamp() -- A unixtimestamp is always GMT\n    'date5' => -189291360, // \\DateTime::createFromFormat('Y-m-d H:i', '1964-01-02 03:04', new \\DateTimeZone('UTC'))->getTimestamp(),\n    'date6' => new \\DateTime('2010-10-04 13:45', new \\DateTimeZone('America/New_York')),\n    'date7' => '2010-01-28T15:00:00+04:00',\n    'timezone1' => new \\DateTimeZone('America/New_York'),\n]",
+ "default_timezone": "Europe/Paris",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    1286192700
+   ],
+   [
+    "date2",
+    {
+     "$object": "DateTime",
+     "micro": 0,
+     "timestamp": 1286192700,
+     "timezone": "Europe/Paris"
+    }
+   ],
+   [
+    "date3",
+    "2010-10-04 13:45"
+   ],
+   [
+    "date4",
+    1286199900
+   ],
+   [
+    "date5",
+    -189291360
+   ],
+   [
+    "date6",
+    {
+     "$object": "DateTime",
+     "micro": 0,
+     "timestamp": 1286214300,
+     "timezone": "America/New_York"
+    }
+   ],
+   [
+    "date7",
+    "2010-01-28T15:00:00+04:00"
+   ],
+   [
+    "timezone1",
+    {
+     "$object": "DateTimeZone",
+     "name": "America/New_York"
+    }
+   ]
+  ]
+ }
+}

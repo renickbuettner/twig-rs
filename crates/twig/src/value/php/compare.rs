@@ -117,7 +117,7 @@ pub fn compare(acc: &Access<'_>, a: &Value, b: &Value) -> Result<i32, PhpError> 
             if Arc::ptr_eq(x, y) {
                 0
             } else {
-                1
+                x.compare_to(&**y).unwrap_or(1)
             }
         }
         (Markup(x), Markup(y)) => {

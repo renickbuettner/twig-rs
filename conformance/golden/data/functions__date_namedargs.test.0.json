@@ -1,0 +1,13 @@
+{
+ "calls": [],
+ "code": "date_default_timezone_set('UTC');\nreturn ['date' => mktime(13, 45, 0, 10, 4, 2010)]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date",
+    1286199900
+   ]
+  ]
+ }
+}

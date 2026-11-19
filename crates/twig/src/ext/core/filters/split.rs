@@ -1,4 +1,4 @@
-use super::super::util::{int_arg, text};
+use super::super::util::{ensure_splittable, int_arg, text};
 use crate::runtime::{Natives, Params};
 use crate::value::Value;
 
@@ -12,6 +12,9 @@ pub(super) fn register(n: &mut Natives) {
         |c, a| {
             let v = text(c, &a[0])?;
             let d = text(c, &a[1])?;
+            if d.is_empty() {
+                ensure_splittable(c, &a[0], "split")?;
+            }
             let limit = if a[2].is_null() {
                 None
             } else {

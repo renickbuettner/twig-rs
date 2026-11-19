@@ -1,0 +1,22 @@
+{
+ "calls": [],
+ "code": "date_default_timezone_set('UTC');\nreturn [\n    'date1' => '2010-10-04 13:45',\n    'date2' => new \\DateTime('2010-10-04 13:45'),\n]",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "date1",
+    "2010-10-04 13:45"
+   ],
+   [
+    "date2",
+    {
+     "$object": "DateTime",
+     "micro": 0,
+     "timestamp": 1286199900,
+     "timezone": "UTC"
+    }
+   ]
+  ]
+ }
+}

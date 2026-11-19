@@ -1,0 +1,17 @@
+{
+ "calls": [],
+ "code": "return ['subject' => 'aX', 'regexp' => '~(*LIMIT_MATCH=1)^(a+)+$~'];",
+ "default_timezone": "UTC",
+ "value": {
+  "$array": [
+   [
+    "subject",
+    "aX"
+   ],
+   [
+    "regexp",
+    "~(*LIMIT_MATCH=1)^(a+)+$~"
+   ]
+  ]
+ }
+}

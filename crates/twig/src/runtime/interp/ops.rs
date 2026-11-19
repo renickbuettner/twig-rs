@@ -127,6 +127,12 @@ impl Interp<'_> {
                     php::to_php_string(&acc, &pattern).map_err(Error::from)?,
                     php::to_php_string(&acc, &subject).map_err(Error::from)?,
                 );
+                if subject.is_invalid_utf8() && crate::runtime::pcre::has_utf8_flag(&p) {
+                    let e = Error::runtime(format!(
+                        "Regexp \"{p}\" passed to \"matches\" failed: Malformed UTF-8 characters, possibly incorrectly encoded."
+                    ));
+                    return Err(self.locate(e, scope, node.line()));
+                }
                 return crate::runtime::pcre::matches(&p, &sub)
                     .map(|b| Value::Int(i64::from(b)))
                     .map_err(|e| self.locate(e, scope, node.line()));

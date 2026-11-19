@@ -3,6 +3,7 @@
 
 mod access;
 mod array;
+mod bytes;
 mod key;
 mod markup;
 mod object;
@@ -10,6 +11,7 @@ pub mod php;
 
 pub use access::{Access, Policy};
 pub use array::Array;
+pub use bytes::InvalidUtf8;
 pub use key::Key;
 pub use markup::Markup;
 pub use object::Object;

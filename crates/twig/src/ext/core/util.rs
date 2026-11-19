@@ -54,3 +54,13 @@ pub(crate) fn int_arg(v: &Value) -> i64 {
 pub(crate) fn s(v: String) -> Value {
     Value::from(v)
 }
+
+/// `splitIntoCharacters()` on a string that is not valid UTF-8: PHP's `/./us` match fails.
+pub(crate) fn ensure_splittable(c: &Call<'_, '_>, v: &Value, name: &str) -> Result<(), Error> {
+    if v.is_invalid_utf8() {
+        return Err(c.error(format!(
+            "Unable to split the string passed to \"{name}\" into characters: Malformed UTF-8 characters, possibly incorrectly encoded."
+        )));
+    }
+    Ok(())
+}
