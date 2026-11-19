@@ -29,7 +29,37 @@ pub enum Autoescape {
     Strategy(String),
     /// Choose the strategy from the template name extension.
     Name,
+    /// Choose the strategy with a callback taking the template name (`None` disables escaping).
+    Callback(StrategyCallback),
 }
+
+/// The callable form of the `autoescape` option.
+#[derive(Clone)]
+pub struct StrategyCallback(Arc<dyn Fn(&str) -> Option<String> + Send + Sync>);
+
+impl StrategyCallback {
+    pub fn new(f: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
+        Self(Arc::new(f))
+    }
+
+    pub fn call(&self, template_name: &str) -> Option<String> {
+        (self.0)(template_name)
+    }
+}
+
+impl std::fmt::Debug for StrategyCallback {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("StrategyCallback")
+    }
+}
+
+impl PartialEq for StrategyCallback {
+    fn eq(&self, other: &Self) -> bool {
+        Arc::ptr_eq(&self.0, &other.0)
+    }
+}
+
+impl Eq for StrategyCallback {}
 
 /// Environment options (`Environment::__construct()`).
 #[derive(Debug, Clone, PartialEq)]
@@ -64,6 +94,7 @@ pub struct Environment {
     pub(crate) natives: Natives,
     pub(crate) globals: Array,
     pub(crate) constants: HashMap<String, Value>,
+    pub(crate) escaper: crate::escaper::EscaperRuntime,
 }
 
 impl Default for Environment {
@@ -96,6 +127,7 @@ impl Environment {
             natives: Natives::default(),
             globals: Array::new(),
             constants: HashMap::new(),
+            escaper: crate::escaper::EscaperRuntime::default(),
         }
     }
 

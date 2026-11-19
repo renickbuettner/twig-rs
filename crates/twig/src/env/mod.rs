@@ -13,7 +13,7 @@ pub use callable::{
     Callable, CallableKind, CallableOptions, DeprecatedCallableInfo, Filter, Function,
     ParserCallable, SafeCallback, Test,
 };
-pub use environment::{Autoescape, Environment, EnvironmentOptions};
+pub use environment::{Autoescape, Environment, EnvironmentOptions, StrategyCallback};
 pub use extension::Extension;
 pub use module::Module;
 pub use registry::{ExtensionSet, OrderedMap, match_wildcard};

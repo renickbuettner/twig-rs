@@ -1,6 +1,8 @@
 //! Helpers shared by the golden tests: the value `repr` format of the PHP oracle.
 #![allow(dead_code)]
 
+pub mod golden_cases;
+
 use std::sync::Arc;
 use twig_rs::value::php::float_repr;
 use twig_rs::{Array, Key, Value};

@@ -13,7 +13,7 @@ pub(super) fn register(n: &mut Natives) {
     };
     for name in ["escape", "e"] {
         n.filter(name, params(), |c, a| {
-            escaper::escape_value(c, &a[0], &a[1], &a[3])
+            escaper::escape_value(c, &a[0], &a[1], &a[2], &a[3])
         });
     }
 }

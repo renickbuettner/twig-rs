@@ -35,6 +35,19 @@ if (($in['mode'] ?? '') === 'render') {
     $results = [];
     foreach ($in['cases'] as $case) {
         $env = new \Twig\Environment(new \Twig\Loader\ArrayLoader($case['templates']), array_merge(['cache' => false, 'strict_variables' => true], $case['config'] ?? []));
+        date_default_timezone_set('UTC');
+        foreach (($case['setup'] ?? []) as $setup => $arg) {
+            // Environment setup JSON cannot express: see render_cases_m5.py.
+            switch ($setup) {
+                case 'timezone': $env->getExtension(\Twig\Extension\CoreExtension::class)->setTimezone($arg); break;
+                case 'date_format': $env->getExtension(\Twig\Extension\CoreExtension::class)->setDateFormat($arg[0], $arg[1]); break;
+                case 'number_format': $env->getExtension(\Twig\Extension\CoreExtension::class)->setNumberFormat($arg[0], $arg[1], $arg[2]); break;
+                case 'escaper_rot13': $env->getRuntime(\Twig\Runtime\EscaperRuntime::class)->setEscaper('rot13', fn ($s) => str_rot13($s)); break;
+                case 'escaper_charset': $env->getRuntime(\Twig\Runtime\EscaperRuntime::class)->setEscaper('charset', fn ($s, $c) => $c . ':' . $s); break;
+                case 'default_timezone': date_default_timezone_set($arg); break;
+                default: throw new \LogicException("unknown setup $setup");
+            }
+        }
         $GLOBALS['__deprecations'] = [];
         try {
             $results[] = ['output' => $env->render($case['template'] ?? 'index.twig', $case['data'] ?? [])];

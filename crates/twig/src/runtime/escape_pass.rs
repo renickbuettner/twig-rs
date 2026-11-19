@@ -9,21 +9,6 @@ use std::collections::HashMap;
 
 type Status = Option<String>;
 
-/// `FileExtensionEscapingStrategy::guess()`.
-fn guess_strategy(name: &str) -> Status {
-    if name.ends_with('/') || name.ends_with('\\') {
-        return Some("html".into());
-    }
-    let name = name.strip_suffix(".twig").unwrap_or(name);
-    let ext = name.rsplit_once('.').map(|(_, e)| e).unwrap_or("");
-    match ext {
-        "js" => Some("js".into()),
-        "css" => Some("css".into()),
-        "txt" => None,
-        _ => Some("html".into()),
-    }
-}
-
 fn intersect(a: &[String], b: &[String]) -> Vec<String> {
     if a.is_empty() || b.is_empty() {
         return Vec::new();
@@ -181,8 +166,11 @@ impl Escaper<'_> {
         let kind = node.kind();
         match kind {
             K::AutoEscapeNode => {
+                // PHP coerces the non-string value into the `string $type` parameters.
                 let s = match node.attr("value") {
                     Some(Attr::Str(s)) => Some(s.clone()),
+                    Some(Attr::Bool(true)) => Some("1".to_owned()),
+                    Some(Attr::Int(i)) => Some(i.to_string()),
                     _ => None,
                 };
                 self.status.push(s);
@@ -241,7 +229,8 @@ pub(crate) fn apply(env: &Environment, module: Node, template_name: &str) -> Nod
     let default = match &env.options().autoescape {
         Autoescape::Off => None,
         Autoescape::Strategy(s) => Some(s.clone()),
-        Autoescape::Name => guess_strategy(template_name),
+        Autoescape::Name => crate::escaper::guess_strategy(template_name),
+        Autoescape::Callback(f) => f.call(template_name),
     };
     let mut esc = Escaper {
         env,
@@ -271,15 +260,6 @@ mod tests {
             Ok(n) => crate::ast::dump::dump(&apply(&env, n, "a.twig")),
             Err(e) => e.to_string(),
         }
-    }
-
-    #[test]
-    fn strategies_are_guessed_from_the_name() {
-        assert_eq!(guess_strategy("a.js.twig"), Some("js".into()));
-        assert_eq!(guess_strategy("a.css"), Some("css".into()));
-        assert_eq!(guess_strategy("a.txt.twig"), None);
-        assert_eq!(guess_strategy("dir/"), Some("html".into()));
-        assert_eq!(guess_strategy("index.twig"), Some("html".into()));
     }
 
     #[test]
