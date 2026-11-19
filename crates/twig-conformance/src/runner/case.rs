@@ -9,7 +9,7 @@ use twig_rs::{Array, Error, Value};
 
 /// `Class: message`, as `sprintf('%s: %s', $e::class, $e->getMessage())`.
 fn describe(e: &Error) -> String {
-    format!("{}: {e}", e.kind().php_class())
+    format!("{}: {e}", e.php_class())
 }
 
 fn not_yet(e: &Error) -> Option<Outcome> {

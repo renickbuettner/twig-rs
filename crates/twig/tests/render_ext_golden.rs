@@ -95,7 +95,7 @@ fn actual(c: &Case) -> (Outcome, Vec<String>) {
     let loaded = match env.load("index.twig") {
         Ok(t) => t,
         Err(e) => {
-            let msg = format!("{}: {e}", e.kind().php_class());
+            let msg = format!("{}: {e}", e.php_class());
             return (Err((e.kind(), msg)), deprecations);
         }
     };

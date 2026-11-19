@@ -72,7 +72,7 @@
 "expressions/underscored_numbers.test" = "pass"
 "expressions/underscored_numbers_error.test" = "pass"
 "extensions/anonymous_functions.test" = "pass"
-"extensions/attributes.test" = "skip"  # not-yet(function attribute_function)
+"extensions/attributes.test" = "pass"
 "filters/abs.test" = "pass"
 "filters/arrow_reserved_names.test" = "pass"
 "filters/batch.test" = "pass"
@@ -183,9 +183,9 @@
 "functions/include/include_missing_extends.test" = "pass"
 "functions/include/missing.test" = "pass"
 "functions/include/missing_nested.test" = "pass"
-"functions/include/sandbox.legacy.test" = "skip"  # not-yet(sandboxed include)
-"functions/include/sandbox_disabling.legacy.test" = "skip"  # not-yet(sandboxed include)
-"functions/include/sandbox_disabling_ignore_missing.legacy.test" = "skip"  # not-yet(sandboxed include)
+"functions/include/sandbox.legacy.test" = "pass"
+"functions/include/sandbox_disabling.legacy.test" = "pass"
+"functions/include/sandbox_disabling_ignore_missing.legacy.test" = "pass"
 "functions/include/template_instance.test" = "skip"  # not-yet(data: character '$')
 "functions/include/templates_as_array.test" = "pass"
 "functions/include/with_context.test" = "pass"
@@ -418,7 +418,7 @@
 "tags/macro/self_import.test" = "pass"
 "tags/macro/special_chars.test" = "pass"
 "tags/macro/super_globals.test" = "pass"
-"tags/sandbox/array.legacy.test" = "skip"  # not-yet(function dump)
+"tags/sandbox/array.legacy.test" = "pass"
 "tags/sandbox/not_valid1.legacy.test" = "pass"
 "tags/sandbox/not_valid2.legacy.test" = "pass"
 "tags/sandbox/simple.legacy.test" = "pass"
