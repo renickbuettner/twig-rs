@@ -4,11 +4,13 @@
 //! instead of an exception hierarchy. The `Display` output reproduces Twig's
 //! wording, e.g. `Unexpected "}" in "index.twig" at line 1 column 9.`
 
+mod security;
 mod suggestions;
 
 use crate::source::Source;
 use std::fmt;
 
+pub use security::SecurityDetail;
 pub use suggestions::levenshtein;
 
 /// Which Twig exception class an [`Error`] corresponds to.
@@ -49,6 +51,7 @@ pub struct Error {
     column: Option<usize>,
     template_name: Option<String>,
     template_path: Option<String>,
+    security: Option<SecurityDetail>,
 }
 
 impl Error {
@@ -60,6 +63,7 @@ impl Error {
             column: None,
             template_name: None,
             template_path: None,
+            security: None,
         }
     }
 

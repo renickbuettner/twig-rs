@@ -16,6 +16,7 @@ pub struct Template {
     /// The `embed` index of an embedded template (`None` for a regular template).
     pub(crate) index: Option<i64>,
     pub(crate) embeds: super::embed::Embeds,
+    usage: std::sync::OnceLock<crate::sandbox::Usage>,
     pub(crate) name: String,
     pub(crate) source: Source,
     pub(crate) node: Node,
@@ -28,11 +29,18 @@ impl Template {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             index: None,
             embeds: super::embed::Embeds::None,
+            usage: std::sync::OnceLock::new(),
             name: source.name().to_owned(),
             source,
             node,
             deprecations,
         }
+    }
+
+    /// The tags, filters, functions and tests the template uses (computed once).
+    pub(crate) fn sandbox_usage(&self) -> &crate::sandbox::Usage {
+        self.usage
+            .get_or_init(|| crate::sandbox::Usage::collect(&self.node))
     }
 
     /// An embedded template (`{% embed %}`): shares the host source, runs its own module.

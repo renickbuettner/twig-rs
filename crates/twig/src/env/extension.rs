@@ -48,6 +48,11 @@ pub trait Extension: Send + Sync {
     /// extension (called by `Environment::add_extension`).
     fn register_natives(&self, _natives: &mut crate::runtime::Natives) {}
 
+    /// The sandbox this extension installs (`SandboxExtension`).
+    fn sandbox_config(&self) -> Option<crate::sandbox::SandboxConfig> {
+        None
+    }
+
     /// Global variables. Placeholder until the runtime value type exists.
     fn globals(&self) -> Vec<(String, Attr)> {
         Vec::new()

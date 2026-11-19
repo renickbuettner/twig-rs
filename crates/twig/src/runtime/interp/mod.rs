@@ -35,6 +35,12 @@ pub struct Interp<'e> {
     pub(crate) deprecations: Vec<Deprecation>,
     /// `$this->macros` per template (keyed by `Template::id`): namespaces imported in a body.
     pub(crate) global_macros: HashMap<u64, super::scope::Macros>,
+    /// Inside `{% sandbox %}` or a sandboxed include (the global mode lives on the environment).
+    pub(crate) sandboxed: bool,
+    /// Templates whose constant parent was loaded (`$this->parent !== null`).
+    pub(crate) warm_parents: std::collections::HashSet<u64>,
+    /// Templates whose `use` tags were already checked against the sandbox.
+    pub(crate) traits_checked: std::collections::HashSet<u64>,
     depth: usize,
 }
 
@@ -46,6 +52,9 @@ impl<'e> Interp<'e> {
             line: 0,
             deprecations: Vec::new(),
             global_macros: HashMap::new(),
+            sandboxed: false,
+            warm_parents: std::collections::HashSet::new(),
+            traits_checked: std::collections::HashSet::new(),
             depth: 0,
         }
     }
@@ -54,12 +63,17 @@ impl<'e> Interp<'e> {
         self.env
     }
 
-    pub(crate) fn access(&self) -> Access<'static> {
-        Access::open()
+    /// The access chokepoint: every conversion, property read and method call on a host
+    /// object goes through it, bound to the sandbox policy while the sandbox is active.
+    pub(crate) fn access(&self) -> Access<'e> {
+        match &self.env.sandbox {
+            Some(config) if self.is_sandboxed() => Access::with_policy(&config.policy),
+            _ => Access::open(),
+        }
     }
 
     /// The access chokepoint for natives.
-    pub fn environment_access(&self) -> Access<'static> {
+    pub fn environment_access(&self) -> Access<'e> {
         self.access()
     }
 
@@ -138,7 +152,8 @@ impl<'e> Interp<'e> {
             return Err(Error::runtime("Maximum template nesting level reached."));
         }
         self.depth += 1;
-        let r = self.display_inner(tpl, scope, blocks);
+        let r = self.ensure_security_checked(tpl);
+        let r = r.and_then(|()| self.display_inner(tpl, scope, blocks));
         self.depth -= 1;
         r.map_err(|e| self.locate(e, scope, self.line))
     }
@@ -160,6 +175,9 @@ impl<'e> Interp<'e> {
         if let Some(parent_expr) = tpl.parent_node() {
             if let Some(body) = tpl.body() {
                 self.exec(body, scope)?;
+            }
+            if parent_expr.kind() == crate::ast::NodeKind::ConstantExpression {
+                self.warm_parents.insert(tpl.id);
             }
             let parent = self.resolve_parent(parent_expr, scope)?;
             let mut pscope = Scope::new(std::mem::take(&mut scope.ctx), parent.clone());

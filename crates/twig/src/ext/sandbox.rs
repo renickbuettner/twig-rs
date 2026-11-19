@@ -1,56 +1,44 @@
-//! `Twig\Extension\SandboxExtension`: the `sandbox` tag.
-//!
-//! The extension is configured with a security policy. Enforcement belongs to
-//! the runtime; for parsing only the tag registration matters, but the policy
-//! is kept so that the configured environment mirrors the PHP one.
+//! `Twig\Extension\SandboxExtension`: the `sandbox` tag and the security policy of the environment.
 
 use crate::env::Extension;
 use crate::parser::tags::{SandboxTokenParser, TokenParser};
-use std::collections::HashMap;
+use crate::sandbox::SandboxConfig;
+pub use crate::sandbox::SecurityPolicy;
 use std::sync::Arc;
-
-/// `Twig\Sandbox\SecurityPolicy`: the allow-lists.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
-pub struct SecurityPolicy {
-    pub allowed_tags: Vec<String>,
-    pub allowed_filters: Vec<String>,
-    /// Class name to allowed methods.
-    pub allowed_methods: HashMap<String, Vec<String>>,
-    /// Class name to allowed properties.
-    pub allowed_properties: HashMap<String, Vec<String>>,
-    pub allowed_functions: Vec<String>,
-}
-
-impl SecurityPolicy {
-    /// An empty policy: nothing is allowed.
-    pub fn new() -> Self {
-        Self::default()
-    }
-
-    pub fn with_functions(mut self, functions: &[&str]) -> Self {
-        self.allowed_functions = functions.iter().map(|f| (*f).to_owned()).collect();
-        self
-    }
-}
 
 #[derive(Debug, Default, Clone)]
 pub struct SandboxExtension {
-    policy: SecurityPolicy,
-    sandboxed: bool,
+    config: SandboxConfig,
+}
+
+impl Default for SandboxConfig {
+    fn default() -> Self {
+        SandboxConfig {
+            policy: SecurityPolicy::new(),
+            global: false,
+        }
+    }
 }
 
 impl SandboxExtension {
+    /// `new SandboxExtension($policy, $sandboxed)`: `sandboxed` enables the sandbox for every
+    /// template.
     pub fn new(policy: SecurityPolicy, sandboxed: bool) -> Self {
-        Self { policy, sandboxed }
+        Self {
+            config: SandboxConfig {
+                policy,
+                global: sandboxed,
+            },
+        }
     }
 
     pub fn policy(&self) -> &SecurityPolicy {
-        &self.policy
+        &self.config.policy
     }
 
     /// Whether the sandbox is globally enabled.
     pub fn is_globally_sandboxed(&self) -> bool {
-        self.sandboxed
+        self.config.global
     }
 }
 
@@ -61,6 +49,10 @@ impl Extension for SandboxExtension {
 
     fn token_parsers(&self) -> Vec<Arc<dyn TokenParser>> {
         vec![Arc::new(SandboxTokenParser)]
+    }
+
+    fn sandbox_config(&self) -> Option<SandboxConfig> {
+        Some(self.config.clone())
     }
 }
 
@@ -78,5 +70,9 @@ mod tests {
         assert_eq!(ext.policy().allowed_functions, ["dump"]);
         assert!(!ext.is_globally_sandboxed());
         assert_eq!(ext.name(), "Twig\\Extension\\SandboxExtension");
+        let config = ext.sandbox_config().unwrap();
+        assert_eq!(config.policy.allowed_functions, ["dump"]);
+        assert!(!config.global);
+        assert!(SandboxExtension::default().sandbox_config().is_some());
     }
 }
