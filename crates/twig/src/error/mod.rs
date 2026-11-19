@@ -51,7 +51,7 @@ pub struct Error {
     column: Option<usize>,
     template_name: Option<String>,
     template_path: Option<String>,
-    security: Option<SecurityDetail>,
+    security: Option<Box<SecurityDetail>>,
 }
 
 impl Error {
