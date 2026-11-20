@@ -63,6 +63,8 @@ pub(crate) mod ast;
 #[cfg(feature = "encoding")]
 pub mod charset;
 pub mod deprecation;
+#[cfg(feature = "embed")]
+pub mod embed;
 pub mod env;
 pub mod error;
 pub mod escaper;
