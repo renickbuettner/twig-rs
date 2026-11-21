@@ -25,6 +25,40 @@ class PlainObject
     public function name() { return 'plain'; }
 }
 
+/** Unique cache key per case: PHP keeps compiled classes per process and would skip parsing (and its deprecations). */
+class SaltedLoader implements \Twig\Loader\LoaderInterface
+{
+    public static int $n = 0;
+    private int $salt;
+    private \Twig\Loader\ArrayLoader $inner;
+
+    public function __construct(array $templates)
+    {
+        $this->inner = new \Twig\Loader\ArrayLoader($templates);
+        $this->salt = ++self::$n;
+    }
+
+    public function getSourceContext(string $name): \Twig\Source
+    {
+        return $this->inner->getSourceContext($name);
+    }
+
+    public function getCacheKey(string $name): string
+    {
+        return $this->inner->getCacheKey($name).'#'.$this->salt;
+    }
+
+    public function isFresh(string $name, int $time): bool
+    {
+        return $this->inner->isFresh($name, $time);
+    }
+
+    public function exists(string $name): bool
+    {
+        return $this->inner->exists($name);
+    }
+}
+
 function ext_convert($v)
 {
     if (is_array($v)) {
@@ -40,7 +74,7 @@ function run_ext(array $in): void
 {
     $results = [];
     foreach ($in['cases'] as $case) {
-        $env = new \Twig\Environment(new \Twig\Loader\ArrayLoader($case['templates']), array_merge(['cache' => false, 'strict_variables' => true], $case['config'] ?? []));
+        $env = new \Twig\Environment(new SaltedLoader($case['templates']), array_merge(['cache' => false, 'strict_variables' => true], $case['config'] ?? []));
         if (isset($case['sandbox'])) {
             $s = $case['sandbox'];
             $policy = new \Twig\Sandbox\SecurityPolicy($s['tags'] ?? [], $s['filters'] ?? [], $s['methods'] ?? [], $s['properties'] ?? [], $s['functions'] ?? [], $s['tests'] ?? []);

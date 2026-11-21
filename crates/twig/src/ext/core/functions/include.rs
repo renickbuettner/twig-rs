@@ -41,7 +41,7 @@ pub(super) fn register(n: &mut Natives) {
             c.interp.sandboxed |= sandboxed;
             let result = render(c, &a[0], &a[1], with_context, ignore);
             c.interp.sandboxed = before;
-            return result;
+            result
         },
     );
     n.function(

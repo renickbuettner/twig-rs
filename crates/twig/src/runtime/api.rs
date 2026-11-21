@@ -49,6 +49,15 @@ impl<'e> TemplateRef<'e> {
         })
     }
 
+    /// Like [`render_detailed`](Self::render_detailed), but the deprecations raised before a
+    /// failure are returned as well.
+    pub fn render_collecting(&self, context: &Array) -> (Result<String, Error>, Vec<Deprecation>) {
+        let mut interp = Interp::new(self.env);
+        let ctx = self.env.merge_globals(context);
+        let output = interp.render(&self.tpl, ctx);
+        (output, interp.take_deprecations())
+    }
+
     /// `Template::renderBlock()`.
     pub fn render_block(&self, name: &str, context: &Array) -> Result<String, Error> {
         let mut interp = Interp::new(self.env);
