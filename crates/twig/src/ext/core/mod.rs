@@ -5,6 +5,8 @@
 
 #[cfg(feature = "date")]
 pub mod date;
+#[cfg(feature = "encoding")]
+mod encoding;
 mod enums;
 pub mod filters;
 mod filters_meta;
@@ -37,6 +39,8 @@ pub fn register_natives(n: &mut crate::runtime::Natives) {
     tests::register(n);
     random::register(n);
     enums::register(n);
+    #[cfg(feature = "encoding")]
+    encoding::register(n);
     #[cfg(feature = "date")]
     date::register(n);
 }

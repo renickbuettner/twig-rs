@@ -86,7 +86,7 @@
 "filters/capitalize.test" = "pass"
 "filters/characters_trailing_newline.test" = "pass"
 "filters/column.test" = "pass"
-"filters/convert_encoding.test" = "skip"  # not-yet(filter convert_encoding)
+"filters/convert_encoding.test" = "pass"
 "filters/date.test" = "pass"
 "filters/date_default_format.test" = "pass"
 "filters/date_default_format_interval.test" = "pass"
