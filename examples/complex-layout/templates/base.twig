@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang|default('en') }}">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}{{ site.name }}{% endblock %} | {{ site.tagline|upper }}</title>
+{% block head %}
+  <meta name="generator" content="{{ site.name|lower|replace({' ': '-'}) }}">
+{% endblock %}
+</head>
+<body class="{% block body_class %}page{% endblock %}">
+{%- include 'partials/header.twig' with {menu: site.menu, user: user} only %}
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+{% block footer -%}
+  {% include 'partials/footer.twig' %}
+{%- endblock %}
+</body>
+</html>

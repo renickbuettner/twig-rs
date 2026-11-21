@@ -1,0 +1,21 @@
+{% macro stat_card(label, value) %}
+  <div class="stat"><span class="label">{{ label }}</span> <strong>{{ value }}</strong></div>
+{% endmacro %}
+
+{% macro badge(text, kind = 'info') %}<span class="badge badge-{{ kind }}">{{ text|upper }}</span>{% endmacro %}
+
+{% macro article_card(a, index) %}
+  {% import _self as cards %}
+  {% set price = (a.price_cents / 100)|number_format(2, '.', ',') %}
+  {% set status_kind = {published: 'ok', draft: 'warn', archived: 'muted'}[a.status] ?? 'info' %}
+  <article class="card" id="a-{{ a.id }}" data-index="{{ index }}">
+    <h2><a href="/a/{{ a.slug }}">{{ a.title }}</a> {{ cards.badge(a.status, status_kind) }}{% if a.featured %} {{ cards.badge('featured', 'hot') }}{% endif %}</h2>
+    <p class="meta">by {{ a.author.name }} ({{ a.author.role|title }}) in {{ a.category|capitalize }} &middot; {{ a.views|number_format }} views &middot; ${{ price }}</p>
+    <div class="excerpt">{{ a.excerpt|raw }}</div>
+    <p class="plain">{{ a.excerpt|striptags|slice(0, 40) }}{{ a.excerpt|striptags|length > 40 ? '...' : '' }}</p>
+    {% include 'partials/tags.twig' with {tags: a.tags} only %}
+    {%- if a.summary is not null %}
+    <p class="summary">{{ a.summary|trim|nl2br }}</p>
+    {%- endif %}
+  </article>
+{% endmacro %}

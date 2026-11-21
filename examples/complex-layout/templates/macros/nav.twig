@@ -1,0 +1,19 @@
+{% macro breadcrumbs(crumbs) %}
+  <ol class="breadcrumbs">
+  {%- for crumb in crumbs %}
+    <li{% if loop.last %} aria-current="page"{% endif %}>
+      {%- if loop.last %}{{ crumb.label }}{% else %}<a href="{{ crumb.url }}">{{ crumb.label }}</a>{% endif -%}
+    </li>
+  {%- endfor %}
+  </ol>
+{% endmacro %}
+
+{% macro side_menu(categories, active) %}
+  <ul class="side-menu">
+  {% for key, cat in categories %}
+    <li class="{{ cat.slug == active ? 'active' : 'idle' }}"><a href="/c/{{ cat.slug|url_encode }}">{{ cat.name }}</a> <span>({{ cat.count }})</span></li>
+  {% else %}
+    <li>No categories</li>
+  {% endfor %}
+  </ul>
+{% endmacro %}

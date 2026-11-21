@@ -1,0 +1,32 @@
+{% macro input(name, value = '', type = 'text', attrs = {}) %}
+  <input type="{{ type }}" name="{{ name }}" value="{{ value }}"
+  {%- for k, v in attrs %} {{ k }}="{{ v }}"{% endfor %}>
+{% endmacro %}
+
+{% macro field(f, errors = {}) %}
+  {% import _self as forms %}
+  {% set err = errors[f.name] ?? null %}
+  <div class="field{{ err ? ' has-error' : '' }}">
+    <label for="f-{{ f.name }}">{{ f.label }}{% if f.required %} <abbr title="required">*</abbr>{% endif %}</label>
+    {% if f.type == 'select' %}
+      <select name="{{ f.name }}" id="f-{{ f.name }}">
+      {% for opt in f.options %}
+        <option value="{{ opt.value }}"{{ opt.value == f.value ? ' selected' : '' }}>{{ opt.label }}</option>
+      {% endfor %}
+      </select>
+    {% elseif f.type == 'textarea' %}
+      <textarea name="{{ f.name }}" id="f-{{ f.name }}" rows="{{ f.rows|default(4) }}">{{ f.value }}</textarea>
+    {% else %}
+      {{ forms.input(f.name, f.value, f.type, {id: 'f-' ~ f.name, maxlength: f.max|default(255)}) }}
+    {% endif %}
+    {% if err %}<p class="error">{{ err|capitalize }}</p>{% endif %}
+  </div>
+{% endmacro %}
+
+{% macro form(fields, errors, action = '/submit') %}
+  {% import _self as forms %}
+  <form action="{{ action }}" method="post">
+    {% for f in fields %}{{ forms.field(f, errors) }}{% endfor %}
+    <button type="submit">Save ({{ fields|length }} fields, {{ errors|keys|length }} errors)</button>
+  </form>
+{% endmacro %}

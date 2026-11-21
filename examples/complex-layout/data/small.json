@@ -1,0 +1,570 @@
+{
+ "site": {
+  "name": "Twig Bench CMS",
+  "tagline": "fast & safe templates",
+  "lang": "en",
+  "year": 2026,
+  "footer_note": "<em>Built with</em> Twig",
+  "languages": [
+   "English",
+   "German",
+   "French"
+  ],
+  "defaults": {
+   "theme": "light",
+   "cols": 3,
+   "flags": [
+    "a",
+    "b"
+   ]
+  },
+  "menu": [
+   {
+    "label": "Home",
+    "url": "/"
+   },
+   {
+    "label": "Articles",
+    "url": "/articles",
+    "children": [
+     {
+      "label": "News",
+      "url": "/c/news"
+     },
+     {
+      "label": "Guides",
+      "url": "/c/guides"
+     }
+    ]
+   },
+   {
+    "label": "About & Contact",
+    "url": "/about"
+   }
+  ]
+ },
+ "user": {
+  "name": "Ada <Admin>",
+  "role": "admin",
+  "logged_in": true
+ },
+ "page": {
+  "title": "All articles & \"more\"",
+  "section": "Articles",
+  "number": 3,
+  "pages": 1,
+  "active_category": "guides",
+  "hot": [
+   "news",
+   "releases"
+  ],
+  "overrides": {
+   "cols": 4,
+   "extra": "yes"
+  },
+  "crumbs": [
+   {
+    "label": "Home",
+    "url": "/"
+   },
+   {
+    "label": "Articles & Posts",
+    "url": "/articles"
+   },
+   {
+    "label": "Page 3",
+    "url": ""
+   }
+  ]
+ },
+ "categories": [
+  {
+   "slug": "news",
+   "name": "News & Events",
+   "count": 5
+  },
+  {
+   "slug": "guides",
+   "name": "Guides",
+   "count": 3
+  },
+  {
+   "slug": "releases",
+   "name": "Releases",
+   "count": 4
+  },
+  {
+   "slug": "opinion",
+   "name": "Opinion",
+   "count": 2
+  },
+  {
+   "slug": "misc",
+   "name": "Misc",
+   "count": 6
+  }
+ ],
+ "stats": {
+  "total": 20,
+  "views": 5212902,
+  "comments": 2660,
+  "note": null
+ },
+ "form": {
+  "fields": [
+   {
+    "name": "name",
+    "label": "Your name",
+    "type": "text",
+    "value": "O'Brien",
+    "required": true
+   },
+   {
+    "name": "email",
+    "label": "E-mail",
+    "type": "email",
+    "value": "a@b.c",
+    "required": true,
+    "max": 80
+   },
+   {
+    "name": "topic",
+    "label": "Topic",
+    "type": "select",
+    "value": "b",
+    "options": [
+     {
+      "value": "a",
+      "label": "Bugs"
+     },
+     {
+      "value": "b",
+      "label": "Ideas & more"
+     }
+    ]
+   },
+   {
+    "name": "msg",
+    "label": "Message",
+    "type": "textarea",
+    "value": "Hi <there>",
+    "rows": 6
+   }
+  ],
+  "errors": {
+   "email": "must be a valid address"
+  }
+ },
+ "articles": [
+  {
+   "id": 1,
+   "title": "Q&A tango #1",
+   "slug": "tango-1",
+   "author": {
+    "name": "Linus T.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "perf"
+   ],
+   "excerpt": "<p>Read <strong>tango</strong> &amp; more.</p>",
+   "views": 187169,
+   "price_cents": 142051,
+   "status": "archived",
+   "featured": true,
+   "comments": 62,
+   "summary": "  Line one of tango\nLine <two>  "
+  },
+  {
+   "id": 2,
+   "title": "Rust & PHP pixel #2",
+   "slug": "pixel-2",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "html",
+    "wasm",
+    "twig"
+   ],
+   "excerpt": "<p><a href=\"/x/pixel\">pixel</a> is covered in depth.</p>",
+   "views": 449844,
+   "price_cents": 108054,
+   "status": "published",
+   "featured": false,
+   "comments": 107,
+   "summary": null
+  },
+  {
+   "id": 3,
+   "title": "Deep dive iris #3",
+   "slug": "iris-3",
+   "author": {
+    "name": "Linus T.",
+    "role": "author"
+   },
+   "category": "misc",
+   "tags": [
+    "rust",
+    "wasm",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/iris\">iris</a> is covered in depth.</p>",
+   "views": 83942,
+   "price_cents": 71049,
+   "status": "published",
+   "featured": false,
+   "comments": 49,
+   "summary": null
+  },
+  {
+   "id": 4,
+   "title": "Rust & PHP matrix #4",
+   "slug": "matrix-4",
+   "author": {
+    "name": "Barbara L.",
+    "role": "admin"
+   },
+   "category": "opinion",
+   "tags": [
+    "perf",
+    "twig",
+    "wasm"
+   ],
+   "excerpt": "<p>Read <strong>matrix</strong> &amp; more.</p>",
+   "views": 396606,
+   "price_cents": 185351,
+   "status": "published",
+   "featured": false,
+   "comments": 61,
+   "summary": null
+  },
+  {
+   "id": 5,
+   "title": "Quarterly \"Results\" tango #5",
+   "slug": "tango-5",
+   "author": {
+    "name": "Anita B.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p><a href=\"/x/tango\">tango</a> is covered in depth.</p>",
+   "views": 244265,
+   "price_cents": 36737,
+   "status": "published",
+   "featured": false,
+   "comments": 198,
+   "summary": null
+  },
+  {
+   "id": 6,
+   "title": "Tom & Jerry's <Guide> bravo #6",
+   "slug": "bravo-6",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "misc",
+   "tags": [
+    "perf",
+    "rust",
+    "html",
+    "wasm"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about bravo.</p>",
+   "views": 9243,
+   "price_cents": 69554,
+   "status": "draft",
+   "featured": true,
+   "comments": 280,
+   "summary": "  Line one of bravo\nLine <two>  "
+  },
+  {
+   "id": 7,
+   "title": "Q&A kernel #7",
+   "slug": "kernel-7",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [
+    "cms",
+    "wasm"
+   ],
+   "excerpt": "<p>Read <strong>kernel</strong> &amp; more.</p>",
+   "views": 115083,
+   "price_cents": 172037,
+   "status": "archived",
+   "featured": false,
+   "comments": 285,
+   "summary": null
+  },
+  {
+   "id": 8,
+   "title": "Ship it kernel #8",
+   "slug": "kernel-8",
+   "author": {
+    "name": "Linus T.",
+    "role": "reviewer"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "cms"
+   ],
+   "excerpt": "<p><a href=\"/x/kernel\">kernel</a> is covered in depth.</p>",
+   "views": 392526,
+   "price_cents": 162702,
+   "status": "published",
+   "featured": true,
+   "comments": 142,
+   "summary": null
+  },
+  {
+   "id": 9,
+   "title": "Tom & Jerry's <Guide> nova #9",
+   "slug": "nova-9",
+   "author": {
+    "name": "Margaret H.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "rust",
+    "php"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about nova.</p>",
+   "views": 12182,
+   "price_cents": 159151,
+   "status": "draft",
+   "featured": false,
+   "comments": 95,
+   "summary": null
+  },
+  {
+   "id": 10,
+   "title": "Release plan forge #10",
+   "slug": "forge-10",
+   "author": {
+    "name": "Ken T.",
+    "role": "editor"
+   },
+   "category": "releases",
+   "tags": [
+    "twig",
+    "perf"
+   ],
+   "excerpt": "<p><a href=\"/x/forge\">forge</a> is covered in depth.</p>",
+   "views": 328708,
+   "price_cents": 122568,
+   "status": "draft",
+   "featured": false,
+   "comments": 1,
+   "summary": null
+  },
+  {
+   "id": 11,
+   "title": "Deep dive lumen #11",
+   "slug": "lumen-11",
+   "author": {
+    "name": "Barbara L.",
+    "role": "author"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>Read <strong>lumen</strong> &amp; more.</p>",
+   "views": 286160,
+   "price_cents": 31827,
+   "status": "draft",
+   "featured": false,
+   "comments": 114,
+   "summary": null
+  },
+  {
+   "id": 12,
+   "title": "Quarterly \"Results\" jolt #12",
+   "slug": "jolt-12",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "opinion",
+   "tags": [],
+   "excerpt": "<p>Read <strong>jolt</strong> &amp; more.</p>",
+   "views": 206391,
+   "price_cents": 72064,
+   "status": "draft",
+   "featured": false,
+   "comments": 217,
+   "summary": null
+  },
+  {
+   "id": 13,
+   "title": "Why caching matters forge #13",
+   "slug": "forge-13",
+   "author": {
+    "name": "Dennis R.",
+    "role": "admin"
+   },
+   "category": "misc",
+   "tags": [
+    "cms",
+    "php"
+   ],
+   "excerpt": "<p><a href=\"/x/forge\">forge</a> is covered in depth.</p>",
+   "views": 104244,
+   "price_cents": 107296,
+   "status": "draft",
+   "featured": false,
+   "comments": 142,
+   "summary": null
+  },
+  {
+   "id": 14,
+   "title": "Rust & PHP kernel #14",
+   "slug": "kernel-14",
+   "author": {
+    "name": "Ada Lovelace",
+    "role": "editor"
+   },
+   "category": "news",
+   "tags": [],
+   "excerpt": "<p>No markup here for kernel</p>",
+   "views": 343138,
+   "price_cents": 155450,
+   "status": "archived",
+   "featured": false,
+   "comments": 11,
+   "summary": null
+  },
+  {
+   "id": 15,
+   "title": "O'Reilly style gamma #15",
+   "slug": "gamma-15",
+   "author": {
+    "name": "Ken T.",
+    "role": "admin"
+   },
+   "category": "releases",
+   "tags": [
+    "html",
+    "cms"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about gamma.</p>",
+   "views": 318462,
+   "price_cents": 154819,
+   "status": "published",
+   "featured": false,
+   "comments": 295,
+   "summary": "  Line one of gamma\nLine <two>  "
+  },
+  {
+   "id": 16,
+   "title": "Q&A tango #16",
+   "slug": "tango-16",
+   "author": {
+    "name": "Linus T.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "rust"
+   ],
+   "excerpt": "<p><a href=\"/x/tango\">tango</a> is covered in depth.</p>",
+   "views": 376722,
+   "price_cents": 1860,
+   "status": "published",
+   "featured": false,
+   "comments": 139,
+   "summary": null
+  },
+  {
+   "id": 17,
+   "title": "Ship it iris #17",
+   "slug": "iris-17",
+   "author": {
+    "name": "Anita B.",
+    "role": "reviewer"
+   },
+   "category": "misc",
+   "tags": [],
+   "excerpt": "<p>Read <strong>iris</strong> &amp; more.</p>",
+   "views": 429662,
+   "price_cents": 149870,
+   "status": "published",
+   "featured": false,
+   "comments": 15,
+   "summary": "  Line one of iris\nLine <two>  "
+  },
+  {
+   "id": 18,
+   "title": "Q&A gamma #18",
+   "slug": "gamma-18",
+   "author": {
+    "name": "Dennis R.",
+    "role": "editor"
+   },
+   "category": "guides",
+   "tags": [
+    "wasm",
+    "rust"
+   ],
+   "excerpt": "<p>A <em>short</em> teaser about gamma.</p>",
+   "views": 40500,
+   "price_cents": 83793,
+   "status": "archived",
+   "featured": true,
+   "comments": 77,
+   "summary": "  Line one of gamma\nLine <two>  "
+  },
+  {
+   "id": 19,
+   "title": "Release plan delta #19",
+   "slug": "delta-19",
+   "author": {
+    "name": "Dennis R.",
+    "role": "admin"
+   },
+   "category": "news",
+   "tags": [
+    "rust",
+    "html",
+    "perf"
+   ],
+   "excerpt": "<p>No markup here for delta</p>",
+   "views": 388241,
+   "price_cents": 186831,
+   "status": "archived",
+   "featured": false,
+   "comments": 246,
+   "summary": null
+  },
+  {
+   "id": 20,
+   "title": "Why caching matters alpha #20",
+   "slug": "alpha-20",
+   "author": {
+    "name": "Grace Hopper",
+    "role": "reviewer"
+   },
+   "category": "guides",
+   "tags": [
+    "twig",
+    "html"
+   ],
+   "excerpt": "<p>Read <strong>alpha</strong> &amp; more.</p>",
+   "views": 499814,
+   "price_cents": 195601,
+   "status": "archived",
+   "featured": true,
+   "comments": 124,
+   "summary": "  Line one of alpha\nLine <two>  "
+  }
+ ]
+}

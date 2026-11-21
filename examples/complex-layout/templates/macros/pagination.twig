@@ -1,0 +1,15 @@
+{% macro pagination(number, pages, base = '/articles') %}
+  {% if pages > 1 %}
+  {% set from = max(1, number - 2) %}
+  {% set to = min(pages, number + 2) %}
+  <nav class="pagination" aria-label="Pages">
+    {% if number > 1 %}<a rel="prev" href="{{ base }}?page={{ number - 1 }}">&laquo; Prev</a>{% endif %}
+    {% if from > 1 %}<a href="{{ base }}?page=1">1</a>{% if from > 2 %}<span>...</span>{% endif %}{% endif %}
+    {% for p in from..to %}
+      {% if p == number %}<strong>{{ p }}</strong>{% else %}<a href="{{ base }}?page={{ p }}">{{ p }}</a>{% endif %}
+    {% endfor %}
+    {% if to < pages %}{% if to < pages - 1 %}<span>...</span>{% endif %}<a href="{{ base }}?page={{ pages }}">{{ pages }}</a>{% endif %}
+    {% if number < pages %}<a rel="next" href="{{ base }}?page={{ number + 1 }}">Next &raquo;</a>{% endif %}
+  </nav>
+  {% endif %}
+{% endmacro %}

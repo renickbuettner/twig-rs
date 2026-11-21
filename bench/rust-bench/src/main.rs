@@ -1,0 +1,173 @@
+//! `rust-bench render|bench`: renders the complex-layout example with twig-rs.
+//!
+//! render --templates DIR --data FILE [--entry NAME]          writes the output to stdout
+//! bench  --templates DIR --data FILE --mode cold|warm|warm-load
+//!        [--entry NAME] [--iters N] [--warmup N]              writes a JSON object to stdout
+//!
+//! Timing happens inside the process with `Instant`; template/JSON file reading and the
+//! JSON -> `Value` conversion are done before the clock starts.
+
+mod data;
+mod stats;
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+use std::time::Instant;
+use twig_rs::env::EnvironmentOptions;
+use twig_rs::loader::ArrayLoader;
+use twig_rs::{Array, Environment};
+
+const DEFAULT_ENTRY: &str = "pages/articles.twig";
+
+struct Args {
+    templates: PathBuf,
+    data: PathBuf,
+    entry: String,
+    mode: String,
+    iters: usize,
+    warmup: usize,
+}
+
+fn parse_args(raw: &[String]) -> Result<Args, String> {
+    let mut m: BTreeMap<&str, &str> = BTreeMap::new();
+    let mut it = raw.iter();
+    while let Some(k) = it.next() {
+        let key = k.strip_prefix("--").ok_or(format!("unexpected argument {k}"))?;
+        let v = it.next().ok_or(format!("missing value for {k}"))?;
+        m.insert(key, v);
+    }
+    let get = |k: &str| m.get(k).copied();
+    let num = |k: &str, d: usize| -> Result<usize, String> {
+        get(k).map_or(Ok(d), |v| v.parse().map_err(|_| format!("bad --{k}")))
+    };
+    Ok(Args {
+        templates: PathBuf::from(get("templates").ok_or("--templates required")?),
+        data: PathBuf::from(get("data").ok_or("--data required")?),
+        entry: get("entry").unwrap_or(DEFAULT_ENTRY).to_owned(),
+        mode: get("mode").unwrap_or("warm").to_owned(),
+        iters: num("iters", 30)?,
+        warmup: num("warmup", 5)?,
+    })
+}
+
+fn collect(dir: &Path, base: &Path, out: &mut Vec<(String, String)>) -> Result<(), String> {
+    let mut entries: Vec<_> = std::fs::read_dir(dir)
+        .map_err(|e| format!("{}: {e}", dir.display()))?
+        .filter_map(Result::ok)
+        .collect();
+    entries.sort_by_key(|e| e.path());
+    for e in entries {
+        let p = e.path();
+        if p.is_dir() {
+            collect(&p, base, out)?;
+        } else if p.extension().is_some_and(|x| x == "twig") {
+            let name = p
+                .strip_prefix(base)
+                .map_err(|e| e.to_string())?
+                .to_string_lossy()
+                .replace('\\', "/");
+            let code = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+            out.push((name, code));
+        }
+    }
+    Ok(())
+}
+
+fn new_env(templates: &[(String, String)]) -> Environment {
+    let mut env = Environment::with_options(EnvironmentOptions::default());
+    env.set_loader(ArrayLoader::with_templates(templates.iter().cloned()));
+    env
+}
+
+fn render_once(templates: &[(String, String)], entry: &str, ctx: &Array) -> Result<String, String> {
+    let env = new_env(templates);
+    env.render(entry, ctx).map_err(|e| e.to_string())
+}
+
+fn bench(args: &Args, templates: &[(String, String)], ctx: &Array) -> Result<String, String> {
+    let total = args.warmup + args.iters;
+    let mut samples: Vec<u64> = Vec::with_capacity(args.iters);
+    let mut bytes = 0usize;
+    let mut sink = 0usize; // keeps the optimiser honest
+    match args.mode.as_str() {
+        // Fresh Environment each iteration: parse + compile/lower + first render.
+        "cold" => {
+            for i in 0..total {
+                let t = Instant::now();
+                let out = render_once(templates, &args.entry, ctx)?;
+                let ns = t.elapsed().as_nanos() as u64;
+                bytes = out.len();
+                sink ^= out.len();
+                if i >= args.warmup {
+                    samples.push(ns);
+                }
+            }
+        }
+        // Template already loaded (parsed, parents resolved): render only.
+        "warm" => {
+            let env = new_env(templates);
+            let tpl = env.load(&args.entry).map_err(|e| e.to_string())?;
+            for i in 0..total {
+                let t = Instant::now();
+                let out = tpl.render(ctx).map_err(|e| e.to_string())?;
+                let ns = t.elapsed().as_nanos() as u64;
+                bytes = out.len();
+                sink ^= out.len();
+                if i >= args.warmup {
+                    samples.push(ns);
+                }
+            }
+        }
+        // Per-request pattern with a warm environment: env.load(name) + render.
+        "warm-load" => {
+            let env = new_env(templates);
+            env.load(&args.entry).map_err(|e| e.to_string())?;
+            for i in 0..total {
+                let t = Instant::now();
+                let out = env.render(&args.entry, ctx).map_err(|e| e.to_string())?;
+                let ns = t.elapsed().as_nanos() as u64;
+                bytes = out.len();
+                sink ^= out.len();
+                if i >= args.warmup {
+                    samples.push(ns);
+                }
+            }
+        }
+        m => return Err(format!("unknown --mode {m}")),
+    }
+    Ok(stats::to_json("rust", &args.mode, bytes, &samples, sink))
+}
+
+fn run() -> Result<(), String> {
+    let raw: Vec<String> = std::env::args().skip(1).collect();
+    let (cmd, rest) = raw.split_first().ok_or("usage: rust-bench render|bench ...")?;
+    let args = parse_args(rest)?;
+    let mut templates = Vec::new();
+    collect(&args.templates, &args.templates, &mut templates)?;
+    let ctx = data::load(&args.data)?;
+    match cmd.as_str() {
+        "render" => {
+            let out = render_once(&templates, &args.entry, &ctx)?;
+            use std::io::Write;
+            std::io::stdout()
+                .write_all(out.as_bytes())
+                .map_err(|e| e.to_string())
+        }
+        "bench" => {
+            println!("{}", bench(&args, &templates, &ctx)?);
+            Ok(())
+        }
+        c => Err(format!("unknown subcommand {c}")),
+    }
+}
+
+fn main() -> ExitCode {
+    match run() {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("error: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}

@@ -1,0 +1,51 @@
+{% extends 'layouts/listing.twig' %}
+{% import 'macros/forms.twig' as forms %}
+{% import 'macros/pagination.twig' as pager %}
+{% import 'macros/table.twig' as tbl %}
+{% from 'macros/cards.twig' import article_card, badge %}
+
+{% block content %}
+  {% set visible = articles|filter(a => a.status != 'archived') %}
+  {% set titles = visible|map(a => a.title|upper)|slice(0, 3) %}
+  {% set top = visible|sort((x, y) => y.views <=> x.views)|slice(0, 5) %}
+  {% set summary_text %}{{ visible|length }} of {{ articles|length }} articles shown{% endset %}
+  <p class="summary-line">{{ summary_text }} &ndash; first: {{ titles|join(' | ') }}</p>
+  <p class="top">{{ top|map(a => a.id ~ ':' ~ a.views)|join(', ') }}</p>
+
+  {% with {heading_tag: 'h2', limit: 50} %}
+    <div class="grid">
+    {% for a in visible|slice(0, limit * 100) %}
+      {{ article_card(a, loop.index0) }}
+      {% if loop.index is divisible by(50) %}<hr class="sep" data-revindex="{{ loop.revindex }}" data-len="{{ loop.length }}">{% endif %}
+    {% endfor %}
+    </div>
+  {% endwith %}
+
+  {{ pager.pagination(page.number, page.pages, '/articles') }}
+
+  <h2>Overview</h2>
+  {% set columns = [
+    {key: 'id', label: 'ID', numeric: true},
+    {key: 'title', label: 'Title'},
+    {key: 'category', label: 'Category'},
+    {key: 'comments', label: 'Comments', numeric: true},
+  ] %}
+  {{ tbl.table(columns, visible|slice(0, 1000), 'All visible articles') }}
+
+  <h2>Categories</h2>
+  <ul>
+  {% for cat in categories|sort((a, b) => b.count <=> a.count) %}
+    <li>{{ cat.name|replace({'&': 'and'}) }}: {{ cat.count }}{% if cat.slug in page.hot %} {{ badge('hot', 'hot') }}{% endif %}</li>
+  {% endfor %}
+  </ul>
+
+  <h2>Contact</h2>
+  {{ forms.form(form.fields, form.errors, '/contact') }}
+
+  {% set merged = site.defaults|merge(page.overrides) %}
+  <dl>
+  {% for k, v in merged %}<dt>{{ k|title }}</dt><dd>{{ v is iterable ? v|join(',') : v }}</dd>{% endfor %}
+  </dl>
+  {% apply upper %}applied filter block{% endapply %}
+  {% autoescape false %}<p class="unsafe">{{ site.footer_note }}</p>{% endautoescape %}
+{% endblock %}
