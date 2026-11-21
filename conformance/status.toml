@@ -163,16 +163,16 @@
 "functions/dump.test" = "skip"  # not-yet(condition !extension_loaded('xdebug'))
 "functions/dump_array.test" = "skip"  # not-yet(condition !extension_loaded('xdebug') || (($r = new \ReflectionExtension('xdebug')) && version_compare($r->getVersion(), '2.2-dev', '<')))
 "functions/dynamic_function.test" = "pass"
-"functions/enum/invalid_dynamic_enum.test" = "skip"  # not-yet(function enum)
-"functions/enum/invalid_enum.test" = "skip"  # not-yet(function enum)
-"functions/enum/invalid_enum_escaping.test" = "skip"  # not-yet(function enum)
-"functions/enum/invalid_literal_type.test" = "skip"  # not-yet(function enum)
-"functions/enum/valid.test" = "skip"  # not-yet(function enum)
-"functions/enum_cases/invalid_dynamic_enum.test" = "skip"  # not-yet(function enum)
-"functions/enum_cases/invalid_enum.test" = "skip"  # not-yet(function enum)
-"functions/enum_cases/invalid_enum_escaping.test" = "skip"  # not-yet(function enum)
-"functions/enum_cases/invalid_literal_type.test" = "skip"  # not-yet(function enum)
-"functions/enum_cases/valid.test" = "skip"  # not-yet(function enum)
+"functions/enum/invalid_dynamic_enum.test" = "pass"
+"functions/enum/invalid_enum.test" = "pass"
+"functions/enum/invalid_enum_escaping.test" = "pass"
+"functions/enum/invalid_literal_type.test" = "pass"
+"functions/enum/valid.test" = "pass"
+"functions/enum_cases/invalid_dynamic_enum.test" = "pass"
+"functions/enum_cases/invalid_enum.test" = "pass"
+"functions/enum_cases/invalid_enum_escaping.test" = "pass"
+"functions/enum_cases/invalid_literal_type.test" = "pass"
+"functions/enum_cases/valid.test" = "pass"
 "functions/include/assignment.test" = "pass"
 "functions/include/assignment_autoescaping.test" = "pass"
 "functions/include/autoescaping.test" = "pass"

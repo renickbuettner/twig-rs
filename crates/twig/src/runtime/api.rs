@@ -207,6 +207,7 @@ impl Environment {
         let module = self.parse(&source)?;
         let deprecations = module.deprecations().to_vec();
         let name = source.name().to_owned();
+        crate::ext::core::check_enum_calls(self, module.node(), &source)?;
         let mut node = escape_pass::apply(self, module.into_node(), &name);
         render_sandboxed::finalize(&mut node, &source)?;
         let mut embedded = Vec::new();
@@ -216,6 +217,12 @@ impl Environment {
             .map(|(i, n)| (i, escape_pass::apply(self, n, &name)))
             .collect();
         Ok(embed::build(source, node, deprecations, embedded))
+    }
+
+    /// Compiles a template named `t.twig` (for tests of compile-time checks).
+    #[cfg(test)]
+    pub(crate) fn compile_for_test(&self, code: &str) -> Result<Arc<Template>, Error> {
+        self.compile(Source::new(code, "t.twig"))
     }
 
     /// `Environment::load()`.

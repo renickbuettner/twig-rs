@@ -63,6 +63,18 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     let mut env = crate::fixture_environment_with(options);
     env.add_global("global", Value::str("global"));
     env.add_constant("Twig\\Tests\\TwigTestFoo::BAR_NAME", Value::str("bar"));
+    // `tests/DummyUnitEnum.php` and `tests/DummyBackedEnum.php`
+    env.register_enum(
+        "Twig\\Tests\\DummyUnitEnum",
+        vec![("BAR".into(), None), ("BAZ".into(), None)],
+    );
+    env.register_enum(
+        "Twig\\Tests\\DummyBackedEnum",
+        vec![
+            ("FOO".into(), Some(Value::str("foo"))),
+            ("BAR".into(), Some(Value::str("bar"))),
+        ],
+    );
     crate::test_natives::register(env.natives_mut());
     if let Some(export) = &exported
         && let Err(why) = phpdata::export::apply_setup(&mut env, export)

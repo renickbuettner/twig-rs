@@ -5,6 +5,7 @@
 
 #[cfg(feature = "date")]
 pub mod date;
+mod enums;
 pub mod filters;
 mod filters_meta;
 mod function_parsers;
@@ -18,6 +19,8 @@ mod util;
 
 #[cfg(feature = "date")]
 pub(crate) use date::validate_timezone;
+pub(crate) use enums::check_enum_calls;
+pub use enums::{EnumCase, EnumDef};
 pub use operators::expression_parsers;
 pub use random::{MtRand, rand_range, seeded_rng, system_clock, system_rng};
 
@@ -33,6 +36,7 @@ pub fn register_natives(n: &mut crate::runtime::Natives) {
     functions::register(n);
     tests::register(n);
     random::register(n);
+    enums::register(n);
     #[cfg(feature = "date")]
     date::register(n);
 }
