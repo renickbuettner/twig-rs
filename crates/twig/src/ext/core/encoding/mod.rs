@@ -12,6 +12,7 @@ mod natives;
 
 pub(super) use natives::register;
 
+use crate::charset::Unmappable;
 use encoding_rs::Encoding;
 
 /// Looks an encoding up by its `mb_*` / WHATWG label; `None` for unknown names.
@@ -31,8 +32,21 @@ pub(crate) fn decode(bytes: &[u8], from: &'static Encoding) -> String {
 
 /// Encodes `text` into `to`; characters it cannot represent become `?`.
 pub(crate) fn encode(text: &str, to: &'static Encoding) -> Vec<u8> {
+    encode_with(text, to, Unmappable::QuestionMark)
+}
+
+/// The text of a character the target cannot represent, per `policy`.
+fn unmappable(ch: char, policy: Unmappable) -> Vec<u8> {
+    match policy {
+        Unmappable::QuestionMark => b"?".to_vec(),
+        Unmappable::HtmlReference => format!("&#{};", ch as u32).into_bytes(),
+    }
+}
+
+/// [`encode`] with an explicit policy for unrepresentable characters.
+pub(crate) fn encode_with(text: &str, to: &'static Encoding, policy: Unmappable) -> Vec<u8> {
     if is_iso2022jp(to) {
-        return iso2022jp::encode(text);
+        return iso2022jp::encode(text, policy);
     }
     if to == encoding_rs::UTF_16LE || to == encoding_rs::UTF_16BE {
         let units = text.encode_utf16();
@@ -48,7 +62,7 @@ pub(crate) fn encode(text: &str, to: &'static Encoding) -> Vec<u8> {
         let s = ch.encode_utf8(&mut buf);
         let (bytes, _, bad) = to.encode(s);
         if bad {
-            out.push(b'?');
+            out.extend_from_slice(&unmappable(ch, policy));
         } else {
             out.extend_from_slice(&bytes);
         }

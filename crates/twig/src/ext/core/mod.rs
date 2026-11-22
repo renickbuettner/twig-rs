@@ -21,6 +21,8 @@ mod util;
 
 #[cfg(feature = "date")]
 pub(crate) use date::validate_timezone;
+#[cfg(feature = "encoding")]
+pub(crate) use encoding::{encode_with as encode_text, lookup as lookup_encoding};
 pub(crate) use enums::check_enum_calls;
 pub use enums::{EnumCase, EnumDef};
 pub use operators::expression_parsers;

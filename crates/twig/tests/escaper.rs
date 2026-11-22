@@ -121,3 +121,23 @@ fn autoescape_can_be_chosen_by_callback() {
     );
     assert_eq!(render(&none, Value::str("<")), "<");
 }
+
+#[test]
+fn invalid_utf8_follows_php_per_strategy() {
+    let e = env(
+        Autoescape::Strategy("html".into()),
+        "{{ v|e('html') }}|{{ v|e('url') }}",
+    );
+    assert_eq!(
+        render(&e, Value::from_bytes(b"a\xC3\x28")),
+        "a\u{FFFD}(|a%C3%28"
+    );
+    for strategy in ["js", "css", "html_attr", "html_attr_relaxed"] {
+        let e = env(Autoescape::Off, &format!("{{{{ v|e('{strategy}') }}}}"));
+        assert!(
+            render(&e, Value::from_bytes(b"\xC3\x28"))
+                .contains("The string to escape is not a valid UTF-8 string"),
+            "{strategy}"
+        );
+    }
+}

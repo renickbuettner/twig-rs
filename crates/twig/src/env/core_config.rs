@@ -22,6 +22,9 @@ pub struct CoreConfig {
     pub number_format: (i64, String, String),
     pub clock: Clock,
     pub rng: Rng,
+    /// What `render_bytes()` writes for characters the output charset lacks.
+    #[cfg(feature = "encoding")]
+    pub unmappable: crate::charset::Unmappable,
     /// Enums the host registered for `enum()` and `enum_cases()`, by class name.
     pub enums: std::collections::HashMap<String, Arc<crate::ext::core::EnumDef>>,
 }
@@ -36,6 +39,8 @@ impl Default for CoreConfig {
             number_format: (0, ".".to_owned(), ",".to_owned()),
             clock: crate::ext::core::system_clock(),
             rng: crate::ext::core::system_rng(),
+            #[cfg(feature = "encoding")]
+            unmappable: crate::charset::Unmappable::default(),
             enums: std::collections::HashMap::new(),
         }
     }
@@ -75,6 +80,12 @@ impl Environment {
     /// Replaces the clock behind `date()` without arguments, `now` and relative formats.
     pub fn set_clock(&mut self, clock: impl Fn() -> (i64, i64) + Send + Sync + 'static) {
         self.core.clock = Arc::new(clock);
+    }
+
+    /// The policy for characters the output charset cannot represent (`render_bytes()`).
+    #[cfg(feature = "encoding")]
+    pub fn set_unmappable(&mut self, policy: crate::charset::Unmappable) {
+        self.core.unmappable = policy;
     }
 
     /// Replaces the random source behind `random` and `shuffle`.

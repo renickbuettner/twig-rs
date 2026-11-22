@@ -148,3 +148,92 @@ fn date_zone_errors_and_numeric_timestamps() {
     let e = env("{{ 0|date_modify('bogus') }}");
     assert!(out(&e).contains("Failed to parse"));
 }
+
+#[cfg(feature = "encoding")]
+mod charset_boundary {
+    use super::*;
+    use twig_rs::charset::Unmappable;
+    use twig_rs::loader::BytesLoader;
+
+    fn env_with(charset: &str, bytes: &[u8], template_charset: Option<&str>) -> Environment {
+        let mut options = EnvironmentOptions::default();
+        options.charset = charset.to_owned();
+        let mut env = Environment::with_options(options);
+        let loader = BytesLoader::new(charset);
+        loader.set_template("index.twig", bytes.to_vec(), template_charset);
+        env.set_loader(loader);
+        env
+    }
+
+    #[test]
+    fn gbk_and_big5_templates_round_trip_to_bytes() {
+        let e = env_with("GBK", b"{{ '\xD6\xD0\xCE\xC4'|length }}\xD6\xD0", None);
+        assert_eq!(
+            e.render_bytes("index.twig", &Array::new()).ok(),
+            Some(b"2\xD6\xD0".to_vec())
+        );
+        assert_eq!(
+            e.render("index.twig", &Array::new()).ok().as_deref(),
+            Some("2中")
+        );
+        let e = env_with("Big5", b"\xA4\xA4{{ 1 }}", None);
+        assert_eq!(
+            e.render_bytes("index.twig", &Array::new()).ok(),
+            Some(b"\xA4\xA41".to_vec())
+        );
+    }
+
+    #[test]
+    fn gb18030_four_byte_sequences_and_boms() {
+        let e = env_with("GB18030", b"\x94\x39\xFC\x36!", None);
+        assert_eq!(
+            e.render("index.twig", &Array::new()).ok().as_deref(),
+            Some("\u{1F600}!")
+        );
+        assert_eq!(
+            e.render_bytes("index.twig", &Array::new()).ok(),
+            Some(b"\x94\x39\xFC\x36!".to_vec())
+        );
+        let e = env_with("GBK", b"\xEF\xBB\xBF\xE4\xB8\xAD", None);
+        assert_eq!(
+            e.render("index.twig", &Array::new()).ok().as_deref(),
+            Some("中")
+        );
+    }
+
+    #[test]
+    fn unmappable_characters_follow_the_policy() {
+        let mut e = env_with(
+            "ISO-8859-1",
+            b"\xE9{{ '\xE6\x97\xA5' }}",
+            Some("ISO-8859-1"),
+        );
+        // The template bytes are Latin-1, so build the CJK character through the context.
+        let mut vars = Array::new();
+        vars.insert_str("x", Value::str("日"));
+        let l = BytesLoader::new("ISO-8859-1");
+        l.set_template("index.twig", b"\xE9{{ x }}".to_vec(), None);
+        e.set_loader(l);
+        assert_eq!(
+            e.render_bytes("index.twig", &vars).ok(),
+            Some(b"\xE9&#26085;".to_vec())
+        );
+        e.set_unmappable(Unmappable::QuestionMark);
+        assert_eq!(
+            e.render_bytes("index.twig", &vars).ok(),
+            Some(b"\xE9?".to_vec())
+        );
+    }
+
+    #[test]
+    fn malformed_templates_and_bad_charsets_are_errors() {
+        let e = env_with("UTF-8", b"ok\xFF", None);
+        assert!(
+            e.render("index.twig", &Array::new())
+                .err()
+                .is_some_and(|x| x.to_string().contains("malformed input at byte 2"))
+        );
+        let e = env_with("UTF-16LE", b"a\x00", None);
+        assert!(e.render_bytes("index.twig", &Array::new()).is_err());
+    }
+}
