@@ -167,11 +167,19 @@ impl Environment {
     /// Registers an extension. Fails when an extension with the same name exists.
     pub fn add_extension(&mut self, extension: impl Extension + 'static) -> Result<(), String> {
         self.invalidate();
+        if self.set.has_extension(extension.name()) {
+            return self.set.add_extension(Arc::new(extension));
+        }
         extension.register_natives(&mut self.natives);
         if let Some(config) = extension.sandbox_config() {
             self.sandbox = Some(config);
         }
         self.set.add_extension(Arc::new(extension))
+    }
+
+    /// Whether a template was already compiled by this environment.
+    pub(crate) fn has_loaded_templates(&self) -> bool {
+        self.cache.lock().map(|c| !c.is_empty()).unwrap_or(true)
     }
 
     pub fn has_extension(&self, name: &str) -> bool {
