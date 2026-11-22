@@ -5,11 +5,14 @@ use crate::source::Source;
 use std::collections::HashMap;
 use std::sync::RwLock;
 
+/// Raw template bytes plus an optional per-template charset override.
+type Entry = (Vec<u8>, Option<String>);
+
 /// Templates held as bytes in some charset (GB18030, GBK, Big5, ISO-8859-1, ...), decoded to
 /// UTF-8 when they are loaded.
 pub struct BytesLoader {
     default_charset: String,
-    templates: RwLock<HashMap<String, (Vec<u8>, Option<String>)>>,
+    templates: RwLock<HashMap<String, Entry>>,
 }
 
 impl BytesLoader {
