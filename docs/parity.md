@@ -60,3 +60,28 @@ Deviations from PHP:
 - Exported DATA objects are structural snapshots (public properties, items, count, string value, zero-argument getters).
 - PCRE compile-error text and backtrack limits are not reproduced; backrefs/lookaround raise NotImplemented.
 - Still open from the M5 scope: sprintf/round/json_encode/number_format edge-case sweeps beyond the upstream fixtures.
+
+## Runtime tags and sandbox (M4/M6: macros, embed, include, guard, sandbox)
+
+| Check | Result |
+| --- | --- |
+| Conformance runner after this scope (shared with the M5 work) | 479 pass, 0 fail, 9 skip; the import/macro/embed/guard/sandbox/attribute-callable and `include(..., sandboxed)` skips are all removed |
+| Oracle render golden `conformance/golden/render-ext.golden` (PHP Twig 3.31.1, `tools/php-oracle/gen_ext_golden.py`) | 332 cases (macros, embed, inheritance, sandbox policies/objects/`sandbox` tag/sandboxed include/strict-mode built-in tests, guard, deprecated, types); output, exception class, message and deprecation list match for all |
+| Ports | `Sandbox/SandboxTest` and `Extension/SandboxBridgeExtensionTest` (`tests/sandbox.rs`, 22), `BlockChainTest` (`tests/block_chain.rs`, 17), the `TemplateTest` getAttribute matrix lax/strict/`is defined` (`tests/get_attribute.rs`, 5), `TwigMacroTest`/`CallMacroTest` semantics (`runtime/macros/tests.rs`, `tests/macros.rs`), `GuardTokenParserTest` (`tests/guard_tag.rs`); runtime behaviour of template values, `dump`, macro host API, `use` in sandboxes (`tests/tags_runtime.rs`) |
+| Line coverage of the new files | at least 91 % per file (`sandbox/*` 92-100 %, `error/security.rs` 100 %, `ext/sandbox*.rs` 100 %, `runtime/block_chain.rs` 100 %, `runtime/render_sandboxed.rs` 100 %, `runtime/macros.rs` 98 %, `runtime/embed.rs` 99 %, `runtime/interp/macros.rs` 96 %, `runtime/interp/sandbox.rs` 100 %, `ext/debug.rs` 94 %) |
+
+Implemented: `macro`/`import`/`from`/`_self` with the exact `MacroNamespace`/`callLegacy` binding, deprecations and `defined` semantics; `embed`; `include`/`source`/`template_from_string` incl. template values as names (`TemplateWrapper`), arrays of names and `ignore missing`; dynamic and array `extends`; `use` with aliases; `guard`, `deprecated`, `types`; the sandbox (`SecurityPolicy` allow-lists with strict mode and the 3.12/3.27/3.28 "always allowed" deprecations, `Tag/Filter/Function/Test/Method/Property` security errors with their PHP classes, `{% sandbox %}`, global sandbox, `needs_is_sandboxed`, checks at display, block owners, `getParent`, `use`, policy-bound property/method/`__toString` access through the single `Access` chokepoint, the `..` operator counting as `range`), the dedicated `Sandbox` type and `render_sandboxed()` (`SandboxBridgeExtension`, literal `output_strategy`, safe for that strategy), `BlockChain`, `dump()` (`var_dump` text, debug mode only), `BadMethodCallException` from host `__call`.
+
+Deviations (all deliberate, none changes a fixture result):
+- Macro namespaces are per render (`Interp.global_macros`) instead of per template instance; observable only by hosts that reuse one PHP template object across renders.
+- `__toString` checks happen where an object is converted (the `Access` chokepoint) instead of at the PHP compile-time wrap sites; PHP additionally skips wrapping for parameters whose declared type cannot string-coerce. Host natives (`Params`) declare no PHP types, so every conversion is checked (never less strict than PHP). `Extension/SandboxTest.php` (3000 lines, per-callable-signature `__toString` wrapping matrix) is therefore covered by the oracle goldens above, not ported test by test.
+- `SandboxStateChangeTest` and the `enableSandbox()`/`disableSandbox()`/`isSandboxedGlobally()` deprecations of `SandboxDeprecationsTest` are not applicable: environments are configured before use and every render starts with fresh sandbox state, so the pre-warmed-template bypass class cannot occur; the `sandboxed` argument deprecation of `include()` is tested through the oracle.
+- `include(..., sandboxed)` distinguishes "argument passed" from "not passed" through a `null` default, so an explicit `null` counts as passed (PHP: also passed).
+- `BlockChain` re-resolves the lineage on every call (no `fixed` cache) and orders blocks that come from `use` tags alphabetically; own blocks keep definition order. `display`/`stream` variants are not provided (no output streaming in the runtime).
+- Undefined filter/function/test callbacks return `Option`; they cannot throw the `SyntaxError` PHP's `guard` swallows (`None` has the same effect).
+- `Sandbox::new` takes the environment by value; a sandbox environment is configured through `Sandbox::environment_mut()`.
+- `include ... only` with a non-array `variables` argument reports the `array_merge()` TypeError wrapped as PHP does, without the eval'd code path and line numbers PHP leaks.
+- The PHP oracle compiles templates once per process; `tools/php-oracle/ext.php` salts the loader cache key per case so parse-time deprecations are reported for every case.
+
+Remaining skips in this scope: `functions/dump.test` and `functions/dump_array.test` depend on xdebug being absent/present (PHP-environment conditions, not behaviour).
+

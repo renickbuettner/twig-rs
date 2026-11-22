@@ -431,3 +431,41 @@ fn the_use_tag_is_checked_once_per_render() {
     .unwrap();
     assert_eq!(sandbox.render("index", &Array::new()).unwrap(), "AA");
 }
+
+#[derive(Debug)]
+struct Bag;
+
+impl Object for Bag {
+    fn type_name(&self) -> &str {
+        "Bag"
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+    fn offset(&self, key: &Value) -> Option<Option<Value>> {
+        Some(matches!(key, Value::Str(s) if &**s == "k").then(|| Value::str("v")))
+    }
+}
+
+#[test]
+fn array_access_objects_need_the_property_to_be_allowed_in_a_sandbox() {
+    let data = ctx(&[("o", Value::Object(Arc::new(Bag)))]);
+    let render = |policy: SecurityPolicy, tpl: &str| {
+        Sandbox::new(env(&[("index", tpl)]), policy)
+            .unwrap()
+            .render("index", &data)
+    };
+    assert_eq!(
+        render(strict().with_properties("Bag", &["k"]), "{{ o['k'] }}").unwrap(),
+        "v"
+    );
+    let e = render(strict(), "{{ o['k'] }}").unwrap_err();
+    assert_eq!(
+        class_and_message(&e),
+        (
+            "Twig\\Sandbox\\SecurityNotAllowedPropertyError",
+            "Calling \"k\" property on a \"Bag\" object is not allowed in \"index\" at line 1."
+                .to_owned()
+        )
+    );
+}
