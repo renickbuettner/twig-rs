@@ -27,10 +27,8 @@ impl Interp<'_> {
     /// `Template::ensureSecurityChecked()`: tags, filters, functions and tests of the template.
     /// Every call re-runs the check, so the deprecations of non-strict mode repeat like in PHP.
     pub(crate) fn ensure_security_checked(&mut self, tpl: &Arc<Template>) -> Result<(), Error> {
-        if !self.is_sandboxed() {
-            return Ok(());
-        }
-        let Some(config) = &self.env.sandbox else {
+        let env = self.env;
+        let Some(config) = env.sandbox.as_ref().filter(|_| self.is_sandboxed()) else {
             return Ok(());
         };
         let usage = tpl.sandbox_usage();
@@ -54,13 +52,14 @@ impl Interp<'_> {
 
     /// `Template::ensureTraitsAllowed()`: only the `use` tag, when the template resolves traits.
     pub(crate) fn ensure_traits_allowed(&mut self, tpl: &Arc<Template>) -> Result<(), Error> {
-        let Some(config) = &self.env.sandbox else {
+        let env = self.env;
+        let Some(config) = env.sandbox.as_ref().filter(|_| self.is_sandboxed()) else {
             return Ok(());
         };
         let Some(line) = tpl.sandbox_usage().tag_line("use") else {
             return Ok(());
         };
-        if !self.is_sandboxed() || !self.traits_checked.insert(tpl.id) {
+        if !self.traits_checked.insert(tpl.id) {
             return Ok(());
         }
         let outcome = config

@@ -98,3 +98,38 @@ impl AttributeFixtureExtension {
         });
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::env::fixture_environment;
+    use twig_rs::Array;
+    use twig_rs::loader::ArrayLoader;
+
+    fn render(template: &str) -> Result<String, twig_rs::Error> {
+        let mut env = fixture_environment();
+        let loader = ArrayLoader::new();
+        loader.set_template("index", template);
+        env.set_loader(loader);
+        env.render("index", &Array::new())
+    }
+
+    #[test]
+    fn the_attribute_callables_wrap_their_argument() {
+        let out = render(
+            "{{ attribute_function('a') }}{{ 'b'|attribute_filter }}{{ '*' is attribute_test ? 'y' : 'n' }}\
+             {{ lazy_attribute_function('a') }}{{ 'b'|lazy_attribute_filter }}{{ '*' is lazy_attribute_test ? 'y' : 'n' }}",
+        )
+        .unwrap();
+        assert_eq!(out, "*a**b*y+a++b+n");
+    }
+
+    #[test]
+    fn non_string_arguments_are_a_type_error() {
+        let e = render("{{ attribute_function(1) }}").unwrap_err();
+        assert!(
+            e.raw_message()
+                .contains("must be of type string, int given"),
+            "{e}"
+        );
+    }
+}
