@@ -394,4 +394,3 @@ fn the_context_must_be_an_array() {
     let err = run("{{ render_sandboxed('content', 1, 'html') }}").unwrap_err();
     assert!(err.raw_message().contains("must be of type array"), "{err}");
 }
-

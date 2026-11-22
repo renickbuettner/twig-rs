@@ -2,6 +2,7 @@
 
 mod api;
 mod api_macros;
+mod block_chain;
 mod closure;
 mod embed;
 mod escape_pass;
@@ -15,6 +16,7 @@ mod template;
 mod template_object;
 
 pub use api::{RenderOutput, TemplateRef};
+pub use block_chain::{BlockChain, ChainEntry};
 pub use closure::Closure;
 pub use interp::Interp;
 pub use natives::{Arg, Call, Native, NativeFn, Natives, Param, Params, bind, precheck};

@@ -44,6 +44,12 @@ pub trait Object: Any + Debug + Send + Sync {
         false
     }
 
+    /// Whether `name` is only reachable through `__call()` (`is_callable()` but not
+    /// `method_exists()`).
+    fn is_magic_call(&self, _name: &str) -> bool {
+        false
+    }
+
     /// Calls a method; `None` when the method does not exist.
     /// The parameter names of method `name`, for binding named arguments (`None`: unknown).
     fn method_params(&self, _name: &str) -> Option<Vec<String>> {

@@ -345,6 +345,11 @@ impl Interp<'_> {
         match acc.call_method(&*obj, method, args) {
             Ok(Some(v)) => Ok(v),
             Ok(None) => Ok(Value::Null),
+            Err(e)
+                if e.is_bad_method_call() && obj.is_magic_call(method) && (ignore || !strict) =>
+            {
+                Ok(Value::Null)
+            }
             Err(e) => Err(self.locate(e, scope, line)),
         }
     }
