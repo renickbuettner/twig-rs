@@ -66,14 +66,19 @@ impl Interp<'_> {
         }
         let item = self.eval(attr_node, scope)?;
         let mut args = Vec::new();
-        if let Some(a) = node.node("arguments") {
-            if a.kind() == K::ArrayExpression {
-                if let Value::Array(arr) = self.eval(a, scope)? {
-                    args = arr.values().cloned().collect();
+        let mut named = Vec::new();
+        if let Some(a) = node.node("arguments")
+            && let Value::Array(arr) = self.eval(a, scope)?
+        {
+            for (k, v) in arr.iter() {
+                match k {
+                    Key::Str(name) => named.push((name.to_string(), v.clone())),
+                    Key::Int(_) => args.push(v.clone()),
                 }
-            } else if let Value::Array(arr) = self.eval(a, scope)? {
-                args = arr.values().cloned().collect();
             }
+        }
+        if !named.is_empty() {
+            args = self.bind_named_method_args(&object, &item, args, named, scope, node.line())?;
         }
         let call = node
             .attr("type")
@@ -92,6 +97,48 @@ impl Interp<'_> {
             node.line(),
         )?;
         Ok(Some(r))
+    }
+
+    /// PHP's `$object->$method(...$args)` with string keys: named arguments are bound to the
+    /// parameter names the object reports for the method that will be called.
+    fn bind_named_method_args(
+        &mut self,
+        object: &Value,
+        item: &Value,
+        mut args: Vec<Value>,
+        named: Vec<(String, Value)>,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Vec<Value>, Error> {
+        let (Value::Object(obj), Value::Str(item)) = (object, item) else {
+            args.extend(named.into_iter().map(|(_, v)| v));
+            return Ok(args);
+        };
+        let acc = self.access();
+        let method = [
+            item.to_string(),
+            format!("get{item}"),
+            format!("is{item}"),
+            format!("has{item}"),
+        ]
+        .into_iter()
+        .find(|m| acc.has_method(&**obj, m));
+        let params = method.and_then(|m| obj.method_params(&m));
+        let Some(params) = params else {
+            args.extend(named.into_iter().map(|(_, v)| v));
+            return Ok(args);
+        };
+        for (name, value) in named {
+            let Some(pos) = params.iter().position(|p| *p == name) else {
+                let e = Error::runtime(format!("Unknown named parameter ${name}"));
+                return Err(self.locate(e, scope, line));
+            };
+            if args.len() <= pos {
+                args.resize(pos + 1, Value::Null);
+            }
+            args[pos] = value;
+        }
+        Ok(args)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -268,7 +315,13 @@ impl Interp<'_> {
             format!("is{item_str}"),
             format!("has{item_str}"),
         ];
-        let Some(method) = candidates.iter().find(|m| acc.has_method(&*obj, m)) else {
+        // PHP falls back to `__call()` only after the four method spellings.
+        let found = candidates
+            .iter()
+            .find(|m| acc.has_method(&*obj, m))
+            .cloned()
+            .or_else(|| obj.has_call_magic().then(|| item_str.to_string()));
+        let Some(method) = found.as_ref() else {
             if !defined && let Some(e) = property_error {
                 return Err(located(self, e));
             }
