@@ -128,9 +128,10 @@ mod tests {
         assert_eq!(d.source("sub/a.twig").unwrap().code(), "one");
         std::fs::write(root.join("t/sub/a.twig"), "two").unwrap();
         assert_eq!(d.source("sub/a.twig").unwrap().code(), "two");
-        // modified after time 0, not after the far future: what auto-reload asks
-        assert!(!d.is_fresh("sub/a.twig", 0).unwrap());
-        assert!(d.is_fresh("sub/a.twig", i64::MAX).unwrap());
+        // what auto-reload asks: unchanged since the last read is fresh, an edit is not
+        assert!(d.is_fresh("sub/a.twig", 0).unwrap());
+        std::fs::write(root.join("t/sub/a.twig"), "three, longer").unwrap();
+        assert!(!d.is_fresh("sub/a.twig", i64::MAX).unwrap());
         std::fs::remove_dir_all(&root).unwrap();
     }
 
