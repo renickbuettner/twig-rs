@@ -457,6 +457,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "twig-embed"
+version = "0.0.0"
+
+[[package]]
+name = "twig-embed-tests"
+version = "0.0.0"
+dependencies = [
+ "twig-rs",
+]
+
+[[package]]
 name = "twig-rs"
 version = "0.0.0"
 dependencies = [
@@ -467,6 +478,7 @@ dependencies = [
  "jiff",
  "jiff-tzdb",
  "regex-syntax",
+ "twig-embed",
  "xxhash-rust",
 ]
 

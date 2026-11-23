@@ -1,0 +1,14 @@
+[package]
+name = "twig-embed"
+description = "Proc-macro for twig-rs: embeds a directory of templates (no dependencies besides std)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lib]
+proc-macro = true
+
+# Deliberately no dependencies: no syn, quote or proc-macro2.
+[dependencies]

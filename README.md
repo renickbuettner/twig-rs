@@ -144,7 +144,7 @@ Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --targ
 | `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `tools/php-oracle` | container script that runs the PHP reference to regenerate golden files |
-| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md) |
+| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md), [embedding templates](docs/embedding.md) |
 
 ## Development
 
