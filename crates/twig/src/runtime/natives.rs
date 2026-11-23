@@ -4,6 +4,7 @@
 use super::Interp;
 use super::scope::Scope;
 use crate::error::Error;
+use crate::sync::MaybeSendSync;
 use crate::value::{Array, Key, Value};
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -94,8 +95,13 @@ impl Call<'_, '_> {
     }
 }
 
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
 pub type NativeFn =
     Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + Send + Sync>;
+
+/// A native implementation (single-threaded wasm: no `Send + Sync` requirement).
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+pub type NativeFn = Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error>>;
 
 /// A native callable.
 #[derive(Clone)]
@@ -115,7 +121,7 @@ pub struct Natives {
 impl Natives {
     pub fn filter<F>(&mut self, name: &str, params: Params, f: F)
     where
-        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + Send + Sync + 'static,
+        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
     {
         self.filters.insert(
             name.to_owned(),
@@ -128,7 +134,7 @@ impl Natives {
 
     pub fn function<F>(&mut self, name: &str, params: Params, f: F)
     where
-        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + Send + Sync + 'static,
+        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
     {
         self.functions.insert(
             name.to_owned(),
@@ -141,7 +147,7 @@ impl Natives {
 
     pub fn test<F>(&mut self, name: &str, params: Params, f: F)
     where
-        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + Send + Sync + 'static,
+        F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
     {
         self.tests.insert(
             name.to_owned(),

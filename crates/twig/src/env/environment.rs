@@ -15,6 +15,7 @@ use crate::parser::operators::ExpressionParsers;
 use crate::parser::tags::TokenParser;
 use crate::runtime::{Natives, Template};
 use crate::source::Source;
+use crate::sync::MaybeSendSync;
 use crate::token::TokenStream;
 use crate::value::{Array, Value};
 use std::collections::HashMap;
@@ -37,10 +38,13 @@ pub enum Autoescape {
 #[derive(Clone)]
 pub struct StrategyCallback(Arc<StrategyFn>);
 
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
 type StrategyFn = dyn Fn(&str) -> Option<String> + Send + Sync;
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+type StrategyFn = dyn Fn(&str) -> Option<String>;
 
 impl StrategyCallback {
-    pub fn new(f: impl Fn(&str) -> Option<String> + Send + Sync + 'static) -> Self {
+    pub fn new(f: impl Fn(&str) -> Option<String> + MaybeSendSync + 'static) -> Self {
         Self(Arc::new(f))
     }
 

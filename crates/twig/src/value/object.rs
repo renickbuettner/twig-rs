@@ -2,13 +2,14 @@
 
 use super::Value;
 use crate::error::Error;
+use crate::sync::MaybeSendSync;
 use std::any::Any;
 use std::fmt::Debug;
 
 /// A host object. Every method has a "not supported" default; the engine only
 /// calls them through [`Access`](super::Access), which is where the sandbox
 /// policy is enforced.
-pub trait Object: Any + Debug + Send + Sync {
+pub trait Object: Any + Debug + MaybeSendSync {
     /// The class name shown in error messages (`Foo\Bar`).
     fn type_name(&self) -> &str;
 
@@ -94,6 +95,12 @@ pub trait Object: Any + Debug + Send + Sync {
     }
 
     fn count(&self) -> Option<usize> {
+        None
+    }
+
+    /// Calling the object like a function (`Closure`, `__invoke`): `None` when it is not
+    /// callable. Arrow-function parameters of `map`, `filter`, `sort` etc. accept such objects.
+    fn invoke(&self, _args: &[Value]) -> Option<Result<Value, Error>> {
         None
     }
 }

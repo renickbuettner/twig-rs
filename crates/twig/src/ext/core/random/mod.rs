@@ -10,8 +10,14 @@ use crate::env::{Clock, Rng};
 use std::sync::{Arc, Mutex};
 
 /// The system clock (`(seconds, microseconds)`).
+///
+/// On `wasm32-unknown-unknown` there is no system clock (`SystemTime::now()` panics), so the
+/// default reads as the epoch; hosts install a real one with `Environment::set_clock`.
 pub fn system_clock() -> Clock {
     Arc::new(|| {
+        #[cfg(all(target_arch = "wasm32", target_os = "unknown"))]
+        let d = std::time::Duration::ZERO;
+        #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
         let d = std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default();
@@ -48,6 +54,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg(not(all(target_arch = "wasm32", target_os = "unknown")))]
     fn system_sources_work() {
         let (secs, micros) = system_clock()();
         assert!(secs > 1_700_000_000 && (0..1_000_000).contains(&micros));

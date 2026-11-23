@@ -4,6 +4,7 @@ use super::callable::{Filter, Function, Test};
 use crate::ast::{Attr, NodeVisitor};
 use crate::parser::operators::ExpressionParser;
 use crate::parser::tags::TokenParser;
+use crate::sync::MaybeSendSync;
 use std::sync::Arc;
 
 /// A bundle of tags, filters, functions, tests, operators and node visitors.
@@ -11,7 +12,7 @@ use std::sync::Arc;
 /// Every method has an empty default so that an extension only implements
 /// what it contributes. Extensions are registered in order; later
 /// registrations of the same name win, exactly as in Twig.
-pub trait Extension: Send + Sync {
+pub trait Extension: MaybeSendSync {
     /// The identity of the extension (PHP uses the class name); registering
     /// two extensions with the same name is an error.
     fn name(&self) -> &str {

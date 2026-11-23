@@ -28,6 +28,7 @@ pub mod parser;
 pub mod runtime;
 pub mod sandbox;
 pub mod source;
+pub mod sync;
 pub mod token;
 pub mod value;
 

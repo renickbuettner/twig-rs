@@ -5,10 +5,11 @@ use crate::env::Environment;
 use crate::error::Error;
 use crate::ext::SandboxExtension;
 use crate::runtime::TemplateRef;
+use crate::sync::MaybeSendSync;
 use crate::value::Array;
 
 /// What `render_sandboxed()` needs from the host (`SandboxBridgeRuntime`'s `SandboxInterface`).
-pub trait SandboxRuntime: Send + Sync {
+pub trait SandboxRuntime: MaybeSendSync {
     /// Renders template `name` with `context` under the sandbox.
     fn render(&self, name: &str, context: &Array) -> Result<String, Error>;
 }
