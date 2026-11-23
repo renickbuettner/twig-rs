@@ -42,24 +42,24 @@ including `in "index.twig" at line N.`.
 
 | Check | Result |
 | --- | --- |
-| Conformance runner (`cargo run -p twig-conformance --bin conformance`), 488 upstream integration fixtures | 458 pass, 0 fail, 30 skip |
-| Oracle render goldens (`conformance/golden/render*.golden`, PHP Twig 3.31.1) | `render-m5.golden` adds 72 escaper cases (js, css, url, html_attr, custom escapers, safe classes, callback autoescape); all match byte for byte |
+| Conformance runner (`cargo run -p twig-conformance --bin conformance`), 488 upstream integration fixtures | 479 pass, 0 fail, 9 skip (shared with the M4/M6 work) |
+| Oracle render goldens (`conformance/golden/render-m5.golden`, PHP Twig 3.31.1) | 629 cases (escaper strategies, date/date_modify/date(), random with seeded MT, enum, convert_encoding, charset boundary, plus sweeps for sprintf/format, round modes, json_encode flags, number_format, title/capitalize multilingual, striptags, url_encode, slice/sort, cycle); all match byte for byte. 48 generated cases were dropped because PHP printed a diagnostic (Notice/Warning/Deprecated) into the output, which Twig does not model |
 | DATA fallback (`conformance/golden/data/*.json`) | 24 fixtures whose DATA is PHP code are exported as typed JSON by `tools/php-oracle/data_export.php` and replayed through `phpdata::export` |
-| Line coverage of the new M5 files (escaper, date, random, enums, encoding, phpdata export) | at least 93 % per file, except `date/convert.rs` at 88.9 % |
+| Shims (`twig-conformance/src/shims/`) | Rust stand-ins for `TwigTestFoo`, `IteratorAggregateStub`, `MagicCallStub` (incl. `__call`), `ToStringStub`, `Countable`, `SimpleIterator`, `SimpleXMLElement`, plus the closure/`$`-variable/`__DIR__` DATA cases, so those fixtures run for real |
+| Ports | `EscaperRuntimeTest` special-character tables and OWASP range checks (`tests/escaper_tables.rs`); `SafeAnalysisTest` (a PHP GC/WeakReference check) and `NodeVisitor\EscaperTest` (counts compiled PHP runtime classes) have no equivalent in an interpreter |
+| Line coverage of the new M5 files | at least 90 % per file in the engine (`date/convert.rs` 90.8 %, `date/diff.rs` and `filters/striptags.rs` raised by their unit tests); shim files 75-100 % |
 
-Implemented in M5: escaper strategies js/css/url/html_attr/html_attr_relaxed, custom escapers, file-extension strategy, safe classes; `date`, `date_modify`, `date()`, `DateTime`/`DateInterval`/`DateTimeZone` values on `jiff` (feature `date`, default); `random`/`shuffle` with a PHP-exact MT19937 (`Environment::seed_random`); `enum`/`enum_cases` through `Environment::register_enum`; `convert_encoding` on `encoding_rs` (feature `encoding`, includes GB18030, GBK, Big5 and an ISO-2022-JP encoder); invalid-UTF-8 strings (`InvalidUtf8`) with PHP's "Malformed UTF-8" errors in `reverse`, `split`, `shuffle`, `random` and `matches`.
+Implemented in M5: escaper strategies js/css/url/html_attr/html_attr_relaxed, custom escapers, file-extension strategy, safe classes; `date`, `date_modify`, `date()`, `DateTime` (incl. `diff`)/`DateInterval`/`DateTimeZone` values on `jiff` (feature `date`, default); `random`/`shuffle` with a PHP-exact MT19937 incl. the 64-bit range path (`Environment::seed_random`); `enum`/`enum_cases` through `Environment::register_enum`; `convert_encoding` with `iconv` semantics on `encoding_rs` (feature `encoding`, default; GB18030, GBK, Big5 and an ISO-2022-JP encoder); invalid-UTF-8 strings (`InvalidUtf8`) with PHP's "Malformed UTF-8" errors; `render_bytes` and loader charset decoding (`BytesLoader`, BOM sniffing, per-template charset, `Unmappable` policy `HtmlReference`/`QuestionMark`); js/css/html_attr escaping of non-UTF-8 charsets by decoding the bytes in that charset.
 
-Skips (30), counted by reason:
-- 20 host-class DATA (`TwigTestFoo`, `IteratorAggregateStub`, `MagicCallStub`, `ToStringStub`) or PHP-only DATA syntax (`$` variables, closures, `__DIR__`, `class` constants): shims for these are not written yet (not-yet).
-- 5 PHP-only: `xdebug`-dependent dump fixtures (2), `SimpleXMLElement` (2), a PHP-version condition that is false (1).
-- 1 PCRE backtracking control verbs (not-yet); `magic_call.test` needs `__call` which a snapshot cannot express (documented skip).
+Remaining skips (9): 5 PHP-only (`SplFileInfo`/resource, `SplObjectStorage`, lazy `CallbackFilterIterator` over `SimpleXMLElement`, xdebug dump fixtures (2) counted with the version conditions), 2 false PHP-version/extension conditions, 1 PCRE backtracking control verbs (not-yet), 1 destructuring assignment with an observable lazy generator (not-yet).
 
 Deviations from PHP:
-- Strings are UTF-8 internally; other charsets exist at the boundary only (`convert_encoding`, `InvalidUtf8`). `render_bytes` and loader charset decoding are not implemented.
-- The date parser is a documented `strtotime()` subset (ISO/slash/textual dates, times with zones, `@ts`, keywords, `+N unit`, `ago`, weekdays, `first/last day of`); anything else raises `Failed to parse time string`. `modify` and `setTimezone` return copies.
+- Strings are UTF-8 internally; other charsets exist at the boundary only (`render_bytes`, `convert_encoding`, `InvalidUtf8`).
+- `convert_encoding` follows `iconv`: unknown or unmappable input yields `false` (empty output); the Notice/Warning PHP prints is not reproduced. EUC-JP is limited to JIS X 0208 (JIS X 0212 such as the sharp s is not encodable).
+- The date parser is a documented `strtotime()` subset (ISO/slash/textual dates, compact `YYYYMMDDTHHMM[SS]`, ISO weeks, times with zones, `@ts`, keywords, `+N unit`, `ago`, weekdays incl. `this/next/last week` behaviour, `first/last day of`, `first..fifth/last <weekday> of`); anything else raises `Failed to parse time string`. `modify` and `setTimezone` return copies.
 - Exported DATA objects are structural snapshots (public properties, items, count, string value, zero-argument getters).
+- Lazy iterators and generators are not modelled (`filter` over an iterator is eager); destructuring assignment is not-yet.
 - PCRE compile-error text and backtrack limits are not reproduced; backrefs/lookaround raise NotImplemented.
-- Still open from the M5 scope: sprintf/round/json_encode/number_format edge-case sweeps beyond the upstream fixtures.
 
 ## Runtime tags and sandbox (M4/M6: macros, embed, include, guard, sandbox)
 
