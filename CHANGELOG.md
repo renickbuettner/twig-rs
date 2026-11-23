@@ -8,6 +8,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- Templates next to the code: `loader::EmbeddedLoader` (static name-sorted `(name, code)` table, binary-search lookup, borrowed `Source` via `Source::from_static`) and the optional feature `embed` with `twig_rs::templates!("templates")` (disk in debug builds, embedded in release builds, same names), `embed_templates!` (always embedded) and `template!("file.twig")` (relative to the calling source file). New dependency-free proc-macro crate `twig-embed` (std only), integration tests in `crates/twig-embed-tests` (debug and `--release`), `docs/embedding.md` (verified facts, rebuild caveat, comparison, derive assessment).
 - Parallel rendering study: `bench/parallel.sh`, `bench/micro.sh`, `bench/wasm-runtimes/` (Node, Bun, Chrome, manual page for other browsers), `docs/parallelism.md`, generated `docs/benchmark-matrix.md`. `Environment` and `Value` are checked to be `Send + Sync` (`tests/send_sync.rs`).
 - Assignment expressions and destructuring: `{% do a = b = 1 %}`, `{% do [a, , c] = seq %}`,
   `{% do {name, email: mail} = obj %}`. Sequence destructuring pulls only as many items as there
