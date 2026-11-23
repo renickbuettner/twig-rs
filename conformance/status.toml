@@ -55,7 +55,7 @@
 "expressions/postfix.test" = "pass"
 "expressions/power.test" = "pass"
 "expressions/sameas.test" = "pass"
-"expressions/set.test" = "skip"  # not-yet: destructuring assignment, and a lazy generator whose `yielded` counter is observable
+"expressions/set.test" = "pass"
 "expressions/spread_array_operator.test" = "pass"
 "expressions/spread_mapping_operator.test" = "pass"
 "expressions/spread_ternary_precedence.test" = "pass"

@@ -4,6 +4,7 @@ use super::countable_stub::CountableStub;
 use super::iterator_aggregate_stub::IteratorAggregateStub;
 use super::magic_call_attributes::MagicCallAttributes;
 use super::magic_call_stub::MagicCallStub;
+use super::set_stubs::{CountingGenerator, GetNameObject, StdObject};
 use super::simple_iterator::SimpleIterator;
 use super::simple_xml_element::SimpleXmlElement;
 use super::to_string_stub::ToStringStub;
@@ -26,6 +27,10 @@ fn map<const N: usize>(items: [(&str, Value); N]) -> Array {
 
 fn strings<const N: usize>(items: [&str; N]) -> Value {
     Value::array(Array::from_list(items.map(Value::str)))
+}
+
+fn strings_array<const N: usize>(items: [&str; N]) -> Array {
+    Array::from_list(items.map(Value::str))
 }
 
 fn foo() -> Value {
@@ -82,9 +87,6 @@ pub fn skip_reason(fixture: &str) -> Option<&'static str> {
         "filters/filter.test" => Some(
             "PHP-only: filter() is a lazy CallbackFilterIterator, so a SimpleXMLElement keeps its duplicate keys",
         ),
-        "expressions/set.test" => Some(
-            "not-yet: destructuring assignment, and a lazy generator whose `yielded` counter is observable",
-        ),
         "tests/in.test" => Some("PHP-only: SplFileInfo and an opendir() resource"),
         "expressions/array.test" => Some("PHP-only: SplObjectStorage keyed by object identity"),
         _ => None,
@@ -120,6 +122,26 @@ pub fn context_for(fixture: &str, index: usize) -> Option<Array> {
             ("item", Value::str("foo")),
             ("nonmethod", Value::str("xxx")),
             ("arguments", strings(["a", "b"])),
+        ]),
+        "expressions/set.test" => map([
+            (
+                "user",
+                obj(StdObject(vec![
+                    ("name", "Fabien"),
+                    ("email", "fabien@example.com"),
+                ])),
+            ),
+            (
+                "user_map",
+                Value::array(map([
+                    ("first_name", Value::str("Fabien")),
+                    ("last_name", Value::str("Potencier")),
+                ])),
+            ),
+            ("user_obj", obj(GetNameObject)),
+            ("null_obj", Value::Null),
+            ("pair_traversable", obj(CountingGenerator::default())),
+            ("short_traversable", array_iterator(strings_array(["one"]))),
         ]),
         "expressions/magic_call.test" => map([("foo", obj(MagicCallAttributes))]),
         "expressions/method_call.test" => map([

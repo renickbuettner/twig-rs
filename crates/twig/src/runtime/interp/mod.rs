@@ -3,6 +3,7 @@
 mod attr;
 mod blocks;
 mod call;
+mod destructure;
 mod expr;
 mod for_loop;
 mod include;

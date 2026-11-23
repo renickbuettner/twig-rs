@@ -7,6 +7,7 @@ mod countable_stub;
 mod iterator_aggregate_stub;
 mod magic_call_attributes;
 mod magic_call_stub;
+mod set_stubs;
 mod simple_iterator;
 mod simple_xml_element;
 mod to_string_stub;
@@ -37,6 +38,7 @@ mod tests {
             "tests/empty.test",
             "filters/length.test",
             "filters/slice.test",
+            "expressions/set.test",
         ] {
             assert!(context_for(name, 0).is_some(), "{name}");
         }
