@@ -327,6 +327,7 @@ impl Interp<'_> {
         if self.depth >= super::MAX_DEPTH {
             return Err(Error::runtime("Maximum template nesting level reached."));
         }
+        self.tick()?;
         self.depth += 1;
         let r = self.capture(|this| this.exec(body, &mut scope));
         self.depth -= 1;

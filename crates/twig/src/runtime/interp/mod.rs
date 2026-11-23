@@ -42,6 +42,9 @@ pub struct Interp<'e> {
     /// Templates whose `use` tags were already checked against the sandbox.
     pub(crate) traits_checked: std::collections::HashSet<u64>,
     depth: usize,
+    steps: u64,
+    out_bytes: usize,
+    limits: crate::env::Limits,
 }
 
 impl<'e> Interp<'e> {
@@ -56,6 +59,9 @@ impl<'e> Interp<'e> {
             warm_parents: std::collections::HashSet::new(),
             traits_checked: std::collections::HashSet::new(),
             depth: 0,
+            steps: 0,
+            out_bytes: 0,
+            limits: env.limits(),
         }
     }
 
@@ -89,7 +95,27 @@ impl<'e> Interp<'e> {
         std::mem::take(&mut self.out[0])
     }
 
+    /// Counts one unit of work (statement, loop iteration, call) against `Limits::max_steps` and
+    /// checks the output budget.
+    pub(crate) fn tick(&mut self) -> Result<(), Error> {
+        self.steps = self.steps.saturating_add(1);
+        if self.steps > self.limits.max_steps {
+            return Err(Error::runtime(format!(
+                "The template exceeded the execution limit of {} steps.",
+                self.limits.max_steps
+            )));
+        }
+        if self.out_bytes > self.limits.max_output_bytes {
+            return Err(Error::runtime(format!(
+                "The template output exceeded the limit of {} bytes.",
+                self.limits.max_output_bytes
+            )));
+        }
+        Ok(())
+    }
+
     pub(crate) fn echo(&mut self, s: &str) {
+        self.out_bytes = self.out_bytes.saturating_add(s.len());
         if let Some(buf) = self.out.last_mut() {
             buf.push_str(s);
         }
@@ -151,6 +177,7 @@ impl<'e> Interp<'e> {
         if self.depth >= MAX_DEPTH {
             return Err(Error::runtime("Maximum template nesting level reached."));
         }
+        self.tick()?;
         self.depth += 1;
         let r = self.ensure_security_checked(tpl);
         let r = r.and_then(|()| self.display_inner(tpl, scope, blocks));
@@ -225,6 +252,7 @@ impl<'e> Interp<'e> {
         if self.depth >= MAX_DEPTH {
             return Err(Error::runtime("Maximum nesting level reached."));
         }
+        self.tick()?;
         let mut scope = c.scope();
         for (i, name) in c.names.iter().enumerate() {
             scope
