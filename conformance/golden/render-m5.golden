@@ -328,3 +328,2256 @@ T "{{ a|e('html') }}"
 S escaper_rot13 true
 D [s:"a"=>s:"<>"]
 O "&lt;&gt;"
+C 72
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc"
+C 73
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159"
+C 74
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s",s:"a"=>i:255,s:"b"=>i:1]
+O "255"
+C 75
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7"
+C 76
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%d",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0"
+C 77
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%d",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3"
+C 78
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%d",s:"a"=>i:255,s:"b"=>i:1]
+O "255"
+C 79
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%d",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7"
+C 80
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5d|%-5d|%05d",s:"a"=>s:"abc",s:"b"=>i:12]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"4 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 81
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5d|%-5d|%05d",s:"a"=>f:3.14159,s:"b"=>i:-42]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"4 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 82
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5d|%-5d|%05d",s:"a"=>i:255,s:"b"=>i:1]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"4 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 83
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5d|%-5d|%05d",s:"a"=>i:-7,s:"b"=>i:7]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"4 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 84
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%+d|%+d",s:"a"=>s:"abc",s:"b"=>i:12]
+O "+0|+12"
+C 85
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%+d|%+d",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "+3|-42"
+C 86
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%+d|%+d",s:"a"=>i:255,s:"b"=>i:1]
+O "+255|+1"
+C 87
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%+d|%+d",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7|+7"
+C 88
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%x|%X|%o|%b|%c",s:"a"=>s:"abc",s:"b"=>i:12]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 89
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%x|%X|%o|%b|%c",s:"a"=>f:3.14159,s:"b"=>i:-42]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 90
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%x|%X|%o|%b|%c",s:"a"=>i:255,s:"b"=>i:1]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 91
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%x|%X|%o|%b|%c",s:"a"=>i:-7,s:"b"=>i:7]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 92
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%e|%E",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0.000000e+0|1.200000E+1"
+C 93
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%e|%E",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.141590e+0|-4.200000E+1"
+C 94
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%e|%E",s:"a"=>i:255,s:"b"=>i:1]
+O "2.550000e+2|1.000000E+0"
+C 95
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%e|%E",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7.000000e+0|7.000000E+0"
+C 96
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%f|%F|%.2f|%10.3f|%-10.1f|",s:"a"=>s:"abc",s:"b"=>i:12]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 97
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%f|%F|%.2f|%10.3f|%-10.1f|",s:"a"=>f:3.14159,s:"b"=>i:-42]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 98
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%f|%F|%.2f|%10.3f|%-10.1f|",s:"a"=>i:255,s:"b"=>i:1]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 99
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%f|%F|%.2f|%10.3f|%-10.1f|",s:"a"=>i:-7,s:"b"=>i:7]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"6 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 100
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%g|%G",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0|12"
+C 101
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%g|%G",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159|-42"
+C 102
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%g|%G",s:"a"=>i:255,s:"b"=>i:1]
+O "255|1"
+C 103
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%g|%G",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7|7"
+C 104
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%u",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0"
+C 105
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%u",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3"
+C 106
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%u",s:"a"=>i:255,s:"b"=>i:1]
+O "255"
+C 107
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%u",s:"a"=>i:-7,s:"b"=>i:7]
+O "18446744073709551609"
+C 108
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'*10s|%'010d",s:"a"=>s:"abc",s:"b"=>i:12]
+O "*******abc|0000000012"
+C 109
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'*10s|%'010d",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "***3.14159|-000000042"
+C 110
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'*10s|%'010d",s:"a"=>i:255,s:"b"=>i:1]
+O "*******255|0000000001"
+C 111
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'*10s|%'010d",s:"a"=>i:-7,s:"b"=>i:7]
+O "********-7|0000000007"
+C 112
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s %2$s %1$s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc 12 abc"
+C 113
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s %2$s %1$s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159 -42 3.14159"
+C 114
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s %2$s %1$s",s:"a"=>i:255,s:"b"=>i:1]
+O "255 1 255"
+C 115
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s %2$s %1$s",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7 7 -7"
+C 116
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%%",s:"a"=>s:"abc",s:"b"=>i:12]
+O "%"
+C 117
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%%",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "%"
+C 118
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%%",s:"a"=>i:255,s:"b"=>i:1]
+O "%"
+C 119
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%%",s:"a"=>i:-7,s:"b"=>i:7]
+O "%"
+C 120
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5.1s|",s:"a"=>s:"abc",s:"b"=>i:12]
+O "    a|"
+C 121
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5.1s|",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "    3|"
+C 122
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5.1s|",s:"a"=>i:255,s:"b"=>i:1]
+O "    2|"
+C 123
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5.1s|",s:"a"=>i:-7,s:"b"=>i:7]
+O "    -|"
+C 124
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%10s|%-10s|",s:"a"=>s:"abc",s:"b"=>i:12]
+O "       abc|12        |"
+C 125
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%10s|%-10s|",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "   3.14159|-42       |"
+C 126
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%10s|%-10s|",s:"a"=>i:255,s:"b"=>i:1]
+O "       255|1         |"
+C 127
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%10s|%-10s|",s:"a"=>i:-7,s:"b"=>i:7]
+O "        -7|7         |"
+C 128
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s %s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc 12"
+C 129
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s %s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159 -42"
+C 130
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s %s",s:"a"=>i:255,s:"b"=>i:1]
+O "255 1"
+C 131
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s %s",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7 7"
+C 132
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.3e",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0.000e+0"
+C 133
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.3e",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.142e+0"
+C 134
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.3e",s:"a"=>i:255,s:"b"=>i:1]
+O "2.550e+2"
+C 135
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.3e",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7.000e+0"
+C 136
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "  abc"
+C 137
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159"
+C 138
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5s",s:"a"=>i:255,s:"b"=>i:1]
+O "  255"
+C 139
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%5s",s:"a"=>i:-7,s:"b"=>i:7]
+O "   -7"
+C 140
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%-5s|",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc  |"
+C 141
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%-5s|",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159|"
+C 142
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%-5s|",s:"a"=>i:255,s:"b"=>i:1]
+O "255  |"
+C 143
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%-5s|",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7   |"
+C 144
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%05.1f",s:"a"=>s:"abc",s:"b"=>i:12]
+O "000.0"
+C 145
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%05.1f",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "003.1"
+C 146
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%05.1f",s:"a"=>i:255,s:"b"=>i:1]
+O "255.0"
+C 147
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%05.1f",s:"a"=>i:-7,s:"b"=>i:7]
+O "-07.0"
+C 148
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s%%",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc%"
+C 149
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s%%",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159%"
+C 150
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s%%",s:"a"=>i:255,s:"b"=>i:1]
+O "255%"
+C 151
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%s%%",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7%"
+C 152
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'.10d|%+05d",s:"a"=>s:"abc",s:"b"=>i:12]
+O ".........0|+0012"
+C 153
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'.10d|%+05d",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O ".........3|-0042"
+C 154
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'.10d|%+05d",s:"a"=>i:255,s:"b"=>i:1]
+O ".......255|+0001"
+C 155
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%'.10d|%+05d",s:"a"=>i:-7,s:"b"=>i:7]
+O "........-7|+0007"
+C 156
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.0f",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0"
+C 157
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.0f",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3"
+C 158
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.0f",s:"a"=>i:255,s:"b"=>i:1]
+O "255"
+C 159
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.0f",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7"
+C 160
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.10f",s:"a"=>s:"abc",s:"b"=>i:12]
+O "0.0000000000"
+C 161
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.10f",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.1415900000"
+C 162
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.10f",s:"a"=>i:255,s:"b"=>i:1]
+O "255.0000000000"
+C 163
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%.10f",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7.0000000000"
+C 164
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%2$s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "12"
+C 165
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%2$s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "-42"
+C 166
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%2$s",s:"a"=>i:255,s:"b"=>i:1]
+O "1"
+C 167
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%2$s",s:"a"=>i:-7,s:"b"=>i:7]
+O "7"
+C 168
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s",s:"a"=>s:"abc",s:"b"=>i:12]
+O "abc"
+C 169
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s",s:"a"=>f:3.14159,s:"b"=>i:-42]
+O "3.14159"
+C 170
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s",s:"a"=>i:255,s:"b"=>i:1]
+O "255"
+C 171
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%1$s",s:"a"=>i:-7,s:"b"=>i:7]
+O "-7"
+C 172
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%z",s:"a"=>s:"abc",s:"b"=>i:12]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unknown format specifier \"z\"\") in \"index.twig\" at line 1."
+C 173
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%z",s:"a"=>f:3.14159,s:"b"=>i:-42]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unknown format specifier \"z\"\") in \"index.twig\" at line 1."
+C 174
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%z",s:"a"=>i:255,s:"b"=>i:1]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unknown format specifier \"z\"\") in \"index.twig\" at line 1."
+C 175
+T "{{ f|format(a, b) }}"
+D [s:"f"=>s:"%z",s:"a"=>i:-7,s:"b"=>i:7]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Unknown format specifier \"z\"\") in \"index.twig\" at line 1."
+C 176
+T "{{ '%s|%d|%5.2f|%x'|format(a, b, a, b) }}"
+D [s:"a"=>s:"héllo",s:"b"=>i:5]
+O "héllo|5| 0.00|5"
+C 177
+T "{{ '%s|%d|%5.2f|%x'|format(a, b, a, b) }}"
+D [s:"a"=>f:10000000000.0,s:"b"=>f:0.000123]
+O "10000000000|0|10000000000.00|0"
+C 178
+T "{{ '%s|%d|%5.2f|%x'|format(a, b, a, b) }}"
+D [s:"a"=>true,s:"b"=>null]
+O "1|0| 1.00|0"
+C 179
+T "{{ '%s|%d|%5.2f|%x'|format(a, b, a, b) }}"
+D [s:"a"=>i:0,s:"b"=>i:0]
+O "0|0| 0.00|0"
+C 180
+T "{{ '%s %s'|format('a') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"3 arguments are required, 2 given\") in \"index.twig\" at line 1."
+C 181
+T "{{ '%d items'|format(3.99) }}|{{ '%d'|format('12abc') }}|{{ '%d'|format('abc') }}|{{ '%s'|format(null) }}|{{ '%s'|format(true) }}|{{ '%s'|format(false) }}"
+D []
+O "3 items|12|0||1|"
+C 182
+T "{{ '%.2f'|format('1.005') }}|{{ '%5.1f'|format(-0.05) }}|{{ '%e'|format(0) }}|{{ '%s'|format(1.0) }}|{{ '%s'|format(0.1 + 0.2) }}"
+D []
+O "1.00| -0.1|0.000000e+0|1|0.3"
+C 183
+T "{{ '%1$s %3$s'|format('a', 'b') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"4 arguments are required, 3 given\") in \"index.twig\" at line 1."
+C 184
+T "{{ '%0$s'|format('a') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Argument number specifier must be greater than zero and less than 2147483647\") in \"index.twig\" at line 1."
+C 185
+T "{{ '%c%c'|format(228, 8364) }}|{{ '%5c|'|format(65) }}"
+D []
+O "�|A|"
+C 186
+T "{{ '%08.3f'|format(-3.14159) }}|{{ '%+.1f'|format(2.25) }}|{{ '%+.1f'|format(2.35) }}|{{ '%.1f'|format(0.05) }}|{{ '%.0f'|format(0.5) }}|{{ '%.0f'|format(1.5) }}|{{ '%.0f'|format(2.5) }}"
+D []
+O "-003.142|+2.2|+2.4|0.1|0|2|2"
+C 187
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>i:0]
+O "0|0|0|0|0|0|0"
+C 188
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>i:0]
+O "0|0.00|0,0|0000|0"
+C 189
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>i:1]
+O "1|1|1|0|1|1|1"
+C 190
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>i:1]
+O "1|1.00|1,0|1000|1"
+C 191
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>i:-1]
+O "-1|-1|-1|-0|-1|-1|-1"
+C 192
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>i:-1]
+O "-1|-1.00|-1,0|-1000|-1"
+C 193
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1.5]
+O "2|1.5|1.5|0|2|1.5|1.5"
+C 194
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1.5]
+O "2|1.50|1,5|1500|2"
+C 195
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:2.5]
+O "3|2.5|2.5|0|3|2.5|2.5"
+C 196
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:2.5]
+O "3|2.50|2,5|2500|3"
+C 197
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:-1.5]
+O "-2|-1.5|-1.5|-0|-1|-1.5|-1.5"
+C 198
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:-1.5]
+O "-2|-1.50|-1,5|-1500|-2"
+C 199
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:-2.5]
+O "-3|-2.5|-2.5|-0|-2|-2.5|-2.5"
+C 200
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:-2.5]
+O "-3|-2.50|-2,5|-2500|-3"
+C 201
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:3.14159]
+O "3|3.1|3.14|0|4|3.1|3.1"
+C 202
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:3.14159]
+O "3|3.14|3,1|3142|3"
+C 203
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:-3.14159]
+O "-3|-3.1|-3.14|-0|-3|-3.2|-3.1"
+C 204
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:-3.14159]
+O "-3|-3.14|-3,1|-3142|-3"
+C 205
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1234.5678]
+O "1235|1234.6|1234.57|1230|1235|1234.5|1234.6"
+C 206
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1234.5678]
+O "1,235|1,234.57|1.234,6|1234568|1 235"
+C 207
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:-1234.5678]
+O "-1235|-1234.6|-1234.57|-1230|-1234|-1234.6|-1234.6"
+C 208
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:-1234.5678]
+O "-1,235|-1,234.57|-1.234,6|-1234568|-1 235"
+C 209
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:0.5]
+O "1|0.5|0.5|0|1|0.5|0.5"
+C 210
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:0.5]
+O "1|0.50|0,5|0500|1"
+C 211
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:0.05]
+O "0|0.1|0.05|0|1|0|0.1"
+C 212
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:0.05]
+O "0|0.05|0,1|0050|0"
+C 213
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:0.005]
+O "0|0|0.01|0|1|0|0"
+C 214
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:0.005]
+O "0|0.01|0,0|0005|0"
+C 215
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1.005]
+O "1|1|1.01|0|2|1|1"
+C 216
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1.005]
+O "1|1.01|1,0|1005|1"
+C 217
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:2.675]
+O "3|2.7|2.68|0|3|2.6|2.7"
+C 218
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:2.675]
+O "3|2.68|2,7|2675|3"
+C 219
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1000000000000000.0]
+O "1.0E+15|1.0E+15|1.0E+15|1.0E+15|1.0E+15|1.0E+15|1.0E+15"
+C 220
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1000000000000000.0]
+O "1,000,000,000,000,000|1,000,000,000,000,000.00|1.000.000.000.000.000,0|1000000000000000000|1 000 000 000 000 000"
+C 221
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1e-07]
+O "0|0|0|0|1|0|0"
+C 222
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1e-07]
+O "0|0.00|0,0|0000|0"
+C 223
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:123456789.98765433]
+O "123456790|123456790|123456789.99|123456790|123456790|123456789.9|123456790"
+C 224
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:123456789.98765433]
+O "123,456,790|123,456,789.99|123.456.790,0|123456789988|123 456 790"
+C 225
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>s:"12.5"]
+O "13|12.5|12.5|10|13|12.5|12.5"
+C 226
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>s:"12.5"]
+O "13|12.50|12,5|12500|13"
+C 227
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>s:"abc"]
+O "0|0|0|0|0|0|0"
+C 228
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>s:"abc"]
+O "0|0.00|0,0|0000|0"
+C 229
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>null]
+O "0|0|0|0|0|0|0"
+C 230
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>null]
+O "0|0.00|0,0|0000|0"
+C 231
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>true]
+O "1|1|1|0|1|1|1"
+C 232
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>true]
+O "1|1.00|1,0|1000|1"
+C 233
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:99.995]
+O "100|100|100|100|100|99.9|100"
+C 234
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:99.995]
+O "100|100.00|100,0|99995|100"
+C 235
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:0.285]
+O "0|0.3|0.29|0|1|0.2|0.3"
+C 236
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:0.285]
+O "0|0.29|0,3|0285|0"
+C 237
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:1.955]
+O "2|2|1.96|0|2|1.9|2"
+C 238
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:1.955]
+O "2|1.96|2,0|1955|2"
+C 239
+T "{{ n|round }}|{{ n|round(1) }}|{{ n|round(2) }}|{{ n|round(-1) }}|{{ n|round(0, 'ceil') }}|{{ n|round(1, 'floor') }}|{{ n|round(1, 'common') }}"
+D [s:"n"=>f:5.055]
+O "5|5.1|5.06|10|6|5|5.1"
+C 240
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(1, ',', '.') }}|{{ n|number_format(3, '', '') }}|{{ n|number_format(0, '.', ' ') }}"
+D [s:"n"=>f:5.055]
+O "5|5.06|5,1|5055|5"
+C 241
+T "{{ 5|round(1, 'bad') }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"round\" filter only supports the \"common\", \"ceil\", and \"floor\" methods in \"index.twig\" at line 1."
+C 242
+T "{{ 5.55|round(1, method='ceil') }}|{{ 5.55|round(precision=1, method='floor') }}"
+D []
+O "5.6|5.5"
+C 243
+T "{{ 1234.5678|number_format(2, ',', '.') }}|{{ 1234.5678|number_format(decimal_point=',', thousand_sep=' ') }}|{{ 1234.5678|number_format(2, '', '') }}|{{ 1234.5678|number_format(2, 'dec', 'th') }}"
+D []
+O "1.234,57|1 235|123457|1th234dec57"
+C 244
+T "{{ n|number_format }}|{{ n|number_format(2) }}|{{ n|number_format(3, '#', '_') }}"
+S number_format [i:0=>i:1,i:1=>s:",",i:2=>s:"."]
+D [s:"n"=>f:1234567.891]
+O "1.234.567,9|1.234.567,89|1_234_567#891"
+C 245
+T "{{ n|number_format }}"
+S number_format [i:0=>i:0,i:1=>s:".",i:2=>s:","]
+D [s:"n"=>f:-0.4]
+O "0"
+C 246
+T "{{ n|number_format(-1) }}|{{ n|number_format(15) }}"
+D [s:"n"=>f:1234.5]
+O "1,230|1,234.500000000000000"
+C 247
+T "{{ n|number_format }}"
+D [s:"n"=>[i:0=>i:1]]
+O "1"
+C 248
+T "{{ n|round }}"
+D [s:"n"=>[i:0=>i:1]]
+O "1"
+C 249
+T "{{ n|number_format(2) }}|{{ n|round(1) }}"
+D [s:"n"=>s:"1e3"]
+O "1,000.00|1000"
+C 250
+T "{{ n|abs }}|{{ n|abs|round }}"
+D [s:"n"=>f:-0.0]
+O "0|0"
+C 251
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>null]
+O "null|null|null|null"
+C 252
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>null]
+O "null|null|null|null"
+C 253
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>true]
+O "true|true|true|true"
+C 254
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>true]
+O "true|true|true|true"
+C 255
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>i:1]
+O "1|1|1|1"
+C 256
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>i:1]
+O "1|1|1|1"
+C 257
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>f:1.5]
+O "1.5|1.5|1.5|1.5"
+C 258
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>f:1.5]
+O "1.5|1.5|1.5|1.5"
+C 259
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>f:1.0]
+O "1|1|1|1"
+C 260
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>f:1.0]
+O "1|1|1.0|1"
+C 261
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>s:"é<>&'\"/"]
+O "&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;\\/&quot;|&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;\\/&quot;|&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;/&quot;|&quot;é&lt;&gt;&amp;&#039;\\&quot;\\/&quot;"
+C 262
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>s:"é<>&'\"/"]
+O "&quot;\\u00e9\\u003C\\u003E\\u0026\\u0027\\u0022\\/&quot;|&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;\\/&quot;|&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;\\/&quot;|&quot;\\u00e9&lt;&gt;&amp;&#039;\\&quot;\\/&quot;"
+C 263
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>[i:0=>s:"a",i:1=>s:"b"]]
+O "[&quot;a&quot;,&quot;b&quot;]|[\n    &quot;a&quot;,\n    &quot;b&quot;\n]|[&quot;a&quot;,&quot;b&quot;]|[&quot;a&quot;,&quot;b&quot;]"
+C 264
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>[i:0=>s:"a",i:1=>s:"b"]]
+O "[&quot;a&quot;,&quot;b&quot;]|[&quot;a&quot;,&quot;b&quot;]|[&quot;a&quot;,&quot;b&quot;]|[&quot;a&quot;,&quot;b&quot;]"
+C 265
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>[s:"a"=>i:1,s:"b"=>[i:0=>i:1,i:1=>i:2,i:2=>[s:"c"=>null]]]]
+O "{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}|{\n    &quot;a&quot;: 1,\n    &quot;b&quot;: [\n        1,\n        2,\n        {\n            &quot;c&quot;: null\n        }\n    ]\n}|{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}|{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}"
+C 266
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>[s:"a"=>i:1,s:"b"=>[i:0=>i:1,i:1=>i:2,i:2=>[s:"c"=>null]]]]
+O "{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}|{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}|{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}|{&quot;a&quot;:1,&quot;b&quot;:[1,2,{&quot;c&quot;:null}]}"
+C 267
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>[]]
+O "[]|[]|[]|[]"
+C 268
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>[]]
+O "[]|[]|[]|[]"
+C 269
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>[]]
+O "[]|[]|[]|[]"
+C 270
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>[]]
+O "[]|[]|[]|[]"
+C 271
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>s:"  "]
+O "&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;"
+C 272
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>s:"  "]
+O "&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;|&quot;\\u2028\\u2029&quot;"
+C 273
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>s:"日本語😀"]
+O "&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;日本語😀&quot;"
+C 274
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>s:"日本語😀"]
+O "&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;|&quot;\\u65e5\\u672c\\u8a9e\\ud83d\\ude00&quot;"
+C 275
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>[i:0=>i:1,i:1=>[i:0=>i:2,i:1=>[i:0=>i:3]]]]
+O "[1,[2,[3]]]|[\n    1,\n    [\n        2,\n        [\n            3\n        ]\n    ]\n]|[1,[2,[3]]]|[1,[2,[3]]]"
+C 276
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>[i:0=>i:1,i:1=>[i:0=>i:2,i:1=>[i:0=>i:3]]]]
+O "[1,[2,[3]]]|[1,[2,[3]]]|[1,[2,[3]]]|[1,[2,[3]]]"
+C 277
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>f:0.1]
+O "0.1|0.1|0.1|0.1"
+C 278
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>f:0.1]
+O "0.1|0.1|0.1|0.1"
+C 279
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>f:-0.0]
+O "-0|-0|-0|-0"
+C 280
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>f:-0.0]
+O "-0|-0|-0.0|-0"
+C 281
+T "{{ v|json_encode }}|{{ v|json_encode(128) }}|{{ v|json_encode(64) }}|{{ v|json_encode(256) }}"
+D [s:"v"=>f:1e+100]
+O "1.0e+100|1.0e+100|1.0e+100|1.0e+100"
+C 282
+T "{{ v|json_encode(15) }}|{{ v|json_encode(32) }}|{{ v|json_encode(1024) }}|{{ v|json_encode(2048) }}"
+D [s:"v"=>f:1e+100]
+O "1.0e+100|1.0e+100|1.0e+100|1.0e+100"
+C 283
+T "{{ 'a\\u00e9'|json_encode(unused) }}"
+D [s:"unused"=>i:0]
+O "&quot;au00e9&quot;"
+C 284
+T "{{ v|json_encode(128 + 64 + 256) }}"
+D [s:"v"=>[s:"u"=>s:"é/<",s:"list"=>[i:0=>i:1,i:1=>i:2]]]
+O "{\n    &quot;u&quot;: &quot;é/&lt;&quot;,\n    &quot;list&quot;: [\n        1,\n        2\n    ]\n}"
+C 285
+T "{{ v|json_encode(constant('JSON_PRETTY_PRINT')) }}|{{ v|json_encode(constant('JSON_UNESCAPED_UNICODE') b-or constant('JSON_UNESCAPED_SLASHES')) }}"
+D [s:"v"=>[s:"u"=>s:"é/<",s:"list"=>[i:0=>i:1,i:1=>i:2],s:"e"=>[],s:"o"=>[]]]
+O "{\n    &quot;u&quot;: &quot;\\u00e9\\/&lt;&quot;,\n    &quot;list&quot;: [\n        1,\n        2\n    ],\n    &quot;e&quot;: [],\n    &quot;o&quot;: []\n}|{&quot;u&quot;:&quot;é/&lt;&quot;,&quot;list&quot;:[1,2],&quot;e&quot;:[],&quot;o&quot;:[]}"
+C 286
+T "{{ v|json_encode(options=128) }}"
+D [s:"v"=>s:"é"]
+E "Twig\\Error\\SyntaxError: Unknown argument \"options\" for filter \"json_encode(flags, depth)\" in \"index.twig\" at line 1."
+C 287
+T "{{ [1, 2]|json_encode(depth=1) }}"
+D []
+O "[1,2]"
+C 288
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"hello world"]
+O "Hello World|Hello world|HELLO WORLD|hello world|11"
+C 289
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"HELLO WORLD"]
+O "Hello World|Hello world|HELLO WORLD|hello world|11"
+C 290
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"hELLO wORLD"]
+O "Hello World|Hello world|HELLO WORLD|hello world|11"
+C 291
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"élan vital"]
+O "Élan Vital|Élan vital|ÉLAN VITAL|élan vital|10"
+C 292
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ÉLAN VITAL"]
+O "Élan Vital|Élan vital|ÉLAN VITAL|élan vital|10"
+C 293
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"straße"]
+O "Straße|Straße|STRASSE|straße|6"
+C 294
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ǆemal ǅ"]
+O "ǅemal ǅ|Ǆemal ǆ|ǄEMAL Ǆ|ǆemal ǆ|7"
+C 295
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"o'neil mc-donald"]
+O "O&#039;neil Mc-Donald|O&#039;neil mc-donald|O&#039;NEIL MC-DONALD|o&#039;neil mc-donald|16"
+C 296
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"a1b c2d"]
+O "A1B C2D|A1b c2d|A1B C2D|a1b c2d|7"
+C 297
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"  spaced   out  "]
+O "  Spaced   Out  |  spaced   out  |  SPACED   OUT  |  spaced   out  |16"
+C 298
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:""]
+O "||||0"
+C 299
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"x"]
+O "X|X|X|x|1"
+C 300
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ß"]
+O "Ss|SS|SS|ß|1"
+C 301
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ŉ"]
+O "ʼN|ʼN|ʼN|ŉ|1"
+C 302
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ΑΣ ΟΔΟΣ"]
+O "Ας Οδος|Ασ οδος|ΑΣ ΟΔΟΣ|ας οδος|7"
+C 303
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ǉubav"]
+O "ǈubav|Ǉubav|ǇUBAV|ǉubav|5"
+C 304
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"1st 2nd"]
+O "1St 2Nd|1st 2nd|1ST 2ND|1st 2nd|7"
+C 305
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"foo_bar baz-qux"]
+O "Foo_Bar Baz-Qux|Foo_bar baz-qux|FOO_BAR BAZ-QUX|foo_bar baz-qux|15"
+C 306
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"i̇stanbul İSTANBUL"]
+O "İstanbul İstanbul|İstanbul i̇stanbul|İSTANBUL İSTANBUL|i̇stanbul i̇stanbul|18"
+C 307
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"日本語 text"]
+O "日本語 Text|日本語 text|日本語 TEXT|日本語 text|8"
+C 308
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"😀 emoji"]
+O "😀 Emoji|😀 emoji|😀 EMOJI|😀 emoji|7"
+C 309
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"a\tb\nc"]
+O "A\tB\nC|A\tb\nc|A\tB\nC|a\tb\nc|5"
+C 310
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ﬁne ﬂow"]
+O "Fine Flow|FIne ﬂow|FINE FLOW|ﬁne ﬂow|7"
+C 311
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ǰ"]
+O "J̌|J̌|J̌|ǰ|1"
+C 312
+T "{{ w|title }}|{{ w|capitalize }}|{{ w|upper }}|{{ w|lower }}|{{ w|length }}"
+D [s:"w"=>s:"ΐ"]
+O "Ϊ́|Ϊ́|Ϊ́|ΐ|1"
+C 313
+T "{{ 12|title }}|{{ 1.5|capitalize }}|{{ null|upper }}|{{ true|lower }}"
+D []
+O "12|1.5||1"
+C 314
+T "{{ w|title }}"
+D [s:"w"=>[i:0=>s:"a"]]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"mb_convert_case(): Argument #1 ($string) must be of type string, array given\") in \"index.twig\" at line 1."
+C 315
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<b>bold</b> text"]
+O "bold text|&lt;b&gt;bold&lt;/b&gt; text|9"
+C 316
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<p>a</p><p>b</p>"]
+O "ab|ab|16"
+C 317
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"a < b > c"]
+O "a &lt; b &gt; c|a &lt; b &gt; c|9"
+C 318
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<a href='x'>l</a>"]
+O "l|l|1"
+C 319
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<!-- c -->x"]
+O "x|x|1"
+C 320
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<?php echo 1; ?>y"]
+O "y|y|1"
+C 321
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<br/>z"]
+O "z|z|1"
+C 322
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"a<b"]
+O "a|a|1"
+C 323
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<script>x</script>t"]
+O "xt|xt|2"
+C 324
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"&lt;b&gt;"]
+O "&amp;lt;b&amp;gt;|&amp;lt;b&amp;gt;|9"
+C 325
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<<b>>"]
+O "|&lt;b&gt;|0"
+C 326
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:""]
+O "||0"
+C 327
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<b"]
+O "||0"
+C 328
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<style>s</style>"]
+O "s|s|1"
+C 329
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"<a title='>'>q</a>"]
+O "q|q|1"
+C 330
+T "{{ s|striptags }}|{{ s|striptags('<b><i>') }}|{{ s|striptags('<p>')|length }}"
+D [s:"s"=>s:"x<![CDATA[y]]>z"]
+O "xz|xz|2"
+C 331
+T "{{ s|striptags(['b', 'i']) }}"
+D [s:"s"=>s:"<b>x</b><i>y</i><u>z</u>"]
+O "&lt;b&gt;x&lt;/b&gt;&lt;i&gt;y&lt;/i&gt;z"
+C 332
+T "{{ s|striptags(allowable_tags='<u>') }}"
+D [s:"s"=>s:"<b>x</b><u>z</u>"]
+O "x&lt;u&gt;z&lt;/u&gt;"
+C 333
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"a b"]
+O "a%20b"
+C 334
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"é€😀"]
+O "%C3%A9%E2%82%AC%F0%9F%98%80"
+C 335
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"a+b&c=d/e?f#g"]
+O "a%2Bb%26c%3Dd%2Fe%3Ff%23g"
+C 336
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"~-._"]
+O "~-._"
+C 337
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"100%"]
+O "100%25"
+C 338
+T "{{ s|url_encode }}"
+D [s:"s"=>s:""]
+O ""
+C 339
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"日本"]
+O "%E6%97%A5%E6%9C%AC"
+C 340
+T "{{ s|url_encode }}"
+D [s:"s"=>s:"a b"]
+O "a%20b"
+C 341
+T "{{ {'a': 1, 'b c': 'd e', 'n': [1, 2], 'e': ''}|url_encode }}|{{ {}|url_encode }}|{{ {'a': null, 'b': true, 'c': false, 'f': 1.5}|url_encode }}"
+D []
+O "a=1&amp;b%20c=d%20e&amp;n%5B0%5D=1&amp;n%5B1%5D=2&amp;e=||b=1&amp;c=0&amp;f=1.5"
+C 342
+T "{{ 5|url_encode }}|{{ null|url_encode }}|{{ true|url_encode }}"
+D []
+O "5||1"
+C 343
+T "{{ s|nl2br }}|{{ s|nl2br|raw }}"
+D [s:"s"=>s:"a\nb\r\nc\rd<"]
+O "a<br />\nb<br />\r\nc<br />\rd&lt;|a<br />\nb<br />\r\nc<br />\rd&lt;"
+C 344
+T "{{ s|spaceless }}"
+D [s:"s"=>s:"<div>  <b> x </b>\n\n <i>y</i>  </div>"]
+O "&lt;div&gt;  &lt;b&gt; x &lt;/b&gt;\n\n &lt;i&gt;y&lt;/i&gt;  &lt;/div&gt;"
+C 345
+T "{{ s|trim }}|{{ s|trim('x') }}|{{ s|trim('xy', 'left') }}|{{ s|trim('xy', 'right') }}|{{ s|trim(side='both') }}"
+D [s:"s"=>s:"  xxhixx  "]
+O "xxhixx|  xxhixx  |  xxhixx  |  xxhixx  |xxhixx"
+C 346
+T "{{ s|trim('x', 'bad') }}"
+D [s:"s"=>s:"x"]
+E "Twig\\Error\\RuntimeError: Trimming side must be \"left\", \"right\" or \"both\" in \"index.twig\" at line 1."
+C 347
+T "{{ s|replace({}) }}|{{ s|replace(r) }}"
+D [s:"s"=>s:"abc",s:"r"=>[s:"b"=>i:1,s:"c"=>null]]
+O "abc|a1"
+C 348
+T "{{ s|split(',')|json_encode }}|{{ s|split(',', 2)|json_encode }}|{{ s|split(',', -1)|json_encode }}|{{ s|split('')|json_encode }}|{{ s|split('', 3)|json_encode }}|{{ ''|split(',')|json_encode }}|{{ ''|split('')|json_encode }}"
+D [s:"s"=>s:"a,b,c,d"]
+O "[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;]|[&quot;a&quot;,&quot;b,c,d&quot;]|[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;]|[&quot;a&quot;,&quot;,&quot;,&quot;b&quot;,&quot;,&quot;,&quot;c&quot;,&quot;,&quot;,&quot;d&quot;]|[&quot;a,b&quot;,&quot;,c,&quot;,&quot;d&quot;]|[&quot;&quot;]|[&quot;&quot;]"
+C 349
+T "{{ 'éa日'|split('')|json_encode }}|{{ 'éa日'|split('', 2)|json_encode }}|{{ 'ab'|split('', 5)|json_encode }}|{{ 'ab'|split('', 0)|json_encode }}"
+D []
+O "[&quot;\\u00e9&quot;,&quot;a&quot;,&quot;\\u65e5&quot;]|[&quot;\\u00e9a&quot;,&quot;\\u65e5&quot;]|[&quot;ab&quot;]|[&quot;a&quot;,&quot;b&quot;]"
+C 350
+T "{{ a|join }}|{{ a|join(', ') }}|{{ a|join(', ', ' and ') }}|{{ [1]|join(',', ' and ') }}|{{ []|join(',', 'x') }}|{{ [1, 2]|join(',', 'and') }}"
+D [s:"a"=>[i:0=>s:"x",i:1=>i:1,i:2=>f:2.5,i:3=>true,i:4=>null,i:5=>s:"é"]]
+O "x12.51é|x, 1, 2.5, 1, , é|x, 1, 2.5, 1,  and é|1||1and2"
+C 351
+T "{{ {'a': 1, 'b': 2}|join('-') }}|{{ 'abc'|reverse }}|{{ 'éa日'|reverse }}|{{ [1, 2, 3]|reverse|join }}|{{ {'a': 1, 5: 2, 'c': 3}|reverse|json_encode }}|{{ {'a': 1, 5: 2}|reverse(true)|json_encode }}|{{ [1, 2]|reverse(true)|json_encode }}"
+D []
+O "1-2|cba|日aé|321|{&quot;c&quot;:3,&quot;0&quot;:2,&quot;a&quot;:1}|{&quot;5&quot;:2,&quot;a&quot;:1}|{&quot;1&quot;:2,&quot;0&quot;:1}"
+C 352
+T "{{ 12|reverse }}|{{ 1.5|reverse }}"
+D []
+O "21|5.1"
+C 353
+T "{{ a|slice(1)|json_encode }}|{{ s|slice(1) }}|{{ a|slice(1, null, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;b&quot;,&quot;c&quot;,&quot;d&quot;]|éllo|{&quot;1&quot;:&quot;b&quot;,&quot;2&quot;:&quot;c&quot;,&quot;3&quot;:&quot;d&quot;}"
+C 354
+T "{{ a|slice(1, 2)|json_encode }}|{{ s|slice(1, 2) }}|{{ a|slice(1, 2, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;b&quot;,&quot;c&quot;]|él|{&quot;1&quot;:&quot;b&quot;,&quot;2&quot;:&quot;c&quot;}"
+C 355
+T "{{ a|slice(-2)|json_encode }}|{{ s|slice(-2) }}|{{ a|slice(-2, null, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;c&quot;,&quot;d&quot;]|lo|{&quot;2&quot;:&quot;c&quot;,&quot;3&quot;:&quot;d&quot;}"
+C 356
+T "{{ a|slice(-2, 1)|json_encode }}|{{ s|slice(-2, 1) }}|{{ a|slice(-2, 1, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;c&quot;]|l|{&quot;2&quot;:&quot;c&quot;}"
+C 357
+T "{{ a|slice(0, 0)|json_encode }}|{{ s|slice(0, 0) }}|{{ a|slice(0, 0, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[]||[]"
+C 358
+T "{{ a|slice(5)|json_encode }}|{{ s|slice(5) }}|{{ a|slice(5, null, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[]||[]"
+C 359
+T "{{ a|slice(1, -1)|json_encode }}|{{ s|slice(1, -1) }}|{{ a|slice(1, -1, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;b&quot;,&quot;c&quot;]|éll|{&quot;1&quot;:&quot;b&quot;,&quot;2&quot;:&quot;c&quot;}"
+C 360
+T "{{ a|slice(-10, 2)|json_encode }}|{{ s|slice(-10, 2) }}|{{ a|slice(-10, 2, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;a&quot;,&quot;b&quot;]|hé|[&quot;a&quot;,&quot;b&quot;]"
+C 361
+T "{{ a|slice(2, 10)|json_encode }}|{{ s|slice(2, 10) }}|{{ a|slice(2, 10, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;c&quot;,&quot;d&quot;]|llo|{&quot;2&quot;:&quot;c&quot;,&quot;3&quot;:&quot;d&quot;}"
+C 362
+T "{{ a|slice(0, null)|json_encode }}|{{ s|slice(0, null) }}|{{ a|slice(0, null, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;]|héllo|[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;]"
+C 363
+T "{{ a|slice(-1, -1)|json_encode }}|{{ s|slice(-1, -1) }}|{{ a|slice(-1, -1, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[]||[]"
+C 364
+T "{{ a|slice(10, 1)|json_encode }}|{{ s|slice(10, 1) }}|{{ a|slice(10, 1, preserve_keys=true)|json_encode }}"
+D [s:"a"=>[i:0=>s:"a",i:1=>s:"b",i:2=>s:"c",i:3=>s:"d"],s:"s"=>s:"héllo"]
+O "[]||[]"
+C 365
+T "{{ a|slice(1, 2)|json_encode }}|{{ a|slice(1, 2, true)|json_encode }}|{{ a[1:2]|json_encode }}|{{ a[:2]|json_encode }}|{{ a[-2:]|json_encode }}|{{ s[1:3] }}|{{ s[:-1] }}"
+D [s:"a"=>[s:"x"=>i:1,s:"y"=>i:2,i:3=>i:3,s:"z"=>i:4],s:"s"=>s:"héllo"]
+O "{&quot;y&quot;:2,&quot;0&quot;:3}|{&quot;y&quot;:2,&quot;3&quot;:3}|{&quot;y&quot;:2,&quot;0&quot;:3}|{&quot;x&quot;:1,&quot;y&quot;:2}|{&quot;0&quot;:3,&quot;z&quot;:4}|éll|héll"
+C 366
+T "{{ 12345|slice(1, 2) }}|{{ null|slice(1) }}|{{ 1.5|slice(0, 2) }}"
+D []
+O "23||1."
+C 367
+T "{{ a|sort|json_encode }}|{{ a|sort((x, y) => y <=> x)|json_encode }}|{{ m|sort|json_encode }}|{{ s|sort|json_encode }}"
+D [s:"a"=>[i:0=>i:3,i:1=>i:1,i:2=>i:2,i:3=>i:10,i:4=>s:"9",i:5=>s:"a",i:6=>s:"B",i:7=>f:1.5,i:8=>true],s:"m"=>[s:"b"=>i:2,s:"a"=>i:3,s:"c"=>i:1],s:"s"=>[i:0=>s:"é",i:1=>s:"e",i:2=>s:"z",i:3=>s:"Z",i:4=>s:"10",i:5=>s:"9"]]
+O "{&quot;1&quot;:1,&quot;7&quot;:1.5,&quot;2&quot;:2,&quot;0&quot;:3,&quot;4&quot;:&quot;9&quot;,&quot;3&quot;:10,&quot;6&quot;:&quot;B&quot;,&quot;5&quot;:&quot;a&quot;,&quot;8&quot;:true}|{&quot;5&quot;:&quot;a&quot;,&quot;6&quot;:&quot;B&quot;,&quot;3&quot;:10,&quot;4&quot;:&quot;9&quot;,&quot;0&quot;:3,&quot;2&quot;:2,&quot;7&quot;:1.5,&quot;1&quot;:1,&quot;8&quot;:true}|{&quot;c&quot;:1,&quot;b&quot;:2,&quot;a&quot;:3}|{&quot;5&quot;:&quot;9&quot;,&quot;4&quot;:&quot;10&quot;,&quot;3&quot;:&quot;Z&quot;,&quot;1&quot;:&quot;e&quot;,&quot;2&quot;:&quot;z&quot;,&quot;0&quot;:&quot;\\u00e9&quot;}"
+C 368
+T "{{ a|sort|json_encode }}"
+D [s:"a"=>[i:0=>[i:0=>i:2,i:1=>i:1],i:1=>[i:0=>i:1,i:1=>i:2],i:2=>[i:0=>i:1,i:1=>i:1]]]
+O "{&quot;2&quot;:[1,1],&quot;1&quot;:[1,2],&quot;0&quot;:[2,1]}"
+C 369
+T "{{ a|sort|json_encode }}"
+D [s:"a"=>[i:0=>s:"b",i:1=>null,i:2=>s:"a",i:3=>false,i:4=>i:0]]
+O "{&quot;1&quot;:null,&quot;3&quot;:false,&quot;4&quot;:0,&quot;2&quot;:&quot;a&quot;,&quot;0&quot;:&quot;b&quot;}"
+C 370
+T "{{ 5|sort }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"sort\" filter expects a sequence or a mapping, got \"int\" in \"index.twig\" at line 1."
+C 371
+T "{{ a|sort((x, y) => x.n <=> y.n)|json_encode }}"
+D [s:"a"=>[i:0=>[s:"n"=>i:2],i:1=>[s:"n"=>i:1],i:2=>[s:"n"=>i:3]]]
+O "{&quot;1&quot;:{&quot;n&quot;:1},&quot;0&quot;:{&quot;n&quot;:2},&quot;2&quot;:{&quot;n&quot;:3}}"
+C 372
+T "{{ cycle(['a', 'b', 'c'], i) }}|{{ cycle(['a'], 5) }}"
+D [s:"i"=>i:7]
+O "b|a"
+C 373
+T "{{ cycle([], 1) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"cycle\" function expects a non-empty sequence in \"index.twig\" at line 1."
+C 374
+T "{{ cycle('abc', 1) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"cycle\" function expects an array or \"ArrayAccess\" as first argument in \"index.twig\" at line 1."
+C 375
+T "{% for i in 0..4 %}{{ cycle(['odd', 'even'], i) }} {% endfor %}"
+D []
+O "odd even odd even odd "
+C 376
+T "{{ a|batch(2)|json_encode }}|{{ a|batch(2, 'x')|json_encode }}|{{ a|batch(10, 'x')|json_encode }}|{{ a|batch(2, 'x', true)|json_encode }}|{{ a|batch(3)|length }}|{{ []|batch(2)|json_encode }}"
+D [s:"a"=>[i:0=>i:1,i:1=>i:2,i:2=>i:3,i:3=>i:4,i:4=>i:5]]
+O "[[1,2],{&quot;2&quot;:3,&quot;3&quot;:4},{&quot;4&quot;:5}]|[[1,2],{&quot;2&quot;:3,&quot;3&quot;:4},{&quot;4&quot;:5,&quot;5&quot;:&quot;x&quot;}]|[[1,2,3,4,5,&quot;x&quot;,&quot;x&quot;,&quot;x&quot;,&quot;x&quot;,&quot;x&quot;]]|[[1,2],{&quot;2&quot;:3,&quot;3&quot;:4},{&quot;4&quot;:5,&quot;5&quot;:&quot;x&quot;}]|2|[]"
+C 377
+T "{{ a|batch(0)|json_encode }}"
+D [s:"a"=>[i:0=>i:1,i:1=>i:2]]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"array_chunk(): Argument #2 ($length) must be greater than 0\") in \"index.twig\" at line 1."
+C 378
+T "{{ a|batch(-1)|json_encode }}"
+D [s:"a"=>[i:0=>i:1,i:1=>i:2]]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"array_chunk(): Argument #2 ($length) must be greater than 0\") in \"index.twig\" at line 1."
+C 379
+T "{{ a|column('x')|json_encode }}|{{ a|column('x', 'id')|json_encode }}|{{ a|column(null, 'id')|json_encode }}|{{ a|column('nope')|json_encode }}"
+D [s:"a"=>[i:0=>[s:"id"=>i:1,s:"x"=>s:"a"],i:1=>[s:"id"=>i:2,s:"x"=>s:"b"],i:2=>[s:"id"=>i:3]]]
+O "[&quot;a&quot;,&quot;b&quot;]|{&quot;1&quot;:&quot;a&quot;,&quot;2&quot;:&quot;b&quot;}|{&quot;1&quot;:{&quot;id&quot;:1,&quot;x&quot;:&quot;a&quot;},&quot;2&quot;:{&quot;id&quot;:2,&quot;x&quot;:&quot;b&quot;},&quot;3&quot;:{&quot;id&quot;:3}}|[]"
+C 380
+T "{{ a|merge(b)|json_encode }}|{{ b|merge(a)|json_encode }}|{{ a|merge([9])|json_encode }}|{{ {'k': 1}|merge({'k': 2, 3: 4})|json_encode }}"
+D [s:"a"=>[i:0=>i:1,i:1=>i:2],s:"b"=>[s:"x"=>i:1,i:5=>i:2]]
+O "{&quot;0&quot;:1,&quot;1&quot;:2,&quot;x&quot;:1,&quot;2&quot;:2}|{&quot;x&quot;:1,&quot;0&quot;:2,&quot;1&quot;:1,&quot;2&quot;:2}|[1,2,9]|{&quot;k&quot;:2,&quot;0&quot;:4}"
+C 381
+T "{{ 1|merge([1]) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"merge\" filter expects a sequence or a mapping, got \"int\" for argument 1 in \"index.twig\" at line 1."
+C 382
+T "{{ a|keys|json_encode }}|{{ a|first }}|{{ a|last }}|{{ s|first }}|{{ s|last }}|{{ []|first|json_encode }}|{{ ''|last|json_encode }}|{{ 'é日'|first }}|{{ 'é日'|last }}"
+D [s:"a"=>[s:"x"=>i:1,s:"y"=>i:2],s:"s"=>s:"héllo"]
+O "[&quot;x&quot;,&quot;y&quot;]|1|2|h|o|false|&quot;&quot;|é|日"
+C 383
+T "{{ 12345|first }}|{{ 12345|last }}|{{ 12345|length }}|{{ null|length }}|{{ 1.5|length }}|{{ 'é日'|length }}|{{ {'a': 1}|length }}"
+D []
+O "1|5|5|0|3|2|1"
+C 384
+T "{{ [1, 2, 3, 4]|filter(v => v > 2)|json_encode }}|{{ [1, 2]|map(v => v * 2)|json_encode }}|{{ [1, 2, 3]|reduce((c, v) => c + v, 10) }}|{{ [1, 2, 3]|find(v => v > 1) }}|{{ [1, 2]|map((v, k) => k ~ v)|json_encode }}"
+D []
+O "{&quot;2&quot;:3,&quot;3&quot;:4}|[2,4]|16|2|[&quot;01&quot;,&quot;12&quot;]"
+C 385
+T "{{ [3, 1]|min }}|{{ [3, 1]|max }}|{{ min(2, 1, 3) }}|{{ max([1, 5], 2) }}|{{ min('b', 'a') }}|{{ max([]) }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"min\" filter in \"index.twig\" at line 1."
+C 386
+T "{{ min() }}"
+D []
+E "Twig\\Error\\SyntaxError: Value for argument \"value\" is required for function \"min\" in \"index.twig\" at line 1."
+C 387
+T "{{ range(1, 10, 3)|json_encode }}|{{ range('a', 'e')|json_encode }}|{{ range(5, 1, 2)|json_encode }}|{{ range(0, 1, 0.5)|json_encode }}|{{ range(3, 1)|json_encode }}"
+D []
+O "[1,4,7,10]|[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;,&quot;d&quot;,&quot;e&quot;]|[5,3,1]|[0,0.5,1]|[3,2,1]"
+C 388
+T "{{ range(1, 3, 0)|json_encode }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"range(): Argument #3 ($step) cannot be 0\") in \"index.twig\" at line 1."
+C 389
+T "{{ range(1, 3, -1)|json_encode }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"range(): Argument #3 ($step) must be greater than 0 for increasing ranges\") in \"index.twig\" at line 1."
+C 390
+T "{{ ('a'..'c')|join }}"
+D []
+O "abc"
+C 391
+T "{{ 'a-b_c d'|capitalize|title }}|{{ 'ABC'|lower|capitalize }}"
+D []
+O "A-B_C D|Abc"
+C 392
+T "{{ 'x'|default('d') }}|{{ ''|default('d') }}|{{ 0|default('d') }}|{{ []|default('d') }}|{{ null|default }}|{{ false|default('d') }}|{{ '0'|default('d') }}"
+D []
+O "x|d|0|d||d|0"
+C 393
+T "{{ [1, 2]|data_uri }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"data_uri\" filter in \"index.twig\" at line 1."
+C 394
+T "{{ 'abc'|raw|length }}|{{ ['a', 'b']|length }}|{{ 'a'|plus }}"
+D []
+E "Twig\\Error\\SyntaxError: Unknown \"plus\" filter in \"index.twig\" at line 1."
+C 395
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:0]
+O "1970-01-01 00:00:00|Thu, 01 Jan 1970|4 1st 0 31 0 1970 01|Thursday January 1 70 am AM 12 0 12 00|0 UTC UTC +00:00 +0000 Z 0 1970-01-01T00:00:00+00:00 Thu, 01 Jan 1970 00:00:00 +0000"
+C 396
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:0]
+O "1970-01-01 01:00 CET|1969-12-31 19:00 EST 0|1970-01-01T05:30:00+05:30|1970-01-01T10:00:00+10:00|Thu, 01 Jan 1970 05:30:00 +0530"
+C 397
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1]
+O "1970-01-01 00:00:01|Thu, 01 Jan 1970|4 1st 0 31 0 1970 01|Thursday January 1 70 am AM 12 0 12 00|1 UTC UTC +00:00 +0000 Z 0 1970-01-01T00:00:01+00:00 Thu, 01 Jan 1970 00:00:01 +0000"
+C 398
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1]
+O "1970-01-01 01:00 CET|1969-12-31 19:00 EST 0|1970-01-01T05:30:01+05:30|1970-01-01T10:00:01+10:00|Thu, 01 Jan 1970 05:30:01 +0530"
+C 399
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:86400]
+O "1970-01-02 00:00:00|Fri, 02 Jan 1970|5 2nd 1 31 0 1970 01|Friday January 1 70 am AM 12 0 12 00|86400 UTC UTC +00:00 +0000 Z 0 1970-01-02T00:00:00+00:00 Fri, 02 Jan 1970 00:00:00 +0000"
+C 400
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:86400]
+O "1970-01-02 01:00 CET|1970-01-01 19:00 EST 0|1970-01-02T05:30:00+05:30|1970-01-02T10:00:00+10:00|Fri, 02 Jan 1970 05:30:00 +0530"
+C 401
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:951782400]
+O "2000-02-29 00:00:00|Tue, 29 Feb 2000|2 29th 59 29 1 2000 09|Tuesday February 2 00 am AM 12 0 12 00|951782400 UTC UTC +00:00 +0000 Z 0 2000-02-29T00:00:00+00:00 Tue, 29 Feb 2000 00:00:00 +0000"
+C 402
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:951782400]
+O "2000-02-29 01:00 CET|2000-02-28 19:00 EST 0|2000-02-29T05:30:00+05:30|2000-02-29T11:00:00+11:00|Tue, 29 Feb 2000 05:30:00 +0530"
+C 403
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1109635200]
+O "2005-03-01 00:00:00|Tue, 01 Mar 2005|2 1st 59 31 0 2005 09|Tuesday March 3 05 am AM 12 0 12 00|1109635200 UTC UTC +00:00 +0000 Z 0 2005-03-01T00:00:00+00:00 Tue, 01 Mar 2005 00:00:00 +0000"
+C 404
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1109635200]
+O "2005-03-01 01:00 CET|2005-02-28 19:00 EST 0|2005-03-01T05:30:00+05:30|2005-03-01T11:00:00+11:00|Tue, 01 Mar 2005 05:30:00 +0530"
+C 405
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1700000000]
+O "2023-11-14 22:13:20|Tue, 14 Nov 2023|2 14th 317 30 0 2023 46|Tuesday November 11 23 pm PM 10 22 10 22|1700000000 UTC UTC +00:00 +0000 Z 0 2023-11-14T22:13:20+00:00 Tue, 14 Nov 2023 22:13:20 +0000"
+C 406
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1700000000]
+O "2023-11-14 23:13 CET|2023-11-14 17:13 EST 0|2023-11-15T03:43:20+05:30|2023-11-15T09:13:20+11:00|Wed, 15 Nov 2023 03:43:20 +0530"
+C 407
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:-1]
+O "1969-12-31 23:59:59|Wed, 31 Dec 1969|3 31st 364 31 0 1970 01|Wednesday December 12 69 pm PM 11 23 11 23|-1 UTC UTC +00:00 +0000 Z 0 1969-12-31T23:59:59+00:00 Wed, 31 Dec 1969 23:59:59 +0000"
+C 408
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:-1]
+O "1970-01-01 00:59 CET|1969-12-31 18:59 EST 0|1970-01-01T05:29:59+05:30|1970-01-01T09:59:59+10:00|Thu, 01 Jan 1970 05:29:59 +0530"
+C 409
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:-31536000]
+O "1969-01-01 00:00:00|Wed, 01 Jan 1969|3 1st 0 31 0 1969 01|Wednesday January 1 69 am AM 12 0 12 00|-31536000 UTC UTC +00:00 +0000 Z 0 1969-01-01T00:00:00+00:00 Wed, 01 Jan 1969 00:00:00 +0000"
+C 410
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:-31536000]
+O "1969-01-01 01:00 CET|1968-12-31 19:00 EST 0|1969-01-01T05:30:00+05:30|1969-01-01T10:00:00+10:00|Wed, 01 Jan 1969 05:30:00 +0530"
+C 411
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:253402300799]
+O "9999-12-31 23:59:59|Fri, 31 Dec 9999|5 31st 364 31 0 9999 52|Friday December 12 99 pm PM 11 23 11 23|253402300799 UTC UTC +00:00 +0000 Z 0 9999-12-31T23:59:59+00:00 Fri, 31 Dec 9999 23:59:59 +0000"
+C 412
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:253402300799]
+O "10000-01-01 00:59 CET|9999-12-31 18:59 EST 0|10000-01-01T05:29:59+05:30|10000-01-01T10:59:59+11:00|Sat, 01 Jan 10000 05:29:59 +0530"
+C 413
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1709164800]
+O "2024-02-29 00:00:00|Thu, 29 Feb 2024|4 29th 59 29 1 2024 09|Thursday February 2 24 am AM 12 0 12 00|1709164800 UTC UTC +00:00 +0000 Z 0 2024-02-29T00:00:00+00:00 Thu, 29 Feb 2024 00:00:00 +0000"
+C 414
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1709164800]
+O "2024-02-29 01:00 CET|2024-02-28 19:00 EST 0|2024-02-29T05:30:00+05:30|2024-02-29T11:00:00+11:00|Thu, 29 Feb 2024 05:30:00 +0530"
+C 415
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1711846800]
+O "2024-03-31 01:00:00|Sun, 31 Mar 2024|7 31st 90 31 1 2024 13|Sunday March 3 24 am AM 1 1 01 01|1711846800 UTC UTC +00:00 +0000 Z 0 2024-03-31T01:00:00+00:00 Sun, 31 Mar 2024 01:00:00 +0000"
+C 416
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1711846800]
+O "2024-03-31 03:00 CEST|2024-03-30 21:00 EDT 1|2024-03-31T06:30:00+05:30|2024-03-31T12:00:00+11:00|Sun, 31 Mar 2024 06:30:00 +0530"
+C 417
+T "{{ t|date('Y-m-d H:i:s') }}|{{ t|date('D, d M Y') }}|{{ t|date('N jS z t L o W') }}|{{ t|date('l F n y a A g G h H') }}|{{ t|date('U e T P O p Z c r') }}"
+D [s:"t"=>i:1730000000]
+O "2024-10-27 03:33:20|Sun, 27 Oct 2024|7 27th 300 31 1 2024 43|Sunday October 10 24 am AM 3 3 03 03|1730000000 UTC UTC +00:00 +0000 Z 0 2024-10-27T03:33:20+00:00 Sun, 27 Oct 2024 03:33:20 +0000"
+C 418
+T "{{ t|date('Y-m-d H:i T', 'Europe/Paris') }}|{{ t|date('Y-m-d H:i T I', 'America/New_York') }}|{{ t|date('c', 'Asia/Kolkata') }}|{{ t|date('c', 'Australia/Lord_Howe') }}|{{ t|date('r', '+05:30') }}"
+D [s:"t"=>i:1730000000]
+O "2024-10-27 04:33 CET|2024-10-26 23:33 EDT 1|2024-10-27T09:03:20+05:30|2024-10-27T14:33:20+11:00|Sun, 27 Oct 2024 09:03:20 +0530"
+C 419
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29"]
+O "2024-02-29 00:00:00 UTC UTC|2024-02-29T09:00:00+09:00"
+C 420
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29"]
+O "2024-03-01T00:00:00+00:00|2024-02-29"
+C 421
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29 13:45:10"]
+O "2024-02-29 13:45:10 UTC UTC|2024-02-29T22:45:10+09:00"
+C 422
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29 13:45:10"]
+O "2024-03-01T13:45:10+00:00|2024-02-29"
+C 423
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29T13:45:10+02:00"]
+O "2024-02-29 11:45:10 UTC UTC|2024-02-29T20:45:10+09:00"
+C 424
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29T13:45:10+02:00"]
+O "2024-03-01T11:45:10+00:00|2024-02-29"
+C 425
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29 13:45:10 UTC"]
+O "2024-02-29 13:45:10 UTC UTC|2024-02-29T22:45:10+09:00"
+C 426
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29 13:45:10 UTC"]
+O "2024-03-01T13:45:10+00:00|2024-02-29"
+C 427
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29 13:45 Europe/Berlin"]
+O "2024-02-29 12:45:00 UTC UTC|2024-02-29T21:45:00+09:00"
+C 428
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29 13:45 Europe/Berlin"]
+O "2024-03-01T12:45:00+00:00|2024-02-29"
+C 429
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"@86400"]
+O "1970-01-02 00:00:00 UTC UTC|1970-01-02T09:00:00+09:00"
+C 430
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"@86400"]
+O "1970-01-03T00:00:00+00:00|1970-01-31"
+C 431
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"@-1.5"]
+O "1969-12-31 23:59:58 UTC UTC|1970-01-01T08:59:58+09:00"
+C 432
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"@-1.5"]
+O "1970-01-01T23:59:58+00:00|1969-12-31"
+C 433
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"10/04/2010"]
+O "2010-10-04 00:00:00 UTC UTC|2010-10-04T09:00:00+09:00"
+C 434
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"10/04/2010"]
+O "2010-10-05T00:00:00+00:00|2010-10-31"
+C 435
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"4 October 2010"]
+O "2010-10-04 00:00:00 UTC UTC|2010-10-04T09:00:00+09:00"
+C 436
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"4 October 2010"]
+O "2010-10-05T00:00:00+00:00|2010-10-31"
+C 437
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"October 4, 2010 3pm"]
+O "2010-10-04 15:00:00 UTC UTC|2010-10-05T00:00:00+09:00"
+C 438
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"October 4, 2010 3pm"]
+O "2010-10-05T15:00:00+00:00|2010-10-31"
+C 439
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2010-10-04 1pm"]
+O "2010-10-04 13:00:00 UTC UTC|2010-10-04T22:00:00+09:00"
+C 440
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2010-10-04 1pm"]
+O "2010-10-05T13:00:00+00:00|2010-10-31"
+C 441
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"20101004"]
+O "1970-08-21 15:36:44 UTC UTC|1970-08-22T00:36:44+09:00"
+C 442
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"20101004"]
+O "1970-08-22T15:36:44+00:00|1970-08-31"
+C 443
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"20101004T101010"]
+O "2010-10-04 10:10:10 UTC UTC|2010-10-04T19:10:10+09:00"
+C 444
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"20101004T101010"]
+O "2010-10-05T10:10:10+00:00|2010-10-31"
+C 445
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2010-W40-1"]
+O "2010-10-04 00:00:00 UTC UTC|2010-10-04T09:00:00+09:00"
+C 446
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2010-W40-1"]
+O "2010-10-05T00:00:00+00:00|2010-10-31"
+C 447
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-01-31 +1 month"]
+O "2024-03-02 00:00:00 UTC UTC|2024-03-02T09:00:00+09:00"
+C 448
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-01-31 +1 month"]
+O "2024-03-03T00:00:00+00:00|2024-03-31"
+C 449
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-03-31 -1 month"]
+O "2024-03-02 00:00:00 UTC UTC|2024-03-02T09:00:00+09:00"
+C 450
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-03-31 -1 month"]
+O "2024-03-03T00:00:00+00:00|2024-03-31"
+C 451
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-29 +1 year"]
+O "2025-03-01 00:00:00 UTC UTC|2025-03-01T09:00:00+09:00"
+C 452
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-29 +1 year"]
+O "2025-03-02T00:00:00+00:00|2025-03-31"
+C 453
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-01-01 last day of next month"]
+O "2024-02-29 00:00:00 UTC UTC|2024-02-29T09:00:00+09:00"
+C 454
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-01-01 last day of next month"]
+O "2024-03-01T00:00:00+00:00|2024-02-29"
+C 455
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-01-01 first day of next month midnight"]
+O "2024-02-01 00:00:00 UTC UTC|2024-02-01T09:00:00+09:00"
+C 456
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-01-01 first day of next month midnight"]
+O "2024-02-02T00:00:00+00:00|2024-02-29"
+C 457
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 monday"]
+O "2024-05-20 00:00:00 UTC UTC|2024-05-20T09:00:00+09:00"
+C 458
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 monday"]
+O "2024-05-21T00:00:00+00:00|2024-05-31"
+C 459
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 next friday"]
+O "2024-05-17 00:00:00 UTC UTC|2024-05-17T09:00:00+09:00"
+C 460
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 next friday"]
+O "2024-05-18T00:00:00+00:00|2024-05-31"
+C 461
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 last monday"]
+O "2024-05-13 00:00:00 UTC UTC|2024-05-13T09:00:00+09:00"
+C 462
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 last monday"]
+O "2024-05-14T00:00:00+00:00|2024-05-31"
+C 463
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 this sunday"]
+O "2024-05-19 00:00:00 UTC UTC|2024-05-19T09:00:00+09:00"
+C 464
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 this sunday"]
+O "2024-05-20T00:00:00+00:00|2024-05-31"
+C 465
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 +2 weeks 3 days"]
+O "2024-06-01 00:00:00 UTC UTC|2024-06-01T09:00:00+09:00"
+C 466
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 +2 weeks 3 days"]
+O "2024-06-02T00:00:00+00:00|2024-06-30"
+C 467
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 3 days ago"]
+O "2024-05-12 00:00:00 UTC UTC|2024-05-12T09:00:00+09:00"
+C 468
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 3 days ago"]
+O "2024-05-13T00:00:00+00:00|2024-05-31"
+C 469
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 12:00 +1 hour 30 minutes"]
+O "2024-05-15 13:30:00 UTC UTC|2024-05-15T22:30:00+09:00"
+C 470
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 12:00 +1 hour 30 minutes"]
+O "2024-05-16T13:30:00+00:00|2024-05-31"
+C 471
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 saturday this week"]
+O "2024-05-18 00:00:00 UTC UTC|2024-05-18T09:00:00+09:00"
+C 472
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 saturday this week"]
+O "2024-05-19T00:00:00+00:00|2024-05-31"
+C 473
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-03-10 02:30 America/New_York"]
+O "2024-03-10 07:30:00 UTC UTC|2024-03-10T16:30:00+09:00"
+C 474
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-03-10 02:30 America/New_York"]
+O "2024-03-11T07:30:00+00:00|2024-03-31"
+C 475
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-11-03 01:30 America/New_York"]
+O "2024-11-03 05:30:00 UTC UTC|2024-11-03T14:30:00+09:00"
+C 476
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-11-03 01:30 America/New_York"]
+O "2024-11-04T06:30:00+00:00|2024-11-30"
+C 477
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-03-31 02:30 Europe/Berlin"]
+O "2024-03-31 01:30:00 UTC UTC|2024-03-31T10:30:00+09:00"
+C 478
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-03-31 02:30 Europe/Berlin"]
+O "2024-04-01T01:30:00+00:00|2024-03-31"
+C 479
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-13-01"]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (2024-13-01) at position 6 (3): Unexpected character\") in \"index.twig\" at line 1."
+C 480
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-13-01"]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (2024-13-01) at position 6 (3): Unexpected character\") in \"index.twig\" at line 1."
+C 481
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"garbage"]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (garbage) at position 0 (g): The timezone could not be found in the database\") in \"index.twig\" at line 1."
+C 482
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"garbage"]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (garbage) at position 0 (g): The timezone could not be found in the database\") in \"index.twig\" at line 1."
+C 483
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-02-30"]
+O "2024-03-01 00:00:00 UTC UTC|2024-03-01T09:00:00+09:00"
+C 484
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-02-30"]
+O "2024-03-02T00:00:00+00:00|2024-03-31"
+C 485
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-00-10"]
+O "2023-12-10 00:00:00 UTC UTC|2023-12-10T09:00:00+09:00"
+C 486
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-00-10"]
+O "2023-12-11T00:00:00+00:00|2023-12-31"
+C 487
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"0000-00-00"]
+O "-0001-11-30 00:00:00 UTC UTC|-001-11-30T09:18:59+09:18"
+C 488
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"0000-00-00"]
+O "-001-12-01T00:00:00+00:00|-0001-11-30"
+C 489
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"first monday of next month"]
+O "2027-01-04 00:00:00 UTC UTC|2027-01-04T09:00:00+09:00"
+C 490
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"first monday of next month"]
+O "2027-01-05T00:00:00+00:00|2027-01-31"
+C 491
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"last day of february 2024"]
+O "2024-02-29 00:00:00 UTC UTC|2024-02-29T09:00:00+09:00"
+C 492
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"last day of february 2024"]
+O "2024-03-01T00:00:00+00:00|2024-02-29"
+C 493
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-05-15 00:00:00.5"]
+O "2024-05-15 00:00:00 UTC UTC|2024-05-15T09:00:00+09:00"
+C 494
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-05-15 00:00:00.5"]
+O "2024-05-16T00:00:00+00:00|2024-05-31"
+C 495
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"Sat, 30 Jun 2012 12:00:00 +0200"]
+O "2012-06-30 10:00:00 UTC UTC|2012-06-30T19:00:00+09:00"
+C 496
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"Sat, 30 Jun 2012 12:00:00 +0200"]
+O "2012-07-01T10:00:00+00:00|2012-06-30"
+C 497
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2012-06-30 12:00:00 EST"]
+O "2012-06-30 17:00:00 UTC UTC|2012-07-01T02:00:00+09:00"
+C 498
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2012-06-30 12:00:00 EST"]
+O "2012-07-01T17:00:00+00:00|2012-06-30"
+C 499
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"12/25/99"]
+O "1999-12-25 00:00:00 UTC UTC|1999-12-25T09:00:00+09:00"
+C 500
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"12/25/99"]
+O "1999-12-26T00:00:00+00:00|1999-12-31"
+C 501
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"25.12.1999"]
+O "1999-12-25 00:00:00 UTC UTC|1999-12-25T09:00:00+09:00"
+C 502
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"25.12.1999"]
+O "1999-12-26T00:00:00+00:00|1999-12-31"
+C 503
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"1999/12/25"]
+O "1999-12-25 00:00:00 UTC UTC|1999-12-25T09:00:00+09:00"
+C 504
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"1999/12/25"]
+O "1999-12-26T00:00:00+00:00|1999-12-31"
+C 505
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"dec 25 1999"]
+O "1999-12-25 00:00:00 UTC UTC|1999-12-25T09:00:00+09:00"
+C 506
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"dec 25 1999"]
+O "1999-12-26T00:00:00+00:00|1999-12-31"
+C 507
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-06-15 12:00 PDT"]
+O "2024-06-15 19:00:00 UTC UTC|2024-06-16T04:00:00+09:00"
+C 508
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-06-15 12:00 PDT"]
+O "2024-06-16T19:00:00+00:00|2024-06-30"
+C 509
+T "{{ s|date('Y-m-d H:i:s T e') }}|{{ s|date('c', 'Asia/Tokyo') }}"
+D [s:"s"=>s:"2024-06-15 12:00 +0530"]
+O "2024-06-15 06:30:00 UTC UTC|2024-06-15T15:30:00+09:00"
+C 510
+T "{{ s|date_modify('+1 day')|date('c') }}|{{ s|date_modify('last day of this month')|date('Y-m-d') }}"
+D [s:"s"=>s:"2024-06-15 12:00 +0530"]
+O "2024-06-16T06:30:00+00:00|2024-06-30"
+C 511
+T "{{ 'now'|date('Y') > 2000 ? 'ok' : 'bad' }}|{{ date()|date('Y') > 2000 ? 'ok' : 'bad' }}|{{ date('now')|date('Y') > 2000 ? 'ok' : 'bad' }}|{{ null|date('Y') > 2000 ? 'ok' : 'bad' }}"
+D []
+O "ok|ok|ok|ok"
+C 512
+T "{{ date(d)|date('c') }}|{{ date(d, 'Asia/Tokyo')|date('c') }}|{{ date(d, false)|date('c') }}|{{ date(d, 'UTC')|date('c', false) }}|{{ date(d, 'America/Chicago')|date('c', false) }}"
+D [s:"d"=>s:"2024-06-15 12:00:00"]
+O "2024-06-15T12:00:00+00:00|2024-06-15T12:00:00+00:00|2024-06-15T12:00:00+00:00|2024-06-15T12:00:00+00:00|2024-06-15T07:00:00-05:00"
+C 513
+T "{{ d|date('c') }}|{{ d|date('c', false) }}|{{ d|date('c', 'Asia/Tokyo') }}"
+S timezone s:"America/Los_Angeles"
+D [s:"d"=>s:"2024-06-15 12:00:00"]
+O "2024-06-15T05:00:00-07:00|2024-06-15T12:00:00+00:00|2024-06-15T21:00:00+09:00"
+C 514
+T "{{ d|date }}|{{ d|date('c') }}|{{ d|date(null, 'Asia/Tokyo') }}"
+S date_format [i:0=>s:"d/m/Y H:i",i:1=>s:"%d days"]
+D [s:"d"=>s:"2024-06-15 12:00:00"]
+O "15/06/2024 12:00|2024-06-15T12:00:00+00:00|15/06/2024 21:00"
+C 515
+T "{{ d|date }}|{{ d|date('c') }}"
+S default_timezone s:"Asia/Tokyo"
+D [s:"d"=>s:"2024-06-15 12:00:00"]
+O "June 15, 2024 12:00|2024-06-15T12:00:00+09:00"
+C 516
+T "{{ d|date('c') }}|{{ d|date('c', false) }}"
+S default_timezone s:"Asia/Tokyo"
+S timezone s:"Europe/Paris"
+D [s:"d"=>s:"2024-06-15 12:00:00"]
+O "2024-06-15T05:00:00+02:00|2024-06-15T12:00:00+09:00"
+C 517
+T "{{ d|date('Y-m-d', 'Nope/Zone') }}"
+D [s:"d"=>i:0]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"DateTimeZone::__construct(): Unknown or bad timezone (Nope/Zone)\") in \"index.twig\" at line 1."
+C 518
+T "{{ d|date('Y-m-d', 'EST') }}|{{ d|date('Y-m-d T e', 'CEST') }}|{{ d|date('e T P', '-03:30') }}|{{ d|date('e', 'utc') }}|{{ d|date('e', 'europe/paris') }}"
+D [s:"d"=>i:1700000000]
+O "2023-11-14|2023-11-15 CEST CEST|-03:30 GMT-0330 -03:30|UTC|europe/paris"
+C 519
+T "{{ d|date('Y') }}"
+D [s:"d"=>[i:0=>i:1]]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"DateTime::__construct(): Argument #1 ($datetime) must be of type string, array given\") in \"index.twig\" at line 1."
+C 520
+T "{{ d|date('Y') }}"
+D [s:"d"=>true]
+O "1970"
+C 521
+T "{{ d|date('Y-m-d') }}"
+D [s:"d"=>s:"1700000000"]
+O "2023-11-14"
+C 522
+T "{{ d|date('Y-m-d') }}"
+D [s:"d"=>s:"1e3"]
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (1e3) at position 0 (1): Unexpected character\") in \"index.twig\" at line 1."
+C 523
+T "{{ d|date('\\\\Y\\\\m\\\\d \\\\\\\\ Y \\\\') }}"
+D [s:"d"=>i:0]
+O "Ymd \\ 1970 \u0000"
+C 524
+T "{{ d|date('B u v S X x') }}"
+D [s:"d"=>i:1700000000]
+O "967 000000 000 th +2023 2023"
+C 525
+T "{{ d|date('') }}|{{ d|date(' ') }}"
+D [s:"d"=>i:0]
+O "| "
+C 526
+T "{{ (d1|date('U') - d2|date('U'))|abs }}|{{ d1 < d2 ? 'lt' : 'ge' }}|{{ d1 == d2 ? 'eq' : 'ne' }}|{{ d1 > d2 ? 'gt' : 'le' }}"
+D [s:"d1"=>s:"2024-01-01",s:"d2"=>s:"2024-01-02"]
+O "86400|lt|ne|le"
+C 527
+T "{{ (date('2024-01-01') <=> date('2024-01-01')) }}|{{ date('2024-01-01') == date('2024-01-01 00:00 UTC') ? 'same' : 'diff' }}|{{ date('2024-01-01 Europe/Paris') == date('2023-12-31 23:00 UTC') ? 'same' : 'diff' }}"
+D []
+O "0|same|same"
+C 528
+T "{{ date('2024-01-01')|date('Y') + 1 }}|{{ date('2024-01-01').format('Y') }}|{{ date('2024-01-01').timestamp }}|{{ date('2024-01-01').timezone.name }}|{{ date('2024-01-01', 'Asia/Tokyo').timezone.name }}|{{ date('2024-01-01', 'Asia/Tokyo').offset }}"
+D []
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"name\") on a string variable (\"UTC\") in \"index.twig\" at line 1."
+C 529
+T "{{ date('2024-01-01').getTimestamp() }}|{{ date('2024-01-01').getTimezone().getName() }}|{{ date('2024-01-01', '+02:00').getOffset() }}|{{ date('2024-01-01').format('D') }}"
+D []
+O "1704067200|UTC|7200|Mon"
+C 530
+T "{{ date('2024-01-01').modify('+1 day').format('Y-m-d') }}|{{ date('2024-01-01').setTimezone('Asia/Tokyo').format('c') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"DateTime::setTimezone(): Argument #1 ($timezone) must be of type DateTimeZone, string given\") in \"index.twig\" at line 1."
+C 531
+T "{{ (date('2024-03-01').diff(date('2024-01-01'))).days }}|{{ date('2024-03-01').diff(date('2024-01-01')).format('%R%a days %m months %d d %h:%i:%s') }}|{{ date('2024-01-01').diff(date('2024-03-01')).invert }}"
+D []
+O "60|-60 days 2 months 0 d 0:0:0|0"
+C 532
+T "{{ date('2024-01-31').diff(date('2025-03-01')).format('%y %m %d %a %R %%') }}|{{ date('2024-01-01 10:00').diff(date('2024-01-01 09:30')).format('%H:%I:%S %h %i %s %f %F') }}"
+D []
+O "1 0 29 395 + %|00:30:00 0 30 0 0 000000"
+C 533
+T "{{ i.days }}|{{ i.format('%a') }}"
+D [s:"i"=>null]
+E "Twig\\Error\\RuntimeError: Impossible to access an attribute (\"days\") on a null variable in \"index.twig\" at line 1."
+C 534
+T "{{ (date('2024-01-01')|date_modify('+0 day')) == date('2024-01-01') ? 'eq' : 'ne' }}"
+D []
+O "eq"
+C 535
+T "{{ 'garbage'|date_modify('+1 day') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"Failed to parse time string (garbage) at position 0 (g): The timezone could not be found in the database\") in \"index.twig\" at line 1."
+C 536
+T "{{ 0|date_modify('garbage') }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"DateTime::modify(): Failed to parse time string (garbage) at position 0 (g): The timezone could not be found in the database\") in \"index.twig\" at line 1."
+C 537
+T "{{ 0|date_modify('+1 week')|date('Y-m-d') }}|{{ 0|date_modify('next month')|date('Y-m-d') }}|{{ 0|date_modify('-1 sec')|date('c') }}|{{ 0|date_modify('+90 min')|date('H:i') }}|{{ 0|date_modify('midnight +1 day')|date('c') }}"
+D []
+O "1970-01-08|1970-02-01|1969-12-31T23:59:59+00:00|01:30|1970-01-02T00:00:00+00:00"
+C 538
+T "{{ 0|date_modify('last day of february')|date('Y-m-d') }}|{{ 0|date_modify('first day of january next year')|date('Y-m-d') }}|{{ 0|date_modify('monday next week')|date('Y-m-d') }}"
+D []
+O "1970-02-28|1971-01-01|1970-01-05"
+C 539
+T "{% set d = date('2024-05-15') %}{% for i in 0..2 %}{{ d|date_modify('+' ~ i ~ ' day')|date('D') }} {% endfor %}"
+D []
+O "Wed Thu Fri "
+C 540
+T "{{ random() }}|{{ random(10) }}|{{ random(100) }}|{{ random(1, 6) }}|{{ random(-5, 5) }}|{{ random('abcdef') }}|{{ random([1, 2, 3, 4, 5]) }}|{{ random({'a': 1, 'b': 2}) }}"
+S mt_seed i:0
+D []
+O "1178568022|7|14|1|3|d|3|2"
+C 541
+T "{{ [1, 2, 3, 4, 5, 6, 7, 8]|shuffle|json_encode }}|{{ 'abcdef'|shuffle }}|{{ {'a': 1, 'b': 2, 'c': 3}|shuffle|json_encode }}|{{ []|shuffle|json_encode }}|{{ [1]|shuffle|json_encode }}"
+S mt_seed i:0
+D []
+O "[3,2,8,7,1,6,4,5]|faedcb|[3,2,1]|[]|[1]"
+C 542
+T "{{ random(0) }}|{{ random(1) }}|{{ random(2147483647) }}|{{ random(2147483648) }}|{{ random(9007199254740991) }}|{{ random(1, 1) }}|{{ random(3, 3.9) }}|{{ random('é日本語') }}"
+S mt_seed i:0
+D []
+O "0|1|924231285|1819583497|7126027732115155|1|3|語"
+C 543
+T "{{ random() }}|{{ random(10) }}|{{ random(100) }}|{{ random(1, 6) }}|{{ random(-5, 5) }}|{{ random('abcdef') }}|{{ random([1, 2, 3, 4, 5]) }}|{{ random({'a': 1, 'b': 2}) }}"
+S mt_seed i:1
+D []
+O "895547922|3|37|3|-2|b|2|2"
+C 544
+T "{{ [1, 2, 3, 4, 5, 6, 7, 8]|shuffle|json_encode }}|{{ 'abcdef'|shuffle }}|{{ {'a': 1, 'b': 2, 'c': 3}|shuffle|json_encode }}|{{ []|shuffle|json_encode }}|{{ [1]|shuffle|json_encode }}"
+S mt_seed i:1
+D []
+O "[8,3,2,5,7,1,4,6]|dbcaef|[1,3,2]|[]|[1]"
+C 545
+T "{{ random(0) }}|{{ random(1) }}|{{ random(2147483647) }}|{{ random(2147483648) }}|{{ random(9007199254740991) }}|{{ random(1, 1) }}|{{ random(3, 3.9) }}|{{ random('é日本語') }}"
+S mt_seed i:1
+D []
+O "0|1|946286476|491263|1595164288926601|1|3|é"
+C 546
+T "{{ random() }}|{{ random(10) }}|{{ random(100) }}|{{ random(1, 6) }}|{{ random(-5, 5) }}|{{ random('abcdef') }}|{{ random([1, 2, 3, 4, 5]) }}|{{ random({'a': 1, 'b': 2}) }}"
+S mt_seed i:42
+D []
+O "804318771|7|94|5|-3|f|1|1"
+C 547
+T "{{ [1, 2, 3, 4, 5, 6, 7, 8]|shuffle|json_encode }}|{{ 'abcdef'|shuffle }}|{{ {'a': 1, 'b': 2, 'c': 3}|shuffle|json_encode }}|{{ []|shuffle|json_encode }}|{{ [1]|shuffle|json_encode }}"
+S mt_seed i:42
+D []
+O "[2,1,4,8,6,5,3,7]|fedbac|[2,1,3]|[]|[1]"
+C 548
+T "{{ random(0) }}|{{ random(1) }}|{{ random(2147483647) }}|{{ random(2147483648) }}|{{ random(9007199254740991) }}|{{ random(1, 1) }}|{{ random(3, 3.9) }}|{{ random('é日本語') }}"
+S mt_seed i:42
+D []
+O "0|1|1935803228|787846414|7270278969422954|1|3|本"
+C 549
+T "{{ random() }}|{{ random(10) }}|{{ random(100) }}|{{ random(1, 6) }}|{{ random(-5, 5) }}|{{ random('abcdef') }}|{{ random([1, 2, 3, 4, 5]) }}|{{ random({'a': 1, 'b': 2}) }}"
+S mt_seed i:12345
+D []
+O "1996335345|4|96|4|0|b|1|1"
+C 550
+T "{{ [1, 2, 3, 4, 5, 6, 7, 8]|shuffle|json_encode }}|{{ 'abcdef'|shuffle }}|{{ {'a': 1, 'b': 2, 'c': 3}|shuffle|json_encode }}|{{ []|shuffle|json_encode }}|{{ [1]|shuffle|json_encode }}"
+S mt_seed i:12345
+D []
+O "[8,5,7,1,6,4,2,3]|deafbc|[1,3,2]|[]|[1]"
+C 551
+T "{{ random(0) }}|{{ random(1) }}|{{ random(2147483647) }}|{{ random(2147483648) }}|{{ random(9007199254740991) }}|{{ random(1, 1) }}|{{ random(3, 3.9) }}|{{ random('é日本語') }}"
+S mt_seed i:12345
+D []
+O "0|1|1358822685|561383553|3850116848242084|1|3|日"
+C 552
+T "{{ random() }}|{{ random(10) }}|{{ random(100) }}|{{ random(1, 6) }}|{{ random(-5, 5) }}|{{ random('abcdef') }}|{{ random([1, 2, 3, 4, 5]) }}|{{ random({'a': 1, 'b': 2}) }}"
+S mt_seed i:2147483647
+D []
+O "844801015|7|80|1|1|a|5|1"
+C 553
+T "{{ [1, 2, 3, 4, 5, 6, 7, 8]|shuffle|json_encode }}|{{ 'abcdef'|shuffle }}|{{ {'a': 1, 'b': 2, 'c': 3}|shuffle|json_encode }}|{{ []|shuffle|json_encode }}|{{ [1]|shuffle|json_encode }}"
+S mt_seed i:2147483647
+D []
+O "[7,5,1,6,3,2,4,8]|abfdce|[2,1,3]|[]|[1]"
+C 554
+T "{{ random(0) }}|{{ random(1) }}|{{ random(2147483647) }}|{{ random(2147483648) }}|{{ random(9007199254740991) }}|{{ random(1, 1) }}|{{ random(3, 3.9) }}|{{ random('é日本語') }}"
+S mt_seed i:2147483647
+D []
+O "0|0|672857501|370616153|522202308346344|1|3|語"
+C 555
+T "{{ random(max=5) }}|{{ random(values=[7]) }}"
+S mt_seed i:3
+D []
+O "4|7"
+C 556
+T "{{ random(null) }}|{{ random(false) }}|{{ random(true) }}|{{ random(2.5) }}|{{ random('5') }}|{{ random('') }}"
+S mt_seed i:3
+D []
+O "1182829493||1|2|5|"
+C 557
+T "{{ random([]) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"random\" function cannot pick from an empty sequence or mapping in \"index.twig\" at line 1."
+C 558
+T "{{ random(5, 1) }}"
+D []
+E "Twig\\Error\\RuntimeError: An exception has been thrown during the rendering of a template (\"mt_rand(): Argument #2 ($max) must be greater than or equal to argument #1 ($min)\") in \"index.twig\" at line 1."
+C 559
+T "{{ random({}) }}"
+D []
+E "Twig\\Error\\RuntimeError: The \"random\" function cannot pick from an empty sequence or mapping in \"index.twig\" at line 1."
+C 560
+T "{{ random('abc', 5) }}"
+S mt_seed i:3
+D []
+O "b"
+C 561
+T "{{ t|convert_encoding('ISO-8859-1', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-1') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 562
+T "{{ t|convert_encoding('Windows-1252', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1252') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 563
+T "{{ t|convert_encoding('Shift_JIS', 'UTF-8')|convert_encoding('UTF-8', 'Shift_JIS') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 564
+T "{{ t|convert_encoding('EUC-JP', 'UTF-8')|convert_encoding('UTF-8', 'EUC-JP') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 565
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 566
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 567
+T "{{ t|convert_encoding('Big5', 'UTF-8')|convert_encoding('UTF-8', 'Big5') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 568
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 569
+T "{{ t|convert_encoding('ISO-8859-15', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-15') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 570
+T "{{ t|convert_encoding('Windows-1251', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1251') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 571
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 572
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 573
+T "{{ t|convert_encoding('ASCII', 'UTF-8')|convert_encoding('UTF-8', 'ASCII') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 574
+T "{{ t|convert_encoding('Windows-1252', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1252') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 575
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 576
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 577
+T "{{ t|convert_encoding('ISO-8859-15', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-15') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 578
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 579
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"é€"]
+O "é€"
+C 580
+T "{{ t|convert_encoding('Shift_JIS', 'UTF-8')|convert_encoding('UTF-8', 'Shift_JIS') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 581
+T "{{ t|convert_encoding('EUC-JP', 'UTF-8')|convert_encoding('UTF-8', 'EUC-JP') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 582
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 583
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 584
+T "{{ t|convert_encoding('Big5', 'UTF-8')|convert_encoding('UTF-8', 'Big5') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 585
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 586
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 587
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"日本語"]
+O "日本語"
+C 588
+T "{{ t|convert_encoding('Shift_JIS', 'UTF-8')|convert_encoding('UTF-8', 'Shift_JIS') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 589
+T "{{ t|convert_encoding('EUC-JP', 'UTF-8')|convert_encoding('UTF-8', 'EUC-JP') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 590
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 591
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 592
+T "{{ t|convert_encoding('Big5', 'UTF-8')|convert_encoding('UTF-8', 'Big5') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 593
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 594
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 595
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"中文"]
+O "中文"
+C 596
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"한국어"]
+O "한국어"
+C 597
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:"한국어"]
+O "한국어"
+C 598
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"한국어"]
+O "한국어"
+C 599
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"한국어"]
+O "한국어"
+C 600
+T "{{ t|convert_encoding('Shift_JIS', 'UTF-8')|convert_encoding('UTF-8', 'Shift_JIS') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 601
+T "{{ t|convert_encoding('EUC-JP', 'UTF-8')|convert_encoding('UTF-8', 'EUC-JP') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 602
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 603
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 604
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 605
+T "{{ t|convert_encoding('Windows-1251', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1251') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 606
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 607
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"Привет"]
+O "Привет"
+C 608
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:"😀"]
+O "😀"
+C 609
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:"😀"]
+O "😀"
+C 610
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:"😀"]
+O "😀"
+C 611
+T "{{ t|convert_encoding('ISO-8859-1', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-1') }}"
+D [s:"t"=>s:""]
+O ""
+C 612
+T "{{ t|convert_encoding('Windows-1252', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1252') }}"
+D [s:"t"=>s:""]
+O ""
+C 613
+T "{{ t|convert_encoding('Shift_JIS', 'UTF-8')|convert_encoding('UTF-8', 'Shift_JIS') }}"
+D [s:"t"=>s:""]
+O ""
+C 614
+T "{{ t|convert_encoding('EUC-JP', 'UTF-8')|convert_encoding('UTF-8', 'EUC-JP') }}"
+D [s:"t"=>s:""]
+O ""
+C 615
+T "{{ t|convert_encoding('GBK', 'UTF-8')|convert_encoding('UTF-8', 'GBK') }}"
+D [s:"t"=>s:""]
+O ""
+C 616
+T "{{ t|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}"
+D [s:"t"=>s:""]
+O ""
+C 617
+T "{{ t|convert_encoding('Big5', 'UTF-8')|convert_encoding('UTF-8', 'Big5') }}"
+D [s:"t"=>s:""]
+O ""
+C 618
+T "{{ t|convert_encoding('EUC-KR', 'UTF-8')|convert_encoding('UTF-8', 'EUC-KR') }}"
+D [s:"t"=>s:""]
+O ""
+C 619
+T "{{ t|convert_encoding('ISO-8859-15', 'UTF-8')|convert_encoding('UTF-8', 'ISO-8859-15') }}"
+D [s:"t"=>s:""]
+O ""
+C 620
+T "{{ t|convert_encoding('Windows-1251', 'UTF-8')|convert_encoding('UTF-8', 'Windows-1251') }}"
+D [s:"t"=>s:""]
+O ""
+C 621
+T "{{ t|convert_encoding('UTF-16LE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16LE') }}"
+D [s:"t"=>s:""]
+O ""
+C 622
+T "{{ t|convert_encoding('UTF-16BE', 'UTF-8')|convert_encoding('UTF-8', 'UTF-16BE') }}"
+D [s:"t"=>s:""]
+O ""
+C 623
+T "{{ t|convert_encoding('ASCII', 'UTF-8')|convert_encoding('UTF-8', 'ASCII') }}"
+D [s:"t"=>s:""]
+O ""
+C 624
+T "{{ t|convert_encoding(to='UTF-8', from='ISO-8859-1') }}"
+D [s:"t"=>s:"abc"]
+O "abc"
+C 625
+T "{{ t|convert_encoding('UTF-8', 'ISO-8859-1') }}"
+D [s:"t"=>s:"é"]
+O "Ã©"
+C 626
+T "{{ t|convert_encoding('UTF-8', 'UTF-8') }}|{{ n|convert_encoding('UTF-8', 'UTF-8') }}|{{ 5|convert_encoding('UTF-8', 'UTF-8') }}"
+D [s:"t"=>s:"é",s:"n"=>null]
+O "é||5"
+C 627
+T "{{ t|convert_encoding('ISO-8859-1', 'UTF-8')|e('html') }}"
+D [s:"t"=>s:"é"]
+O "�"
+C 628
+T "{{ t|e('html', 'ISO-8859-1') }}|{{ t|e('js', 'ISO-8859-1') }}|{{ t|e('url', 'ISO-8859-1') }}"
+D [s:"t"=>s:"é"]
+O "é|\\u00C3\\u00A9|%C3%A9"

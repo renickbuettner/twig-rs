@@ -256,7 +256,12 @@ pub fn precheck(
         let unknown: Vec<&(String, usize)> =
             named.iter().filter(|(_, i)| !used.contains(i)).collect();
         if let Some((_, first_idx)) = unknown.first() {
-            let all: Vec<&str> = params.list.iter().map(|p| p.name).collect();
+            let all: Vec<&str> = params
+                .list
+                .iter()
+                .skip(usize::from(kind == "filter"))
+                .map(|p| p.name)
+                .collect();
             let listed: Vec<&str> = unknown.iter().map(|(_, i)| keys[*i]).collect();
             return Err(Box::new((
                 Error::syntax(format!(
@@ -321,7 +326,12 @@ pub fn bind(
             }
             None if params.variadic => extra_named.push((n, v)),
             None => {
-                let names: Vec<&str> = params.list.iter().map(|p| p.name).collect();
+                let names: Vec<&str> = params
+                    .list
+                    .iter()
+                    .skip(usize::from(kind == "filter"))
+                    .map(|p| p.name)
+                    .collect();
                 return Err(Error::syntax(format!(
                     "Unknown argument \"{n}\" for {kind} \"{name}({})\".",
                     names.join(", ")
@@ -400,7 +410,7 @@ mod tests {
                 "f"
             ))
             .as_deref(),
-            Some("Unknown argument \"x\" for filter \"f(value, by)\".")
+            Some("Unknown argument \"x\" for filter \"f(by)\".")
         );
         assert_eq!(
             e(bind(

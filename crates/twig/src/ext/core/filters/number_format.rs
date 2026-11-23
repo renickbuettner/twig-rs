@@ -38,7 +38,8 @@ fn number_of(v: &Value) -> Option<Num> {
 /// `number_format()`.
 pub(crate) fn number_format(value: f64, decimals: i64, point: &str, thousands: &str) -> String {
     let dec = decimals.max(0) as usize;
-    let rounded = php_round(value, dec as i64);
+    // A negative `decimals` rounds to tens, hundreds, ... and prints no fraction (PHP 8.3).
+    let rounded = php_round(value, decimals);
     let neg = rounded < 0.0
         && format!("{:.*}", dec, rounded.abs())
             .bytes()

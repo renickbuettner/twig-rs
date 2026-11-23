@@ -25,9 +25,25 @@ fn is_iso2022jp(enc: &'static Encoding) -> bool {
     enc == encoding_rs::ISO_2022_JP
 }
 
-/// Decodes `bytes` from `from` to Unicode; unmappable sequences become U+FFFD like PHP's `?`.
-pub(crate) fn decode(bytes: &[u8], from: &'static Encoding) -> String {
-    from.decode_without_bom_handling(bytes).0.into_owned()
+/// Strict decoding (`iconv`): `None` on malformed input.
+pub(crate) fn decode_strict(bytes: &[u8], from: &'static Encoding) -> Option<String> {
+    from.decode_without_bom_handling_and_without_replacement(bytes)
+        .map(std::borrow::Cow::into_owned)
+}
+
+/// Whether every character of `text` exists in `to` (`iconv` fails on the first that does not).
+pub(crate) fn can_encode(text: &str, to: &'static Encoding) -> bool {
+    if to == encoding_rs::UTF_16LE || to == encoding_rs::UTF_16BE || to == encoding_rs::UTF_8 {
+        return true;
+    }
+    let target = if is_iso2022jp(to) {
+        encoding_rs::EUC_JP
+    } else {
+        to
+    };
+    let mut buf = [0u8; 4];
+    text.chars()
+        .all(|ch| ch.is_ascii() || !target.encode(ch.encode_utf8(&mut buf)).2)
 }
 
 /// Encodes `text` into `to`; characters it cannot represent become `?`.
@@ -92,7 +108,7 @@ mod tests {
         ] {
             let enc = lookup(label).unwrap_or(encoding_rs::UTF_8);
             let bytes = encode(text, enc);
-            assert_eq!(decode(&bytes, enc), text, "{label}");
+            assert_eq!(decode_strict(&bytes, enc).as_deref(), Some(text), "{label}");
         }
     }
 
@@ -100,6 +116,16 @@ mod tests {
     fn unmappable_characters_become_question_marks() {
         let latin1 = lookup("latin1").unwrap_or(encoding_rs::UTF_8);
         assert_eq!(encode("a愛b", latin1), b"a?b");
+    }
+
+    #[test]
+    fn strict_helpers_reject_what_iconv_rejects() {
+        let latin1 = lookup("latin1").unwrap_or(encoding_rs::UTF_8);
+        assert!(can_encode("é", latin1) && !can_encode("愛", latin1));
+        assert!(can_encode("愛", encoding_rs::UTF_16LE));
+        let jp = lookup("ISO-2022-JP").unwrap_or(encoding_rs::UTF_8);
+        assert!(can_encode("愛a", jp) && !can_encode("é", jp));
+        assert!(decode_strict(b"\xFF", encoding_rs::UTF_8).is_none());
     }
 
     #[test]

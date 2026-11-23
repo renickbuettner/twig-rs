@@ -79,6 +79,12 @@ pub(super) fn convert_date(
     };
     let text = match date {
         Value::Null => return make("now", &fallback()?),
+        Value::Array(_) => {
+            return Err(php_error(
+                c,
+                "DateTime::__construct(): Argument #1 ($datetime) must be of type string, array given",
+            ));
+        }
         other => php::to_php_string(&c.interp.environment_access(), other).map_err(Error::from)?,
     };
     if text == "now" {

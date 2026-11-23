@@ -70,7 +70,11 @@ fn range32(next: &mut dyn FnMut() -> u32, umax: u32) -> u32 {
 
 /// `php_mt_rand_range64()`.
 fn range64(next: &mut dyn FnMut() -> u32, umax: u64) -> u64 {
-    let draw = |next: &mut dyn FnMut() -> u32| (u64::from(next()) << 32) | u64::from(next());
+    // PHP 8.2+ (`php_random_range64`): the first 32-bit word is the low half.
+    let draw = |next: &mut dyn FnMut() -> u32| {
+        let low = u64::from(next());
+        (u64::from(next()) << 32) | low
+    };
     let mut result = draw(next);
     if umax == u64::MAX {
         return result;

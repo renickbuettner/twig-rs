@@ -147,9 +147,9 @@ impl Zone {
         }
         match TimeZone::get(name) {
             Ok(tz) => {
-                let canonical = tz.iana_name().unwrap_or(name).to_owned();
+                // PHP reports the spelling it was given (`europe/paris` stays lower-case).
                 Ok(Zone {
-                    name: canonical,
+                    name: name.to_owned(),
                     kind: Kind::Id(tz),
                 })
             }
@@ -179,7 +179,7 @@ impl Zone {
             Kind::Offset(o) => OffsetInfo {
                 offset: *o,
                 dst: false,
-                abbreviation: format_offset(*o, true),
+                abbreviation: format!("GMT{}", format_offset(*o - *o % 60, false)),
             },
             Kind::Abbreviation(o, dst) => OffsetInfo {
                 offset: *o,
@@ -286,7 +286,10 @@ mod tests {
             (winter.offset, winter.dst, winter.abbreviation.as_str()),
             (3600, false, "CET")
         );
-        assert_eq!(Zone::from_offset(14_400).info_at(0).abbreviation, "+04:00");
+        assert_eq!(
+            Zone::from_offset(14_400).info_at(0).abbreviation,
+            "GMT+0400"
+        );
         let edt = Zone::parse("EDT").expect("abbr").info_at(0);
         assert_eq!(
             (edt.offset, edt.dst, edt.abbreviation.as_str()),

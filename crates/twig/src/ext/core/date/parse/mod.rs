@@ -156,11 +156,19 @@ fn numeric(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
     let Some((n, len)) = s.digits() else {
         return s.fail(start);
     };
+    if len == 4 && (s.peek() == Some('W') || (s.peek() == Some('-') && s.at(1) == Some('W'))) {
+        return iso_week(s, p, n);
+    }
     match (len, s.peek()) {
         (4, Some('-' | '/')) => {
             let sep = s.peek().unwrap_or('-');
             s.pos += 1;
-            let (m, _) = s.digits().ok_or_else(|| s.error(s.pos))?;
+            let month_at = s.pos;
+            let (m, mlen) = s.digits().ok_or_else(|| s.error(s.pos))?;
+            if mlen == 2 && m > 12 {
+                // timelib reads `YYYY-M` and then trips over the second digit.
+                return s.fail(month_at + 1);
+            }
             let mut d = 1;
             if s.eat(sep) {
                 d = s.digits().ok_or_else(|| s.error(s.pos))?.0;
@@ -190,7 +198,19 @@ fn numeric(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
             let (y, l) = s.digits().ok_or_else(|| s.error(s.pos))?;
             (p.day, p.month, p.year) = (Some(n), Some(m), Some(two_digit_year(y, l)));
         }
-        (8, _) => (p.year, p.month, p.day) = (Some(n / 10_000), Some(n / 100 % 100), Some(n % 100)),
+        (8, _) => {
+            (p.year, p.month, p.day) = (Some(n / 10_000), Some(n / 100 % 100), Some(n % 100));
+            // `20101004T101010` (XMLRPC compact): `T` and 4 or 6 digits.
+            if matches!(s.peek(), Some('T' | 't')) && s.at(1).is_some_and(|c| c.is_ascii_digit()) {
+                s.pos += 1;
+                let (t, tlen) = s.digits().ok_or_else(|| s.error(s.pos))?;
+                let t = if tlen == 4 { t * 100 } else { t };
+                if !matches!(tlen, 4 | 6) {
+                    return s.fail(s.pos - 1);
+                }
+                p.time = Some((t / 10_000, t / 100 % 100, t % 100, 0));
+            }
+        }
         (1 | 2, _) => {
             ordinal_suffix(s);
             let after = s.pos;
@@ -216,6 +236,32 @@ fn numeric(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
 }
 
 /// An optional four-digit year after `4 October` / `October 4,`.
+/// `YYYY-Www[-D]` and `YYYYWww[D]` (ISO-8601 week dates), after the four year digits.
+fn iso_week(s: &mut Scanner, p: &mut Parsed, year: i64) -> Result<(), ParseError> {
+    s.eat('-');
+    s.pos += 1; // the `W`
+    let at = s.pos;
+    let (week, wlen) = s.digits().ok_or_else(|| s.error(at))?;
+    let (week, mut day) = if wlen == 3 {
+        (week / 10, week % 10)
+    } else {
+        (week, 1)
+    };
+    if wlen != 2 && wlen != 3 {
+        return s.fail(at);
+    }
+    if wlen == 2 && s.peek() == Some('-') && s.at(1).is_some_and(|c| c.is_ascii_digit()) {
+        s.pos += 1;
+        day = s.digits().ok_or_else(|| s.error(s.pos))?.0;
+    }
+    // Monday of ISO week 1 is the Monday on or before 4 January.
+    let jan4 = super::civil::days_from_civil(year, 1, 4);
+    let monday1 = jan4 - (super::civil::weekday(jan4) + 6) % 7;
+    let (y, m, d) = super::civil::civil_from_days(monday1 + (week - 1) * 7 + (day - 1));
+    (p.year, p.month, p.day) = (Some(y), Some(m), Some(d));
+    Ok(())
+}
+
 fn year_after(s: &mut Scanner, p: &mut Parsed) {
     let save = s.pos;
     s.skip_space();
@@ -290,6 +336,7 @@ fn word(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
         "ago" => p.rel.negate(),
         "next" | "last" | "previous" | "this" => return relative_text(s, p, &w, start),
         "first" if lookahead(s, &["day", "of"]) => p.rel.day_of = Some(DayOf::First),
+        "first" | "second" | "third" | "fourth" | "fifth" if nth_weekday_of(s, p, &w) => {}
         _ => {
             if let Some(month) = month_of(&w) {
                 p.month = Some(month);
@@ -364,6 +411,9 @@ fn relative_text(
         p.rel.day_of = Some(DayOf::Last);
         return Ok(());
     }
+    if text == "last" && nth_weekday_of(s, p, "last") {
+        return Ok(());
+    }
     let (amount, behavior) = match text {
         "next" => (1, 0),
         "this" => (0, 1),
@@ -384,6 +434,9 @@ fn relative_text(
     match unit_of(&w) {
         Some(unit) => {
             p.rel.add_unit(unit, amount);
+            if unit == super::relative::Unit::Week {
+                p.rel.week_relative = true;
+            }
             Ok(())
         }
         None => {
@@ -391,4 +444,29 @@ fn relative_text(
             s.fail(start)
         }
     }
+}
+
+/// `first|second|...|last <weekday> of`: consumes the weekday and `of` when they follow.
+fn nth_weekday_of(s: &mut Scanner, p: &mut Parsed, ordinal: &str) -> bool {
+    let save = s.pos;
+    s.skip_space();
+    let Some(weekday) = weekday_of(&s.word()) else {
+        s.pos = save;
+        return false;
+    };
+    if !lookahead(s, &["of"]) {
+        s.pos = save;
+        return false;
+    }
+    let nth = match ordinal {
+        "first" => 1,
+        "second" => 2,
+        "third" => 3,
+        "fourth" => 4,
+        "fifth" => 5,
+        _ => -1,
+    };
+    p.rel.nth_weekday = Some((nth, weekday));
+    p.time = Some((0, 0, 0, 0));
+    true
 }
