@@ -2,7 +2,10 @@
 //!
 //! Format: one `"<fixture path>" = "<pass|fail|skip>"` line per fixture.
 
+mod php_only;
 mod ratchet;
+
+pub use php_only::{Classification, Entry, Kind, Parity, parity, parse as parse_php_only};
 
 pub use ratchet::{Violation, check};
 

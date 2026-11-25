@@ -160,8 +160,8 @@
 "functions/date.test" = "pass"
 "functions/date_namedargs.test" = "pass"
 "functions/deprecated.test" = "pass"
-"functions/dump.test" = "skip"  # not-yet(condition !extension_loaded('xdebug'))
-"functions/dump_array.test" = "skip"  # not-yet(condition !extension_loaded('xdebug') || (($r = new \ReflectionExtension('xdebug')) && version_compare($r->getVersion(), '2.2-dev', '<')))
+"functions/dump.test" = "pass"
+"functions/dump_array.test" = "pass"
 "functions/dynamic_function.test" = "pass"
 "functions/enum/invalid_dynamic_enum.test" = "pass"
 "functions/enum/invalid_enum.test" = "pass"
@@ -258,7 +258,7 @@
 "regression/markup_test.test" = "pass"
 "regression/missing-unwrap.test" = "pass"
 "regression/multi_word_tests.test" = "pass"
-"regression/simple_xml_element.test" = "skip"  # not-yet(condition version_compare(phpversion(), '8.0', '<'))
+"regression/simple_xml_element.test" = "skip"  # condition false: version_compare(phpversion(), '8.0', '<')
 "regression/strings_like_numbers.test" = "pass"
 "tags/apply/basic.test" = "pass"
 "tags/apply/json_encode.test" = "pass"
