@@ -45,7 +45,7 @@
 "expressions/matches.test" = "pass"
 "expressions/matches_error_bad_utf8.test" = "pass"
 "expressions/matches_error_compilation.test" = "pass"
-"expressions/matches_error_execution.test" = "skip"  # not-yet(PCRE backtracking control verbs)
+"expressions/matches_error_execution.test" = "pass"
 "expressions/matches_error_runtime.test" = "pass"
 "expressions/method_call.test" = "pass"
 "expressions/negative_numbers.test" = "pass"

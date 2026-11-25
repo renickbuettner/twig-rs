@@ -17,7 +17,8 @@ encoding = ["dep:encoding_rs"]
 
 [dependencies]
 encoding_rs = { version = "0.8.44", optional = true }
+fancy-regex = "0.21.0"
 indexmap = "2"
 jiff = { version = "1.1.0", default-features = false, features = ["std", "tz-fat", "tzdb-bundle-always"], optional = true }
-regex = "1"
+regex-syntax = "0.8"
 xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
