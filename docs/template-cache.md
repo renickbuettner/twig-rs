@@ -119,7 +119,9 @@ does one cache lookup per article, `loop` and `macro` one per render):
 | macro | 17 720 / 18 210 | 18 955 | 18 997 | 21 200 | 21 912 |
 | inc | 15 402 / 16 655 | 16 317 | 21 592 | 16 756 | 954 |
 
-(`main` is the pre-change binary, two interleaved runs; `None` equals it within noise of about
+Re-run after merging `names-loader` and `embed` (main fe07ff9 vs this branch, limit `None`, interleaved, 5 repeats, medians): loop 31 953 vs 34 543, macro 19 032 vs 19 015, inc 16 735 vs 17 110 renders/s (shared-env), i.e. no regression; own-env 45.1k/45.5k, 54.7k/55.9k, 76.9k/77.2k.
+
+(`main` below is the pre-change binary, two interleaved runs; `None` equals it within noise of about
 +-5 %.) A limit large enough for everything costs nothing measurable where lookups are rare and is
 a clear win where they are frequent (`inc` +32 %: read lock instead of a mutex). Eviction churn
 only hurts when the budget is below the working set: `inc` with a budget smaller than any template
