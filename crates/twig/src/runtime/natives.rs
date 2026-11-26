@@ -2,6 +2,7 @@
 //! binding that PHP derives from reflection (`CallableArgumentsExtractor`).
 
 use super::Interp;
+pub use super::builtin::Builtin;
 use super::scope::Scope;
 use crate::error::Error;
 use crate::sync::MaybeSendSync;
@@ -116,16 +117,6 @@ pub type NativeFn =
 /// A native implementation (single-threaded wasm: no `Send + Sync` requirement).
 #[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
 pub type NativeFn = Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error>>;
-
-/// Marks natives the interpreter may inline (it must behave exactly like `run`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Builtin {
-    /// Nothing special.
-    #[default]
-    None,
-    /// The core `escape` filter.
-    Escape,
-}
 
 /// A native callable.
 #[derive(Clone)]

@@ -3,6 +3,7 @@
 mod api;
 mod api_macros;
 mod block_chain;
+mod builtin;
 pub(crate) mod closure;
 mod embed;
 mod escape_pass;
