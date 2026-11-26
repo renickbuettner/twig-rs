@@ -48,6 +48,12 @@
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
+// Single-threaded wasm drops the `Send + Sync` bound of host objects (see `sync`), so `Value` is
+// legitimately `!Send` there.
+#![cfg_attr(
+    all(target_arch = "wasm32", not(target_feature = "atomics")),
+    allow(clippy::arc_with_non_send_sync)
+)]
 
 #[cfg(feature = "unstable-ast")]
 pub mod ast;

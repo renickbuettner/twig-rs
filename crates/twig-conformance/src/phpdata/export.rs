@@ -27,10 +27,28 @@ fn dir() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../conformance/golden/data")
 }
 
+thread_local! {
+    /// Export files handed over by the host (`preload`): wasm has no file system.
+    static PRELOADED: std::cell::RefCell<std::collections::HashMap<String, String>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+
+/// Registers the content of `conformance/golden/data/<file_name>` for [`load`], taking
+/// precedence over the file system.
+pub fn preload(file_name: &str, text: &str) {
+    PRELOADED.with(|p| p.borrow_mut().insert(file_name.to_owned(), text.to_owned()));
+}
+
+fn read(file_name: &str) -> Option<String> {
+    if let Some(text) = PRELOADED.with(|p| p.borrow().get(file_name).cloned()) {
+        return Some(text);
+    }
+    std::fs::read_to_string(dir().join(file_name)).ok()
+}
+
 /// The export of case `index` of `fixture`, when one was generated for exactly this `code`.
 pub fn load(fixture: &str, index: usize, code: &str) -> Option<Result<Export, String>> {
-    let path = dir().join(format!("{}.{index}.json", fixture.replace('/', "__")));
-    let text = std::fs::read_to_string(path).ok()?;
+    let text = read(&format!("{}.{index}.json", fixture.replace('/', "__")))?;
     let json: Json = serde_json::from_str(&text).ok()?;
     if json.get("code").and_then(Json::as_str)? != code.trim() {
         return None;
@@ -310,6 +328,19 @@ mod tests {
         ))
         .expect("markup");
         assert!(matches!(&m, Value::Markup(m) if m.is_safe_for("html") && !m.is_safe_for("js")));
+    }
+
+    #[test]
+    fn preloaded_files_take_precedence_over_the_file_system() {
+        let body = "{\"code\":\"return []\",\"value\":{\"$array\":[]},\"default_timezone\":\"Asia/Tokyo\"}";
+        preload("nofs__x.test.0.json", body);
+        let export = load("nofs/x.test", 0, "return []").and_then(Result::ok);
+        assert_eq!(
+            export.map(|e| e.default_timezone).as_deref(),
+            Some("Asia/Tokyo")
+        );
+        assert!(load("nofs/x.test", 0, "return [1]").is_none());
+        assert!(load("nofs/missing.test", 0, "return []").is_none());
     }
 
     #[test]
