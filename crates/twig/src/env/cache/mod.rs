@@ -17,7 +17,7 @@ use std::sync::{Arc, Mutex};
 /// Compiled templates by name. `Unbounded` is the original `Mutex<HashMap>` and costs nothing
 /// extra; `Bounded` enforces a byte budget (see `docs/template-cache.md`).
 pub(crate) enum TemplateCache {
-    Unbounded(Mutex<HashMap<String, Arc<Template>>>),
+    Unbounded(Mutex<HashMap<String, (Arc<Template>, i64)>>),
     Bounded(Box<Bounded>),
 }
 
@@ -29,24 +29,30 @@ impl TemplateCache {
         }
     }
 
-    /// The cached template `name`, or the result of `load` (cached unless it fails).
+    /// The cached template `name`, or the result of `load` (a template and its load time,
+    /// cached unless it fails). With `fresh` a cache hit is validated against its load time
+    /// (`auto_reload`); a stale entry is dropped and reloaded.
     pub(crate) fn get_or_load(
         &self,
         name: &str,
-        load: impl FnOnce() -> Result<Arc<Template>, Error>,
+        fresh: Option<&dyn Fn(i64) -> bool>,
+        load: impl FnOnce() -> Result<(Arc<Template>, i64), Error>,
     ) -> Result<Arc<Template>, Error> {
         match self {
             TemplateCache::Unbounded(map) => {
-                if let Some(t) = map.lock().ok().and_then(|c| c.get(name).cloned()) {
+                let hit = map.lock().ok().and_then(|c| c.get(name).cloned());
+                if let Some((t, at)) = hit
+                    && fresh.is_none_or(|f| f(at))
+                {
                     return Ok(t);
                 }
-                let tpl = load()?;
+                let (tpl, at) = load()?;
                 if let Ok(mut c) = map.lock() {
-                    c.insert(name.to_owned(), tpl.clone());
+                    c.insert(name.to_owned(), (tpl.clone(), at));
                 }
                 Ok(tpl)
             }
-            TemplateCache::Bounded(b) => b.get_or_load(name, load),
+            TemplateCache::Bounded(b) => b.get_or_load(name, fresh, load),
         }
     }
 
@@ -77,7 +83,7 @@ impl TemplateCache {
                 };
                 CacheStats {
                     entries: c.len(),
-                    approx_bytes: c.values().map(|t| t.heap_bytes()).sum(),
+                    approx_bytes: c.values().map(|(t, _)| t.heap_bytes()).sum(),
                     ..CacheStats::default()
                 }
             }

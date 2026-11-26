@@ -62,6 +62,15 @@ env.clear_cache();             // drops everything (also resets the counters' en
   the map and slab slots. Resolved filters/functions/tests are `Arc`s shared with the registry
   and cost nothing.
 
+## `auto_reload`
+
+With `auto_reload` a hit is validated with `Loader::is_fresh(name, loaded_at)`. The load time is
+stored in the cache entry itself, so it disappears with the entry (eviction, `clear_cache`)
+and no side table can grow. A stale hit removes exactly that entry (only if it is still the same
+`Arc`, so a newer entry loaded by another thread is kept) and goes through the single-flight path:
+concurrent readers of a changed file recompile it once. A stale hit counts as a miss, not an
+eviction.
+
 ## Calibration
 
 `crates/twig/tests/cache_calibration.rs` (own test binary, counting `#[global_allocator]`) parses
@@ -77,7 +86,7 @@ template sets into a cache and compares `CacheStats::approx_bytes` with the live
 | expression-heavy, after one render | 360 KB | 52.0 MB | 44.6 MB | 0.86 |
 
 The heap is 40-125x the source size and depends strongly on the template shape, which is why a
-`source.len() * k` estimate was rejected. (`bench/rust-bench mem` reports ~213 KB for the entry
+`source.len() * k` estimate was rejected. (`bench/rust-bench mem` reports ~213 KB (`heap_templates_loaded`) for the entry
 template alone and ~829 KB retained after rendering the page that pulls in all 13 templates; this
 agrees with the 799 KB here.)
 

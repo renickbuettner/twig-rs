@@ -272,7 +272,7 @@ fn body_imports_are_visible_in_blocks_but_not_in_macros_after_rendering() {
         ("m", "{% macro x() %}X{% endmacro %}"),
     ]);
     // `global` imports (main scope) are copied into blocks and macro bodies
-    assert_eq!(e.render("index", &Array::new()).unwrap(), "XX");
+    assert_eq!(e.render("index", Array::new()).unwrap(), "XX");
 }
 
 #[test]
@@ -285,7 +285,7 @@ fn imports_inside_a_macro_are_local_to_it() {
         ),
         ("m", "{% macro x() %}X{% endmacro %}"),
     ]);
-    assert_eq!(e.render("index", &Array::new()).unwrap(), "X");
+    assert_eq!(e.render("index", Array::new()).unwrap(), "X");
 }
 
 #[test]
@@ -295,7 +295,7 @@ fn macro_bodies_do_not_see_the_caller_context_but_see_globals() {
         "{% macro m() %}[{{ secret|default('none') }}|{{ g }}]{% endmacro %}{% set secret = 1 %}{{ _self.m() }}",
     )]);
     e.add_global("g", Value::str("G"));
-    assert_eq!(e.render("index", &Array::new()).unwrap(), "[none|G]");
+    assert_eq!(e.render("index", Array::new()).unwrap(), "[none|G]");
 }
 
 #[test]
@@ -308,7 +308,7 @@ fn two_from_imports_keep_separate_namespaces() {
         ("a", "{% macro x() %}A{% endmacro %}"),
         ("b", "{% macro x() %}B{% endmacro %}"),
     ]);
-    assert_eq!(e.render("index", &Array::new()).unwrap(), "AB");
+    assert_eq!(e.render("index", Array::new()).unwrap(), "AB");
 }
 
 #[test]
@@ -317,5 +317,5 @@ fn macro_results_are_safe_markup() {
         "index",
         "{% macro m(v) %}<b>{{ v }}</b>{% endmacro %}{{ _self.m('<') }}",
     )]);
-    assert_eq!(e.render("index", &Array::new()).unwrap(), "<b>&lt;</b>");
+    assert_eq!(e.render("index", Array::new()).unwrap(), "<b>&lt;</b>");
 }

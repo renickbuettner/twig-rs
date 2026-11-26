@@ -2,13 +2,14 @@
 //!
 //! Port of `Twig\Source`.
 
+use std::borrow::Cow;
 use std::fmt;
 use std::sync::{Arc, OnceLock};
 
 struct Inner {
-    code: String,
-    name: String,
-    path: String,
+    code: Cow<'static, str>,
+    name: Cow<'static, str>,
+    path: Cow<'static, str>,
     /// Byte offsets at which a line starts, computed on first use.
     line_starts: OnceLock<Vec<usize>>,
 }
@@ -33,9 +34,22 @@ impl Source {
     ) -> Self {
         Self {
             inner: Arc::new(Inner {
-                code: code.into(),
-                name: name.into(),
-                path: path.into(),
+                code: Cow::Owned(code.into()),
+                name: Cow::Owned(name.into()),
+                path: Cow::Owned(path.into()),
+                line_starts: OnceLock::new(),
+            }),
+        }
+    }
+
+    /// A source over `&'static` text (templates compiled into the binary): the code and the
+    /// name are borrowed, not copied. Only the shared handle is allocated.
+    pub fn from_static(code: &'static str, name: &'static str) -> Self {
+        Self {
+            inner: Arc::new(Inner {
+                code: Cow::Borrowed(code),
+                name: Cow::Borrowed(name),
+                path: Cow::Borrowed(""),
                 line_starts: OnceLock::new(),
             }),
         }
@@ -44,16 +58,16 @@ impl Source {
     /// Estimated heap bytes of the shared source data (code, name, path, line table).
     pub(crate) fn heap_bytes(&self) -> usize {
         let i = &self.inner;
+        // strings borrowed from the binary (`Source::from_static`) own no heap
+        let owned = |s: &std::borrow::Cow<'static, str>| match s {
+            std::borrow::Cow::Owned(o) => o.capacity(),
+            std::borrow::Cow::Borrowed(_) => 0,
+        };
         let lines = i
             .line_starts
             .get()
             .map_or(0, |v| v.capacity() * std::mem::size_of::<usize>());
-        std::mem::size_of::<Inner>()
-            + 16
-            + i.code.capacity()
-            + i.name.capacity()
-            + i.path.capacity()
-            + lines
+        std::mem::size_of::<Inner>() + 16 + owned(&i.code) + owned(&i.name) + owned(&i.path) + lines
     }
 
     /// The template code.

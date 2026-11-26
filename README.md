@@ -144,7 +144,7 @@ Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --targ
 | `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `tools/php-oracle` | container script that runs the PHP reference to regenerate golden files |
-| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md) |
+| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md), [embedding templates](docs/embedding.md) |
 
 ## Development
 
@@ -172,12 +172,19 @@ details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 | PHP Twig 3.31.1, opcache | 0.53 | 4.45 | 41.57 |
 | twig-wasm in Node / Bun / Chrome | 1.12 / 1.08 / 1.08 | 8.88 / 8.37 / 8.42 | 76.8 / 73.1 / 73.2 |
 | twig-wasm in Firefox / WebKit | 1.23 / 1.12 | 9.50 / 8.75 | 85.0 / 76.0 |
+| twig-wasm in Ladybird 2026.50 (alpha, LibJS) | 3.29 | 25.7 | 236 |
 
 Cold (new process, Twig cache off) twig-rs is 2x to 18x faster than PHP. 8 threads scale to 8.0x
 on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
 
 Memory added by one render process on the medium page, over the empty runtime, context data excluded ([docs/memory.md](docs/memory.md)):
 twig-rs 1.9 MB, PHP 8.5 with opcache 5.3 MB, twig-wasm in Node 34.5 MB, in Chrome 50.6 MB, in Firefox 88.5 MB (browser numbers are PSS over all processes).
+
+## More
+
+- [docs/examples.md](docs/examples.md): Rust, Node, browser and React use cases, copy-pasteable.
+- [docs/gap-analysis.md](docs/gap-analysis.md): what is still missing to make the library easy to adopt.
+- [docs/memory.md](docs/memory.md), [docs/benchmark-matrix.md](docs/benchmark-matrix.md), [docs/parallelism.md](docs/parallelism.md): measurements.
 
 ## Licence
 

@@ -110,7 +110,7 @@ fn a_non_strict_policy_is_rejected() {
 #[test]
 fn an_already_used_environment_is_rejected() {
     let e = env(&[("index", "plain content")]);
-    e.render("index", &Array::new()).unwrap();
+    e.render("index", Array::new()).unwrap();
     let err = Sandbox::new(e, strict()).err().unwrap();
     assert!(err.contains("must be dedicated to it"), "{err}");
 }
@@ -129,7 +129,7 @@ fn the_environment_stays_sandboxed() {
     let sandbox = Sandbox::new(env(&[("index", "{{ 'a'|upper }}")]), strict()).unwrap();
     let e = sandbox
         .environment()
-        .render("index", &Array::new())
+        .render("index", Array::new())
         .unwrap_err();
     assert_eq!(
         e.php_class(),
@@ -276,7 +276,7 @@ fn render_block_and_create_template_are_sandboxed() {
     let template = sandbox
         .create_template("{{ 'a'|lower }}", Some("adhoc"))
         .unwrap();
-    let e = template.render(&Array::new()).unwrap_err();
+    let e = template.render(Array::new()).unwrap_err();
     assert_eq!(
         e.to_string(),
         "Filter \"lower\" is not allowed in \"adhoc (string template 6813ce1ecce10bd345bf33f3de693867)\" at line 1."
@@ -298,7 +298,7 @@ fn trusted(template: &str) -> Environment {
 }
 
 fn run(template: &str) -> Result<String, Error> {
-    trusted(template).render("index", &Array::new())
+    trusted(template).render("index", Array::new())
 }
 
 #[test]
@@ -371,7 +371,7 @@ fn security_errors_of_the_sandboxed_template_propagate() {
     e.set_loader(loader);
     e.add_extension(SandboxBridgeExtension).unwrap();
     e.set_sandbox_runtime(Arc::new(sandbox));
-    let err = e.render("index", &Array::new()).unwrap_err();
+    let err = e.render("index", Array::new()).unwrap_err();
     assert_eq!(
         err.php_class(),
         "Twig\\Sandbox\\SecurityNotAllowedFilterError"
@@ -385,7 +385,7 @@ fn a_missing_runtime_is_reported() {
     loader.set_template("index", "{{ render_sandboxed('content', {}, 'html') }}");
     e.set_loader(loader);
     e.add_extension(SandboxBridgeExtension).unwrap();
-    let err = e.render("index", &Array::new()).unwrap_err();
+    let err = e.render("index", Array::new()).unwrap_err();
     assert!(err.raw_message().contains("SandboxBridgeRuntime"), "{err}");
 }
 

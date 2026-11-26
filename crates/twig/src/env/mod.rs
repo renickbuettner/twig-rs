@@ -1,6 +1,7 @@
 //! The environment: configuration, the extension registry and the entry
 //! points that turn template source into an AST.
 
+mod builder;
 mod cache;
 mod callable;
 mod callable_info;
@@ -9,10 +10,13 @@ mod environment;
 mod extension;
 mod limits;
 mod module;
+pub mod names;
 mod registry;
+pub(crate) mod reload;
 #[cfg(test)]
 mod tests;
 
+pub use builder::EnvironmentBuilder;
 pub use cache::{CacheLimit, CacheStats};
 pub use callable::{
     Callable, CallableKind, CallableOptions, DeprecatedCallableInfo, Filter, Function,

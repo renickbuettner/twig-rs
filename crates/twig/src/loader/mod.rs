@@ -9,12 +9,14 @@ mod array;
 #[cfg(feature = "encoding")]
 mod bytes;
 mod chain;
+mod embedded;
 mod filesystem;
 
 pub use array::ArrayLoader;
 #[cfg(feature = "encoding")]
 pub use bytes::BytesLoader;
 pub use chain::ChainLoader;
+pub use embedded::{EmbeddedLoader, EmbeddedTemplate};
 pub use filesystem::{FilesystemLoader, MAIN_NAMESPACE};
 
 use crate::error::Error;

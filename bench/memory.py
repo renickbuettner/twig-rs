@@ -36,8 +36,8 @@ for s in SIZES:
     g = lambda k: med(r, lambda x: x[k])
     body.append([s, f"{g('heap_data') / KB:.0f} KB", f"{g('heap_templates_loaded') / KB:.0f} KB", f"{g('heap_render_transient_peak') / KB:.0f} KB",
                  f"{g('heap_allocated_per_render') / 1e6:.1f} MB", f"{g('heap_growth_over_iters')} B"])
-o += table(["Page", "Context (data)", "13 templates parsed (the Environment)", "Extra heap peak during one render", "Bytes allocated per render (total)", "Growth over 200 renders"], body)
-o.append("\nThe parsed templates cost about 210 KB for 10 KB of source and do not depend on the page size. A render needs a transient peak that scales with the page "
+o += table(["Page", "Context (data)", "Entry template parsed (`heap_templates_loaded`)", "Extra heap peak during one render", "Bytes allocated per render (total)", "Growth over 200 renders"], body)
+o.append("\n`heap_templates_loaded` is measured after loading the entry template only (`pages/articles.twig`, about 210 KB); its parent, includes and macros are parsed lazily during the first render, so all 13 templates (10 KB of source) cost about 800 KB once rendered (measured by `tests/cache_calibration.rs`; `heap_retained_after_render` is about 830 KB). The parsed size does not depend on the page size. A render needs a transient peak that scales with the page "
          "(it holds the output string and intermediate values) and frees it again: the engine allocates far more over a render than its peak, which is why allocator choice matters for speed (mimalloc gives about +6 % throughput but needs about twice the resident memory, see section 2).\n")
 
 # 2. Process RSS comparison
