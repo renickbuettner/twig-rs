@@ -39,9 +39,85 @@ impl JsObject {
         Reflect::get(&self.value, &JsValue::from_str(name)).ok()
     }
 
-    fn method(&self, name: &str) -> Option<Function> {
-        self.get(name)?.dyn_into::<Function>().ok()
+    /// Where `name` lives on the prototype chain and what it is, without running getters.
+    fn member(&self, name: &str) -> Member {
+        let key = JsValue::from_str(name);
+        let mut holder = self.value.clone();
+        while !holder.is_null() && !holder.is_undefined() {
+            if let Some(desc) = descriptor(&holder, &key) {
+                return classify(&desc);
+            }
+            holder = Object::get_prototype_of(&holder).into();
+        }
+        // Proxies and exotic objects may answer without a descriptor.
+        match Reflect::has(&self.value, &key) {
+            Ok(true) => match self.get(name) {
+                Some(v) if v.is_function() => Member::Method,
+                _ => Member::Property,
+            },
+            _ => Member::Missing,
+        }
     }
+
+    /// The callable named `name`, exactly or (like PHP method names) ignoring case.
+    fn method(&self, name: &str) -> Option<Function> {
+        if self.member(name) == Member::Method {
+            return self.get(name)?.dyn_into::<Function>().ok();
+        }
+        let real = self.method_names().into_iter().find(|n| n.eq_ignore_ascii_case(name))?;
+        self.get(&real)?.dyn_into::<Function>().ok()
+    }
+
+    /// Names of the function-valued members along the prototype chain (excluding `Object`).
+    fn method_names(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut holder = self.value.clone();
+        while !holder.is_null() && !holder.is_undefined() {
+            if constructor_name(&holder).as_deref() == Some("Object") && is_root(&holder) {
+                break;
+            }
+            for key in Object::get_own_property_names(&holder.clone().unchecked_into::<Object>()).iter() {
+                let Some(k) = key.as_string() else { continue };
+                if let Some(desc) = descriptor(&holder, &key)
+                    && classify(&desc) == Member::Method
+                {
+                    out.push(k);
+                }
+            }
+            holder = Object::get_prototype_of(&holder).into();
+        }
+        out
+    }
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Member {
+    Missing,
+    Property,
+    Method,
+}
+
+fn descriptor(holder: &JsValue, key: &JsValue) -> Option<JsValue> {
+    let obj = holder.dyn_ref::<Object>()?;
+    let desc = Object::get_own_property_descriptor(obj, key);
+    (!desc.is_undefined()).then_some(desc)
+}
+
+fn classify(desc: &JsValue) -> Member {
+    let has_accessor = Reflect::has(desc, &JsValue::from_str("get")).unwrap_or(false)
+        || Reflect::has(desc, &JsValue::from_str("set")).unwrap_or(false);
+    if has_accessor {
+        return Member::Property;
+    }
+    match Reflect::get(desc, &JsValue::from_str("value")) {
+        Ok(v) if v.is_function() => Member::Method,
+        _ => Member::Property,
+    }
+}
+
+/// `Object.prototype` (of any realm): a prototype without a prototype.
+fn is_root(v: &JsValue) -> bool {
+    Object::get_prototype_of(v).is_null()
 }
 
 fn type_name_of(v: &JsValue) -> String {
@@ -82,16 +158,18 @@ impl twig_rs::Object for JsObject {
     }
 
     fn property(&self, name: &str) -> Option<Value> {
+        if self.member(name) != Member::Property {
+            return None;
+        }
         let v = self.get(name)?;
-        if v.is_undefined() || v.is_function() {
+        if v.is_undefined() {
             return None;
         }
         to_value(&v).ok()
     }
 
     fn has_property(&self, name: &str) -> bool {
-        Reflect::has(&self.value, &JsValue::from_str(name)).unwrap_or(false)
-            && self.get(name).is_some_and(|v| !v.is_function())
+        self.member(name) == Member::Property
     }
 
     fn has_method(&self, name: &str) -> bool {
@@ -182,7 +260,10 @@ impl twig_rs::Object for JsObject {
     }
 
     fn count(&self) -> Option<usize> {
-        let n = self.get("length").or_else(|| self.get("size"))?.as_f64()?;
+        let n = ["length", "size"]
+            .iter()
+            .filter_map(|k| self.get(k))
+            .find_map(|v| v.as_f64())?;
         (n >= 0.0 && n.fract() == 0.0).then_some(n as usize)
     }
 
