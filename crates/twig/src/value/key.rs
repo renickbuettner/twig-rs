@@ -30,7 +30,7 @@ impl<'a> KeyRef<'a> {
     }
 }
 
-// `Key` and `KeyRef` must hash identically (hash-map lookup through `Equivalent`).
+// `Key` and `KeyRef` must hash identically (hash-map lookup through `ordmap::Equivalent`).
 impl std::hash::Hash for Key {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         match self {
@@ -55,7 +55,7 @@ impl std::hash::Hash for KeyRef<'_> {
     }
 }
 
-impl indexmap::Equivalent<Key> for KeyRef<'_> {
+impl super::ordmap::Equivalent for KeyRef<'_> {
     fn equivalent(&self, key: &Key) -> bool {
         match (self, key) {
             (KeyRef::Int(a), Key::Int(b)) => a == b,
