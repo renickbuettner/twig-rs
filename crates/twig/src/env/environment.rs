@@ -107,6 +107,8 @@ pub struct Environment {
     pub(crate) cache: Mutex<HashMap<String, Arc<Template>>>,
     pub(crate) natives: Natives,
     pub(crate) globals: Array,
+    /// Extension globals merged with `globals`, computed on first use.
+    pub(crate) merged_globals: Mutex<Option<Arc<Array>>>,
     pub(crate) constants: HashMap<String, Value>,
     pub(crate) escaper: crate::escaper::EscaperRuntime,
     pub(crate) core: super::core_config::CoreConfig,
@@ -121,6 +123,19 @@ impl Default for Environment {
 }
 
 impl Environment {
+    /// The Twig version this engine is compatible with (`Environment::VERSION`).
+    pub const VERSION: &'static str = "3.31.1";
+    /// `Environment::VERSION_ID`: `MAJOR * 10000 + MINOR * 100 + RELEASE`.
+    pub const VERSION_ID: u32 = 33_101;
+    /// `Environment::MAJOR_VERSION`.
+    pub const MAJOR_VERSION: u32 = 3;
+    /// `Environment::MINOR_VERSION`.
+    pub const MINOR_VERSION: u32 = 31;
+    /// `Environment::RELEASE_VERSION`.
+    pub const RELEASE_VERSION: u32 = 1;
+    /// `Environment::EXTRA_VERSION`: empty for a stable release.
+    pub const EXTRA_VERSION: &'static str = "";
+
     /// An environment with the core extensions and default options.
     pub fn new() -> Self {
         Self::with_options(EnvironmentOptions::default())
@@ -144,6 +159,7 @@ impl Environment {
             cache: Mutex::new(HashMap::new()),
             natives: Natives::default(),
             globals: Array::new(),
+            merged_globals: Mutex::new(None),
             constants: HashMap::new(),
             escaper: crate::escaper::EscaperRuntime::default(),
             core: super::core_config::CoreConfig::default(),
@@ -168,6 +184,7 @@ impl Environment {
 
     fn invalidate(&mut self) {
         self.lexer = OnceLock::new();
+        self.reset_globals();
     }
 
     /// Replaces the lexer options (delimiters, whitespace control).

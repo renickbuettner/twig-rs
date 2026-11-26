@@ -1,7 +1,7 @@
 //! The extension API (`Twig\Extension\ExtensionInterface`).
 
 use super::callable::{Filter, Function, Test};
-use crate::ast::{Attr, NodeVisitor};
+use crate::ast::NodeVisitor;
 use crate::parser::operators::ExpressionParser;
 use crate::parser::tags::TokenParser;
 use crate::sync::MaybeSendSync;
@@ -58,8 +58,10 @@ pub trait Extension: MaybeSendSync {
         None
     }
 
-    /// Global variables. Placeholder until the runtime value type exists.
-    fn globals(&self) -> Vec<(String, Attr)> {
+    /// Global variables (`GlobalsInterface::getGlobals()`). The result is cached by the
+    /// environment until [`Environment::reset_globals`](crate::Environment::reset_globals);
+    /// variables added with `Environment::add_global` take precedence.
+    fn globals(&self) -> Vec<(String, crate::Value)> {
         Vec::new()
     }
 }
