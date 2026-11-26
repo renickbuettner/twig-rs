@@ -52,7 +52,6 @@ pub struct Error {
     line: Option<usize>,
     column: Option<usize>,
     template_name: Option<String>,
-    template_path: Option<String>,
     source: Option<Source>,
     security: Option<Box<SecurityDetail>>,
     bad_method_call: bool,
@@ -67,7 +66,6 @@ impl Error {
             line: None,
             column: None,
             template_name: None,
-            template_path: None,
             source: None,
             security: None,
             bad_method_call: false,
@@ -165,16 +163,16 @@ impl Error {
 
     /// The file path of the template, when the loader knows one.
     pub fn template_path(&self) -> Option<&str> {
-        self.template_path.as_deref()
+        self.source
+            .as_ref()
+            .map(Source::path)
+            .filter(|p| !p.is_empty())
     }
 
     /// Sets the template name and path (`setSourceContext()`) and keeps the source itself for
     /// [`source`](Self::source) and [`source_excerpt`](Self::source_excerpt).
     pub fn set_source(&mut self, source: Option<&Source>) {
         self.template_name = source.map(|s| s.name().to_owned());
-        self.template_path = source
-            .map(|s| s.path().to_owned())
-            .filter(|p| !p.is_empty());
         self.source = source.cloned();
     }
 
