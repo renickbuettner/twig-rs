@@ -98,7 +98,7 @@ transitive** crates. The default build adds 17 more, all because of four optiona
 | --- | --- | --- | --- |
 | `foldhash` | hasher for the PHP-array map and the callable tables (4 call sites) | about 40 to 80 lines | replace; low risk, measure with `bench/micro.sh` |
 | `xxhash-rust` | one call: the `__string_template__<hash>` name of `createTemplate` (PHP-compatible `xxh3_128`) | about 300 to 400 lines, must be bit-exact | replace; not on a hot path, testable with reference vectors |
-| `indexmap` (+ `hashbrown`, `equivalent`) | the insertion-ordered `Array`, the hottest data structure | about 300 to 500 lines of safe Rust | replace only after a benchmark shows no regression (estimate: within 5 %) |
+| `indexmap` (+ `hashbrown`, `equivalent`) | the insertion-ordered `Array`, the hottest data structure | about 300 to 500 lines of safe Rust | in-house `value::ordmap` on branch `ordmap` (`docs/ordmap.md`); merge only after the benchmark gate there shows no regression |
 | `jiff` (+ `jiff-core`, tz data) | `date` feature, time zone resolution only (calendar math is already in-house) | 500 to 800 lines for a TZif parser and POSIX-TZ rule | keep opt-in now; replace later, test against `jiff` as a dev dependency |
 | `encoding_rs` (+ 5 small crates) | `convert_encoding` and non-UTF-8 charsets | single-byte and UTF-16 about 300 lines; CJK needs about 100 KB of tables | keep opt-in; optionally split single-byte (in-house) from CJK (`encoding_rs`) |
 | `fancy-regex` (+ 6 crates, about 190k lines) | the `matches` operator with full Unicode, feature `pcre-fancy` | the in-house compact matcher (1.8k lines) already exists and is what wasm uses | keep opt-in |
