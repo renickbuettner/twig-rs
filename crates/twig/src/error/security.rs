@@ -5,12 +5,28 @@ use super::{Error, ErrorKind};
 /// Which `SecurityError` subclass an [`Error`] of kind [`ErrorKind::Security`] is.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum SecurityDetail {
+    /// A tag that is not on the allow-list.
     Tag(String),
+    /// A filter that is not on the allow-list.
     Filter(String),
+    /// A function that is not on the allow-list.
     Function(String),
+    /// A test that is not on the allow-list.
     Test(String),
-    Method { class: String, method: String },
-    Property { class: String, property: String },
+    /// A method call that is not allowed.
+    Method {
+        /// The class of the object.
+        class: String,
+        /// The method that was called.
+        method: String,
+    },
+    /// A property read that is not allowed.
+    Property {
+        /// The class of the object.
+        class: String,
+        /// The property that was read.
+        property: String,
+    },
 }
 
 impl SecurityDetail {
@@ -55,6 +71,7 @@ impl Error {
         e
     }
 
+    /// Whether this is the "calling method on a non-object" style failure that `defined` tests swallow.
     pub fn is_bad_method_call(&self) -> bool {
         self.bad_method_call
     }

@@ -6,6 +6,7 @@ use crate::runtime::{Natives, Params, TemplateObject};
 use crate::value::{Value, php};
 
 #[derive(Debug, Default, Clone)]
+/// `Twig\Extension\StringLoaderExtension`: adds `template_from_string()`.
 pub struct StringLoaderExtension;
 
 impl Extension for StringLoaderExtension {

@@ -47,10 +47,12 @@ impl Sandbox {
         &mut self.env
     }
 
+    /// Renders template `name` under the sandbox policy.
     pub fn render(&self, name: &str, context: &Array) -> Result<String, Error> {
         self.env.render(name, context)
     }
 
+    /// Renders one block of template `name` under the sandbox policy.
     pub fn render_block(&self, name: &str, block: &str, context: &Array) -> Result<String, Error> {
         self.env.load(name)?.render_block(block, context)
     }

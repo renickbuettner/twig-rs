@@ -42,6 +42,7 @@ impl TokenStream {
         &self.deprecations
     }
 
+    /// All tokens, including those already consumed.
     pub fn tokens(&self) -> &[Token] {
         &self.tokens
     }

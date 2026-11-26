@@ -13,6 +13,7 @@ pub struct ChainLoader {
 }
 
 impl ChainLoader {
+    /// An empty chain.
     pub fn new() -> Self {
         Self::default()
     }

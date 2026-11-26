@@ -10,6 +10,7 @@ pub struct MtRand {
 }
 
 impl MtRand {
+    /// A Mersenne Twister seeded like PHP `mt_srand($seed)`.
     pub fn new(seed: u32) -> Self {
         let mut state = [0u32; N];
         state[0] = seed;

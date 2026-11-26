@@ -5,15 +5,18 @@ use crate::env::{Autoescape, Extension, Filter, SafeCallback};
 use crate::parser::tags::{AutoEscapeTokenParser, TokenParser};
 use std::sync::Arc;
 
+/// `Twig\Extension\EscaperExtension`: the `escape`/`e`/`raw`/`force_escape` filters and the `autoescape` tag.
 pub struct EscaperExtension {
     default_strategy: Autoescape,
 }
 
 impl EscaperExtension {
+    /// An extension with `default_strategy` as the automatic escaping mode.
     pub fn new(default_strategy: Autoescape) -> Self {
         Self { default_strategy }
     }
 
+    /// The automatic escaping mode.
     pub fn default_strategy(&self) -> &Autoescape {
         &self.default_strategy
     }

@@ -17,6 +17,7 @@ pub struct Deprecation {
 }
 
 impl Deprecation {
+    /// Creates a deprecation notice for template `name` at `line`.
     pub fn new(
         package: impl Into<String>,
         version: impl Into<String>,

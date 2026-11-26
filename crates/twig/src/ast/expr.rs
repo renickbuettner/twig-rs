@@ -13,7 +13,9 @@ const RESERVED_NAMES: [&str; 5] = ["varargs", "context", "macros", "blocks", "th
 
 /// `Template::ANY_CALL`, `ARRAY_CALL`, `METHOD_CALL`.
 pub const ANY_CALL: &str = "any";
+/// Attribute access `a[b]` (`Template::ARRAY_CALL`).
 pub const ARRAY_CALL: &str = "array";
+/// Method call `a.b()` (`Template::METHOD_CALL`).
 pub const METHOD_CALL: &str = "method";
 
 fn named(kind: K, nodes: Vec<(&str, Node)>, attrs: Vec<(&str, Attr)>, line: usize) -> Node {

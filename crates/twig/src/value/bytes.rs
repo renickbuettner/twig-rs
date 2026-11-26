@@ -12,19 +12,23 @@ use std::any::Any;
 use std::sync::Arc;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+/// A byte string that is not valid UTF-8, kept as-is so charset-aware filters see the original bytes.
 pub struct InvalidUtf8 {
     bytes: Vec<u8>,
 }
 
 impl InvalidUtf8 {
+    /// Wraps `bytes`.
     pub fn new(bytes: Vec<u8>) -> Self {
         Self { bytes }
     }
 
+    /// The original bytes.
     pub fn bytes(&self) -> &[u8] {
         &self.bytes
     }
 
+    /// The text with invalid sequences replaced by U+FFFD.
     pub fn lossy(&self) -> String {
         String::from_utf8_lossy(&self.bytes).into_owned()
     }

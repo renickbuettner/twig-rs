@@ -13,6 +13,7 @@ pub struct Module {
 }
 
 impl Module {
+    /// Wraps a parsed template with its source and the deprecations found while parsing.
     pub fn new(node: Node, source: Source, deprecations: Vec<Deprecation>) -> Self {
         Self {
             node,
@@ -26,10 +27,12 @@ impl Module {
         &self.node
     }
 
+    /// The root node, consuming the module.
     pub fn into_node(self) -> Node {
         self.node
     }
 
+    /// The template source.
     pub fn source(&self) -> &Source {
         &self.source
     }

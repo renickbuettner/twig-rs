@@ -22,20 +22,26 @@ pub type Rng = Arc<dyn Fn() -> u32>;
 /// `CoreExtension`'s configurable state plus the clock and random hooks.
 #[derive(Clone)]
 pub struct CoreConfig {
+    /// Default format of the `date` filter (`setDateFormat()`).
     pub date_format: String,
+    /// Default format of the `date` filter for intervals.
     pub interval_format: String,
     /// The Twig-level default timezone (`setTimezone()`); `None` falls back to `default_timezone`.
     pub timezone: Option<String>,
     /// What PHP's `date_default_timezone_get()` returns.
     pub default_timezone: String,
+    /// Defaults of `number_format`: decimals, decimal point, thousands separator.
     pub number_format: (i64, String, String),
+    /// The time source used by `date("now")` and relative dates.
     pub clock: Clock,
+    /// The random source of `random` and `shuffle`.
     pub rng: Rng,
     /// What `render_bytes()` writes for characters the output charset lacks.
     #[cfg(feature = "encoding")]
     pub unmappable: crate::charset::Unmappable,
     /// Enums the host registered for `enum()` and `enum_cases()`, by class name.
     pub enums: std::collections::HashMap<String, Arc<crate::ext::core::EnumDef>>,
+    /// Resource limits applied while rendering.
     pub limits: super::Limits,
 }
 
@@ -123,10 +129,12 @@ impl Environment {
         self.core.limits = limits;
     }
 
+    /// The configured resource limits.
     pub fn limits(&self) -> super::Limits {
         self.core.limits
     }
 
+    /// The core extension settings (date and number defaults, clock, rng, limits).
     pub fn core_config(&self) -> &CoreConfig {
         &self.core
     }

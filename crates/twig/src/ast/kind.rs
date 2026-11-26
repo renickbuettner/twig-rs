@@ -8,7 +8,9 @@
 
 macro_rules! node_kinds {
     ($($variant:ident),* $(,)?) => {
-        /// One variant per concrete PHP node class.
+        /// One variant per concrete PHP node class; a variant is named like the class
+        /// (`Twig\Node\Expression\ConstantExpression` is `ConstantExpression`).
+        #[allow(missing_docs)]
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
         pub enum NodeKind {
             $($variant),*

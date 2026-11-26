@@ -8,6 +8,7 @@ use crate::value::{Array, Value};
 use std::sync::Arc;
 
 #[derive(Debug, Default, Clone)]
+/// `Twig\Extension\SandboxBridgeExtension`: adds `render_sandboxed()` backed by a dedicated sandbox runtime.
 pub struct SandboxBridgeExtension;
 
 impl Extension for SandboxBridgeExtension {

@@ -14,7 +14,9 @@ use std::sync::Arc;
 /// The result of a render together with the deprecations it triggered.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct RenderOutput {
+    /// The rendered text.
     pub output: String,
+    /// Deprecations triggered while rendering.
     pub deprecations: Vec<Deprecation>,
 }
 
@@ -31,6 +33,7 @@ impl<'e> TemplateRef<'e> {
         super::TemplateObject::value(self.tpl.clone())
     }
 
+    /// The template name.
     pub fn name(&self) -> &str {
         self.tpl.name()
     }
@@ -40,6 +43,7 @@ impl<'e> TemplateRef<'e> {
         self.tpl.deprecations()
     }
 
+    /// Renders with `context` as the variables (`render()`).
     pub fn render(&self, context: &Array) -> Result<String, Error> {
         Ok(self.render_detailed(context)?.output)
     }
@@ -55,6 +59,7 @@ impl<'e> TemplateRef<'e> {
         )
     }
 
+    /// Renders and also returns the deprecations raised.
     pub fn render_detailed(&self, context: &Array) -> Result<RenderOutput, Error> {
         let mut interp = Interp::new(self.env);
         let ctx = self.env.merge_globals(context);
@@ -86,17 +91,20 @@ impl<'e> TemplateRef<'e> {
         self.tpl.has_block_own(name)
     }
 
+    /// The names of the blocks the template defines.
     pub fn block_names(&self) -> Vec<String> {
         self.tpl.block_names()
     }
 }
 
 impl Environment {
+    /// Sets the loader (`setLoader()`); drops cached templates.
     pub fn set_loader(&mut self, loader: impl Loader + 'static) {
         self.loader = Some(Arc::new(loader));
         self.clear_cache();
     }
 
+    /// Forgets all loaded templates.
     pub fn clear_cache(&self) {
         if let Ok(mut c) = self.cache.lock() {
             c.clear();
@@ -175,6 +183,7 @@ impl Environment {
         self.core.number_format.clone()
     }
 
+    /// The registered Rust implementations of filters, functions and tests.
     pub fn natives(&self) -> &Natives {
         &self.natives
     }
@@ -205,6 +214,7 @@ impl Environment {
         }
     }
 
+    /// Whether the loader has a template `name`.
     pub fn template_exists(&self, name: &str) -> bool {
         self.loader.as_ref().is_some_and(|l| l.exists(name))
     }
@@ -263,6 +273,7 @@ impl Environment {
         self.create_template_named(code, None)
     }
 
+    /// Compiles `code` as a template called `name` (`createTemplate()`).
     pub fn create_template_named(
         &self,
         code: &str,

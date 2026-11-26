@@ -5,14 +5,23 @@ use crate::value::{Object, Value};
 use std::any::Any;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
+/// A `DateInterval`.
 pub struct IntervalValue {
+    /// Years.
     pub years: i64,
+    /// Months.
     pub months: i64,
+    /// Days.
     pub days: i64,
+    /// Hours.
     pub hours: i64,
+    /// Minutes.
     pub minutes: i64,
+    /// Seconds.
     pub seconds: i64,
+    /// Microseconds.
     pub micro: i64,
+    /// Whether the interval is negative.
     pub invert: bool,
     /// Total days when produced by `DateTime::diff()`.
     pub total_days: Option<i64>,

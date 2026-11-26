@@ -19,6 +19,7 @@ pub trait Extension: MaybeSendSync {
         std::any::type_name_of_val(self)
     }
 
+    /// Tags this extension adds (`getTokenParsers()`).
     fn token_parsers(&self) -> Vec<Arc<dyn TokenParser>> {
         Vec::new()
     }
@@ -28,14 +29,17 @@ pub trait Extension: MaybeSendSync {
         Vec::new()
     }
 
+    /// Filters this extension adds (`getFilters()`).
     fn filters(&self) -> Vec<Filter> {
         Vec::new()
     }
 
+    /// Tests this extension adds (`getTests()`).
     fn tests(&self) -> Vec<Test> {
         Vec::new()
     }
 
+    /// Functions this extension adds (`getFunctions()`).
     fn functions(&self) -> Vec<Function> {
         Vec::new()
     }

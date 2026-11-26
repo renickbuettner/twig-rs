@@ -12,7 +12,9 @@ use std::sync::Arc;
 /// A declared parameter: required when `default` is `None`.
 #[derive(Debug, Clone)]
 pub struct Param {
+    /// The parameter name, used for named arguments.
     pub name: &'static str,
+    /// The default, or `None` for a required parameter.
     pub default: Option<Value>,
     /// The PHP reflection name, when it differs (`range()` is `start`/`end` in PHP but `low`/`high` in Twig).
     pub reflect: Option<&'static str>,
@@ -21,16 +23,19 @@ pub struct Param {
 /// The parameter list of a native callable (the first parameter of a filter is its input).
 #[derive(Debug, Clone, Default)]
 pub struct Params {
+    /// The parameters in declaration order.
     pub list: Vec<Param>,
     /// A trailing array receives the arbitrary and named extra arguments.
     pub variadic: bool,
 }
 
 impl Params {
+    /// An empty parameter list.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Adds a required parameter.
     pub fn req(mut self, name: &'static str) -> Self {
         self.list.push(Param {
             name,
@@ -48,6 +53,7 @@ impl Params {
         self
     }
 
+    /// Adds an optional parameter with a default.
     pub fn opt(mut self, name: &'static str, default: impl Into<Value>) -> Self {
         self.list.push(Param {
             name,
@@ -57,6 +63,7 @@ impl Params {
         self
     }
 
+    /// Makes the last parameter collect the remaining arguments.
     pub fn variadic(mut self) -> Self {
         self.variadic = true;
         self
@@ -66,11 +73,15 @@ impl Params {
 /// What a native sees: the interpreter (output, environment, closures), the scope
 /// (context variables) and the line of the call.
 pub struct Call<'a, 'e> {
+    /// The running interpreter.
     pub interp: &'a mut Interp<'e>,
+    /// The template scope of the caller.
     pub scope: &'a mut Scope,
+    /// The template line of the call.
     pub line: usize,
     /// The concrete name used in the template and the `*` wildcard captures.
     pub name: String,
+    /// The parts matched by `*` in a wildcard name.
     pub wildcards: Vec<String>,
 }
 
@@ -90,12 +101,14 @@ impl Call<'_, '_> {
         self.interp.is_sandboxed()
     }
 
+    /// The environment charset.
     pub fn charset(&self) -> &str {
         &self.interp.env.options().charset
     }
 }
 
 #[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
+/// The signature of a native filter, function or test.
 pub type NativeFn =
     Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + Send + Sync>;
 
@@ -106,7 +119,9 @@ pub type NativeFn = Arc<dyn Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, E
 /// A native callable.
 #[derive(Clone)]
 pub struct Native {
+    /// The declared parameters.
     pub params: Params,
+    /// The implementation.
     pub run: NativeFn,
 }
 
@@ -119,6 +134,7 @@ pub struct Natives {
 }
 
 impl Natives {
+    /// Registers the implementation of filter `name`.
     pub fn filter<F>(&mut self, name: &str, params: Params, f: F)
     where
         F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
@@ -132,6 +148,7 @@ impl Natives {
         );
     }
 
+    /// Registers the implementation of function `name`.
     pub fn function<F>(&mut self, name: &str, params: Params, f: F)
     where
         F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
@@ -145,6 +162,7 @@ impl Natives {
         );
     }
 
+    /// Registers the implementation of test `name`.
     pub fn test<F>(&mut self, name: &str, params: Params, f: F)
     where
         F: Fn(&mut Call<'_, '_>, Vec<Value>) -> Result<Value, Error> + MaybeSendSync + 'static,
@@ -158,14 +176,17 @@ impl Natives {
         );
     }
 
+    /// The implementation of filter `name`.
     pub fn get_filter(&self, name: &str) -> Option<&Native> {
         self.filters.get(name)
     }
 
+    /// The implementation of function `name`.
     pub fn get_function(&self, name: &str) -> Option<&Native> {
         self.functions.get(name)
     }
 
+    /// The implementation of test `name`.
     pub fn get_test(&self, name: &str) -> Option<&Native> {
         self.tests.get(name)
     }
@@ -173,7 +194,9 @@ impl Natives {
 
 /// An evaluated argument: positional or named.
 pub enum Arg {
+    /// A positional argument.
     Pos(Value),
+    /// A named argument.
     Named(String, Value),
 }
 

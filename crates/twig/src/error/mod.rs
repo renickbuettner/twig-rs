@@ -56,6 +56,7 @@ pub struct Error {
 }
 
 impl Error {
+    /// An error of `kind` with the raw (unlocated) message.
     pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
         Self {
             kind,
@@ -69,18 +70,22 @@ impl Error {
         }
     }
 
+    /// A `Twig\Error\SyntaxError`.
     pub fn syntax(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Syntax, message)
     }
 
+    /// A `Twig\Error\RuntimeError`.
     pub fn runtime(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Runtime, message)
     }
 
+    /// A `Twig\Error\LoaderError`.
     pub fn loader(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Loader, message)
     }
 
+    /// A `Twig\Sandbox\SecurityError`.
     pub fn security(message: impl Into<String>) -> Self {
         Self::new(ErrorKind::Security, message)
     }
@@ -114,10 +119,12 @@ impl Error {
         self
     }
 
+    /// Which Twig exception class this error corresponds to.
     pub fn kind(&self) -> ErrorKind {
         self.kind
     }
 
+    /// Whether this is a syntax error.
     pub fn is_syntax(&self) -> bool {
         self.kind == ErrorKind::Syntax
     }
@@ -132,6 +139,7 @@ impl Error {
         self.line
     }
 
+    /// Sets the template line shown in the message (`setTemplateLine()`).
     pub fn set_template_line(&mut self, line: Option<usize>) {
         self.line = line;
     }
@@ -141,18 +149,22 @@ impl Error {
         self.column
     }
 
+    /// Sets the template column shown in the message.
     pub fn set_template_column(&mut self, column: Option<usize>) {
         self.column = column;
     }
 
+    /// The name of the template the error occurred in.
     pub fn template_name(&self) -> Option<&str> {
         self.template_name.as_deref()
     }
 
+    /// The file path of the template, when the loader knows one.
     pub fn template_path(&self) -> Option<&str> {
         self.template_path.as_deref()
     }
 
+    /// Attaches the template name and path from `source` (`setSourceContext()`).
     pub fn set_source(&mut self, source: Option<&Source>) {
         self.template_name = source.map(|s| s.name().to_owned());
         self.template_path = source

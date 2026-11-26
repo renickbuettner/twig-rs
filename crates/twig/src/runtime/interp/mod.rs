@@ -49,6 +49,7 @@ pub struct Interp<'e> {
 }
 
 impl<'e> Interp<'e> {
+    /// An interpreter for `env`.
     pub fn new(env: &'e Environment) -> Self {
         Interp {
             env,
@@ -66,6 +67,7 @@ impl<'e> Interp<'e> {
         }
     }
 
+    /// The environment.
     pub fn environment(&self) -> &'e Environment {
         self.env
     }
@@ -84,14 +86,17 @@ impl<'e> Interp<'e> {
         self.access()
     }
 
+    /// Records a deprecation.
     pub fn deprecate(&mut self, d: Deprecation) {
         self.deprecations.push(d);
     }
 
+    /// Drains the recorded deprecations.
     pub fn take_deprecations(&mut self) -> Vec<Deprecation> {
         std::mem::take(&mut self.deprecations)
     }
 
+    /// Drains the output buffer.
     pub fn take_output(&mut self) -> String {
         std::mem::take(&mut self.out[0])
     }

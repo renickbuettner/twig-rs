@@ -9,13 +9,17 @@ use std::collections::HashMap;
 /// non-strict (3.x) mode keeps always allowed with a deprecation.
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct SecurityPolicy {
+    /// Tags templates may use.
     pub allowed_tags: Vec<String>,
+    /// Filters templates may use.
     pub allowed_filters: Vec<String>,
     /// Class name to allowed methods (lowercase).
     pub allowed_methods: HashMap<String, Vec<String>>,
     /// Class name to allowed properties.
     pub allowed_properties: HashMap<String, Vec<String>>,
+    /// Functions templates may use.
     pub allowed_functions: Vec<String>,
+    /// Tests templates may use.
     pub allowed_tests: Vec<String>,
     strict: bool,
 }
@@ -23,13 +27,16 @@ pub struct SecurityPolicy {
 /// The result of `checkSecurity()`: the deprecations raised before the first violation (if any).
 #[derive(Debug, Default)]
 pub struct CheckOutcome {
+    /// Deprecations raised while checking.
     pub deprecations: Vec<Deprecation>,
+    /// The first violation, if any.
     pub error: Option<Error>,
 }
 
 /// A sandbox attached to an environment (`SandboxExtension`).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct SandboxConfig {
+    /// The policy in force.
     pub policy: SecurityPolicy,
     /// Sandbox every template, not only those rendered through `{% sandbox %}` / `render_sandboxed`.
     pub global: bool,
@@ -45,21 +52,25 @@ impl SecurityPolicy {
         Self::default()
     }
 
+    /// Allows the given tags.
     pub fn with_tags(mut self, tags: &[&str]) -> Self {
         self.allowed_tags = owned(tags);
         self
     }
 
+    /// Allows the given filters.
     pub fn with_filters(mut self, filters: &[&str]) -> Self {
         self.allowed_filters = owned(filters);
         self
     }
 
+    /// Allows the given functions.
     pub fn with_functions(mut self, functions: &[&str]) -> Self {
         self.allowed_functions = owned(functions);
         self
     }
 
+    /// Allows the given tests.
     pub fn with_tests(mut self, tests: &[&str]) -> Self {
         self.allowed_tests = owned(tests);
         self
@@ -85,6 +96,7 @@ impl SecurityPolicy {
         self
     }
 
+    /// Whether the policy is strict (3.31 defaults are not applied).
     pub fn is_strict(&self) -> bool {
         self.strict
     }

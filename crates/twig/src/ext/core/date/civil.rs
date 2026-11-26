@@ -2,6 +2,7 @@
 //! normalisation: month 13 is January of the next year, day 0 is the last day of the previous
 //! month, and so on).
 
+/// English month names.
 pub const MONTH_NAMES: [&str; 12] = [
     "January",
     "February",
@@ -17,6 +18,7 @@ pub const MONTH_NAMES: [&str; 12] = [
     "December",
 ];
 
+/// English day names, Sunday first.
 pub const DAY_NAMES: [&str; 7] = [
     "Sunday",
     "Monday",
@@ -27,6 +29,7 @@ pub const DAY_NAMES: [&str; 7] = [
     "Saturday",
 ];
 
+/// Microseconds per second.
 pub const MICROS: i64 = 1_000_000;
 
 /// Days since 1970-01-01 of a civil date (Howard Hinnant's algorithm); `m` in `1..=12`.
@@ -54,10 +57,12 @@ pub fn civil_from_days(z: i64) -> (i64, i64, i64) {
     (y, m, d)
 }
 
+/// Whether `y` is a Gregorian leap year.
 pub fn is_leap(y: i64) -> bool {
     (y % 4 == 0 && y % 100 != 0) || y % 400 == 0
 }
 
+/// The number of days of month `m` (1-12) in year `y`.
 pub fn days_in_month(y: i64, m: i64) -> i64 {
     match m {
         2 if is_leap(y) => 29,
@@ -75,12 +80,19 @@ pub fn weekday(days: i64) -> i64 {
 /// A broken-down local time.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Local {
+    /// The year.
     pub year: i64,
+    /// The month (1-12).
     pub month: i64,
+    /// The day of the month.
     pub day: i64,
+    /// The hour (0-23).
     pub hour: i64,
+    /// The minute.
     pub minute: i64,
+    /// The second.
     pub second: i64,
+    /// The microseconds.
     pub micro: i64,
 }
 
@@ -113,6 +125,7 @@ impl Local {
         self.days() * 86_400 + self.hour * 3600 + self.minute * 60 + self.second
     }
 
+    /// Days since 1970-01-01.
     pub fn days(&self) -> i64 {
         days_from_civil(self.year, self.month, self.day)
     }
@@ -133,6 +146,7 @@ impl Local {
         }
     }
 
+    /// The weekday, 0 = Sunday.
     pub fn weekday(&self) -> i64 {
         weekday(self.days())
     }

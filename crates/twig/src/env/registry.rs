@@ -61,6 +61,7 @@ impl<T: ?Sized> Default for OrderedMap<T> {
 }
 
 impl<T: ?Sized> OrderedMap<T> {
+    /// Adds or replaces `name`; replacing keeps the original position.
     pub fn insert(&mut self, name: &str, value: Arc<T>) {
         match self.index.get(name) {
             Some(&i) => self.items[i].1 = value,
@@ -71,22 +72,27 @@ impl<T: ?Sized> OrderedMap<T> {
         }
     }
 
+    /// The entry named `name`.
     pub fn get(&self, name: &str) -> Option<&Arc<T>> {
         self.index.get(name).map(|&i| &self.items[i].1)
     }
 
+    /// The names in registration order.
     pub fn names(&self) -> Vec<&str> {
         self.items.iter().map(|(k, _)| k.as_str()).collect()
     }
 
+    /// The entries in registration order.
     pub fn iter(&self) -> impl Iterator<Item = (&str, &Arc<T>)> {
         self.items.iter().map(|(k, v)| (k.as_str(), v))
     }
 
+    /// The number of entries.
     pub fn len(&self) -> usize {
         self.items.len()
     }
 
+    /// Whether there are no entries.
     pub fn is_empty(&self) -> bool {
         self.items.is_empty()
     }
@@ -134,6 +140,7 @@ pub struct ExtensionSet {
 }
 
 impl ExtensionSet {
+    /// An empty extension set.
     pub fn new() -> Self {
         Self::default()
     }
@@ -155,34 +162,41 @@ impl ExtensionSet {
         Ok(())
     }
 
+    /// The registered extensions in registration order.
     pub fn extensions(&self) -> &[Arc<dyn Extension>] {
         &self.extensions
     }
 
+    /// Whether an extension named `name` is registered.
     pub fn has_extension(&self, name: &str) -> bool {
         self.extensions.iter().any(|e| e.name() == name)
     }
 
+    /// Adds a filter directly, outside any extension.
     pub fn add_filter(&mut self, filter: Filter) {
         self.staging.filters.push(filter);
         self.invalidate();
     }
 
+    /// Adds a function directly, outside any extension.
     pub fn add_function(&mut self, function: Function) {
         self.staging.functions.push(function);
         self.invalidate();
     }
 
+    /// Adds a test directly, outside any extension.
     pub fn add_test(&mut self, test: Test) {
         self.staging.tests.push(test);
         self.invalidate();
     }
 
+    /// Adds a tag directly, outside any extension.
     pub fn add_token_parser(&mut self, parser: Arc<dyn TokenParser>) {
         self.staging.token_parsers.push(parser);
         self.invalidate();
     }
 
+    /// Adds a node visitor directly, outside any extension.
     pub fn add_node_visitor(
         &mut self,
         factory: Arc<dyn Fn() -> Box<dyn NodeVisitor> + Send + Sync>,

@@ -2,6 +2,7 @@
 //! points that turn template source into an AST.
 
 mod callable;
+mod callable_info;
 mod core_config;
 mod environment;
 mod extension;

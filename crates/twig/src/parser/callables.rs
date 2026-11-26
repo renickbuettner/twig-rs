@@ -82,6 +82,7 @@ impl Parser<'_> {
 
 /// A parameter of the PHP signature a parser-callable function mimics.
 pub struct Param {
+    /// The parameter name.
     pub name: &'static str,
     /// `true` when the parameter has a `null` default.
     pub optional: bool,

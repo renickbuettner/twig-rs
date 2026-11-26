@@ -7,7 +7,9 @@ use std::sync::Arc;
 /// An array key: PHP arrays only know integer and string keys.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum Key {
+    /// An integer key.
     Int(i64),
+    /// A string key (never a decimal integer string).
     Str(Arc<str>),
 }
 

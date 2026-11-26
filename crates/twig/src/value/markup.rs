@@ -13,6 +13,7 @@ impl Markup {
         Self::safe_for(content, &["all"])
     }
 
+    /// Content that is already escaped for `strategies`.
     pub fn safe_for(content: impl Into<String>, strategies: &[&str]) -> Self {
         Markup {
             content: content.into(),
@@ -20,10 +21,12 @@ impl Markup {
         }
     }
 
+    /// The text.
     pub fn content(&self) -> &str {
         &self.content
     }
 
+    /// The strategies the text is safe for.
     pub fn strategies(&self) -> &[String] {
         &self.safe
     }
@@ -48,6 +51,7 @@ impl Markup {
         self.content.chars().count()
     }
 
+    /// Whether the text is empty.
     pub fn is_empty(&self) -> bool {
         self.content.is_empty()
     }

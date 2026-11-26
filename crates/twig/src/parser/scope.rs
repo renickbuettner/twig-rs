@@ -12,10 +12,12 @@ impl Parser<'_> {
         self.state.block_stack.last().map(String::as_str)
     }
 
+    /// Enters block `name`.
     pub fn push_block_stack(&mut self, name: &str) {
         self.state.block_stack.push(name.to_owned());
     }
 
+    /// Leaves the innermost block.
     pub fn pop_block_stack(&mut self) {
         self.state.block_stack.pop();
     }
@@ -59,6 +61,7 @@ impl Parser<'_> {
         self.set_doc_target(DocTarget::Block(name.to_owned()));
     }
 
+    /// Marks macro `name` as the target of the next doc comment.
     pub fn set_macro_documentation_target(&mut self, name: &str) {
         self.set_doc_target(DocTarget::Macro(name.to_owned()));
     }
@@ -116,6 +119,7 @@ impl Parser<'_> {
         }
     }
 
+    /// Registers a block imported with `use`.
     pub fn add_trait(&mut self, node: Node) {
         self.state.traits.push(node);
     }
@@ -166,14 +170,17 @@ impl Parser<'_> {
             .or_else(|| self.state.imported.last().and_then(find))
     }
 
+    /// Whether parsing is outside blocks, macros and embeds.
     pub fn is_main_scope(&self) -> bool {
         self.state.imported.len() == 1
     }
 
+    /// Opens a scope for temporary variables.
     pub fn push_local_scope(&mut self) {
         self.state.imported.insert(0, Vec::new());
     }
 
+    /// Closes the innermost local scope.
     pub fn pop_local_scope(&mut self) {
         if !self.state.imported.is_empty() {
             self.state.imported.remove(0);

@@ -7,6 +7,7 @@ mod bytes;
 mod key;
 mod markup;
 mod object;
+#[doc(hidden)]
 pub mod php;
 
 pub use access::{Access, Policy};
@@ -22,25 +23,36 @@ use std::sync::Arc;
 #[derive(Debug, Clone, Default)]
 pub enum Value {
     #[default]
+    /// PHP `null`.
     Null,
+    /// A boolean.
     Bool(bool),
+    /// A 64-bit integer.
     Int(i64),
+    /// A 64-bit float.
     Float(f64),
+    /// A string.
     Str(Arc<str>),
+    /// An ordered PHP array (list or map).
     Array(Arc<Array>),
+    /// Escaped text that is not escaped again (`Twig\Markup`).
     Markup(Arc<Markup>),
+    /// A host object.
     Object(Arc<dyn Object>),
 }
 
 impl Value {
+    /// A string value.
     pub fn str(s: impl AsRef<str>) -> Value {
         Value::Str(Arc::from(s.as_ref()))
     }
 
+    /// An array value.
     pub fn array(a: Array) -> Value {
         Value::Array(Arc::new(a))
     }
 
+    /// A list value with keys `0..n`.
     pub fn list(items: impl IntoIterator<Item = Value>) -> Value {
         Value::array(Array::from_list(items))
     }
@@ -68,6 +80,7 @@ impl Value {
         }
     }
 
+    /// The array, if this is one.
     pub fn as_array(&self) -> Option<&Array> {
         match self {
             Value::Array(a) => Some(a),
@@ -75,6 +88,7 @@ impl Value {
         }
     }
 
+    /// Whether this is `null`.
     pub fn is_null(&self) -> bool {
         matches!(self, Value::Null)
     }

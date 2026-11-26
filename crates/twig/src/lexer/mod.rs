@@ -61,10 +61,12 @@ impl Lexer {
         }
     }
 
+    /// The delimiter configuration.
     pub fn options(&self) -> &LexerOptions {
         &self.options
     }
 
+    /// The operators the lexer recognises.
     pub fn operators(&self) -> &OperatorSet {
         &self.operators
     }

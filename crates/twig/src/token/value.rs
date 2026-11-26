@@ -6,12 +6,16 @@ use std::fmt;
 /// The value of a token: a string for most types, a number for `NUMBER_TYPE`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum TokenValue {
+    /// A string value.
     Str(String),
+    /// An integer value.
     Int(i64),
+    /// A float value.
     Float(f64),
 }
 
 impl TokenValue {
+    /// The string, if this is a string value.
     pub fn as_str(&self) -> Option<&str> {
         match self {
             TokenValue::Str(s) => Some(s),

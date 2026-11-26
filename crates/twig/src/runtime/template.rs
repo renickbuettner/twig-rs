@@ -55,10 +55,12 @@ impl Template {
         self.embeds.get(index)
     }
 
+    /// The template name.
     pub fn name(&self) -> &str {
         &self.name
     }
 
+    /// The template source.
     pub fn source(&self) -> &Source {
         &self.source
     }
@@ -123,10 +125,12 @@ impl Template {
         self.body().is_none_or(only_empty_nested)
     }
 
+    /// Whether this template itself (not a parent) defines block `name`.
     pub fn has_block_own(&self, name: &str) -> bool {
         self.block(name).is_some()
     }
 
+    /// The blocks this template defines.
     pub fn block_names(&self) -> Vec<String> {
         self.node
             .node("blocks")
