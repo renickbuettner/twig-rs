@@ -36,6 +36,7 @@ The same snippet is the crate-level doctest in `crates/twig/src/lib.rs`.
 | `ext` | `CoreExtension`, `EscaperExtension`, `SandboxExtension`, `SandboxBridgeExtension`, `DebugExtension`, `StringLoaderExtension`; `ext::core::date` value types for the `date` feature | extensions stable; `ext::core::date` internals follow the host-value use in `twig-conformance` |
 | `lexer`, `token`, `parser` | `Lexer`, `Token`, `TokenStream`, `Parser`, the `parser::tags::TokenParser` trait for custom tags | usable for extensions and tooling; may change before 1.0 |
 | `ast` (feature `unstable-ast`) | `Node`, `NodeKind` (one per PHP node class), `Attr`, node visitors/traverser, `ast::dump` | **unstable**: follows Twig 3.31 node classes |
+| `util` | `DeprecationCollector` (`collect`, `collect_dir`): the deprecations a set of templates would trigger, from parsing only | stable |
 | `sync` | `MaybeSendSync` (see below) | stable |
 | `deprecation` | `Deprecation` collected while compiling or rendering | stable |
 
@@ -64,12 +65,15 @@ implementations), and from `runtime` the interpreter plumbing `Interp`, `Scope`,
   goes through `Access`, which is where the sandbox policy is enforced.
 * **Loaders**: implement `loader::Loader` (`source`, `exists`; optional `cache_key`,
   `is_fresh`).
+* **Globals**: `Extension::globals()` (cached until `Environment::reset_globals()`) and
+  `Environment::add_global` (wins on a name clash); `Environment::globals()` returns the merge.
 * **Fallbacks**: `register_undefined_{filter,function,test,token_parser}_callback`.
 
 ## Error model
 
 One `Error` struct with an `ErrorKind` (`Syntax`, `Runtime`, `Loader`, `Security`,
-`NotImplemented`) instead of an exception hierarchy. `Display` reproduces Twig's wording
+`NotImplemented`) instead of an exception hierarchy. Errors keep the `Source` they occurred in (`Error::source()`), and `Error::source_excerpt(n)` returns
+the failing line with `n` lines of context for debug pages. `Display` reproduces Twig's wording
 (`... in "index.twig" at line 3.`); `ErrorKind::php_class()` gives the PHP class name the
 upstream fixtures compare against. `NotImplemented` is never raised by PHP Twig: it marks a
 feature this engine lacks (see `docs/parity.md`). Engine code never panics:

@@ -42,7 +42,7 @@ including `in "index.twig" at line N.`.
 
 | Check | Result |
 | --- | --- |
-| Conformance runner (`cargo run -p twig-conformance --bin conformance`), 488 upstream integration fixtures | 479 pass, 0 fail, 9 skip (shared with the M4/M6 work) |
+| Conformance runner (`cargo run -p twig-conformance --bin conformance`), 488 upstream integration fixtures | 483 pass, 0 fail, 5 skip after the parity-gaps scope (below); 479/0/9 at the end of M5 |
 | Oracle render goldens (`conformance/golden/render-m5.golden`, PHP Twig 3.31.1) | 629 cases (escaper strategies, date/date_modify/date(), random with seeded MT, enum, convert_encoding, charset boundary, plus sweeps for sprintf/format, round modes, json_encode flags, number_format, title/capitalize multilingual, striptags, url_encode, slice/sort, cycle); all match byte for byte. 48 generated cases were dropped because PHP printed a diagnostic (Notice/Warning/Deprecated) into the output, which Twig does not model |
 | DATA fallback (`conformance/golden/data/*.json`) | 24 fixtures whose DATA is PHP code are exported as typed JSON by `tools/php-oracle/data_export.php` and replayed through `phpdata::export` |
 | Shims (`twig-conformance/src/shims/`) | Rust stand-ins for `TwigTestFoo`, `IteratorAggregateStub`, `MagicCallStub` (incl. `__call`), `ToStringStub`, `Countable`, `SimpleIterator`, `SimpleXMLElement`, plus the closure/`$`-variable/`__DIR__` DATA cases, so those fixtures run for real |
@@ -51,7 +51,7 @@ including `in "index.twig" at line N.`.
 
 Implemented in M5: escaper strategies js/css/url/html_attr/html_attr_relaxed, custom escapers, file-extension strategy, safe classes; `date`, `date_modify`, `date()`, `DateTime` (incl. `diff`)/`DateInterval`/`DateTimeZone` values on `jiff` (feature `date`, default); `random`/`shuffle` with a PHP-exact MT19937 incl. the 64-bit range path (`Environment::seed_random`); `enum`/`enum_cases` through `Environment::register_enum`; `convert_encoding` with `iconv` semantics on `encoding_rs` (feature `encoding`, default; GB18030, GBK, Big5 and an ISO-2022-JP encoder); invalid-UTF-8 strings (`InvalidUtf8`) with PHP's "Malformed UTF-8" errors; `render_bytes` and loader charset decoding (`BytesLoader`, BOM sniffing, per-template charset, `Unmappable` policy `HtmlReference`/`QuestionMark`); js/css/html_attr escaping of non-UTF-8 charsets by decoding the bytes in that charset.
 
-Remaining skips (9): 5 PHP-only (`SplFileInfo`/resource, `SplObjectStorage`, lazy `CallbackFilterIterator` over `SimpleXMLElement`, xdebug dump fixtures (2) counted with the version conditions), 2 false PHP-version/extension conditions, 1 PCRE backtracking control verbs (not-yet), 1 destructuring assignment with an observable lazy generator (not-yet).
+Remaining skips: see "Parity gaps" below; all five are classified in `conformance/php-only.toml`.
 
 Deviations from PHP:
 - Strings are UTF-8 internally; other charsets exist at the boundary only (`render_bytes`, `convert_encoding`, `InvalidUtf8`).
@@ -83,5 +83,28 @@ Deviations (all deliberate, none changes a fixture result):
 - `include ... only` with a non-array `variables` argument reports the `array_merge()` TypeError wrapped as PHP does, without the eval'd code path and line numbers PHP leaks.
 - The PHP oracle compiles templates once per process; `tools/php-oracle/ext.php` salts the loader cache key per case so parse-time deprecations are reported for every case.
 
-Remaining skips in this scope: `functions/dump.test` and `functions/dump_array.test` depend on xdebug being absent/present (PHP-environment conditions, not behaviour).
+The two `dump` fixtures depend on xdebug being absent; they run now (see "Parity gaps").
 
+
+## Parity gaps (destructuring, PCRE, loaders, PHPUnit ports)
+
+Conformance after this scope: **483 pass, 0 fail, 5 skip**. `conformance/php-only.toml` classifies every skip with a reason and the runner prints
+`parity = pass / (total - excluded)`: **483/483 = 100.0 %** (3 `php-only`, 2 `condition-false`; 0 open gaps). A skip that is not listed, or a listed entry that stops skipping, is reported (the latter fails the run).
+
+| Skip | Kind | Why |
+| --- | --- | --- |
+| `expressions/array.test` | php-only | DATA is a `SplObjectStorage` keyed by object identity |
+| `filters/filter.test` | php-only | lazy `CallbackFilterIterator` over a `SimpleXMLElement` keeps duplicate keys |
+| `tests/in.test` | php-only | `SplFileInfo` and an `opendir()` resource |
+| `functions/template_from_string_error_php80.test` | condition-false | `PHP_VERSION_ID < 80100` is false on 8.5.12 |
+| `regression/simple_xml_element.test` | condition-false | `version_compare(phpversion(), '8.0', '<')` is false |
+
+Closed in this scope:
+
+- **`expressions/set.test`**: assignment expressions (`SetBinary`) and sequence/object destructuring. The lazy generator counter is modelled with `Object::iterate_lazy()` (a pull-based iterator): sequence destructuring draws only as many items as there are targets, so `pair_traversable.yielded` is 2 exactly as in PHP. The default `iterate_lazy()` drains `iterate()`, so existing host objects are unaffected. Deviation: destructuring a non-array, non-iterable value raises a `RuntimeError` carrying PHP's `array_pad()` `TypeError` text instead of a PHP `TypeError`.
+- **`expressions/matches_error_execution.test`**: `matches` now runs on `fancy-regex` (backreferences, lookaround, atomic groups and possessive quantifiers work; they were `NotImplemented`). The default backtrack budget is PHP's `pcre.backtrack_limit` (1,000,000) and exhaustion raises `Regexp "..." passed to "matches" failed: Backtrack limit exhausted.`. A leading `(*LIMIT_MATCH=n)` switches to a small budgeted backtracker (`runtime/pcre/budget.rs`, one step per node visit, built on `regex-syntax`'s HIR) or, for patterns with backreferences or lookaround, to `fancy-regex` with the same limit. **Dialect limits:** the step counts are not PCRE's `match()` counts (only the existence of a limit error is faithful for small limits, not the exact threshold); the budgeted matcher gives up at a recursion depth of 1000 and reports that as exhaustion; `(*LIMIT_DEPTH)`, `(*LIMIT_HEAP)`, newline/`\R` conventions, `(*SKIP)`, `(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*ACCEPT)`, recursion and conditionals stay `NotImplemented`; `(*FAIL)` is translated to `(?!)`; `\Z` becomes `\n?\z`.
+- **`functions/dump.test`, `functions/dump_array.test`**: the runner now evaluates `--CONDITION--` (`PHP_VERSION_ID`, `[!]extension_loaded()`, `version_compare(phpversion(), ...)`, `||`). The pinned oracle (`php:8.5-cli`) has no xdebug, so the fixtures run and pass; they were mis-reported as `not-yet`.
+- **Loaders**: `FilesystemLoader` (namespaces, `@__main__`, 3.31 name normalisation, traversal guard, `is_fresh`, `cache_key`, unchecked `add_path`/`prepend_path`, error and name caches), `ChainLoader`, `Loader::cache_key`/`is_fresh`/`class_name`. Ports: `Loader/ArrayTest`, `Loader/ChainTest`, `Loader/FilesystemTest` (unit tests in `loader/`). Not ported: `testLoadTemplateFromPhar` (PHP `phar://`).
+- **`ErrorTest`** (`tests/error_test.rs`): errors keep their `Source` (`Error::source()`) and offer `Error::source_excerpt(n)` for debug pages. Not ported (PHP-only): wrapping of `\Exception`s ("An exception has been thrown during the rendering of a template"), `getFile()`/`getLine()` of compiled classes and custom compile nodes (`testErrorWithoutLineAndContext`).
+- **`EnvironmentTest`** (`tests/environment_test.rs`): version constants (`Environment::VERSION` = `3.31.1`), `autoescape` callbacks, extension registration (tag, node visitor, filter, function, test, globals), duplicate extensions, undefined-callable callbacks, hot cache (`clear_cache`), `Environment::globals()`/`reset_globals()` with extension globals (`Extension::globals()` now returns `Value`s and is honoured; it was a placeholder before). Not applicable: PHP file cache, `auto_reload`, compiled template classes, runtime loaders, cloning. Deviation: PHP throws a `LogicException` when a global is added after a template was loaded; Rust borrows the environment while a `TemplateRef` lives, so globals can be changed between uses.
+- **`MarkupTest`** (`value/markup.rs`), **`Util/DeprecationCollectorTest`** (`util::DeprecationCollector`, `collect` and `collect_dir`), **`Util/CallableArgumentsExtractorTest`** (argument-name normalisation table in `parser/callables.rs`, the rest was already covered by `parser/tests/support_test.rs`). Not applicable: `Util/CallableParametersTest` (PHP reflection of parameter types) and the variadic snake_case deprecation (Rust callables declare their parameter names explicitly).

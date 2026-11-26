@@ -69,3 +69,52 @@ impl<L: Loader + ?Sized> Loader for Arc<L> {
         (**self).class_name()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Only `source` and `exists`: everything else comes from the trait defaults.
+    struct Minimal;
+
+    impl Loader for Minimal {
+        fn source(&self, name: &str) -> Result<Source, Error> {
+            if name == "a" {
+                Ok(Source::new("code", name))
+            } else {
+                Err(Error::loader("nope"))
+            }
+        }
+
+        fn exists(&self, name: &str) -> bool {
+            name == "a"
+        }
+    }
+
+    #[test]
+    fn trait_defaults() {
+        let l = Minimal;
+        assert_eq!(l.cache_key("a").ok().as_deref(), Some("a:code"));
+        assert!(l.cache_key("b").is_err());
+        assert_eq!(l.is_fresh("a", 0).ok(), Some(true));
+        assert!(l.is_fresh("b", 0).is_err());
+        assert_eq!(l.class_name(), "Twig\\Loader\\LoaderInterface");
+    }
+
+    #[test]
+    fn shared_loaders_delegate() {
+        let shared: Arc<dyn Loader> = Arc::new(ArrayLoader::with_templates([("a", "x")]));
+        assert!(shared.exists("a") && !shared.exists("b"));
+        assert_eq!(
+            shared
+                .source("a")
+                .map(|s| s.code().to_owned())
+                .ok()
+                .as_deref(),
+            Some("x")
+        );
+        assert_eq!(shared.cache_key("a").ok().as_deref(), Some("a:x"));
+        assert_eq!(shared.is_fresh("a", 0).ok(), Some(true));
+        assert_eq!(shared.class_name(), "Twig\\Loader\\ArrayLoader");
+    }
+}
