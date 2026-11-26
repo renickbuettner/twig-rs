@@ -1,11 +1,13 @@
 //! Statement nodes.
 
 use super::Interp;
+use super::lower::{self, EscapeCfg, Lowered};
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::error::Error;
 use crate::runtime::scope::Scope;
 use crate::value::php;
 use crate::value::{Markup, Value};
+use std::sync::Arc;
 
 impl Interp<'_> {
     pub(crate) fn exec(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
@@ -28,10 +30,17 @@ impl Interp<'_> {
                 let Some(expr) = node.node("expr") else {
                     return Ok(());
                 };
+                if let Lowered::Print(plan) = &lower::meta(node, self.env).op
+                    && let Some(cfg) = &plan.escape
+                    && let Some(inner) = expr.node("node")
+                {
+                    return self.print_escaped(expr, inner, cfg, scope);
+                }
+                if let Some(v) = self.peek(expr, scope) {
+                    return self.echo_value(v);
+                }
                 let v = self.eval(expr, scope)?;
-                let s = php::to_php_string(&self.access(), &v).map_err(Error::from)?;
-                self.echo(&s);
-                Ok(())
+                self.echo_value(&v)
             }
             K::SetNode => self.exec_set(node, scope),
             K::IfNode => self.exec_if(node, scope),
@@ -88,14 +97,118 @@ impl Interp<'_> {
         }
     }
 
+    /// Appends the string form of `v` to the output.
+    pub(crate) fn echo_value(&mut self, v: &Value) -> Result<(), Error> {
+        match v {
+            Value::Str(s) => self.echo(s),
+            Value::Markup(m) => self.echo(m.content()),
+            Value::Null | Value::Bool(false) => {}
+            Value::Int(i) => {
+                use std::fmt::Write;
+                if let Some(buf) = self.out.last_mut() {
+                    let _ = write!(buf, "{i}");
+                }
+            }
+            other => {
+                let s = php::to_php_string(&self.access(), other).map_err(Error::from)?;
+                self.echo(&s);
+            }
+        }
+        Ok(())
+    }
+
+    /// `{{ expr }}` where the printed expression is the `escape` filter with constant
+    /// arguments (the automatic escaper): escapes straight into the output buffer.
+    fn print_escaped(
+        &mut self,
+        filter: &Node,
+        inner: &Node,
+        cfg: &EscapeCfg,
+        scope: &mut Scope,
+    ) -> Result<(), Error> {
+        let line = filter.line();
+        self.line = line;
+        let owned;
+        let v: &Value = match self.peek(inner, scope) {
+            Some(v) => v,
+            None => {
+                owned = self.eval(inner, scope)?;
+                self.line = line;
+                &owned
+            }
+        };
+        let plain = match v {
+            Value::Str(s) => &**s,
+            Value::Markup(m) => {
+                if cfg.auto && m.is_safe_for(&cfg.strategy) {
+                    self.echo(m.content());
+                    return Ok(());
+                }
+                m.content()
+            }
+            Value::Null | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::Array(_)
+                if cfg.builtin =>
+            {
+                return self.echo_value(v);
+            }
+            _ => return self.print_escaped_generic(filter, &v.clone(), cfg, scope),
+        };
+        if plain.is_empty() {
+            return Ok(());
+        }
+        if cfg.html {
+            if let Some(buf) = self.out.last_mut() {
+                crate::escaper::escape_html_into(plain, buf);
+            }
+            return Ok(());
+        }
+        let escaped = self
+            .env
+            .escaper_runtime()
+            .escape_str(plain, &cfg.strategy, &self.env.options().charset)
+            .map_err(|e| self.locate(e.at_line(line), scope, line))?;
+        self.echo(&escaped);
+        Ok(())
+    }
+
+    /// Host objects and the rare cases: the `escape` native itself.
+    fn print_escaped_generic(
+        &mut self,
+        filter: &Node,
+        v: &Value,
+        cfg: &EscapeCfg,
+        scope: &mut Scope,
+    ) -> Result<(), Error> {
+        let line = filter.line();
+        let mut call = crate::runtime::Call {
+            interp: self,
+            scope,
+            line,
+            name: "escape",
+            wildcards: &[],
+        };
+        let r = crate::escaper::escape_value(
+            &mut call,
+            v,
+            &cfg.strategy_value,
+            &Value::Null,
+            &Value::Bool(cfg.auto),
+        );
+        let out = r.map_err(|e| self.locate(e, scope, line))?;
+        self.echo_value(&out)
+    }
+
     fn exec_if(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
         self.line = node.line();
         if let Some(tests) = node.node("tests") {
             let items = tests.children();
             let mut i = 0;
             while i + 1 < items.len() {
-                let cond = self.eval(&items[i].1, scope)?;
-                if php::truthy(&cond) {
+                let truthy = match self.peek(&items[i].1, scope) {
+                    Some(v) => php::truthy(v),
+                    None => php::truthy(&self.eval(&items[i].1, scope)?),
+                };
+                if truthy {
                     return self.exec(&items[i + 1].1, scope);
                 }
                 i += 2;
@@ -119,7 +232,7 @@ impl Interp<'_> {
             }
             _ => {
                 let name = target.name_attr().unwrap_or_default();
-                scope.ctx.insert_str(name, value);
+                scope.set(name, value);
             }
         }
         Ok(())
@@ -127,6 +240,28 @@ impl Interp<'_> {
 
     fn exec_set(&mut self, node: &Node, scope: &mut Scope) -> Result<(), Error> {
         self.line = node.line();
+        if let Lowered::Set(info) = &lower::meta(node, self.env).op
+            && let Some(values) = node.node("values")
+        {
+            let mut v = if info.capture || values.kind() != K::Nodes {
+                self.eval(values, scope)?
+            } else {
+                match values.children().first() {
+                    Some((_, v)) => self.eval(v, scope)?,
+                    None => Value::Null,
+                }
+            };
+            if info.safe && !info.capture {
+                let s = php::to_php_string(&self.access(), &v).map_err(Error::from)?;
+                v = if s.is_empty() {
+                    Value::str("")
+                } else {
+                    Value::Markup(std::sync::Arc::new(Markup::new(s)))
+                };
+            }
+            Arc::make_mut(&mut scope.ctx).set(&info.key, v);
+            return Ok(());
+        }
         let (Some(names), Some(values)) = (node.node("names"), node.node("values")) else {
             return Ok(());
         };
@@ -209,7 +344,7 @@ impl Interp<'_> {
                     inner.insert(k.clone(), val.clone());
                 }
             }
-            scope.ctx = inner;
+            scope.ctx = Arc::new(inner);
         }
         let r = match node.node("body") {
             Some(b) => self.exec(b, scope),

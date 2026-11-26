@@ -114,6 +114,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "12e71a1b68a875a44a33bb7a1dd84392cb77145a3367a552a3cfe6a4f5cf3afc"
 
 [[package]]
+name = "libc"
+version = "0.2.191"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
 name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -197,6 +203,7 @@ checksum = "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6"
 name = "rust-bench"
 version = "0.0.0"
 dependencies = [
+ "libc",
  "serde_json",
  "twig-rs",
 ]
@@ -279,6 +286,7 @@ name = "twig-rs"
 version = "0.0.0"
 dependencies = [
  "encoding_rs",
+ "foldhash",
  "indexmap",
  "jiff",
  "regex",

@@ -67,7 +67,7 @@ fn render(
     let ((), out) = c.interp.capture(|i| {
         i.include_into_output(
             template,
-            Some(vars),
+            Some(std::sync::Arc::new(vars)),
             !with_context,
             ignore_missing,
             scope,

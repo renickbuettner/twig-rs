@@ -74,6 +74,12 @@ impl Template {
         self.node.node("body")
     }
 
+    /// No `use` tags and no blocks: the template contributes nothing to the block table.
+    pub(crate) fn has_no_blocks(&self) -> bool {
+        let empty = |name: &str| self.node.node(name).is_none_or(Node::is_empty);
+        empty("blocks") && empty("traits")
+    }
+
     pub(crate) fn parent_node(&self) -> Option<&Node> {
         self.node.node("parent")
     }

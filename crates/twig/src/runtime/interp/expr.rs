@@ -1,6 +1,7 @@
 //! Expression nodes.
 
 use super::Interp;
+use super::lower::{self, Lowered, NameKind};
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::error::Error;
 use crate::runtime::closure::Closure;
@@ -9,21 +10,40 @@ use crate::value::php;
 use crate::value::{Array, Key, Value};
 use std::sync::Arc;
 
-/// An `Attr` constant as a value.
-pub(crate) fn attr_value(a: &Attr) -> Value {
-    match a {
-        Attr::Bool(b) => Value::Bool(*b),
-        Attr::Int(i) => Value::Int(*i),
-        Attr::Float(f) => Value::Float(*f),
-        Attr::Str(s) => Value::str(s),
-        _ => Value::Null,
-    }
-}
+pub(crate) use super::lower::const_value as attr_value;
 
 impl Interp<'_> {
     pub(crate) fn eval(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
-        if node.flag("_defined_test") {
+        let meta = lower::meta(node, self.env);
+        if meta.defined_test {
             return self.eval_defined(node, scope).map(Value::Bool);
+        }
+        match &meta.op {
+            Lowered::Const(v) => return Ok(v.clone()),
+            Lowered::Name {
+                key,
+                kind,
+                always_defined,
+                ignore,
+            } => {
+                return self.eval_name_lowered(node, scope, key, *kind, *always_defined || *ignore);
+            }
+            Lowered::Plain
+            | Lowered::Print(_)
+            | Lowered::Attr(_)
+            | Lowered::Call(_)
+            | Lowered::For(_)
+            | Lowered::Arrow(_)
+            | Lowered::Macro(_)
+            | Lowered::MacroRef(_)
+            | Lowered::Set(_) => {}
+            Lowered::ConstArray(cell) => {
+                if let Some(v) = cell.get() {
+                    return Ok(v.clone());
+                }
+                let v = self.eval_array(node, scope)?;
+                return Ok(cell.get_or_init(|| v).clone());
+            }
         }
         let kind = node.kind();
         match kind {
@@ -97,6 +117,33 @@ impl Interp<'_> {
         Ok(Value::Markup(Arc::new(crate::value::Markup::new(text))))
     }
 
+    pub(super) fn eval_name_lowered(
+        &mut self,
+        node: &Node,
+        scope: &Scope,
+        key: &Key,
+        kind: NameKind,
+        quiet: bool,
+    ) -> Result<Value, Error> {
+        match kind {
+            NameKind::Plain => {}
+            NameKind::SelfName => return Ok(Value::str(scope.tpl.name())),
+            NameKind::Context => return Ok(Value::Array(scope.ctx.clone())),
+            NameKind::Charset => return Ok(Value::str(&self.env.options().charset)),
+        }
+        if let Some(v) = scope.ctx.get(key) {
+            return Ok(v.clone());
+        }
+        if quiet || !self.env.options().strict_variables {
+            return Ok(Value::Null);
+        }
+        Err(self.runtime_error(
+            scope,
+            format!("Variable \"{key}\" does not exist."),
+            node.line(),
+        ))
+    }
+
     /// `NameExpression::compile()`. `ignore` is the inherited `ignore_strict_check`.
     pub(crate) fn eval_name(
         &mut self,
@@ -107,7 +154,7 @@ impl Interp<'_> {
         let name = node.name_attr().unwrap_or_default();
         match name {
             "_self" => return Ok(Value::str(scope.tpl.name())),
-            "_context" => return Ok(Value::array(scope.ctx.clone())),
+            "_context" => return Ok(Value::Array(scope.ctx.clone())),
             "_charset" => return Ok(Value::str(&self.env.options().charset)),
             _ => {}
         }
@@ -234,22 +281,15 @@ impl Interp<'_> {
     }
 
     fn eval_arrow(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
-        let (Some(expr), Some(names)) = (node.node("expr"), node.node("names")) else {
+        let Lowered::Arrow(def) = &lower::meta(node, self.env).op else {
             return Ok(Value::Null);
         };
-        let names: Vec<String> = names
-            .children()
-            .iter()
-            .map(|(_, n)| n.name_attr().unwrap_or_default().to_owned())
-            .collect();
-        let closure = Closure {
-            names,
-            expr: Arc::new(expr.clone()),
-            captured: scope.ctx.clone(),
-            tpl: scope.tpl.clone(),
-            blocks: scope.blocks.clone(),
-            macros: scope.macros.clone(),
-        };
-        Ok(Value::Object(Arc::new(closure)))
+        Ok(Value::Object(Arc::new(Closure::new(
+            def.clone(),
+            scope.ctx.clone(),
+            scope.tpl.clone(),
+            scope.blocks.clone(),
+            scope.macros.clone(),
+        ))))
     }
 }

@@ -1,6 +1,7 @@
 //! `CoreExtension::getAttribute()` and the attribute-access nodes.
 
 use super::Interp;
+use super::lower::{self, Lowered};
 use crate::ast::{Node, NodeKind as K};
 use crate::error::Error;
 use crate::runtime::scope::Scope;
@@ -29,6 +30,18 @@ fn is_property_error(e: &Error) -> bool {
     )
 }
 
+/// Looks `item` up in `a` as `getAttribute()` does for arrays. `None`: the item is not a
+/// scalar key (take the generic path); `Some(None)`: a key that is missing.
+fn array_lookup<'a>(a: &'a crate::value::Array, item: &Value) -> Option<Option<&'a Value>> {
+    Some(match item {
+        Value::Str(s) => a.get_str(s),
+        Value::Markup(m) => a.get_str(m.content()),
+        Value::Int(i) => a.get(&Key::Int(*i)),
+        Value::Bool(b) => a.get(&Key::Int(i64::from(*b))),
+        _ => return None,
+    })
+}
+
 impl Interp<'_> {
     /// Evaluates a `GetAttrExpression`. `None` means the null-safe chain was short-circuited.
     pub(crate) fn eval_get_attr(
@@ -47,7 +60,41 @@ impl Interp<'_> {
         defined: bool,
         inherited_ignore: bool,
     ) -> Result<Option<Value>, Error> {
-        let ignore = inherited_ignore || node.flag("ignore_strict_check");
+        let Lowered::Attr(info) = &lower::meta(node, self.env).op else {
+            return Ok(Some(Value::Null));
+        };
+        let ignore = inherited_ignore || info.ignore;
+        // Borrowing fast path: a variable or attribute chain over arrays, indexed by a constant
+        // or another such chain, resolves without cloning the container.
+        if !info.has_args
+            && info.call != "method"
+            && let Some(inner) = node.node("node")
+            && let Some(attr_node) = node.node("attribute")
+            && let Some(Value::Array(a)) = self.peek(inner, scope)
+            && let Some(item) = match &info.item {
+                Some((v, _)) => Some(v),
+                None => self.peek(attr_node, scope),
+            }
+            && let Some(found) = array_lookup(a, item)
+        {
+            match found {
+                Some(v) => {
+                    return Ok(Some(if defined {
+                        Value::Bool(true)
+                    } else {
+                        v.clone()
+                    }));
+                }
+                None if defined || ignore || !self.env.options().strict_variables => {
+                    return Ok(Some(if defined {
+                        Value::Bool(false)
+                    } else {
+                        Value::Null
+                    }));
+                }
+                None => {}
+            }
+        }
         let (Some(inner), Some(attr_node)) = (node.node("node"), node.node("attribute")) else {
             return Ok(Some(Value::Null));
         };
@@ -56,18 +103,50 @@ impl Interp<'_> {
                 Some(v) => v,
                 None => return Ok(None),
             },
-            K::ContextVariable if !inner.flag("_defined_test") => {
-                self.eval_name(inner, scope, ignore)?
+            K::ContextVariable => {
+                let m = lower::meta(inner, self.env);
+                match &m.op {
+                    Lowered::Name {
+                        key,
+                        kind,
+                        always_defined,
+                        ignore: i,
+                    } if !m.defined_test => self.eval_name_lowered(
+                        inner,
+                        scope,
+                        key,
+                        *kind,
+                        *always_defined || *i || ignore,
+                    )?,
+                    _ => self.eval(inner, scope)?,
+                }
             }
             _ => self.eval(inner, scope)?,
         };
-        if node.flag("null_safe") && object.is_null() {
+        if info.null_safe && object.is_null() {
             return Ok(None);
         }
-        let item = self.eval(attr_node, scope)?;
+        let item = match &info.item {
+            Some((v, key)) => {
+                if info.call != "method"
+                    && !info.has_args
+                    && let (Value::Array(a), Some(key)) = (&object, key)
+                    && let Some(v) = a.get(key)
+                {
+                    return Ok(Some(if defined {
+                        Value::Bool(true)
+                    } else {
+                        v.clone()
+                    }));
+                }
+                v.clone()
+            }
+            None => self.eval(attr_node, scope)?,
+        };
         let mut args = Vec::new();
         let mut named = Vec::new();
-        if let Some(a) = node.node("arguments")
+        if info.has_args
+            && let Some(a) = node.node("arguments")
             && let Value::Array(arr) = self.eval(a, scope)?
         {
             for (k, v) in arr.iter() {
@@ -80,17 +159,12 @@ impl Interp<'_> {
         if !named.is_empty() {
             args = self.bind_named_method_args(&object, &item, args, named, scope, node.line())?;
         }
-        let call = node
-            .attr("type")
-            .and_then(|a| a.as_str())
-            .unwrap_or("any")
-            .to_owned();
         self.line = node.line();
         let r = self.get_attribute(
             &object,
             &item,
             &args,
-            &call,
+            &info.call,
             defined,
             ignore,
             scope,
@@ -153,6 +227,28 @@ impl Interp<'_> {
         scope: &Scope,
         line: usize,
     ) -> Result<Value, Error> {
+        // Array offsets (the common case) need neither the access policy nor the item's string.
+        if call != "method"
+            && let Value::Array(a) = object
+        {
+            if let Some(found) = array_lookup(a, item) {
+                if let Some(v) = found {
+                    return Ok(if defined {
+                        Value::Bool(true)
+                    } else {
+                        v.clone()
+                    });
+                }
+                // A missing array key: `defined` is false, a quiet access is null.
+                if defined || ignore || !self.env.options().strict_variables {
+                    return Ok(if defined {
+                        Value::Bool(false)
+                    } else {
+                        Value::Null
+                    });
+                }
+            }
+        }
         let strict = self.env.options().strict_variables;
         let quiet = ignore || !strict;
         let acc = self.access();
@@ -169,6 +265,7 @@ impl Interp<'_> {
                 fail(this, msg)
             }
         };
+        let need_msg = !defined && !quiet;
         let sandboxed = self.is_sandboxed();
         let mut property_error: Option<Error> = None;
         let located = |this: &Self, mut e: Error| -> Error {
@@ -224,6 +321,9 @@ impl Interp<'_> {
             }
             let is_object = matches!(object, Value::Object(_) | Value::Markup(_));
             if call == "array" || !is_object {
+                if !need_msg {
+                    return miss(self, String::new());
+                }
                 let a_item = php::to_php_string(&acc, &array_item).unwrap_or_default();
                 let msg = match object {
                     Value::Object(o) if acc.offset(&**o, &array_item).is_some() => {
@@ -274,6 +374,9 @@ impl Interp<'_> {
         let obj = match object {
             Value::Object(o) => o.clone(),
             other => {
+                if !need_msg {
+                    return miss(self, String::new());
+                }
                 let msg = match other {
                     Value::Null => format!(
                         "Impossible to invoke a method (\"{item_str}\") on a null variable."
@@ -324,6 +427,9 @@ impl Interp<'_> {
         let Some(method) = found.as_ref() else {
             if !defined && let Some(e) = property_error {
                 return Err(located(self, e));
+            }
+            if !need_msg {
+                return miss(self, String::new());
             }
             let class = obj.type_name().to_owned();
             return miss(

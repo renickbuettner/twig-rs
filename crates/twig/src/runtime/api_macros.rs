@@ -20,7 +20,7 @@ impl TemplateRef<'_> {
     pub fn call_macro(&self, name: &str, arguments: &Array) -> Result<RenderOutput, Error> {
         let mut interp = Interp::new(self.env);
         let scope = Scope::new(Array::new(), self.tpl.clone());
-        let value = interp.macro_call(&self.tpl, name, arguments.clone(), &scope, 1)?;
+        let value = interp.macro_call(&self.tpl, name, arguments, &scope, 1)?;
         let output = match value {
             Value::Markup(m) => m.content().to_owned(),
             Value::Str(s) => s.to_string(),

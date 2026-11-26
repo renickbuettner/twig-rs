@@ -24,9 +24,7 @@ impl Interp<'_> {
             K::ObjectDestructuringSetBinary => self.destructure_object(node, left, right, scope),
             _ => {
                 let value = self.eval(right, scope)?;
-                scope
-                    .ctx
-                    .insert_str(left.name_attr().unwrap_or_default(), value.clone());
+                scope.set(left.name_attr().unwrap_or_default(), value.clone());
                 Ok(value)
             }
         }
@@ -78,7 +76,7 @@ impl Interp<'_> {
         items.resize(count, Value::Null);
         for (name, value) in names.into_iter().zip(items) {
             if let Some(name) = name {
-                scope.ctx.insert_str(&name, value);
+                scope.set(&name, value);
             }
         }
         Ok(padded.unwrap_or(source))
@@ -117,7 +115,7 @@ impl Interp<'_> {
             names.push(var.name_attr().unwrap_or_default().to_owned());
         }
         for (name, value) in names.iter().zip(&values) {
-            scope.ctx.insert_str(name, value.clone());
+            scope.set(name, value.clone());
         }
         Ok(Value::array(Array::from_list(values)))
     }

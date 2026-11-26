@@ -1,5 +1,5 @@
 use crate::escaper;
-use crate::runtime::{Natives, Params};
+use crate::runtime::{Builtin, Natives, Params};
 use crate::value::Value;
 
 /// `escape` / `e` (`EscaperRuntime::escape()`).
@@ -16,4 +16,6 @@ pub(super) fn register(n: &mut Natives) {
             escaper::escape_value(c, &a[0], &a[1], &a[2], &a[3])
         });
     }
+    n.tag_filter("escape", Builtin::Escape);
+    n.tag_filter("e", Builtin::Escape);
 }

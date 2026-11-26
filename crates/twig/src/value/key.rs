@@ -5,12 +5,64 @@ use std::fmt;
 use std::sync::Arc;
 
 /// An array key: PHP arrays only know integer and string keys.
-#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Key {
     /// An integer key.
     Int(i64),
     /// A string key (never a decimal integer string).
     Str(Arc<str>),
+}
+
+/// A borrowed, already normalised key: looks an entry up without allocating an `Arc<str>`.
+#[derive(Debug, Clone, Copy)]
+pub(crate) enum KeyRef<'a> {
+    Int(i64),
+    Str(&'a str),
+}
+
+impl<'a> KeyRef<'a> {
+    /// Normalises like [`Key::from_str_normalized`] but borrows.
+    pub(crate) fn normalized(s: &'a str) -> KeyRef<'a> {
+        match canonical_int(s) {
+            Some(i) => KeyRef::Int(i),
+            None => KeyRef::Str(s),
+        }
+    }
+}
+
+// `Key` and `KeyRef` must hash identically (hash-map lookup through `Equivalent`).
+impl std::hash::Hash for Key {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        match self {
+            Key::Int(i) => KeyRef::Int(*i).hash(state),
+            Key::Str(s) => KeyRef::Str(s).hash(state),
+        }
+    }
+}
+
+impl std::hash::Hash for KeyRef<'_> {
+    fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+        match self {
+            KeyRef::Int(i) => {
+                state.write_u8(0);
+                state.write_i64(*i);
+            }
+            KeyRef::Str(s) => {
+                state.write_u8(1);
+                s.hash(state);
+            }
+        }
+    }
+}
+
+impl indexmap::Equivalent<Key> for KeyRef<'_> {
+    fn equivalent(&self, key: &Key) -> bool {
+        match (self, key) {
+            (KeyRef::Int(a), Key::Int(b)) => a == b,
+            (KeyRef::Str(a), Key::Str(b)) => *a == &**b,
+            _ => false,
+        }
+    }
 }
 
 impl Key {

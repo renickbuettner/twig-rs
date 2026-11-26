@@ -15,10 +15,15 @@ pub(crate) fn php_round(value: f64, places: i64) -> f64 {
         return value;
     }
     let mut r = scaled.round();
-    // Compensate representation error such as 1.005 * 100 = 100.49999999999999.
-    let pre = format!("{:.15e}", scaled).parse::<f64>().unwrap_or(scaled);
-    if (pre - scaled).abs() < f64::EPSILON * scaled.abs() * 4.0 {
-        r = pre.round();
+    // Compensate representation error such as 1.005 * 100 = 100.49999999999999. Only values
+    // within a hair of a `.5` boundary can round differently, so everything else skips the
+    // (slow) decimal re-parse.
+    let dist = (scaled.fract().abs() - 0.5).abs();
+    if dist < 1e-9 * scaled.abs().max(1.0) {
+        let pre = format!("{:.15e}", scaled).parse::<f64>().unwrap_or(scaled);
+        if (pre - scaled).abs() < f64::EPSILON * scaled.abs() * 4.0 {
+            r = pre.round();
+        }
     }
     let back = if places >= 0 { r / f } else { r * f };
     if back.is_finite() { back } else { value }
@@ -40,31 +45,30 @@ pub(crate) fn number_format(value: f64, decimals: i64, point: &str, thousands: &
     let dec = decimals.max(0) as usize;
     // A negative `decimals` rounds to tens, hundreds, ... and prints no fraction (PHP 8.3).
     let rounded = php_round(value, decimals);
-    let neg = rounded < 0.0
-        && format!("{:.*}", dec, rounded.abs())
-            .bytes()
-            .any(|b| b.is_ascii_digit() && b != b'0');
     let body = format!("{:.*}", dec, rounded.abs());
+    let neg = rounded < 0.0 && body.bytes().any(|b| b.is_ascii_digit() && b != b'0');
     let (int_part, frac) = match body.split_once('.') {
-        Some((i, f)) => (i.to_owned(), Some(f.to_owned())),
-        None => (body, None),
+        Some((i, f)) => (i, Some(f)),
+        None => (body.as_str(), None),
     };
-    let mut grouped = String::new();
-    let digits: Vec<char> = int_part.chars().collect();
-    for (i, ch) in digits.iter().enumerate() {
-        if i > 0 && (digits.len() - i).is_multiple_of(3) {
-            grouped.push_str(thousands);
-        }
-        grouped.push(*ch);
-    }
-    let mut out = String::new();
+    let groups = int_part.len() / 3;
+    let mut out = String::with_capacity(
+        body.len() + usize::from(neg) + groups * thousands.len() + point.len(),
+    );
     if neg {
         out.push('-');
     }
-    out.push_str(&grouped);
+    // The integer part is ASCII digits only.
+    let digits = int_part.as_bytes();
+    for (i, d) in digits.iter().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push_str(thousands);
+        }
+        out.push(char::from(*d));
+    }
     if let Some(f) = frac {
         out.push_str(point);
-        out.push_str(&f);
+        out.push_str(f);
     }
     out
 }
