@@ -20,3 +20,24 @@ jobs:
       - run: cargo check -p twig-rs --target wasm32-unknown-unknown
       - run: tools/check-file-size.sh
       - run: cargo run -q -p twig-conformance --bin conformance
+  wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: cargo install wasm-bindgen-cli --version 0.2.130 --locked
+      - run: sudo apt-get update && sudo apt-get install -y binaryen
+      - run: cargo clippy -p twig-wasm --target wasm32-unknown-unknown --all-targets -- -D warnings
+      - run: cargo test -p twig-wasm --target wasm32-unknown-unknown
+      - run: bash tools/wasm-build.sh default minimal conformance
+      - run: cargo build --release --manifest-path bench/rust-bench/Cargo.toml
+      - run: node --test packages/twig-wasm/test/*.test.js
+      - run: tools/wasm-size-check.sh

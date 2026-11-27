@@ -171,3 +171,13 @@ No output mismatch and no crash in 3 sizes x full template set. Observation (per
 warm render is 2.2x to 5.3x slower than PHP's compiled templates, see Summary. Template-scoping behaviour that
 looked like a bug but is PHP-identical: macros imported at the top of a child template are not visible inside an
 `embed` body, and an `Unknown "x" function` error for them is raised identically by both engines.
+
+## WebAssembly (twig-wasm) vs native
+
+Same workload (`examples/complex-layout`), rendered through the npm package in Node v24.22.1 (default artifact, release profile `wasm`: opt-level z) and by the native `rust-bench` (warm = template loaded, render only; cold = fresh environment + template registration + first render; 30 timed iterations after 5 warm-up). Outputs are byte-identical (`packages/twig-wasm/test/layout.test.js`). The wasm numbers include converting the JSON context to template values on every `render` call and the `.render()` string copy to JS; the native warm numbers do not. Reproduce: `cargo build --release --manifest-path bench/rust-bench/Cargo.toml && node packages/twig-wasm/bench/bench.mjs`. One run on a shared developer machine; treat differences below roughly 10 % as noise.
+
+| Size | Output | wasm warm median (ms) | native warm median (ms) | wasm/native | wasm cold median (ms) | native cold median (ms) |
+|---|---|---|---|---|---|---|
+| small | 16090 chars | 4.15 | 1.48 | 2.81x | 6.76 | 3.18 |
+| medium | 141115 chars | 28.35 | 11.02 | 2.57x | 31.06 | 12.71 |
+| large | 1242267 chars | 234.88 | 96.62 | 2.43x | 249.55 | 97.50 |
