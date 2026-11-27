@@ -64,7 +64,10 @@ impl JsObject {
         if self.member(name) == Member::Method {
             return self.get(name)?.dyn_into::<Function>().ok();
         }
-        let real = self.method_names().into_iter().find(|n| n.eq_ignore_ascii_case(name))?;
+        let real = self
+            .method_names()
+            .into_iter()
+            .find(|n| n.eq_ignore_ascii_case(name))?;
         self.get(&real)?.dyn_into::<Function>().ok()
     }
 
@@ -76,7 +79,9 @@ impl JsObject {
             if constructor_name(&holder).as_deref() == Some("Object") && is_root(&holder) {
                 break;
             }
-            for key in Object::get_own_property_names(&holder.clone().unchecked_into::<Object>()).iter() {
+            for key in
+                Object::get_own_property_names(&holder.clone().unchecked_into::<Object>()).iter()
+            {
                 let Some(k) = key.as_string() else { continue };
                 if let Some(desc) = descriptor(&holder, &key)
                     && classify(&desc) == Member::Method

@@ -53,7 +53,10 @@ fn numbers_are_int_or_float() {
 fn bigint_is_an_int_and_range_checked() {
     let e = engine("{}");
     templates(&e, "{ t: '{{ n + 1 }}' }");
-    assert_eq!(render(&e, "t", "{ n: 9007199254740993n }"), "9007199254740994");
+    assert_eq!(
+        render(&e, "t", "{ n: 9007199254740993n }"),
+        "9007199254740994"
+    );
     let err = failure(&e, "t", "{ n: 2n ** 70n }");
     assert_eq!(text(&err, "kind"), "api");
     assert!(text(&err, "message").contains("64-bit"));
@@ -62,7 +65,10 @@ fn bigint_is_an_int_and_range_checked() {
 #[wasm_bindgen_test]
 fn objects_keep_insertion_order_and_maps_work() {
     let e = engine("{}");
-    templates(&e, "{ t: '{% for k, v in m %}{{ k }}={{ v }};{% endfor %}' }");
+    templates(
+        &e,
+        "{ t: '{% for k, v in m %}{{ k }}={{ v }};{% endfor %}' }",
+    );
     assert_eq!(render(&e, "t", "{ m: { b: 1, a: 2 } }"), "b=1;a=2;");
     assert_eq!(
         render(&e, "t", "{ m: new Map([['z', 1], [3, 'x'], ['a', 2]]) }"),
@@ -74,7 +80,11 @@ fn objects_keep_insertion_order_and_maps_work() {
 fn cycles_and_symbols_are_rejected() {
     let e = engine("{}");
     templates(&e, "{ t: '{{ a|length }}' }");
-    let err = failure(&e, "t", "(() => { const a = {}; a.a = a; return { a }; })()");
+    let err = failure(
+        &e,
+        "t",
+        "(() => { const a = {}; a.a = a; return { a }; })()",
+    );
     assert!(text(&err, "message").contains("nested"));
     let err = failure(&e, "t", "{ a: Symbol('x') }");
     assert!(text(&err, "message").contains("Symbol"));
@@ -102,7 +112,10 @@ fn callbacks_receive_declared_params_and_undefined_for_missing() {
         js("{ params: ['cur', 'places'] }"),
     )
     .expect("filter");
-    templates(&e, "{ t: '{{ 5|money }} | {{ 5|money(\"USD\", 2) }} | {{ 5|money(places=1) }}' }");
+    templates(
+        &e,
+        "{ t: '{{ 5|money }} | {{ 5|money(\"USD\", 2) }} | {{ 5|money(places=1) }}' }",
+    );
     assert_eq!(
         render(&e, "t", "{}"),
         "5 EUR undefined | 5 USD number | 5 EUR number"
@@ -112,13 +125,22 @@ fn callbacks_receive_declared_params_and_undefined_for_missing() {
 #[wasm_bindgen_test]
 fn thrown_errors_become_runtime_errors_with_a_cause() {
     let e = engine("{}");
-    e.add_function("boom", js("() => { throw new Error('nope'); }"), JsValue::UNDEFINED)
-        .expect("function");
+    e.add_function(
+        "boom",
+        js("() => { throw new Error('nope'); }"),
+        JsValue::UNDEFINED,
+    )
+    .expect("function");
     templates(&e, "{ t: 'line1\\n{{ boom() }}' }");
     let err = failure(&e, "t", "{}");
     assert_eq!(text(&err, "kind"), "runtime");
     assert!(text(&err, "message").contains("nope"));
-    assert_eq!(Reflect::get(&err, &"line".into()).ok().and_then(|v| v.as_f64()), Some(2.0));
+    assert_eq!(
+        Reflect::get(&err, &"line".into())
+            .ok()
+            .and_then(|v| v.as_f64()),
+        Some(2.0)
+    );
     let cause = Reflect::get(&err, &"cause".into()).expect("cause");
     assert_eq!(text(&cause, "message"), "nope");
 }
@@ -143,7 +165,8 @@ fn modifying_during_a_render_is_refused_not_a_panic() {
         }
     });
     let f: Function = cb.as_ref().unchecked_ref::<Function>().clone();
-    e.add_function("poke", f.into(), JsValue::UNDEFINED).expect("function");
+    e.add_function("poke", f.into(), JsValue::UNDEFINED)
+        .expect("function");
     templates(&e, "{ t: '{{ poke() }}' }");
     assert!(render(&e, "t", "{}").contains("while a template is rendering"));
 }
@@ -182,6 +205,9 @@ fn static_dependencies_and_blocks() {
 #[wasm_bindgen_test]
 fn clock_and_random_hooks_are_used() {
     let e = engine("{ now: () => 86400000 * 365, random: () => 0, timezone: 'UTC' }");
-    templates(&e, "{ t: '{{ \"now\"|date(\"Y-m-d\") }} {{ random(10) }}' }");
+    templates(
+        &e,
+        "{ t: '{{ \"now\"|date(\"Y-m-d\") }} {{ random(10) }}' }",
+    );
     assert_eq!(render(&e, "t", "{}"), "1971-01-01 0");
 }
