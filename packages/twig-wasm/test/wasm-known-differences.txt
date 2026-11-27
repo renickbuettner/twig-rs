@@ -1,0 +1,3 @@
+# Fixtures whose outcome through the wasm build differs from conformance/status.toml.
+# Format: <fixture> <wasm status> # <reason>
+# (none: all 488 fixtures give the native status through wasm)

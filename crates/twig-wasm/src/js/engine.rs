@@ -33,6 +33,8 @@ pub struct Engine {
     env: RefCell<Environment>,
     loader: Arc<JsLoader>,
     on_deprecation: Option<Function>,
+    /// Templates whose compile-time deprecations were already reported (PHP reports them once, on compilation).
+    reported: RefCell<std::collections::HashSet<String>>,
 }
 
 type JsResult<T> = Result<T, JsValue>;
@@ -94,7 +96,12 @@ fn build(options: &JsValue) -> Result<(Environment, Arc<JsLoader>), String> {
     if let Some(c) = text(options, "charset") {
         opts.charset = c;
     }
+    let debug = opts.debug;
     let mut env = Environment::with_options(opts);
+    if debug {
+        // `dump()` only exists in debug mode.
+        let _ = env.add_extension(twig_rs::ext::DebugExtension);
+    }
     env.set_limits(read_limits(options)?);
     hooks::install(&mut env, options);
     if let Some(tz) = text(options, "timezone") {
@@ -121,6 +128,7 @@ impl Engine {
             env: RefCell::new(env),
             loader,
             on_deprecation: function(&options, "onDeprecation"),
+            reported: RefCell::new(std::collections::HashSet::new()),
         })
     }
 
@@ -130,6 +138,9 @@ impl Engine {
         throw::clear_cause();
         let env = self.env.borrow();
         let template = env.load(name).map_err(|e| engine_error(&e))?;
+        if self.reported.borrow_mut().insert(name.to_owned()) {
+            self.report(template.load_deprecations());
+        }
         let (result, deprecations) = template.render_collecting(&ctx);
         self.report(&deprecations);
         result.map_err(|e| engine_error(&e))
@@ -201,6 +212,7 @@ impl Engine {
     #[wasm_bindgen(js_name = clearCache)]
     pub fn clear_cache(&self) {
         self.env.borrow().clear_cache();
+        self.reported.borrow_mut().clear();
     }
 
     #[wasm_bindgen(js_name = setLoader)]
@@ -247,6 +259,7 @@ impl Engine {
             api_error("the environment cannot be modified while a template is rendering")
         })?;
         env.clear_cache();
+        self.reported.borrow_mut().clear();
         Ok(env)
     }
 
