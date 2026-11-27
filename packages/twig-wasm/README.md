@@ -22,7 +22,7 @@ try { twig.render("x"); } catch (e) { if (e instanceof TwigError && e.kind === "
 
 ## Entry points
 
-`twig-wasm` (default: tz database + charset tables), `twig-wasm/minimal` (no `date` timezone data, no legacy charsets), `twig-wasm/sync` (`createTwigSync({ wasmBytes })`). The `.wasm` file is read with `fs` in Node/Bun and fetched via `new URL(..., import.meta.url)` in browsers (Vite/webpack pick it up as an asset); override with `wasmBytes`, `wasmModule` or `wasmUrl`. Sizes: see `docs/wasm-size.md` (not yet within the plan budget).
+`twig-wasm` (default: tz database + charset tables), `twig-wasm/minimal` (no `date` timezone data, no legacy charsets), `twig-wasm/sync` (`createTwigSync({ wasmBytes })`). The `.wasm` file is read with `fs` in Node/Bun and fetched via `new URL(..., import.meta.url)` in browsers (Vite/webpack pick it up as an asset); override with `wasmBytes`, `wasmModule` or `wasmUrl`. Sizes: about 871 KB gzip default and 611 KB minimal, far above the plan budget; see `docs/wasm-size.md`.
 
 ## Values
 
@@ -40,7 +40,7 @@ JS to Twig: `null`/`undefined` null; `number` is an Int when integer-valued with
 
 `TwigError`: `kind` (`syntax|runtime|loader|security|unsupported|api|internal`), `templateName`, `line`, `column`, `rawMessage`, `missingTemplate`, `cause`. Hostile templates are bounded by `limits` (`maxNesting` 128, `maxSteps` 50M, `maxOutputBytes` 64 MiB, `maxRange` 1M, `maxValueDepth` 128; `Infinity`/`null` lifts one) and fail with a `TwigError`; the instance stays usable. A `kind: "internal"` error means the wasm instance trapped (out of memory): create a new one. Other options: `charset`, `debug`, `timezone` (IANA, `"local"`), `now`, `random`, `onDeprecation`.
 
-Known differences from PHP Twig: `matches` uses `regex-lite` (ASCII classes, no `\p{..}`, no lookaround/backrefs); `render` returns a JS string (no charset conversion); the sandbox API is not exposed yet.
+Known differences from PHP Twig: `render` returns a JS string (no charset conversion); the sandbox API is not exposed yet.
 
 ## Development
 

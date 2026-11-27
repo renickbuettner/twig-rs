@@ -6,18 +6,26 @@ ceilings from `tools/wasm-size.budget` in CI; `tools/wasm-analyze.sh [variant]` 
 
 | Variant | Features | raw | gzip -9 | plan target | status |
 |---|---|---|---|---|---|
-| default | `date` (jiff + tz database), `encoding` (encoding_rs) | 1 157 311 B | **533 073 B** | <= 350 KB | **over by 183 KB** |
-| minimal | none | 642 465 B | **274 066 B** | <= 150 KB | **over by 124 KB** |
-| (measurement) minimal + `date` | | 952 868 B | 387 861 B | | |
-| (measurement) minimal + `encoding` | | 837 327 B | 414 875 B | | |
+| default | `date` (jiff + tz database), `encoding` (encoding_rs) | 2 084 802 B | **871 207 B** | <= 350 KB | **over by 521 KB** |
+| minimal | none | 1 571 604 B | **611 279 B** | <= 150 KB | **over by 461 KB** |
 
-Both budgets are **missed**. What the bytes are (twiggy, shallow sizes, default variant, before wasm-opt):
+Both budgets are **missed**, by a wide margin. Before the rebase onto the PCRE work on main (which moved `matches`,
+`preg_*`-style regexes to `fancy-regex` + `regex-syntax`, with full Unicode tables and no lite variant) the same
+build measured 533 KB / 274 KB gzip (with a `regex-lite` feature that no longer exists). The regex stack alone now
+costs about 340 KB gzip.
 
-* `data segments` ~449 KB: the tz database bundle (jiff-tzdb, 204 KB concatenated TZif), encoding_rs tables, string literals (error messages).
-* `twig_rs` ~338 KB code, spread over ~6 000 small functions (interpreter 64 KB, core filters 41 KB, date 34 KB); no single outlier to remove. This is the engine itself: roughly 270 KB gzip with nothing optional.
-* `core`/`alloc`/`hashbrown`/`std` ~220 KB (formatting, float printing, collections).
-* `encoding_rs` 62 KB code + its tables; `jiff` 38 KB code + the tz bundle; `regex_lite` 26 KB.
+What the bytes are (twiggy, shallow sizes, before wasm-opt):
 
-Measures already taken: `regex` replaced by `regex-lite` for the `matches` operator in the wasm builds (feature `lite-regex`; it saved 380 KB gzip: 785 KB to 531 KB default, 524 KB to 272 KB minimal; the 488 upstream fixtures give the same result with it), `wasm-opt -Oz`. Tried without gain: opt-level s/3 (+17 %/+46 %), `wasm-opt --converge` / `--gufa` (< 1 %), `-O3`. Not tried because they need nightly or semantic changes: `-Zbuild-std` with `panic_immediate_abort` and `-Zlocation-detail=none`, dropping `Debug` derives, compressing the tz bundle, splitting `date`/`encoding` into lazily fetched side modules. To reach the minimal target the engine itself would have to shrink by about 45 %, which needs structural work (e.g. fewer monomorphised closures in the core extension), not tuning.
+| | default | minimal |
+|---|---|---|
+| data segments (tz database, encoding tables, Unicode tables, strings) | 808 KB | 438 KB |
+| `twig_rs` code (interpreter 76 KB, core filters 39 KB, date, ...) | 365 KB | 328 KB |
+| `regex_automata` + `regex_syntax` + `fancy_regex` + `aho_corasick` | 457 KB | 457 KB |
+| `core` / `alloc` / `hashbrown` / `std` | ~345 KB | ~330 KB |
+| `encoding_rs`, `jiff` code | ~100 KB | 0 |
 
-`matches` on wasm uses `regex-lite` (ASCII `\w \d \s \b`, no `\p{..}`); native keeps `regex` (feature `unicode-regex`, default).
+Tried: `wasm-opt -Oz` (used), opt-level s/3 (larger), `--converge`/`--gufa` (< 1 %), `fancy-regex` without `unicode`/`perf`
+(-50 KB gzip only, and it changes PCRE `/u` semantics, so not adopted). Not tried (nightly or semantic changes):
+`-Zbuild-std` with `panic_immediate_abort`, `-Zlocation-detail=none`, dropping `Debug` derives, a hand-written
+regex subset for wasm, loading the tz data lazily as a side module. Reaching the targets needs a lighter regex
+backend for wasm (a decision for the owner of the PCRE layer) and lazy tz/encoding data; tuning alone will not do it.

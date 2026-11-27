@@ -174,10 +174,10 @@ looked like a bug but is PHP-identical: macros imported at the top of a child te
 
 ## WebAssembly (twig-wasm) vs native
 
-Same workload (`examples/complex-layout`), rendered through the npm package in Node v24.22.1 (default artifact, release profile `wasm`: opt-level z) and by the native `rust-bench` (warm = template loaded, render only; cold = fresh environment + template registration + first render; 30 timed iterations after 5 warm-up). Outputs are byte-identical (`packages/twig-wasm/test/layout.test.js`). The wasm numbers include converting the JSON context to template values on every `render` call and the `.render()` string copy to JS; the native warm numbers do not. Reproduce: `cargo build --release --manifest-path bench/rust-bench/Cargo.toml && node packages/twig-wasm/bench/bench.mjs`. One run on a shared developer machine; treat differences below roughly 10 % as noise.
+Same workload (`examples/complex-layout`), rendered through the npm package in Node v24.22.1 (default artifact, release profile `wasm`: opt-level z) and by the native `rust-bench` (warm = template loaded, render only; cold = fresh environment + template registration + first render; 30 timed iterations after 5 warm-up). Outputs are byte-identical (`packages/twig-wasm/test/layout.test.js`). The wasm numbers include converting the JSON context to template values on every `render` call and the string copy to JS; the native warm numbers do not. Reproduce: `cargo build --release --manifest-path bench/rust-bench/Cargo.toml && node packages/twig-wasm/bench/bench.mjs`. One run on a shared developer machine; treat differences below roughly 10 % as noise.
 
 | Size | Output | wasm warm median (ms) | native warm median (ms) | wasm/native | wasm cold median (ms) | native cold median (ms) |
 |---|---|---|---|---|---|---|
-| small | 16090 chars | 4.15 | 1.48 | 2.81x | 6.76 | 3.18 |
-| medium | 141115 chars | 28.35 | 11.02 | 2.57x | 31.06 | 12.71 |
-| large | 1242267 chars | 234.88 | 96.62 | 2.43x | 249.55 | 97.50 |
+| small | 16090 chars | 1.93 | 0.63 | 3.06x | 4.90 | 2.54 |
+| medium | 141115 chars | 10.12 | 3.55 | 2.85x | 12.96 | 5.40 |
+| large | 1242267 chars | 80.49 | 28.92 | 2.78x | 84.90 | 30.52 |
