@@ -76,10 +76,17 @@ impl Interp<'_> {
             || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some());
         let (loop_key, key_key, val_key) = (&info.loop_key, &info.key_key, &info.val_key);
         let n0 = scope.ctx.len();
-        let saved: Vec<(&Key, Option<Value>)> = [loop_key, key_key, val_key]
-            .into_iter()
-            .map(|k| (k, scope.ctx.get(k).cloned()))
-            .collect();
+        // The names the loop shadows, in context order: PHP unsets the loop variables afterwards
+        // and merges the snapshot back, so these come back at the end in their old order.
+        let mut saved: Vec<(usize, &Key, Value)> = Vec::new();
+        for k in [loop_key, key_key, val_key] {
+            if let (Some(i), Some(v)) = (scope.ctx.index_of(k), scope.ctx.get(k))
+                && !saved.iter().any(|(_, s, _)| *s == k)
+            {
+                saved.push((i, k, v.clone()));
+            }
+        }
+        saved.sort_by_key(|(i, _, _)| *i);
         let lk = loop_keys();
         let len = length as i64;
         let mut lp: Arc<Array> = empty_array();
@@ -138,11 +145,12 @@ impl Interp<'_> {
             result = self.exec(e, scope);
         }
         let ctx = Arc::make_mut(&mut scope.ctx);
-        ctx.truncate(n0);
-        for (k, v) in saved {
-            if let Some(v) = v {
-                ctx.set(k, v);
-            }
+        for k in [loop_key, key_key, val_key] {
+            ctx.remove(k);
+        }
+        ctx.truncate(n0 - saved.len());
+        for (_, k, v) in saved {
+            ctx.set(k, v);
         }
         result
     }

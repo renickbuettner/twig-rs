@@ -45,8 +45,28 @@ impl ErrorKind {
 }
 
 /// A Twig error with template name, line and optional column.
+///
+/// Boxed so that `Result<Value, Error>` stays as small as a `Value` (errors are rare, results are
+/// returned for every evaluated node).
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Error {
+pub struct Error(Box<Repr>);
+
+impl std::ops::Deref for Error {
+    type Target = Repr;
+    fn deref(&self) -> &Repr {
+        &self.0
+    }
+}
+
+impl std::ops::DerefMut for Error {
+    fn deref_mut(&mut self) -> &mut Repr {
+        &mut self.0
+    }
+}
+
+/// The data of an [`Error`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Repr {
     kind: ErrorKind,
     raw_message: String,
     line: Option<usize>,
@@ -60,7 +80,7 @@ pub struct Error {
 impl Error {
     /// An error of `kind` with the raw (unlocated) message.
     pub fn new(kind: ErrorKind, message: impl Into<String>) -> Self {
-        Self {
+        Self(Box::new(Repr {
             kind,
             raw_message: message.into(),
             line: None,
@@ -69,7 +89,7 @@ impl Error {
             source: None,
             security: None,
             bad_method_call: false,
-        }
+        }))
     }
 
     /// A `Twig\Error\SyntaxError`.
@@ -236,3 +256,13 @@ impl std::error::Error for Error {}
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod size_tests {
+    /// Every evaluated node returns a `Result<Value, Error>`: it must not grow past a `Value`.
+    #[test]
+    fn result_of_value_stays_small() {
+        assert!(std::mem::size_of::<super::Error>() <= 8);
+        assert!(std::mem::size_of::<Result<crate::value::Value, super::Error>>() <= 32);
+    }
+}

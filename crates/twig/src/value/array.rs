@@ -79,6 +79,11 @@ impl Array {
         }
     }
 
+    /// The position of `key` in iteration order.
+    pub fn index_of(&self, key: &Key) -> Option<usize> {
+        self.map.get_index_of(key)
+    }
+
     /// Drops the entries from position `len` on.
     pub fn truncate(&mut self, len: usize) {
         self.map.truncate(len);
