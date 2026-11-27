@@ -257,6 +257,11 @@ impl Interp<'_> {
         scope: &Scope,
         line: usize,
     ) -> Result<Value, Error> {
+        // The macro is declared by `ns` under exactly this name (`get_declared()`'s first branch).
+        if ns.macro_node(name).is_some() {
+            self.ensure_security_checked(ns)?;
+            return self.invoke_macro(ns, name, args, scope, line);
+        }
         let ctx = scope.ctx.clone();
         let mut target = match self.get_declared(ns, name)? {
             Some(declared) => Some((ns.clone(), declared)),
