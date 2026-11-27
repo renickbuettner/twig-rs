@@ -285,4 +285,34 @@ mod tests {
         assert_eq!(c.len(), 1);
         assert!(!c.is_empty());
     }
+
+    #[test]
+    fn in_place_helpers() {
+        let mut a = Array::from_list([Value::Int(1), Value::Int(2), Value::Int(3)]);
+        a.set_at(1, Value::Int(9));
+        a.set_at(10, Value::Int(0));
+        assert_eq!(a.get(&Key::Int(1)), Some(&Value::Int(9)));
+        a.truncate(2);
+        assert_eq!(a.len(), 2);
+        a.set(&Key::Str("k".into()), Value::Int(5));
+        a.set(&Key::Str("k".into()), Value::Int(6));
+        assert_eq!(a.get_str("k"), Some(&Value::Int(6)));
+        a.retain_keys(|k| matches!(k, Key::Str(_)));
+        assert_eq!(a.len(), 1);
+        assert_eq!(a.remove_str("k"), Some(Value::Int(6)));
+        assert!(a.is_empty());
+    }
+
+    #[test]
+    fn replacing_in_place_tracks_depth() {
+        let mut inner = Array::new();
+        inner.insert_str("x", Value::array(Array::new()));
+        let mut a = Array::new();
+        a.insert_str("k", Value::Int(1));
+        a.insert_str("k", Value::array(inner.clone()));
+        assert_eq!(a.depth(), 2);
+        let mut b = Array::new();
+        b.set(&Key::Str("k".into()), Value::array(Array::new()));
+        assert_eq!(b.depth(), 1);
+    }
 }

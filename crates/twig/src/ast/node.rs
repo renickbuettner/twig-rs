@@ -376,3 +376,31 @@ impl Node {
         name.starts_with('_')
     }
 }
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    fn leaf() -> Node {
+        Node::new(NodeKind::ConstantExpression, Vec::new(), Vec::new(), 1)
+    }
+
+    #[test]
+    fn computes_once_and_ignores_other_types() {
+        let n = leaf();
+        assert_eq!(n.cache().get_or_init(|| 7_u32), Some(&7));
+        assert_eq!(n.cache().get_or_init(|| 9_u32), Some(&7));
+        // Another type than the cached one: the caller falls back to the uncached path.
+        assert_eq!(n.cache().get_or_init(|| "x".to_owned()), None);
+    }
+
+    #[test]
+    fn clone_starts_empty_and_mutation_clears() {
+        let mut n = leaf();
+        assert_eq!(n.cache().get_or_init(|| 1_u8), Some(&1));
+        let copy = n.clone();
+        assert_eq!(copy.cache().get_or_init(|| 2_u8), Some(&2));
+        n.set_attr("name", "a");
+        assert_eq!(n.cache().get_or_init(|| 3_u8), Some(&3));
+    }
+}
