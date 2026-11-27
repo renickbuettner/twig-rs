@@ -10,7 +10,8 @@ Full `bench/run.sh` medians (ms):
 | Stage | small | medium | large |
 |---|---|---|---|
 | Baseline (`bench/results` before this work) | 2.31 | 10.95 | 94.93 |
-| After this work (full `bench/run.sh`, see `bench/results/latest.json`) | see `docs/benchmarks.md` | | |
+| After this work (full `bench/run.sh` at `b1e8bef`, `bench/results/latest.json`) | 0.38 | 3.22 | 28.11 |
+| PHP opcache, same run | 0.53 | 4.45 | 41.57 |
 
 Per-stage medians from the quick harness (`SIZES=... bench/run.sh`-style single warm runs, a few repetitions on a
 machine with other load, so about 5 % noise; the rebase onto upstream added a little overhead, e.g. step
