@@ -11,6 +11,7 @@ mod object;
 mod ordmap;
 #[doc(hidden)]
 pub mod php;
+mod to_value;
 
 pub use access::{Access, Policy};
 pub use array::Array;
@@ -18,6 +19,9 @@ pub use bytes::InvalidUtf8;
 pub use key::Key;
 pub use markup::Markup;
 pub use object::Object;
+pub use to_value::ToValue;
+#[doc(hidden)]
+pub use to_value::private as __private;
 
 use std::sync::Arc;
 

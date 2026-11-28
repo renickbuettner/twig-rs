@@ -219,39 +219,12 @@ Statements marked (u) are from memory of the projects' documentation and were **
 What the table does not say: Askama and Sailfish give type-checked contexts, which a dynamic engine cannot; the
 `twig-rs` approach trades that for runtime flexibility (templates chosen by name, extended by users, sandboxed).
 
-## Assessment: `#[derive(Template)] #[template(path = "page.twig")]` (not built)
+## `#[derive(Template)]` and `#[derive(ToValue)]`
 
-Wanted: `#[derive(Template)] #[template(path = "page.twig")] struct Page { title: String, items: Vec<Item> }` and
-`page.render(&env)`, the struct becoming the context. Doable without `syn`/`quote`, with manual token parsing:
-
-1. **Attribute and item parsing by hand.** Walk the `TokenStream`: skip outer attributes (`#[...]` groups, keeping
-   `#[template(...)]` and parsing `path = "..."` / `name = "..."`), skip visibility (`pub`, `pub(crate)`), expect
-   `struct`, the name, then optional generics `<'a, T: Bound, const N: usize>` with a `where` clause, then a brace
-   group of named fields (type tokens are only needed as text, field names as identifiers). Tuple and unit structs and
-   enums are rejected with `compile_error!`.
-2. **Code generation as strings.** Emit `impl<generics> twig_rs::embed::Render for Page<generics> where ... { fn
-   context(&self) -> twig_rs::Array { ... } }` with `format!` and `str::parse::<TokenStream>()` (as `twig-embed`
-   already does). No `quote!` needed; spans for errors are set by hand on the offending token.
-3. **A conversion trait in `twig-rs`** (`ToValue` for `String`, `&str`, numbers, `bool`, `Option<T>`, `Vec<T>`, maps,
-   and `#[derive]`d structs for nesting). This is the real design work, not the macro.
-4. **Template binding.** `path = "page.twig"` could either name a template in the environment (cheap, no file access in
-   the macro) or be embedded with `include_str!` of `<manifest>/templates/page.twig` (relative to the templates dir like
-   Askama, tracked by rustc).
-
-Cost estimate: the parser for items with generics and `where` clauses is the bulk, about 250-400 lines plus tests for
-lifetimes, const generics, defaults, raw identifiers, `#[cfg]`ed fields; the conversion trait and impls about 150
-lines; docs and `compile_error!` quality (without `syn`, spans and messages are hand work). Two to three days, then
-maintenance whenever Rust syntax grows. There is no compile-time benefit to buy: Askama's draw is type-checking the
-template against the struct, but Twig is dynamically typed and parsing the template inside the macro would put the
-whole engine behind a proc-macro dependency (a third crate, because `twig-rs` itself depends on `twig-embed`).
-
-**Recommendation: do not build it.** The remaining value is "struct as context", which a `macro_rules!` covers in
-about 20 lines without a proc macro and without parsing generics:
-
-```rust
-// possible follow-up, not implemented
-let ctx = twig_rs::context! { title: page.title, items: page.items };
-```
+Built (feature `derive`, implied by `embed`): a struct becomes a context and, with
+`#[template(path = "page.twig")]`, renders itself. The design, the limits and what is *not* checked at
+compile time are in [derive.md](derive.md). The typed conversion underneath is the by-reference trait
+`ToValue` and the extended `context!` (`context! { title, items, ..parent }`).
 
 ## Limits and open points
 
