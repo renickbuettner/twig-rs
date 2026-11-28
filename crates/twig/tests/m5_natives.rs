@@ -18,6 +18,7 @@ fn out(env: &Environment) -> String {
 }
 
 #[test]
+#[cfg(feature = "date")]
 fn date_filter_function_and_modify() {
     let mut e = env(
         "{{ 0|date('Y-m-d H:i') }}|{{ date('2024-02-29 10:00', 'Asia/Tokyo')|date('c') }}|\
@@ -137,6 +138,7 @@ fn random_and_shuffle_cover_value_shapes() {
 }
 
 #[test]
+#[cfg(feature = "date")]
 fn date_zone_errors_and_numeric_timestamps() {
     let e = env(
         "{{ '1700000000'|date('Y-m-d', 'UTC') }}|{{ '-86400'|date('Y-m-d', 'UTC') }}|{{ null|date('Y') >= 1970 }}|{{ 'now'|date('Y') >= 1970 }}|{{ '@86400'|date('d', 'UTC') }}",
@@ -239,4 +241,30 @@ mod charset_boundary {
         let e = env_with("UTF-16LE", b"a\x00", None);
         assert!(e.render_bytes("index.twig", &Array::new()).is_err());
     }
+}
+
+#[cfg(not(feature = "date"))]
+#[test]
+fn disabled_date_feature_is_named_in_the_error() {
+    for tpl in [
+        "{{ 0|date }}",
+        "{{ 0|date_modify('+1 day') }}",
+        "{{ date() }}",
+    ] {
+        let msg = out(&env(tpl));
+        assert!(
+            msg.contains("requires the \"date\" Cargo feature of twig-rs"),
+            "{tpl}: {msg}"
+        );
+    }
+}
+
+#[cfg(not(feature = "encoding"))]
+#[test]
+fn disabled_encoding_feature_is_named_in_the_error() {
+    let msg = out(&env("{{ 'x'|convert_encoding('UTF-8', 'ISO-8859-1') }}"));
+    assert!(
+        msg.contains("requires the \"encoding\" Cargo feature of twig-rs"),
+        "{msg}"
+    );
 }

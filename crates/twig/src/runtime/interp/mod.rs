@@ -5,6 +5,7 @@ mod blocks;
 mod call;
 mod destructure;
 mod expr;
+mod feature_hint;
 mod for_loop;
 mod include;
 mod loop_scan;

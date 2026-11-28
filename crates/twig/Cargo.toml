@@ -29,6 +29,18 @@ pcre-fancy = ["dep:fancy-regex", "dep:regex-syntax"]
 # Off by default; pulls in the dependency-free proc-macro crate `twig-embed`. Not for wasm builds.
 embed = ["dep:twig-embed"]
 
+[[example]]
+name = "charsets"
+required-features = ["encoding"]
+
+[[test]]
+name = "environment_test"
+required-features = ["unstable-ast"]
+
+[[test]]
+name = "parse_golden"
+required-features = ["unstable-ast"]
+
 [dependencies]
 twig-embed = { path = "../twig-embed", optional = true }
 encoding_rs = { version = "0.8.44", optional = true }
