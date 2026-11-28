@@ -1,5 +1,6 @@
-# Regression ceilings for gzip -9 sizes of the wasm artifacts, in bytes (tools/wasm-size-check.sh).
-# These are the measured sizes plus ~5 % headroom, NOT the plan targets (350 KB default, 150 KB minimal),
-# which are not met; see docs/wasm-size.md. Lower them when the artifact shrinks.
-default 915000
-minimal 645000
+# Ceilings for gzip -9 sizes of the wasm artifacts, in bytes (tools/wasm-size-check.sh).
+# default: the plan budget (350 KB), met. minimal and full: regression ceilings (measured + ~5 %);
+# minimal's plan target (150 KB) is NOT met, see docs/wasm-size.md ("Floor").
+default 350000
+minimal 296000
+full 572000

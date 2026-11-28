@@ -35,6 +35,7 @@ for v in "${variants[@]}"; do
     minimal)     feats=(--no-default-features --features minimal) ;;
     conformance) feats=(--features conformance) ;;
     date)        feats=(--no-default-features --features minimal,date) ;;       # measurement only
+    tzdb)        feats=(--no-default-features --features minimal,tzdb) ;;       # measurement only
     encoding)    feats=(--no-default-features --features minimal,encoding) ;;   # measurement only
     *) echo "unknown variant $v"; exit 1 ;;
   esac

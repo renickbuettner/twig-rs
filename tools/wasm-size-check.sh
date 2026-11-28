@@ -4,7 +4,7 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 fail=0
-declare -A target=([default]=350000 [minimal]=150000 [full]=0)
+declare -A target=([default]=350000 [minimal]=150000)
 while read -r variant limit; do
   case "$variant" in ''|\#*) continue ;; esac
   f="$root/packages/twig-wasm/dist/$variant/twig_wasm_bg.wasm"
