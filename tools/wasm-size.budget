@@ -2,5 +2,5 @@
 # default: the plan budget (350 KB), met. minimal and full: regression ceilings (measured + ~5 %);
 # minimal's plan target (150 KB) is NOT met, see docs/wasm-size.md ("Floor").
 default 350000
-minimal 296000
-full 572000
+minimal 289000
+full 564000
