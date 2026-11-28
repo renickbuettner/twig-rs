@@ -58,9 +58,9 @@ their `Cargo.toml`. Transitive dependencies carry their own notices; `cargo tree
 | Crate | Licence | Used for |
 | --- | --- | --- |
 | `encoding_rs` (feature `encoding`) | (Apache-2.0 OR MIT) AND BSD-3-Clause | charset decoding/encoding |
-| `fancy-regex` | MIT | PCRE-style `matches` operator |
+| `fancy-regex` (feature `pcre-fancy`) | MIT | PCRE-style `matches` operator (opt-in; default is the in-house matcher) |
 | `jiff` (feature `date`) | Unlicense OR MIT | `date` filter and function |
-| `regex-syntax` | MIT OR Apache-2.0 | pattern parsing for the budgeted matcher |
+| `regex-syntax` (feature `pcre-fancy`) | MIT OR Apache-2.0 | pattern parsing for the budgeted matcher |
 | `xxhash-rust` | BSL-1.0 | `xxh3` hash of string templates |
 
 The conformance harness (`crates/twig-conformance`, not published) additionally uses

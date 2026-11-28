@@ -117,8 +117,8 @@ allow-lists, and the 3.x deprecations around the always-allowed set follow upstr
 
 Templates are UTF-8 `String`s inside the engine. At the boundary, `BytesLoader` decodes templates in
 GBK, GB18030, Big5, ISO-8859-x and the other `encoding_rs` charsets, and `Environment::render_bytes`
-encodes the output into the configured `charset` (feature `encoding`, on by default;
-`cargo run -p twig-rs --example charsets`). `convert_encoding` follows PHP's `iconv()` semantics.
+encodes the output into the configured `charset` (feature `encoding`, opt-in;
+`cargo run -p twig-rs --features encoding --example charsets`). `convert_encoding` follows PHP's `iconv()` semantics.
 
 ### Errors
 
@@ -130,9 +130,12 @@ their `Source`, so `Error::source_excerpt(2)` returns the failing lines for a de
 
 | Feature | Default | What it adds |
 | --- | --- | --- |
-| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (`jiff`, bundled tzdb) |
-| `encoding` | yes | `BytesLoader`, `render_bytes`, `convert_encoding` (`encoding_rs`) |
 | `unstable-ast` | yes | `twig_rs::ast`: the node tree, visitors, `ast::dump` (shape follows Twig's node classes; may change) |
+| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (`jiff`) |
+| `tzdb-bundled` | yes | implies `date`; the IANA tz database compiled in |
+| `encoding` | no | `BytesLoader`, `render_bytes`, `convert_encoding` (`encoding_rs`); `cargo run -p twig-rs --features encoding --example charsets` |
+| `pcre-fancy` | no | `matches` on `fancy-regex` instead of the in-house compact matcher. Not additive: any crate in the graph enabling it changes `matches` for everyone |
+| `embed` | no | `templates!`, `embed_templates!`, `template!` |
 
 Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --target wasm32-unknown-unknown`).
 

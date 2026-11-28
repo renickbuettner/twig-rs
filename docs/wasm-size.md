@@ -41,12 +41,12 @@ shrank every variant by about 7-8 KB, the headline table above is after it):
   installed for the life of the wasm instance. No `convert_encoding`, no non-UTF-8 charsets (as `minimal`).
 - **`full`**: the previous default: IANA database compiled in, `convert_encoding`, GBK/GB18030/Big5/Shift_JIS/... charsets.
 - **All wasm variants** run `matches` on the compact PCRE matcher, not on `fancy-regex` (see below). Native builds keep
-  `fancy-regex` (Cargo feature `pcre-fancy`, default).
+  `fancy-regex` only with the opt-in Cargo feature `pcre-fancy` (not a default any more; all wasm builds already use `default-features = false`, so their size is unchanged).
 
 ## The regex backend
 
 `matches` is `preg_match`. `fancy-regex` + `regex-syntax` + `regex_automata` + `aho_corasick` with their Unicode tables
-cost about 340 KB gzip. The wasm builds therefore compile with `twig-rs` feature `pcre-fancy` **off**, which selects
+cost about 340 KB gzip. `pcre-fancy` is off by default (and in every wasm build), which selects
 `crates/twig/src/runtime/pcre/compact/`: a parser, a compiler to a small instruction set and a backtracking executor
 with an explicit heap stack (no recursion except lookarounds and atomic groups, so no stack overflow on long subjects),
 about 20 KB of wasm. It implements PCRE priority order, so lazy/possessive quantifiers, atomic groups, lookahead,
@@ -76,8 +76,8 @@ Differences from the native `fancy-regex` engine (all deliberate, none silent):
   faithful for small limits), as already documented in `docs/parity.md`.
 
 Safeguards: `compact/tests.rs` (unit), `pcre/differential.rs` (a 70 pattern x 31 subject grid compared with
-`fancy-regex` in every `cargo test`), `cargo test -p twig-rs --no-default-features --features unstable-ast,date,tzdb-bundled,encoding`
-and `cargo run -p twig-conformance --no-default-features --bin conformance` (all 483 fixtures on the compact matcher),
+`fancy-regex` in every `cargo test`), `cargo test -p twig-rs` (the default set, compact matcher), `cargo test -p twig-rs --all-features`
+and `cargo run -p twig-conformance --bin conformance` (all 483 fixtures on the compact matcher; `--features pcre-fancy` runs them on `fancy-regex`),
 the wasm conformance variant (compiled without `fancy-regex`; `packages/twig-wasm/test/regex.test.js` fails if it were
 linked, because it relies on the stricter PCRE errors).
 

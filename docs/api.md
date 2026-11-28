@@ -93,7 +93,15 @@ thread), where it is empty so JS handles can be held without `unsafe`.
 | --- | --- | --- |
 | `unstable-ast` | yes | makes `twig_rs::ast` public (without it the module is crate-private) |
 | `date` | yes | `date` filter/function, `date_modify`, `DateTime`/`DateInterval` host values (`jiff`) |
-| `encoding` | yes | `convert_encoding`, charset handling at the render boundary, `BytesLoader` (`encoding_rs`) |
+| `tzdb-bundled` | yes | implies `date`; compiles the whole IANA tz database in (about 90 KB gzip in wasm). Without it only `UTC`, offsets and abbreviations resolve until the host calls `ext::core::date::set_tz_provider` |
+| `encoding` | no | `convert_encoding`, charset handling at the render boundary, `BytesLoader` (`encoding_rs`) |
+| `pcre-fancy` | no | `matches` runs on `fancy-regex` (full Unicode tables) instead of the in-house compact matcher. **Not additive**: it swaps the regex engine, so any crate in the dependency graph that enables it changes `matches` for every user of `twig-rs` in that build |
+| `embed` | no | `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`, pulls in the `twig-embed` proc-macro crate); not for wasm builds |
+
+With a gated feature off the metadata stays registered, and using the filter or function fails with
+`filter "date" requires the "date" Cargo feature of twig-rs` (likewise `date_modify`, `date()` and
+`convert_encoding`/`encoding`). Opt in with e.g. `twig-rs = { version = "...", features = ["encoding"] }`;
+opt out of the defaults with `default-features = false`.
 
 The crate also builds for `wasm32-unknown-unknown` (checked in CI). It is not published to
 crates.io or npm.
