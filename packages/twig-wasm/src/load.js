@@ -1,10 +1,10 @@
 /** Finding and instantiating the `.wasm` file in Node, Bun, Deno and browsers. */
 
-const isNode = () =>
+export const isNode = () =>
   typeof process !== "undefined" && !!process.versions?.node && typeof window === "undefined";
 
 /** Reads a file URL with `fs` (hidden from bundlers: browsers never take this path). */
-async function readFileUrl(url) {
+export async function readFileUrl(url) {
   const fsSpecifier = "node:fs/promises";
   const urlSpecifier = "node:url";
   const { readFile } = await import(/* @vite-ignore */ /* webpackIgnore: true */ fsSpecifier);

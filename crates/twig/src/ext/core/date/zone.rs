@@ -150,16 +150,24 @@ impl Zone {
                 kind: Kind::Abbreviation(*secs, *dst),
             });
         }
-        match TimeZone::get(name) {
-            Ok(tz) => {
+        match TimeZone::get(name)
+            .ok()
+            .or_else(|| super::tzdata::lookup(name))
+        {
+            Some(tz) => {
                 // PHP reports the spelling it was given (`europe/paris` stays lower-case).
                 Ok(Zone {
                     name: name.to_owned(),
                     kind: Kind::Id(tz),
                 })
             }
-            Err(_) => Err(format!(
-                "DateTimeZone::__construct(): Unknown or bad timezone ({name})"
+            None => Err(format!(
+                "DateTimeZone::__construct(): Unknown or bad timezone ({name}){}",
+                if cfg!(feature = "tzdb-bundled") || super::tzdata::has_provider() {
+                    ""
+                } else {
+                    "; this build has no timezone database, register one with set_tz_provider"
+                }
             )),
         }
     }

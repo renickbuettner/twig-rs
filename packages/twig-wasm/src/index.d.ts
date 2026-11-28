@@ -45,6 +45,13 @@ export interface TwigOptions {
   /** Called with each deprecation notice (compile-time notices once per template). */
   onDeprecation?: (message: string) => void;
   limits?: Limits;
+  /**
+   * Timezone data for the default build (it does not bundle the IANA database): `true` loads the
+   * pack shipped as `twig-wasm/tzdata.bin`, which also happens when `timezone` is a non-UTC zone;
+   * or pass the pack bytes, or a function `(zoneName) => Uint8Array | null` returning TZif data.
+   * `createTwigSync` needs the bytes or the function. A provider stays installed for the life of the wasm instance (it is shared by every `Twig` created from the same module). Ignored by `twig-wasm/full` and `twig-wasm/minimal`.
+   */
+  tzdata?: boolean | BufferSource | ((zoneName: string) => Uint8Array | null);
   /** Instantiation overrides: a compiled module, bytes, or a URL of the `.wasm` file. */
   wasmModule?: WebAssembly.Module;
   wasmBytes?: BufferSource;

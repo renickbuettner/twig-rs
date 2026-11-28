@@ -12,6 +12,6 @@ default = ["pcre-fancy"]
 pcre-fancy = ["twig-rs/pcre-fancy"]
 
 [dependencies]
-twig-rs = { path = "../twig", default-features = false, features = ["unstable-ast", "date", "encoding"] }
+twig-rs = { path = "../twig", default-features = false, features = ["unstable-ast", "date", "tzdb-bundled", "encoding"] }
 regex = "1"
 serde_json = "1.0.157"

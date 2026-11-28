@@ -465,8 +465,16 @@ dependencies = [
  "foldhash",
  "indexmap",
  "jiff",
+ "jiff-tzdb",
  "regex-syntax",
  "xxhash-rust",
+]
+
+[[package]]
+name = "twig-tzpack"
+version = "0.0.0"
+dependencies = [
+ "jiff-tzdb",
 ]
 
 [[package]]

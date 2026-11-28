@@ -1,0 +1,10 @@
+[package]
+name = "twig-tzpack"
+description = "Builds the timezone data pack shipped next to the default twig-wasm artifact"
+version.workspace = true
+edition.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+jiff-tzdb = "1"
