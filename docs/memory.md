@@ -16,12 +16,12 @@ The parsed templates cost about 210 KB for 10 KB of source and do not depend on 
 
 ## 2. Process memory while rendering, all runtimes
 
-One process (or one page) renders the page once, then 200 times. **Total** = resident memory at the end of the run (browser: the whole process tree). **Over empty runtime** = peak minus the same process before the engine was loaded (the runtime's own baseline is shown in the last column).
+One process (or one page) renders the page once, then 200 times. **Total** = resident memory at the end of the run (browser: the whole process tree). **Over empty runtime** = peak minus the same process after the context data was loaded and before the engine was set up, so the data itself is not counted for native, PHP, Node and Bun (browsers receive the data inside the page, so their figure includes one copy of it). The baseline is shown in the last column.
 
 | Page | Runtime | Total MB | Over empty runtime MB | Empty runtime MB |
 |---|---|---|---|---|
-| small | twig-rs native (system malloc) | 7.4 | 3.2 | 4.1 |
-| small | twig-rs native (mimalloc) | 14.2 | 5.7 | 8.5 |
+| small | twig-rs native (system malloc) | 7.4 | 2.5 | 4.8 |
+| small | twig-rs native (mimalloc) | 14.2 | 5.1 | 9.1 |
 | small | PHP 8.5, no opcache | 29.0 | 4.5 | 24.5 |
 | small | PHP 8.5, opcache | 32.2 | 4.9 | 27.3 |
 | small | PHP 8.5, opcache + JIT | 37.3 | 8.8 | 28.4 |
@@ -30,8 +30,8 @@ One process (or one page) renders the page once, then 200 times. **Total** = res
 | small | twig-wasm in chrome 156.0.8078.80 (PSS, all processes) | 385.7 | 32.2 | 355.8 |
 | small | twig-wasm in firefox 157.0 (PSS, all processes) | 511.2 | 82.5 | 429.7 |
 | small | twig-wasm in webkit 27.2 (PSS, all processes) | 386.3 | 121.6 | 315.6 |
-| medium | twig-rs native (system malloc) | 8.0 | 3.9 | 4.1 |
-| medium | twig-rs native (mimalloc) | 18.4 | 9.7 | 8.7 |
+| medium | twig-rs native (system malloc) | 8.0 | 1.9 | 6.1 |
+| medium | twig-rs native (mimalloc) | 18.4 | 5.2 | 13.2 |
 | medium | PHP 8.5, no opcache | 29.7 | 4.9 | 24.8 |
 | medium | PHP 8.5, opcache | 32.9 | 5.3 | 27.6 |
 | medium | PHP 8.5, opcache + JIT | 37.6 | 8.7 | 28.9 |
@@ -40,8 +40,8 @@ One process (or one page) renders the page once, then 200 times. **Total** = res
 | medium | twig-wasm in chrome 156.0.8078.80 (PSS, all processes) | 392.2 | 50.6 | 358.7 |
 | medium | twig-wasm in firefox 157.0 (PSS, all processes) | 520.8 | 88.5 | 431.5 |
 | medium | twig-wasm in webkit 27.2 (PSS, all processes) | 387.5 | 139.7 | 319.3 |
-| large | twig-rs native (system malloc) | 17.1 | 13.0 | 4.1 |
-| large | twig-rs native (mimalloc) | 32.9 | 24.1 | 8.7 |
+| large | twig-rs native (system malloc) | 17.1 | 1.0 | 16.2 |
+| large | twig-rs native (mimalloc) | 32.9 | 6.9 | 25.9 |
 | large | PHP 8.5, no opcache | 37.4 | 8.0 | 29.5 |
 | large | PHP 8.5, opcache | 39.7 | 7.4 | 32.4 |
 | large | PHP 8.5, opcache + JIT | 44.4 | 10.9 | 33.5 |

@@ -176,8 +176,8 @@ details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 Cold (new process, Twig cache off) twig-rs is 2x to 18x faster than PHP. 8 threads scale to 8.0x
 on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
 
-Memory added by one render process on the medium page, over the empty runtime ([docs/memory.md](docs/memory.md)):
-twig-rs 3.9 MB, PHP 8.5 with opcache 5.3 MB, twig-wasm in Node 34.5 MB, in Chrome 50.6 MB, in Firefox 88.5 MB (browser numbers are PSS over all processes).
+Memory added by one render process on the medium page, over the empty runtime, context data excluded ([docs/memory.md](docs/memory.md)):
+twig-rs 1.9 MB, PHP 8.5 with opcache 5.3 MB, twig-wasm in Node 34.5 MB, in Chrome 50.6 MB, in Firefox 88.5 MB (browser numbers are PSS over all processes).
 
 ## Licence
 
