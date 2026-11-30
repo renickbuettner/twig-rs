@@ -5,6 +5,7 @@
 //! Prints one JSON object. Pin CPUs externally (`taskset -c ...`); `--threads` is the thread count.
 
 mod intra;
+mod preload;
 mod throughput;
 
 use std::collections::BTreeMap;
@@ -41,7 +42,11 @@ pub fn run(raw: &[String]) -> Result<(), String> {
         secs: num("secs", 4.0)?,
         warm_secs: num("warm-secs", 1.0)?,
     };
-    let json = if cfg.mode == "intra" { intra::run(&cfg)? } else { throughput::run(&cfg)? };
+    let json = match cfg.mode.as_str() {
+        "intra" => intra::run(&cfg)?,
+        "preload" => preload::run(&cfg)?,
+        _ => throughput::run(&cfg)?,
+    };
     println!("{json}");
     Ok(())
 }
