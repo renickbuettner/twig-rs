@@ -1,0 +1,6 @@
+{"procs": 1, "rep": 1, "renders_per_s": 222.80145649768141, "median_ms": 4.484526}
+{"procs": 1, "rep": 2, "renders_per_s": 221.82800920231313, "median_ms": 4.499951}
+{"procs": 8, "rep": 1, "renders_per_s": 1789.9807632132602, "median_ms": 4.459328}
+{"procs": 8, "rep": 2, "renders_per_s": 1781.8465799045775, "median_ms": 4.453316}
+{"procs": 16, "rep": 1, "renders_per_s": 1769.051430621172, "median_ms": 9.150046}
+{"procs": 16, "rep": 2, "renders_per_s": 1756.6611969890419, "median_ms": 9.145791}
