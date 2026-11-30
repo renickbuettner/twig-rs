@@ -1,0 +1,11 @@
+[package]
+name = "twig-example-http"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Standalone project: it is not a member of the twig-rs workspace.
+[workspace]
+
+[dependencies]
+twig-rs = { path = "../../crates/twig" }
