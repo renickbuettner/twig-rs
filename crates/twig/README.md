@@ -138,5 +138,5 @@ Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --targ
 
 ## Licence
 
-Not decided yet; see [docs/decisions.md](../../docs/decisions.md) for the proposal. Twig is BSD-3-Clause and
+MIT, see [LICENSE-MIT](../../LICENSE-MIT). Twig is BSD-3-Clause and
 twig-rs reproduces behaviour and test cases from it: see [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md).

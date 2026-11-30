@@ -24,7 +24,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 - Ports of `Loader/*`, `ErrorTest`, `EnvironmentTest`, `MarkupTest`, `Util/*` PHPUnit suites.
 - Crate docs (`#![warn(missing_docs)]`, `cargo doc` clean), `docs/api.md`, runnable examples
   (`quickstart`, `extend`, `sandbox`, `charsets`), README rewrite, `THIRD_PARTY_NOTICES.md`.
-- Licence proposal in `docs/decisions.md` with `LICENSE-MIT` and `LICENSE-APACHE` for review.
+- Licensed under MIT (`LICENSE-MIT`); see `docs/decisions.md`.
 
 ### Changed
 

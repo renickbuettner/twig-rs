@@ -35,7 +35,12 @@ mod counting {
 #[global_allocator]
 static GLOBAL: counting::Counting = counting::Counting;
 
+#[cfg(feature = "mimalloc")]
+#[global_allocator]
+static GLOBAL_MI: mimalloc::MiMalloc = mimalloc::MiMalloc;
+
 mod data;
+mod par;
 #[cfg(feature = "prof")]
 mod prof;
 mod stats;
@@ -184,7 +189,10 @@ fn bench(args: &Args, templates: &[(String, String)], ctx: &Array) -> Result<Str
 
 fn run() -> Result<(), String> {
     let raw: Vec<String> = std::env::args().skip(1).collect();
-    let (cmd, rest) = raw.split_first().ok_or("usage: rust-bench render|bench ...")?;
+    let (cmd, rest) = raw.split_first().ok_or("usage: rust-bench render|bench|par ...")?;
+    if cmd == "par" {
+        return par::run(rest);
+    }
     let args = parse_args(rest)?;
     let mut templates = Vec::new();
     collect(&args.templates, &args.templates, &mut templates)?;
