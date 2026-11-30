@@ -8,6 +8,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- Parallel rendering study: `bench/parallel.sh`, `bench/micro.sh`, `bench/wasm-runtimes/` (Node, Bun, Chrome, manual page for other browsers), `docs/parallelism.md`, generated `docs/benchmark-matrix.md`. `Environment` and `Value` are checked to be `Send + Sync` (`tests/send_sync.rs`).
 - Assignment expressions and destructuring: `{% do a = b = 1 %}`, `{% do [a, , c] = seq %}`,
   `{% do {name, email: mail} = obj %}`. Sequence destructuring pulls only as many items as there
   are targets from a lazy host iterator (`Object::iterate_lazy`).

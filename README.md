@@ -161,6 +161,20 @@ cargo doc --workspace --no-deps
 Conventions are in [docs/conventions.md](docs/conventions.md): domain modules, files under 500 lines,
 unit tests with at least 90 % line coverage per file, no `unwrap`/`expect`/`panic!` in engine code.
 
+## Performance
+
+Warm render of a complex layout (4 inheritance levels, macros, includes, loops; median ms, one machine,
+details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
+
+| | small | medium | large |
+|---|---|---|---|
+| twig-rs (native) | 0.38 | 3.22 | 28.11 |
+| PHP Twig 3.31.1, opcache | 0.53 | 4.45 | 41.57 |
+| twig-wasm in Node / Bun / Chrome | 1.12 / 1.08 / 1.07 | 8.88 / 8.37 / 8.41 | 76.8 / 73.1 / 73.7 |
+
+Cold (new process, Twig cache off) twig-rs is 2x to 18x faster than PHP. 8 threads scale to 8.0x
+on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
+
 ## Licence
 
 MIT, see [LICENSE-MIT](LICENSE-MIT). Twig is BSD-3-Clause and
