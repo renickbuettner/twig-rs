@@ -3,6 +3,7 @@ name = "twig-tzpack"
 description = "Builds the timezone data pack shipped next to the default twig-wasm artifact"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 repository.workspace = true
 publish = false
 
