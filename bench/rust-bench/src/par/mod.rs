@@ -25,11 +25,17 @@ pub fn run(raw: &[String]) -> Result<(), String> {
     let mut m: BTreeMap<&str, &str> = BTreeMap::new();
     let mut it = raw.iter();
     while let Some(k) = it.next() {
-        let key = k.strip_prefix("--").ok_or(format!("unexpected argument {k}"))?;
+        let key = k
+            .strip_prefix("--")
+            .ok_or(format!("unexpected argument {k}"))?;
         m.insert(key, it.next().ok_or(format!("missing value for {k}"))?);
     }
     let get = |k: &str| m.get(k).copied();
-    let num = |k: &str, d: f64| get(k).map_or(Ok(d), |v| v.parse::<f64>().map_err(|_| format!("bad --{k}")));
+    let num = |k: &str, d: f64| {
+        get(k).map_or(Ok(d), |v| {
+            v.parse::<f64>().map_err(|_| format!("bad --{k}"))
+        })
+    };
     let tdir = PathBuf::from(get("templates").ok_or("--templates required")?);
     let mut templates = Vec::new();
     crate::collect(&tdir, &tdir, &mut templates)?;
@@ -52,7 +58,11 @@ pub fn run(raw: &[String]) -> Result<(), String> {
 }
 
 pub fn alloc_name() -> &'static str {
-    if cfg!(feature = "mimalloc") { "mimalloc" } else { "system" }
+    if cfg!(feature = "mimalloc") {
+        "mimalloc"
+    } else {
+        "system"
+    }
 }
 
 pub fn hash(bytes: &[u8]) -> u64 {

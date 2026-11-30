@@ -35,11 +35,16 @@ mod counting {
 #[global_allocator]
 static GLOBAL: counting::Counting = counting::Counting;
 
+#[cfg(feature = "heap-track")]
+#[global_allocator]
+static GLOBAL_H: mem::track::Tracking = mem::track::Tracking;
+
 #[cfg(feature = "mimalloc")]
 #[global_allocator]
 static GLOBAL_MI: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 mod data;
+mod mem;
 mod par;
 #[cfg(feature = "prof")]
 mod prof;
@@ -68,7 +73,9 @@ fn parse_args(raw: &[String]) -> Result<Args, String> {
     let mut m: BTreeMap<&str, &str> = BTreeMap::new();
     let mut it = raw.iter();
     while let Some(k) = it.next() {
-        let key = k.strip_prefix("--").ok_or(format!("unexpected argument {k}"))?;
+        let key = k
+            .strip_prefix("--")
+            .ok_or(format!("unexpected argument {k}"))?;
         let v = it.next().ok_or(format!("missing value for {k}"))?;
         m.insert(key, v);
     }
@@ -189,9 +196,14 @@ fn bench(args: &Args, templates: &[(String, String)], ctx: &Array) -> Result<Str
 
 fn run() -> Result<(), String> {
     let raw: Vec<String> = std::env::args().skip(1).collect();
-    let (cmd, rest) = raw.split_first().ok_or("usage: rust-bench render|bench|par ...")?;
+    let (cmd, rest) = raw
+        .split_first()
+        .ok_or("usage: rust-bench render|bench|par ...")?;
     if cmd == "par" {
         return par::run(rest);
+    }
+    if cmd == "mem" {
+        return mem::run(rest);
     }
     let args = parse_args(rest)?;
     let mut templates = Vec::new();

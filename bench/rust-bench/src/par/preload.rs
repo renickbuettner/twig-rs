@@ -5,7 +5,9 @@ use std::time::Instant;
 
 fn fresh(cfg: &Cfg) -> twig_rs::Environment {
     let mut env = twig_rs::Environment::with_options(twig_rs::env::EnvironmentOptions::default());
-    env.set_loader(twig_rs::loader::ArrayLoader::with_templates(cfg.templates.iter().cloned()));
+    env.set_loader(twig_rs::loader::ArrayLoader::with_templates(
+        cfg.templates.iter().cloned(),
+    ));
     env
 }
 
@@ -17,7 +19,10 @@ fn median(v: &mut [f64]) -> f64 {
 pub fn run(cfg: &Cfg) -> Result<String, String> {
     use rayon::prelude::*;
     let names: Vec<String> = cfg.templates.iter().map(|t| t.0.clone()).collect();
-    let pool = rayon::ThreadPoolBuilder::new().num_threads(cfg.threads.max(1)).build().map_err(|e| e.to_string())?;
+    let pool = rayon::ThreadPoolBuilder::new()
+        .num_threads(cfg.threads.max(1))
+        .build()
+        .map_err(|e| e.to_string())?;
     let reps = 300;
     let (mut ser, mut par) = (Vec::new(), Vec::new());
     for i in 0..reps + 20 {

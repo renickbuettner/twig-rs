@@ -1,19 +1,25 @@
-// Browser runner: node bench/wasm-runtimes/browsers.mjs [chromium|firefox|webkit|all] [secs]
+// Browser runner: node bench/wasm-runtimes/browsers.mjs [chromium|firefox|webkit|all] [secs] [mem <size> <iters>]
+// "mem" measures memory instead of time: RSS/PSS summed over every other process in the container (run it in the
+// Playwright container, see bench/wasm-runtimes/podman.sh), sampled while a fresh page renders one size.
 // No HTTP server: Playwright serves the repo from a fake origin via request routing.
 // Browser executables come from the Playwright cache (~/.cache/ms-playwright) or $BROWSER_<NAME> paths.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { homedir } from "node:os";
+import { procMem } from "./proc-mem.mjs";
 import { chromium, firefox, webkit } from "playwright-core";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "../..");
 const want = process.argv[2] ?? "all";
 const secs = Number(process.argv[3] ?? 3);
+const memMode = process.argv[4] === "mem";
+const memSize = process.argv[5] ?? "medium";
+const memIters = Number(process.argv[6] ?? 200);
 const ORIGIN = "http://bench.test";
 const MIME = { ".js": "text/javascript", ".mjs": "text/javascript", ".wasm": "application/wasm", ".json": "application/json", ".html": "text/html", ".twig": "text/plain" };
 
-const cache = join(homedir(), ".cache/ms-playwright");
+const cache = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(homedir(), ".cache/ms-playwright");
 const newest = (prefix, rel) => {
   const dirs = existsSync(cache) ? readdirSync(cache).filter((d) => d.startsWith(prefix)).sort((a, b) => parseInt(b.split("-").pop()) - parseInt(a.split("-").pop())) : [];
   for (const d of dirs) { const p = join(cache, d, rel); if (existsSync(p)) return p; }
@@ -36,6 +42,11 @@ const templates = {};
 const pageSource = `
 import { createTwig } from "/packages/twig-wasm/src/index.js";
 import { runCore } from "/bench/wasm-runtimes/core.js";
+import { runMemory } from "/bench/wasm-runtimes/mem-core.js";
+window.runMem = async (templates, data, size, iters) => runMemory({
+  createTwig, templates, data, size, iters,
+  probe: () => ({ js_heap_mb: performance.memory ? performance.memory.usedJSHeapSize / 1048576 : null }),
+});
 window.run = async (templates, data, secs) => runCore({
   createTwig, templates, data, secs,
 });
@@ -61,9 +72,20 @@ async function runOne(name) {
     await page.goto(`${ORIGIN}/index.html`);
     await page.waitForFunction(() => window.ready === true, null, { timeout: 30000 });
     const data = Object.fromEntries(["small", "medium", "large"].map((s) => [s, JSON.parse(readFileSync(join(root, "examples/complex-layout/data", `${s}.json`), "utf8"))]));
-    const res = await page.evaluate(([tp, d, s]) => window.run(tp, d, s), [templates, data, secs]);
     const version = browser.version();
     const engine = { chromium: "V8", firefox: "SpiderMonkey", webkit: "JavaScriptCore" }[name];
+    if (memMode) {
+      await new Promise((r) => setTimeout(r, 1500)); // let start-up work settle
+      const base = procMem(process.pid);
+      let peak = base;
+      const timer = setInterval(() => { const m = procMem(process.pid); if (m.rss_mb > peak.rss_mb) peak = m; }, 100);
+      const res = await page.evaluate(([tp, d, s, n]) => window.runMem(tp, d, s, n), [templates, data, memSize, memIters]);
+      clearInterval(timer);
+      await new Promise((r) => setTimeout(r, 500));
+      const end = procMem(process.pid);
+      return { runtime: name === "chromium" ? "chrome" : name, version, engine, size: memSize, ...res, baseline: base, peak, end };
+    }
+    const res = await page.evaluate(([tp, d, s]) => window.run(tp, d, s), [templates, data, secs]);
     return { runtime: name === "chromium" ? "chrome" : name, version, engine, ...res };
   } finally {
     await browser.close();

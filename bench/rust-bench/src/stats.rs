@@ -15,7 +15,11 @@ pub fn to_json(runtime: &str, mode: &str, bytes: usize, samples: &[u64], sink: u
     let min = s.first().copied().unwrap_or(0);
     let median = percentile(&s, 50.0);
     let p95 = percentile(&s, 95.0);
-    let mean = if s.is_empty() { 0 } else { s.iter().sum::<u64>() / s.len() as u64 };
+    let mean = if s.is_empty() {
+        0
+    } else {
+        s.iter().sum::<u64>() / s.len() as u64
+    };
     let list: Vec<String> = samples.iter().map(u64::to_string).collect();
     format!(
         "{{\"runtime\":\"{runtime}\",\"mode\":\"{mode}\",\"output_bytes\":{bytes},\"n\":{},\"min_ns\":{min},\"median_ns\":{median},\"p95_ns\":{p95},\"mean_ns\":{mean},\"sink\":{sink},\"samples_ns\":[{}]}}",

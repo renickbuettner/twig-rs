@@ -37,18 +37,21 @@ Sizes: small = 10 KB of data / 16 KB output, medium = 87 KB / 141 KB, large = 84
 
 ## 2. twig-wasm across JavaScript runtimes
 
-Same workload through the npm package (default variant, 330 KB gzip), `bench/wasm-runtimes/`: Node, Bun and Chrome (headless, via Playwright) on 4 pinned P-cores, median of 3 runs, each 3 s per size (batched timing, so coarse browser timers do not matter). `init` = wasm compile + instantiate. The rendered output has the same digest in every runtime. wasm numbers include the JSON-to-value conversion of the context on each call.
+Same workload through the npm package (default variant, 330 KB gzip), `bench/wasm-runtimes/`: Node and Bun on the host and Chrome, Firefox and WebKit (headless, Playwright 1.64.1 in the official podman image, see `bench/wasm-runtimes/podman.sh`) on 4 pinned P-cores, median of 3 runs, each 3 s per size (batched timing, so coarse browser timers do not matter). `init` = wasm compile + instantiate. The rendered output has the same digest in every runtime. wasm numbers include the JSON-to-value conversion of the context on each call.
 
 | Runtime (engine) | init ms | small warm | medium warm | large warm | small cold | medium cold | large cold |
 |---|---|---|---|---|---|---|---|
 | twig-rs native (reference) | - | 0.38 | 3.22 | 28.11 | 2.40 | 5.27 | 30.15 |
 | node 24.22.1 (V8) | 21 | 1.12 (3.0x) | 8.88 (2.8x) | 76.78 (2.7x) | 4.77 | 12.50 | 80.34 |
 | bun 1.4.2 (JavaScriptCore) | 8 | 1.08 (2.8x) | 8.37 (2.6x) | 73.15 (2.6x) | 4.83 | 11.79 | 77.52 |
-| chrome 159.0.8154.6 (V8) | 29 | 1.07 (2.8x) | 8.41 (2.6x) | 73.65 (2.6x) | 4.70 | 11.90 | 77.40 |
+| chrome 156.0.8078.80 (V8) | 28 | 1.08 (2.9x) | 8.42 (2.6x) | 73.20 (2.6x) | 4.80 | 11.90 | 77.40 |
+| firefox 157.0 (SpiderMonkey) | 17 | 1.23 (3.2x) | 9.50 (2.9x) | 85.00 (3.0x) | 5.00 | 13.00 | 88.00 |
+| webkit 27.2 (JavaScriptCore) | 26 | 1.12 (3.0x) | 8.75 (2.7x) | 76.00 (2.7x) | 5.00 | 12.00 | 80.00 |
 
 Factor in brackets = wasm time / native time. PHP opcache warm for comparison: small 0.53, medium 4.45, large 41.57 ms.
 
-Not measured here: **Firefox** and **WebKit** could not be started on the benchmark machine (the Playwright builds need system libraries such as `libgtk-3` that are not installed and cannot be installed without root), and **Ladybird** (alpha since November 2026) is not installed and has no automation hook. To get these numbers run `node bench/wasm-runtimes/serve.mjs` and open `http://127.0.0.1:8099/bench/wasm-runtimes/page.html` in the browser, press Run, and add the result line to this section. Bun covers JavaScriptCore (WebKit's engine) as an engine data point, but not its browser.
+Not measured here: **Ladybird** (alpha since November 2026) has no automated run in this table yet; use `node bench/wasm-runtimes/serve.mjs` and open the printed page in it, press Run, and add the result line.
+Bun covers JavaScriptCore as an engine data point; the WebKit row is Playwright's WebKit build (the engine Safari uses, not Safari itself). Firefox and WebKit round their timers to 1 ms, so their cold values (one render per sample) are whole milliseconds; warm values are batched and not affected. Memory of all runtimes: [memory.md](memory.md).
 
 ## 3. Multi-threaded throughput (renders per second)
 
