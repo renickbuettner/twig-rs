@@ -14,7 +14,7 @@ mod tests_model;
 pub use iter::{IntoIter, IntoValues, Iter, Keys, Values};
 
 use super::Key;
-use foldhash::fast::FixedState;
+use crate::hash::FoldState;
 use std::fmt;
 use std::hash::{BuildHasher, Hash};
 use table::{MAX_ENTRIES, Table};
@@ -42,7 +42,7 @@ struct Entry<V> {
 
 /// An insertion-ordered map from [`Key`] to `V`.
 #[derive(Clone)]
-pub(crate) struct OrdMap<V, S = FixedState> {
+pub(crate) struct OrdMap<V, S = FoldState> {
     entries: Vec<Entry<V>>,
     table: Table,
     hasher: S,

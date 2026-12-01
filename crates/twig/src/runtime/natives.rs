@@ -7,7 +7,6 @@ use super::scope::Scope;
 use crate::error::Error;
 use crate::sync::MaybeSendSync;
 use crate::value::{Array, Key, Value};
-use foldhash::fast::FixedState;
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -132,9 +131,9 @@ pub struct Native {
 /// The registry of native implementations, keyed by registered (dynamic) name.
 #[derive(Clone, Default)]
 pub struct Natives {
-    pub(crate) filters: HashMap<String, Arc<Native>, FixedState>,
-    pub(crate) functions: HashMap<String, Arc<Native>, FixedState>,
-    pub(crate) tests: HashMap<String, Arc<Native>, FixedState>,
+    pub(crate) filters: HashMap<String, Arc<Native>>,
+    pub(crate) functions: HashMap<String, Arc<Native>>,
+    pub(crate) tests: HashMap<String, Arc<Native>>,
 }
 
 impl Natives {
