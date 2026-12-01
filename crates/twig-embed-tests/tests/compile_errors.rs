@@ -152,3 +152,49 @@ fn rejects_unknown_struct_options_and_non_convertible_fields() {
     );
     assert!(!ok && stderr.contains("ToValue"), "{stderr}");
 }
+
+#[test]
+fn template_derive_needs_a_valid_template_attribute() {
+    let head = "use twig_rs::Template;\n";
+    rejected(
+        "tpl-none",
+        &format!("{head}#[derive(Template)] struct A {{}}\n"),
+        "needs `#[template(path = \"file.twig\")]`",
+        "struct A",
+    );
+    rejected(
+        "tpl-both",
+        &format!(
+            "{head}#[derive(Template)] #[template(path = \"a\", source = \"b\")] struct A {{}}\n"
+        ),
+        "use exactly one of `path` and `source`",
+        "source",
+    );
+    rejected(
+        "tpl-unknown",
+        &format!("{head}#[derive(Template)] #[template(syntax = \"x\")] struct A {{}}\n"),
+        "unknown template option `syntax`",
+        "syntax",
+    );
+    rejected(
+        "tpl-missing-file",
+        &format!("{head}#[derive(Template)] #[template(path = \"no/such.twig\")] struct A {{}}\n"),
+        "template file `no/such.twig` not found; looked at",
+        "\"no/such.twig\"",
+    );
+    rejected(
+        "tpl-tuple",
+        &format!("{head}#[derive(Template)] #[template(source = \"x\")] struct A(u8);\n"),
+        "needs a struct with named fields",
+        "(u8)",
+    );
+}
+
+#[test]
+fn template_derive_compiles_with_inline_source() {
+    let (ok, stderr) = compile(
+        "tpl-ok",
+        "use twig_rs::Template;\n#[derive(Template)] #[template(source = \"{{ a }}\")] pub struct A { pub a: u8 }\n",
+    );
+    assert!(ok, "{stderr}");
+}
