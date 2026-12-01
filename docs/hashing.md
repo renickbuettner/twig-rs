@@ -52,8 +52,8 @@ Recorded in `THIRD_PARTY_NOTICES.md`: Zlib (foldhash), BSD-2-Clause (xxHash), BS
 
 ## Performance gate (thresholds fixed before measuring)
 
-Run by the coordinator on idle cores, not by the author. Baseline is the parent commit of this branch
-(`4d850a8`, `foldhash` + `xxhash-rust`), candidate is the branch tip. Both `rust-bench` binaries are built
+Run by the coordinator on idle cores, not by the author. Baseline is the commit the branch is rebased onto
+(main `b6ebf5c`, `foldhash` + `xxhash-rust`), candidate is the branch tip. Both `rust-bench` binaries are built
 with `cd bench/rust-bench && cargo build --release` in the respective checkout. The driver is
 `bench/hash-gate.py`:
 
@@ -78,9 +78,38 @@ measure, candidate) for 5 rounds and takes the median of the 5 medians per cell.
 Not part of the timing gate and already checked: bit-exactness of xxh3 (unit tests), probe statistics
 (unit test), conformance 483/483.
 
-### Size measurements already taken (baseline vs candidate, same toolchain)
+### Results (idle-ish core 2, `bench/hash-gate.py`, thresholds unchanged)
+
+Baseline `b6ebf5c` (main), candidate `hashing` rebased onto it, both built with the same `rust-bench`
+features and profile. A/A noise was at most 0.9 % on the micro cells except `iterate` (up to 5 %).
+
+| Cell | Base | Cand | Delta |
+| --- | --- | --- | --- |
+| hit 4/16/200/2000 | 9.48 / 9.41 / 10.68 / 13.56 | 9.24 / 9.41 / 10.05 / 12.82 | -2.5 / 0.0 / -5.9 / -5.5 % |
+| miss 4/16/200/2000 | 7.58 / 7.71 / 7.54 / 12.60 | 8.14 / 7.84 / 7.34 / 12.05 | **+7.5** / +1.7 / -2.6 / -4.4 % |
+| build 4/16/200/2000 | 45.88 / 46.17 / 56.22 / 59.84 | 44.96 / 47.44 / 55.46 / 59.49 | -2.0 / +2.8 / -1.4 / -0.6 % |
+| push 4/16/200/2000 | 26.83 / 22.09 / 25.96 / 23.42 | 27.86 / 21.60 / 25.20 / 22.73 | +3.8 / -2.2 / -2.9 / -3.0 % |
+| iterate 4/16/200/2000 | 1.18 / 0.66 / 0.68 / 0.68 | 1.15 / 0.68 / 0.67 / 0.65 | -2.3 / +2.2 / -1.1 / -5.5 % |
+| clone 4/16/200/2000 | 17.94 / 14.67 / 14.32 / 14.25 | 18.16 / 14.64 / 14.21 / 14.27 | +1.2 / -0.3 / -0.8 / +0.1 % |
+| e2e warm small/medium/large (ms) | 0.3736 / 3.0410 / 26.581 | 0.3713 / 3.0685 / 26.616 | -0.6 / +0.9 / +0.1 % |
+
+Outcome: **one cell misses the +5 % rule: `miss` at size 4 (+7.5 %, below the +10 % hard limit).** It is not
+hashing cost (`hit` at size 4 is faster) but the probe statistics of that single 4-key set: the benchmark looks
+up `miss0..miss3` in a table of 8 slots holding `key0..key3`. Simulated with both hashers, the mean probes of
+an unsuccessful lookup are 2.5 for `FoldState` and 1.25 for `foldhash`; 2.5 is exactly the textbook value for
+a random hash at load 0.5 (`(1 + 1/(1-a)^2)/2`), `foldhash` is lucky on this key set. At 16 keys the numbers are
+3.06 vs 2.13 (+1.7 % measured), at 200 and 2000 keys they agree (1.91 vs 1.84 and 2.36 vs 2.32). No constant
+was changed to fit this cell; the gate text above is unchanged.
+
+An earlier run reported push +16 % to +62 %. That was a baseline mismatch, not the hasher: the candidate
+branch was still based on a commit before main made `encoding` and `pcre-fancy` opt-in, so the two
+`rust-bench` binaries differed in features and code layout. The pre-hash commit `4d850a8` built the same way
+showed the same slowdown against main, and an identity hash for integer keys did not remove it. After rebasing
+onto main the push cells are -3 % to +4 %. Always build base and candidate from the same ancestry.
+
+### Size measurements (baseline `b6ebf5c` vs candidate, same toolchain)
 
 | Variant | Baseline raw / gzip | Candidate raw / gzip |
 | --- | --- | --- |
-| default | 740068 / 326160 | 736867 / 325291 |
-| minimal | 633862 / 271082 | 630692 / 269935 |
+| default | 740532 / 326366 | 737317 / 325514 |
+| minimal | 634334 / 271249 | 631142 / 270181 |
