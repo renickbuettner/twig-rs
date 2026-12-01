@@ -1,5 +1,6 @@
-//! Compile-time template embedding for `twig-rs` (use it through `twig_rs::embed`, feature
-//! `embed`). Only `proc_macro` from std is used: no `syn`, `quote` or `proc-macro2`.
+//! Proc macros for `twig-rs`: compile-time template embedding (`twig_rs::embed`, feature `embed`)
+//! and `#[derive(ToValue)]` / `#[derive(Template)]` (feature `derive`, see `docs/derive.md`). Only `proc_macro` from std is used: no `syn`,
+//! `quote` or `proc-macro2`.
 //!
 //! [`embed_dir!`] takes one string literal, a directory relative to the calling crate's
 //! `CARGO_MANIFEST_DIR`, and expands to a sorted `&[(&str, &str)]` of `(name, code)` for every
@@ -7,9 +8,16 @@
 //! pulled in with `include_str!` and an absolute path, so rustc tracks each existing file.
 //! Adding or removing a file needs a rebuild trigger, see `docs/embedding.md`.
 
+mod attrs;
+mod codegen;
+mod error;
+mod literal;
+mod parse;
 mod scan;
+mod template;
+mod to_value;
 
-use proc_macro::{Delimiter, Literal, TokenStream, TokenTree};
+use proc_macro::TokenStream;
 use std::path::PathBuf;
 
 /// `embed_dir!("templates")`: `&'static [(&'static str, &'static str)]`, sorted by name.
@@ -22,7 +30,7 @@ pub fn embed_dir(input: TokenStream) -> TokenStream {
 }
 
 fn expand(input: TokenStream) -> Result<TokenStream, String> {
-    let rel = string_literal(input)?;
+    let rel = literal::string_literal(input)?;
     let manifest = std::env::var_os("CARGO_MANIFEST_DIR")
         .map(PathBuf::from)
         .ok_or("CARGO_MANIFEST_DIR is not set (is this running under cargo?)")?;
@@ -47,55 +55,25 @@ fn expand(input: TokenStream) -> Result<TokenStream, String> {
         .map_err(|_| "internal error: generated code does not parse".to_owned())
 }
 
-/// The value of a single string literal token (also `r"..."`), possibly wrapped in an invisible
-/// group (`macro_rules!` forwards a `$dir:literal` that way).
-fn string_literal(input: TokenStream) -> Result<String, String> {
-    let mut tokens = input.into_iter();
-    let first = tokens
-        .next()
-        .ok_or("expected a string literal, e.g. \"templates\"")?;
-    if tokens.next().is_some() {
-        return Err("expected exactly one string literal".to_owned());
-    }
-    match first {
-        TokenTree::Group(g) if g.delimiter() == Delimiter::None => string_literal(g.stream()),
-        TokenTree::Literal(lit) => unquote(&lit),
-        _ => Err("expected a string literal, e.g. \"templates\"".to_owned()),
-    }
-}
-
-fn unquote(lit: &Literal) -> Result<String, String> {
-    let text = lit.to_string();
-    if let Some(raw) = text.strip_prefix('r') {
-        let hashes = raw.chars().take_while(|c| *c == '#').count();
-        let inner = raw.get(hashes + 1..raw.len().saturating_sub(hashes + 1));
-        return inner
-            .map(str::to_owned)
-            .ok_or_else(|| "malformed raw string".to_owned());
-    }
-    let inner = text
-        .strip_prefix('"')
-        .and_then(|t| t.strip_suffix('"'))
-        .ok_or("expected a string literal, e.g. \"templates\"")?;
-    let mut out = String::new();
-    let mut chars = inner.chars();
-    while let Some(c) = chars.next() {
-        if c != '\\' {
-            out.push(c);
-            continue;
-        }
-        match chars.next() {
-            Some('\\') => out.push('\\'),
-            Some('"') => out.push('"'),
-            Some('\'') => out.push('\''),
-            _ => return Err("only the escapes \\\\ and \\\" are supported in the path".to_owned()),
-        }
-    }
-    Ok(out)
-}
-
 fn compile_error(message: &str) -> TokenStream {
     format!("::core::compile_error!({message:?})")
         .parse()
         .unwrap_or_default()
+}
+
+/// `#[derive(ToValue)]` for a struct with named fields: `impl ToValue` and
+/// `pub fn to_array(&self) -> Array`. Field options: `#[twig(rename = "x")]`, `#[twig(skip)]`,
+/// `#[twig(flatten)]`; struct option `#[twig(crate = "path")]`. Re-exported as `twig_rs::ToValue`.
+#[proc_macro_derive(ToValue, attributes(twig))]
+pub fn derive_to_value(input: TokenStream) -> TokenStream {
+    to_value::expand(input).unwrap_or_else(error::Error::into_stream)
+}
+
+/// `#[derive(Template)]` with `#[template(path = "page.twig")]` or `#[template(source = "...")]`
+/// (and optionally `name = "..."`): implements `twig_rs::derive::DerivedTemplate` and adds
+/// `render(&self, env)` and `render_to(&self, env, out)`. Field options as for `ToValue`.
+/// Re-exported as `twig_rs::Template`.
+#[proc_macro_derive(Template, attributes(template, twig))]
+pub fn derive_template(input: TokenStream) -> TokenStream {
+    template::expand(input).unwrap_or_else(error::Error::into_stream)
 }

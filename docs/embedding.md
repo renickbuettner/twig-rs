@@ -1,7 +1,9 @@
 # Templates next to the code (feature `embed`)
 
 Rust has no decorators, so "this file belongs to this code" is spelled with macros. `twig-rs` has an optional feature
-`embed` (off by default; the wasm builds never enable it) that adds three call-site macros and a loader. Without the
+`embed` (off by default; the wasm builds never enable it) that adds three call-site macros and a loader. It implies the
+feature `derive` (`#[derive(ToValue)]`, `#[derive(Template)]`, see [derive.md](derive.md)); `derive` alone is enough when
+you only want structs as contexts and templates. Without the
 feature you only get the plain [`EmbeddedLoader`](#embeddedloader-without-macros) type (a few hundred bytes of code, no
 dependency, no proc macro).
 
@@ -207,51 +209,24 @@ Statements marked (u) are from memory of the projects' documentation and were **
 | | twig-rs `embed` | Askama | MiniJinja | Tera | Handlebars (+ rust-embed) | Sailfish |
 |---|---|---|---|---|---|---|
 | Template engine model | runtime, dynamic | compile-time Rust code per struct (u) | runtime, dynamic | runtime, dynamic | runtime, dynamic | compile-time Rust code per struct (u) |
-| Call site | `templates!("templates")` | `#[derive(Template)] #[template(path = "x.html")]` (u) | `path_loader("templates")` or `minijinja-embed` (u) | `Tera::new("templates/**/*")` (u) | `#[derive(RustEmbed)] #[folder = "templates"]` plus handlebars' rust-embed support (u) | `#[derive(Template)] #[template(path = "x.stpl")]` (u) |
+| Call site | `templates!("templates")`, or `#[derive(Template)] #[template(path = "page.twig")]` | `#[derive(Template)] #[template(path = "x.html")]` (u) | `path_loader("templates")` or `minijinja-embed` (u) | `Tera::new("templates/**/*")` (u) | `#[derive(RustEmbed)] #[folder = "templates"]` plus handlebars' rust-embed support (u) | `#[derive(Template)] #[template(path = "x.stpl")]` (u) |
 | Debug: reload from disk | yes (`FilesystemLoader`), reload needs `clear_cache` today | no, compiled in (u) | `path_loader` reads disk; auto-reload via a separate crate (u) | `autoreload()` (u) | rust-embed reads disk in debug (u) | no, compiled in (u) |
 | Release: embedded | yes, static sorted table | yes, as code (u) | yes via `minijinja-embed` (`build.rs` embeds the files) (u) | no built-in; `add_raw_templates` with `include_str!` (u) | yes, rust-embed (u) | yes, as code (u) |
 | One call site, two behaviours | yes | n/a | no, two setups (u) | no | yes, rust-embed's debug/release split (u) | n/a |
 | Proc macro / build script | proc macro, std only; `build.rs` line for new files | proc macros with `syn`/`quote` (u) | `build.rs` helper crate (u) | none | proc macro (rust-embed) (u) | proc macros with `syn`/`quote` (u) |
 | Third-party deps added by the embedding | **none** (`twig-embed` uses std only) | several (u) | `minijinja-embed` (u) | none | `rust-embed` and its macro crates (u) | several (u) |
-| Template errors found at compile time | no (parsed at first load) | yes (u) | no (u) | no (u) | no (u) | yes (u) |
+| Template errors found at compile time | no (parsed at first load; `testing::check_templates` in a test) | yes (u) | no (u) | no (u) | no (u) | yes (u) |
 | Added file picked up in release without a hint | no: needs `build.rs` line | needs rebuild; derive tracks only named files (u) | `build.rs` rerun handles it (u) | n/a | rust-embed tracks the folder (u) | needs rebuild (u) |
 
 What the table does not say: Askama and Sailfish give type-checked contexts, which a dynamic engine cannot; the
 `twig-rs` approach trades that for runtime flexibility (templates chosen by name, extended by users, sandboxed).
 
-## Assessment: `#[derive(Template)] #[template(path = "page.twig")]` (not built)
+## `#[derive(Template)]` and `#[derive(ToValue)]`
 
-Wanted: `#[derive(Template)] #[template(path = "page.twig")] struct Page { title: String, items: Vec<Item> }` and
-`page.render(&env)`, the struct becoming the context. Doable without `syn`/`quote`, with manual token parsing:
-
-1. **Attribute and item parsing by hand.** Walk the `TokenStream`: skip outer attributes (`#[...]` groups, keeping
-   `#[template(...)]` and parsing `path = "..."` / `name = "..."`), skip visibility (`pub`, `pub(crate)`), expect
-   `struct`, the name, then optional generics `<'a, T: Bound, const N: usize>` with a `where` clause, then a brace
-   group of named fields (type tokens are only needed as text, field names as identifiers). Tuple and unit structs and
-   enums are rejected with `compile_error!`.
-2. **Code generation as strings.** Emit `impl<generics> twig_rs::embed::Render for Page<generics> where ... { fn
-   context(&self) -> twig_rs::Array { ... } }` with `format!` and `str::parse::<TokenStream>()` (as `twig-embed`
-   already does). No `quote!` needed; spans for errors are set by hand on the offending token.
-3. **A conversion trait in `twig-rs`** (`ToValue` for `String`, `&str`, numbers, `bool`, `Option<T>`, `Vec<T>`, maps,
-   and `#[derive]`d structs for nesting). This is the real design work, not the macro.
-4. **Template binding.** `path = "page.twig"` could either name a template in the environment (cheap, no file access in
-   the macro) or be embedded with `include_str!` of `<manifest>/templates/page.twig` (relative to the templates dir like
-   Askama, tracked by rustc).
-
-Cost estimate: the parser for items with generics and `where` clauses is the bulk, about 250-400 lines plus tests for
-lifetimes, const generics, defaults, raw identifiers, `#[cfg]`ed fields; the conversion trait and impls about 150
-lines; docs and `compile_error!` quality (without `syn`, spans and messages are hand work). Two to three days, then
-maintenance whenever Rust syntax grows. There is no compile-time benefit to buy: Askama's draw is type-checking the
-template against the struct, but Twig is dynamically typed and parsing the template inside the macro would put the
-whole engine behind a proc-macro dependency (a third crate, because `twig-rs` itself depends on `twig-embed`).
-
-**Recommendation: do not build it.** The remaining value is "struct as context", which a `macro_rules!` covers in
-about 20 lines without a proc macro and without parsing generics:
-
-```rust
-// possible follow-up, not implemented
-let ctx = twig_rs::context! { title: page.title, items: page.items };
-```
+Built (feature `derive`, implied by `embed`): a struct becomes a context and, with
+`#[template(path = "page.twig")]`, renders itself. The design, the limits and what is *not* checked at
+compile time are in [derive.md](derive.md). The typed conversion underneath is the by-reference trait
+`ToValue` and the extended `context!` (`context! { title, items, ..parent }`).
 
 ## Limits and open points
 

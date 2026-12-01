@@ -1,8 +1,10 @@
 # rust-cli
 
 Renders a small order page from templates on disk. It shows `Environment::builder().templates_dir(..)` (a path relative to
-`CARGO_MANIFEST_DIR`, so it works from any directory), a context written with the `context!`
-macro, template
+`CARGO_MANIFEST_DIR`, so it works from any directory), a struct that is its own context and
+knows its template (`#[derive(ToValue, Template)]`, feature `derive`; the same page is also
+rendered with the `context!` macro and compared), a test that parses every template
+(`twig_rs::testing::check_templates`), template
 inheritance (`extends` + blocks), a macro (`import`), an `include`, global variables and
 the default HTML autoescaping.
 
@@ -33,7 +35,7 @@ Expected output:
 
 ## Files
 
-* `src/main.rs`: builder, global, `context!`, render, error handling.
+* `src/main.rs`: builder, global, `#[derive(Template)]`, `context!`, render, error handling, tests.
 * `templates/base.twig`, `page.twig`, `macros.twig`, `partials/footer.twig`.
 
 ## Copy-paste notes

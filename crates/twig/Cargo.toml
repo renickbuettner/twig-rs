@@ -25,9 +25,12 @@ encoding = ["dep:encoding_rs"]
 # that enables it changes `matches` semantics for every user of twig-rs in that build.
 pcre-fancy = ["dep:fancy-regex", "dep:regex-syntax"]
 
+# `#[derive(ToValue)]` and `#[derive(Template)]` (`twig_rs::derive`). Off by default; pulls in the
+# dependency-free proc-macro crate `twig-embed`. Not for wasm builds.
+derive = ["dep:twig-embed"]
 # Templates next to the code: `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`).
-# Off by default; pulls in the dependency-free proc-macro crate `twig-embed`. Not for wasm builds.
-embed = ["dep:twig-embed"]
+# Implies `derive` (one proc-macro crate for both).
+embed = ["derive"]
 
 [[example]]
 name = "charsets"
