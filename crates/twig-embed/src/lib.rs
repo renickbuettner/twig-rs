@@ -1,5 +1,6 @@
-//! Compile-time template embedding for `twig-rs` (use it through `twig_rs::embed`, feature
-//! `embed`). Only `proc_macro` from std is used: no `syn`, `quote` or `proc-macro2`.
+//! Proc macros for `twig-rs`: compile-time template embedding (`twig_rs::embed`, feature `embed`)
+//! and `#[derive(ToValue)]` / `#[derive(Template)]` (feature `derive`, see `docs/derive.md`). Only `proc_macro` from std is used: no `syn`,
+//! `quote` or `proc-macro2`.
 //!
 //! [`embed_dir!`] takes one string literal, a directory relative to the calling crate's
 //! `CARGO_MANIFEST_DIR`, and expands to a sorted `&[(&str, &str)]` of `(name, code)` for every
