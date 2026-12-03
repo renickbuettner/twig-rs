@@ -332,7 +332,7 @@ impl Environment {
         code: &str,
         name: Option<&str>,
     ) -> Result<Arc<Template>, Error> {
-        let hash = format!("{:032x}", xxhash_rust::xxh3::xxh3_128(code.as_bytes()));
+        let hash = format!("{:032x}", crate::hash::xxh3::xxh3_128(code.as_bytes()));
         let name = match name {
             Some(n) => format!("{n} (string template {hash})"),
             None => format!("__string_template__{hash}"),

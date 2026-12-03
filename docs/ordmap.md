@@ -1,9 +1,10 @@
 # `value::ordmap`: the in-house ordered map
 
-`Array` (PHP `array`) stores its entries in `OrdMap<Value, FixedState>` (`crates/twig/src/value/ordmap/`),
-which replaces the `indexmap` crate (and its dependencies `hashbrown` and `equivalent`). The core crate now
-depends on `foldhash` and `xxhash-rust` only (plus optional feature crates). This change swaps one thing:
-the hasher is still `foldhash`.
+`Array` (PHP `array`) stores its entries in `OrdMap<Value, FoldState>` (`crates/twig/src/value/ordmap/`),
+which replaces the `indexmap` crate (and its dependencies `hashbrown` and `equivalent`). The hasher is the
+in-house `hash::FoldState` (zero-sized, safe Rust; formerly `foldhash`), and `xxhash-rust` is replaced by an
+in-house XXH3 as well: the core crate has no third-party runtime dependency, only optional feature crates.
+See `docs/hashing.md` for the hasher, the probe-length tests and the performance gate of that step.
 
 ## Design
 
@@ -83,6 +84,6 @@ small hits; slower on 2000-key hit/miss and `shift-remove` at 2000). It is not t
   `docs/wasm-size.md` should disappear; not re-measured here).
 - Memory: entries now carry an 8-byte hash and the table is a `u32` per slot at up to 2x entries; heap-track
   numbers for the example were not re-collected.
-- Behaviour under adversarial keys (hash flooding): `foldhash` with a fixed seed, as before; linear probing
+- Behaviour under adversarial keys (hash flooding): `FoldState` has no seed (as the fixed-seed `foldhash` it replaced); linear probing
   degrades faster than `hashbrown` under heavy clustering.
 - Miri / sanitizers are not needed (no `unsafe`) and were not run.
