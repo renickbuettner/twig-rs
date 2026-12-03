@@ -100,7 +100,21 @@ steadily while `hits` is low you are recompiling constantly: raise the limit or 
 
 ## Cost
 
-See the perf-gate table in the commit message / report of the change: with `None` nothing changes;
-a limit large enough for everything costs a read lock plus one striped counter increment per
-lookup; a limit smaller than the working set costs a recompile per miss (milliseconds for large
-templates), so size the limit to the working set rather than relying on eviction for hot paths.
+`bench/micro.sh`-style runs, shared `Environment`, 8 threads on P-cores 0,2,...,14, renders/s,
+median of 5 x 2.5 s (`TWIG_CACHE_LIMIT_BYTES` in `rust-bench` sets the limit; the `inc` template
+does one cache lookup per article, `loop` and `macro` one per render):
+
+| Template | main | limit `None` | 256 MiB | 7 000 B (one template fits) | 1 000 B (nothing fits) |
+|---|---|---|---|---|---|
+| loop | 31 450 / 30 774 | 33 369 | 31 570 | 30 396 | 30 073 |
+| macro | 17 720 / 18 210 | 18 955 | 18 997 | 21 200 | 21 912 |
+| inc | 15 402 / 16 655 | 16 317 | 21 592 | 16 756 | 954 |
+
+(`main` is the pre-change binary, two interleaved runs; `None` equals it within noise of about
++-5 %.) A limit large enough for everything costs nothing measurable where lookups are rare and is
+a clear win where they are frequent (`inc` +32 %: read lock instead of a mutex). Eviction churn
+only hurts when the budget is below the working set: `inc` with a budget smaller than any template
+recompiles `p.twig` on every include (17x slower); with a budget for one of the two templates it
+runs at the unlimited speed because the include template is a cheap compile. Size the limit to the
+working set rather than relying on eviction for hot paths. (The `macro`/`loop` differences between
+columns are run-to-run noise; there is no mechanism by which a smaller limit speeds them up.)

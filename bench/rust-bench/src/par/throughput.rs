@@ -17,7 +17,7 @@ struct Out {
 }
 
 fn new_env(cfg: &Cfg) -> Environment {
-    let mut env = Environment::with_options(twig_rs::env::EnvironmentOptions::default());
+    let mut env = Environment::with_options(crate::env_options());
     env.set_loader(twig_rs::loader::ArrayLoader::with_templates(
         cfg.templates.iter().cloned(),
     ));
