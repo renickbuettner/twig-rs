@@ -9,6 +9,7 @@ pub mod expr;
 mod kind;
 mod node;
 mod regex;
+pub(crate) mod size;
 pub mod stmt;
 mod traverser;
 pub mod visitors;

@@ -23,6 +23,20 @@ pub(crate) enum Embeds {
 }
 
 impl Embeds {
+    /// Estimated heap bytes of the owned embedded templates (the shared view owns nothing).
+    pub(crate) fn heap_bytes(&self) -> usize {
+        match self {
+            Embeds::Own(t) => {
+                // map slot + Arc header per entry, then the template itself
+                t.templates
+                    .values()
+                    .map(|e| 3 * std::mem::size_of::<usize>() + e.heap_bytes())
+                    .sum()
+            }
+            _ => 0,
+        }
+    }
+
     pub(crate) fn get(&self, index: i64) -> Option<Arc<Template>> {
         match self {
             Embeds::None => None,
