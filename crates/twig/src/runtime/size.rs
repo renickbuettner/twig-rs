@@ -15,7 +15,10 @@ impl Template {
         if self.index.is_none() {
             total += self.source.heap_bytes();
         }
-        total += crate::ast::size::heap_bytes(&self.node);
+        // The walk sees lengths, not capacities: +1/8 for spare `Vec` capacity, calibrated in
+        // `tests/cache_calibration.rs` (the walk alone measured 0.83-0.91 of the real heap).
+        let nodes = crate::ast::size::heap_bytes(&self.node);
+        total += nodes + nodes / 8;
         for d in &self.deprecations {
             total += size_of::<crate::deprecation::Deprecation>()
                 + d.package.capacity()
