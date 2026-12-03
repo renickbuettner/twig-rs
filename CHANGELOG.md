@@ -8,6 +8,11 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- Optional byte-bounded template cache: `EnvironmentOptions::template_cache_limit: Option<CacheLimit>`
+  (`CacheLimit::bytes`/`mib`), `Environment::cache_stats()` (entries, estimated bytes, hits, misses,
+  evictions). Read-locked lookups with CLOCK eviction (no write per hit), single-flight compiles,
+  oversize templates are not cached; the default (`None`) keeps the unbounded cache unchanged. The
+  limit is approximate, see `docs/template-cache.md`.
 - Parallel rendering study: `bench/parallel.sh`, `bench/micro.sh`, `bench/wasm-runtimes/` (Node, Bun, Chrome, manual page for other browsers), `docs/parallelism.md`, generated `docs/benchmark-matrix.md`. `Environment` and `Value` are checked to be `Send + Sync` (`tests/send_sync.rs`).
 - Assignment expressions and destructuring: `{% do a = b = 1 %}`, `{% do [a, , c] = seq %}`,
   `{% do {name, email: mail} = obj %}`. Sequence destructuring pulls only as many items as there
