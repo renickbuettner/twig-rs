@@ -1,0 +1,11 @@
+{% extends "base.twig" %}
+{% import "macros.twig" as m %}
+{% block title %}Order for {{ customer.name }}{% endblock %}
+{% block content %}
+<ul>
+{% for item in items %}
+  <li>{{ item.name }}: {{ item.qty }} x {{ m.price(item.cents) }}</li>
+{% endfor %}
+</ul>
+<p>Total: {{ m.price(items|map(i => i.qty * i.cents)|reduce((a, b) => a + b, 0)) }}</p>
+{% endblock %}

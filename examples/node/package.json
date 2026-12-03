@@ -1,0 +1,10 @@
+{
+  "name": "twig-example-node",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node basic.mjs",
+    "serve": "node server.mjs",
+    "test": "node --test smoke.test.mjs"
+  }
+}
