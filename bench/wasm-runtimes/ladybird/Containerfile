@@ -1,0 +1,30 @@
+# Ladybird (WebDriver + headless browser) built from source for the twig-wasm benchmark.
+# Build: podman build -t localhost/twig-bench-ladybird -f bench/wasm-runtimes/ladybird/Containerfile bench/wasm-runtimes/ladybird
+# Single stage: the driver needs the Qt runtime and the whole Build/release tree layout (bin, lib, libexec, share).
+FROM docker.io/library/ubuntu:26.04
+ARG LADYBIRD_TAG=2026.50.0
+ARG JOBS=14
+ENV DEBIAN_FRONTEND=noninteractive \
+    CC=clang-22 CXX=clang++-22 \
+    VCPKG_MAX_CONCURRENCY=${JOBS} \
+    QT_QPA_PLATFORM=offscreen
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      autoconf autoconf-archive automake build-essential ca-certificates ccache cmake curl fonts-liberation2 git \
+      glslang-tools libdrm-dev libgl1-mesa-dev libncurses-dev libpipewire-0.3-dev libpulse-dev libtool \
+      libwayland-dev libxcb-icccm4-dev nasm ninja-build pkg-config python3 python3-venv \
+      qt6-base-dev qt6-positioning-dev qt6-tools-dev-tools qt6-wayland tar unzip zip \
+      clang-22 lld-22 procps \
+    && rm -rf /var/lib/apt/lists/*
+RUN useradd -m builder && mkdir /ladybird && chown builder /ladybird
+# ladybird.py refuses to run as root.
+USER builder
+# Distro rustc (1.93) is too old: Ladybird uses `if let` guards (stable since Rust 1.95).
+RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+ENV PATH=/home/builder/.cargo/bin:${PATH}
+RUN git clone --depth 1 --branch ${LADYBIRD_TAG} https://github.com/LadybirdBrowser/ladybird.git /ladybird
+WORKDIR /ladybird
+# Meta/ladybird.py bootstraps vcpkg, builds the dependencies, configures and builds the target.
+RUN ./Meta/ladybird.py build --preset Release --cc ${CC} --cxx ${CXX} -j ${JOBS} WebDriver \
+ && rm -rf ~/.cache
+ENV LADYBIRD_DRIVER=/ladybird/Build/release/bin/ladybird-driver
+ENV LADYBIRD_TAG=${LADYBIRD_TAG}

@@ -30,6 +30,7 @@ One process (or one page) renders the page once, then 200 times. **Total** = res
 | small | twig-wasm in chrome 156.0.8078.80 (PSS, all processes) | 385.7 | 32.2 | 355.8 |
 | small | twig-wasm in firefox 157.0 (PSS, all processes) | 511.2 | 82.5 | 429.7 |
 | small | twig-wasm in webkit 27.2 (PSS, all processes) | 386.3 | 121.6 | 315.6 |
+| small | twig-wasm in ladybird 2026.50.0 (browserVersion 0.1.0) (PSS, all processes) | 186.9 | 44.4 | 142.3 |
 | medium | twig-rs native (system malloc) | 8.0 | 1.9 | 6.1 |
 | medium | twig-rs native (mimalloc) | 18.4 | 5.2 | 13.2 |
 | medium | PHP 8.5, no opcache | 29.7 | 4.9 | 24.8 |
@@ -40,6 +41,7 @@ One process (or one page) renders the page once, then 200 times. **Total** = res
 | medium | twig-wasm in chrome 156.0.8078.80 (PSS, all processes) | 392.2 | 50.6 | 358.7 |
 | medium | twig-wasm in firefox 157.0 (PSS, all processes) | 520.8 | 88.5 | 431.5 |
 | medium | twig-wasm in webkit 27.2 (PSS, all processes) | 387.5 | 139.7 | 319.3 |
+| medium | twig-wasm in ladybird 2026.50.0 (browserVersion 0.1.0) (PSS, all processes) | 265.0 | 121.0 | 143.5 |
 | large | twig-rs native (system malloc) | 17.1 | 1.0 | 16.2 |
 | large | twig-rs native (mimalloc) | 32.9 | 6.9 | 25.9 |
 | large | PHP 8.5, no opcache | 37.4 | 8.0 | 29.5 |
@@ -50,6 +52,7 @@ One process (or one page) renders the page once, then 200 times. **Total** = res
 | large | twig-wasm in chrome 156.0.8078.80 (PSS, all processes) | 395.2 | 44.0 | 359.6 |
 | large | twig-wasm in firefox 157.0 (PSS, all processes) | 449.2 | 101.4 | 430.3 |
 | large | twig-wasm in webkit 27.2 (PSS, all processes) | 366.2 | 157.7 | 319.4 |
+| large | twig-wasm in ladybird 2026.50.0 (browserVersion 0.1.0) (PSS, all processes) | 272.8 | 132.7 | 141.6 |
 
 The native engine needs single-digit MB for the engine itself; the process total is dominated by what the host language or browser brings. wasm adds the module (about 1 MB of linear memory at start, 330 KB gzip download) plus a JavaScript-side copy of the context and output for every call, so the engine's own share is larger than native and grows with the page. Browser totals are mostly the browser itself (about 300 to 400 MB PSS for an almost empty page).
 

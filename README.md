@@ -172,6 +172,7 @@ details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 | PHP Twig 3.31.1, opcache | 0.53 | 4.45 | 41.57 |
 | twig-wasm in Node / Bun / Chrome | 1.12 / 1.08 / 1.08 | 8.88 / 8.37 / 8.42 | 76.8 / 73.1 / 73.2 |
 | twig-wasm in Firefox / WebKit | 1.23 / 1.12 | 9.50 / 8.75 | 85.0 / 76.0 |
+| twig-wasm in Ladybird 2026.50 (alpha, LibJS) | 3.29 | 25.7 | 236 |
 
 Cold (new process, Twig cache off) twig-rs is 2x to 18x faster than PHP. 8 threads scale to 8.0x
 on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
