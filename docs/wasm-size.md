@@ -8,7 +8,7 @@ Measured with `tools/wasm-build.sh` (profile `wasm`: opt-level z, fat LTO, 1 cod
 
 | Variant (npm entry) | Cargo features of `twig-wasm` | raw | gzip -9 | plan target | status |
 |---|---|---|---|---|---|
-| `default` (`twig-wasm`) | `date` (jiff code, **no** tz database; host-supplied via `tzdata`) | 748 243 B | **329 883 B** | <= 350 KB | **met** (20 KB headroom) |
+| `default` (`twig-wasm`) | `date` (jiff code, **no** tz database; host-supplied via `tzdata`) | 748 243 B | **329 883 B** (330 791 B after the cache, loader, derive, ordmap and hashing work) | <= 350 KB | **met** (20 KB headroom) |
 | `minimal` (`twig-wasm/minimal`) | none: no `date`, no charset tables | 642 273 B | **274 935 B** | <= 150 KB | **missed by 125 KB** (see "Floor") |
 | `full` (`twig-wasm/full`) | `tzdb` + `encoding`: compiled-in IANA database and `encoding_rs` tables | 1 162 785 B | **536 516 B** | none | opt-in, everything on |
 | `tzdata.bin` (`twig-wasm/tzdata.bin`) | not wasm: TZif pack of all zones, fetched on demand by `default` | 220 934 B | 57 025 B | n/a | loaded only when a non-UTC zone is used |

@@ -109,10 +109,15 @@ onto main the push cells are -3 % to +4 %. Always build base and candidate from 
 
 ### Size measurements (baseline `b6ebf5c` vs candidate, same toolchain)
 
-| Variant | Baseline raw / gzip | Candidate raw / gzip |
-| --- | --- | --- |
-| default | 740532 / 326366 | 737317 / 325514 |
-| minimal | 634334 / 271249 | 631142 / 270181 |
+**Withdrawn (2026-12-09):** the table that stood here (default 740532 -> 737317, minimal 634334 -> 631142 bytes) was
+measured on wasm builds that trapped on every template load (`SystemTime::now()` in the template cache, fixed in the
+commit "fix(wasm): no system clock on wasm32"); the optimiser had removed the render path behind the panic, so those
+sizes were too small and the "smaller" claim is void. Real sizes after the fix, measured with
+`tools/wasm-build.sh` and `tools/wasm-size-check.sh`: default 748668 raw / 330791 gzip, minimal 642374 / 275564,
+full 1163023 / 537747, against 748243 / 329883 and 642273 / 274935 recorded in `docs/wasm-size.md` before the
+cache, loader, derive, ordmap and hashing work. That is +0.9 KB gzip for default and +0.6 KB for minimal in total,
+not attributable to a single change. The size rule of the gate ("not larger than baseline") was therefore not
+verified for the hashing change alone; the budget ceilings still hold.
 
 ## Owner decision on the miss-4 outlier
 
