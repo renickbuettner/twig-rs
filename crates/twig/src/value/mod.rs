@@ -8,6 +8,7 @@ mod context_macro;
 mod key;
 mod markup;
 mod object;
+mod ordmap;
 #[doc(hidden)]
 pub mod php;
 

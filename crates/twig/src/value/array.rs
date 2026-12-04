@@ -1,14 +1,14 @@
 //! The ordered array shared by sequences and mappings (PHP `array`).
 
 use super::key::KeyRef;
+use super::ordmap::OrdMap;
 use super::{Key, Value};
 use foldhash::fast::FixedState;
-use indexmap::IndexMap;
 
 /// An insertion-ordered map with PHP key normalisation and a next-index counter.
 #[derive(Debug, Clone, Default)]
 pub struct Array {
-    map: IndexMap<Key, Value, FixedState>,
+    map: OrdMap<Value, FixedState>,
     next_index: i64,
     /// Nesting of arrays below this one (0 for an array without array elements).
     depth: u32,
@@ -23,7 +23,7 @@ impl Array {
     /// An empty array with room for `n` entries.
     pub fn with_capacity(n: usize) -> Self {
         Array {
-            map: IndexMap::with_capacity_and_hasher(n, FixedState::default()),
+            map: OrdMap::with_capacity_and_hasher(n, FixedState::default()),
             next_index: 0,
             depth: 0,
         }
