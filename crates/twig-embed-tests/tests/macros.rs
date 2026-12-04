@@ -14,9 +14,7 @@ fn ctx(key: &str, value: &str) -> Array {
 fn templates_resolves_extends_and_include_by_relative_name() {
     let mut env = Environment::new();
     env.set_loader(app_templates());
-    let out = env
-        .render("page.twig", &ctx("name", "you"))
-        .expect("render");
+    let out = env.render("page.twig", ctx("name", "you")).expect("render");
     assert_eq!(out.trim_end(), "<main>Hello you! (note)</main>");
 }
 
@@ -44,7 +42,7 @@ fn template_is_relative_to_the_calling_source_file() {
         sub::page_renamed(),
     ]));
     assert_eq!(
-        env.render("pages/sub-page.twig", &ctx("n", "7"))
+        env.render("pages/sub-page.twig", ctx("n", "7"))
             .expect("render"),
         "sub page 7\n"
     );
