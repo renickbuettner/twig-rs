@@ -67,7 +67,7 @@ impl Parser<'_> {
                 self.i += 1;
                 Value::list(items)
             }
-            b'"' => Value::str(&self.string()),
+            b'"' => Value::str(self.string()),
             _ => self.literal(),
         }
     }

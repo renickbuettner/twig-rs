@@ -119,6 +119,22 @@ mod tests {
     }
 
     #[test]
+    fn disk_variant_sees_edits_without_a_rebuild() {
+        let root = std::env::temp_dir().join(format!("twig-embed-disk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("t/sub")).unwrap();
+        std::fs::write(root.join("t/sub/a.twig"), "one").unwrap();
+        let d = TemplateDir::disk(&root.to_string_lossy(), "t");
+        assert_eq!(d.source("sub/a.twig").unwrap().code(), "one");
+        std::fs::write(root.join("t/sub/a.twig"), "two").unwrap();
+        assert_eq!(d.source("sub/a.twig").unwrap().code(), "two");
+        // modified after time 0, not after the far future: what auto-reload asks
+        assert!(!d.is_fresh("sub/a.twig", 0).unwrap());
+        assert!(d.is_fresh("sub/a.twig", i64::MAX).unwrap());
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
     fn disk_variant_reads_the_directory() {
         let d = TemplateDir::disk(env!("CARGO_MANIFEST_DIR"), "examples");
         assert!(matches!(d, TemplateDir::Disk(_)));
