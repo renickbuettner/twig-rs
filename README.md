@@ -2,17 +2,34 @@
 
 A from-scratch Rust implementation of the [Twig](https://twig.symfony.com) template language,
 tracking **Twig 3.31.1**. No PHP at run time: the engine lexes, parses and interprets templates
-itself, and reproduces PHP's scalar semantics (loose comparison, float printing, array keys,
-string conversion) where templates depend on them.
+itself and reproduces PHP's scalar semantics where templates depend on them.
 
-> Status: pre-release (`0.0.0`, `publish = false`). The crate is not on crates.io and no npm package
-> is published. The API may still change before 1.0; see [docs/api.md](docs/api.md) for what is
-> stable.
+| | |
+| --- | --- |
+| Status | pre-release `0.0.0`, `publish = false`: not on crates.io, no npm package published |
+| API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
+| Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
+| Speed | 1.4x to 1.5x faster than PHP Twig with opcache on the benchmark layout (below) |
+| Dependencies | none for the core with `--no-default-features` |
+| Targets | native and `wasm32-unknown-unknown` (npm package `twig-wasm`, [packages/twig-wasm](packages/twig-wasm/README.md)) |
+
+All docs: [docs/README.md](docs/README.md). How it works: [docs/architecture.md](docs/architecture.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+    t["template source"] --> l["lexer"] --> p["parser"] --> a["AST"] --> i["interpreter"]
+    c["context"] --> i
+    i --> o["escaped output"]
+```
+
+Details and the crate layout: [docs/architecture.md](docs/architecture.md).
 
 ## Parity
 
-Parity is measured, not claimed. The upstream Twig 3.31.1 integration fixtures (488 `.test` files)
-run against the engine, plus golden corpora generated from the PHP reference in a container.
+Measured, not claimed: the upstream Twig 3.31.1 integration fixtures (488 `.test` files) run against
+the engine, plus golden corpora generated from the PHP reference in a container.
 
 | | |
 | --- | --- |
@@ -20,7 +37,7 @@ run against the engine, plus golden corpora generated from the PHP reference in 
 | Skipped, all classified in [`conformance/php-only.toml`](conformance/php-only.toml) | 3 PHP-only (`SplObjectStorage`, `SimpleXMLElement` iterators, `SplFileInfo`/resources), 2 false PHP-version conditions |
 | Parity = pass / (total - excluded) | **100 %** |
 
-Details, known deviations and the ported PHPUnit suites are in [docs/parity.md](docs/parity.md).
+Details, known deviations and the ported PHPUnit suites: [docs/parity.md](docs/parity.md).
 Reproduce: `cargo run -p twig-conformance --bin conformance -- --report`.
 
 ## Quick start
@@ -28,6 +45,10 @@ Reproduce: `cargo run -p twig-conformance --bin conformance -- --report`.
 ```toml
 # Cargo.toml (path or git dependency; the crate is not published)
 twig-rs = { path = "crates/twig" }
+# opt-in features: encoding, pcre-fancy, derive, embed
+# twig-rs = { path = "crates/twig", features = ["derive"] }
+# zero third-party dependencies:
+# twig-rs = { path = "crates/twig", default-features = false }
 ```
 
 ```rust
@@ -46,7 +67,9 @@ assert_eq!(env.render("hello.twig", &context)?, "<h1>Hello Fabien!</h1>");
 # Ok::<(), twig_rs::Error>(())
 ```
 
-A struct as the context, and as its own template (feature `derive`, [docs/derive.md](docs/derive.md)):
+### Struct as context and as template
+
+Feature `derive`, see [docs/derive.md](docs/derive.md):
 
 ```rust
 use twig_rs::{Template, ToValue, context};
@@ -62,8 +85,9 @@ let html = Page { title: "Shop", items }.render(&env)?;         // debug: file r
 let ctx = context! { title, items, ..defaults };                // or by hand: borrowed, shorthand keys
 ```
 
-Templates from directories, with namespaces, chained behind other loaders
-(`cargo run -p twig-rs --example quickstart`):
+### Directories, namespaces, chained loaders
+
+`cargo run -p twig-rs --example quickstart`:
 
 ```rust
 use twig_rs::loader::{ChainLoader, FilesystemLoader};
@@ -78,8 +102,8 @@ chain.add_loader(files);
 env.set_loader(chain);
 ```
 
-Names are normalised like Twig 3.31 does (`./a//b`, `x/../a`, `@__main__/a`), and a name that climbs
-out of the configured directories is a `LoaderError`.
+Names are normalised like Twig 3.31 (`./a//b`, `x/../a`, `@__main__/a`); a name that climbs out of
+the configured directories is a `LoaderError`.
 
 ### Filters, functions, tests and globals
 
@@ -108,10 +132,11 @@ impl Extension for Shop {
 env.add_extension(Shop)?;
 ```
 
-`Extension` can also add functions, tests, tags (`parser::tags::TokenParser`), operators, node
-visitors and globals; `Environment::add_global` and `register_undefined_*_callback` cover the
-dynamic cases. Host data enters templates as `Value`s, or as your own types through the
-[`Object`](docs/api.md) trait (properties, methods, `ArrayAccess`, iteration, `__toString`).
+| Need | Use |
+| --- | --- |
+| more callables, tags, operators, node visitors, globals | `Extension` (tags: `parser::tags::TokenParser`) |
+| dynamic names | `Environment::add_global`, `register_undefined_*_callback` |
+| host data | `Value`s, or your own types via the [`Object`](docs/api.md) trait (properties, methods, `ArrayAccess`, iteration, `__toString`) |
 
 ### Sandbox
 
@@ -126,21 +151,27 @@ let sandbox = Sandbox::new(env, policy)?;
 sandbox.render("user-template.twig", &context)?;   // `{{ x|lower }}` -> SecurityNotAllowedFilterError
 ```
 
-`{% sandbox %}`, `include(..., sandboxed=true)`, `render_sandboxed()`, method and property
-allow-lists, and the 3.x deprecations around the always-allowed set follow upstream.
+Follows upstream: `{% sandbox %}`, `include(..., sandboxed=true)`, `render_sandboxed()`, method and
+property allow-lists, and the 3.x deprecations around the always-allowed set.
 
 ### Charsets
 
-Templates are UTF-8 `String`s inside the engine. At the boundary, `BytesLoader` decodes templates in
-GBK, GB18030, Big5, ISO-8859-x and the other `encoding_rs` charsets, and `Environment::render_bytes`
-encodes the output into the configured `charset` (feature `encoding`, opt-in;
-`cargo run -p twig-rs --features encoding --example charsets`). `convert_encoding` follows PHP's `iconv()` semantics.
+| Boundary | API | Notes |
+| --- | --- | --- |
+| Inside the engine | UTF-8 `String`s | |
+| Input | `BytesLoader` | decodes GBK, GB18030, Big5, ISO-8859-x and the other `encoding_rs` charsets |
+| Output | `Environment::render_bytes` | encodes into the configured `charset` |
+| `convert_encoding` | filter | follows PHP's `iconv()` semantics |
+
+Feature `encoding` (opt-in): `cargo run -p twig-rs --features encoding --example charsets`.
 
 ### Errors
 
-One `Error` type with an `ErrorKind` that maps to Twig's exception classes (`php_class()`). Messages
-are byte-identical to PHP, including `in "name" at line N` and "Did you mean" suggestions. Errors keep
-their `Source`, so `Error::source_excerpt(2)` returns the failing lines for a debug page.
+| Item | Detail |
+| --- | --- |
+| Type | one `Error` with an `ErrorKind` that maps to Twig's exception classes (`php_class()`) |
+| Messages | byte-identical to PHP, including `in "name" at line N` and "Did you mean" suggestions |
+| Debug pages | errors keep their `Source`; `Error::source_excerpt(2)` returns the failing lines |
 
 ## Features (crate `twig-rs`)
 
@@ -155,16 +186,20 @@ their `Source`, so `Error::source_excerpt(2)` returns the failing lines for a de
 | `embed` | no | `templates!`, `embed_templates!`, `template!` ([docs/embedding.md](docs/embedding.md)); implies `derive` |
 
 Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --target wasm32-unknown-unknown`).
+With `--no-default-features` the core has zero third-party dependencies.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `crates/twig` | the engine (`twig-rs`) |
+| `crates/twig-embed` | proc macros for `derive` and `embed` |
+| `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `tools/php-oracle` | container script that runs the PHP reference to regenerate golden files |
-| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md), [embedding templates](docs/embedding.md), [derives](docs/derive.md) |
+| `bench/`, `examples/`, `packages/` | benchmarks, runnable examples, npm packages |
+| `docs/` | index in [docs/README.md](docs/README.md); layout and data flow in [docs/architecture.md](docs/architecture.md) |
 
 ## Development
 
@@ -178,13 +213,13 @@ tools/check-file-size.sh
 cargo doc --workspace --no-deps
 ```
 
-Conventions are in [docs/conventions.md](docs/conventions.md): domain modules, files under 500 lines,
-unit tests with at least 90 % line coverage per file, no `unwrap`/`expect`/`panic!` in engine code.
+[docs/conventions.md](docs/conventions.md): domain modules, files under 500 lines, unit tests with at
+least 90 % line coverage per file, no `unwrap`/`expect`/`panic!` in engine code.
 
 ## Performance
 
-Warm render of a complex layout (4 inheritance levels, macros, includes, loops; median ms, one machine,
-details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
+Warm render of a complex layout (4 inheritance levels, macros, includes, loops; median ms, one
+machine; details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 
 | | small | medium | large |
 |---|---|---|---|
@@ -194,17 +229,25 @@ details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 | twig-wasm in Firefox / WebKit | 1.23 / 1.12 | 9.50 / 8.75 | 85.0 / 76.0 |
 | twig-wasm in Ladybird 2026.50 (alpha, LibJS) | 3.29 | 25.7 | 236 |
 
-Cold (new process, Twig cache off) twig-rs is 2x to 18x faster than PHP. 8 threads scale to 8.0x
-on 8 P-cores ([docs/parallelism.md](docs/parallelism.md)).
+| Other numbers | Value |
+| --- | --- |
+| Cold start (new process, Twig cache off) | twig-rs 2x to 18x faster than PHP |
+| 8 threads on 8 P-cores | 8.0x scaling ([docs/parallelism.md](docs/parallelism.md)) |
 
-Memory added by one render process on the medium page, over the empty runtime, context data excluded ([docs/memory.md](docs/memory.md)):
-twig-rs 1.9 MB, PHP 8.5 with opcache 5.3 MB, twig-wasm in Node 34.5 MB, in Chrome 50.6 MB, in Firefox 88.5 MB (browser numbers are PSS over all processes).
+Memory added by one render process on the medium page, over the empty runtime, context data excluded
+([docs/memory.md](docs/memory.md)); browser numbers are PSS over all processes:
+
+| twig-rs | PHP 8.5, opcache | twig-wasm Node | twig-wasm Chrome | twig-wasm Firefox |
+| --- | --- | --- | --- | --- |
+| 1.9 MB | 5.3 MB | 34.5 MB | 50.6 MB | 88.5 MB |
 
 ## More
 
-- [docs/examples.md](docs/examples.md): Rust, Node, browser and React use cases, copy-pasteable.
-- [docs/gap-analysis.md](docs/gap-analysis.md): what is still missing to make the library easy to adopt.
-- [docs/memory.md](docs/memory.md), [docs/benchmark-matrix.md](docs/benchmark-matrix.md), [docs/parallelism.md](docs/parallelism.md): measurements.
+| Doc | What |
+| --- | --- |
+| [docs/examples.md](docs/examples.md) | Rust, Node, browser and React use cases, copy-pasteable |
+| [docs/gap-analysis.md](docs/gap-analysis.md) | what is still missing to make the library easy to adopt |
+| [docs/memory.md](docs/memory.md), [docs/benchmark-matrix.md](docs/benchmark-matrix.md), [docs/parallelism.md](docs/parallelism.md) | measurements |
 
 ## Licence
 
