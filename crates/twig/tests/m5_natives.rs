@@ -13,7 +13,7 @@ fn env(template: &str) -> Environment {
 }
 
 fn out(env: &Environment) -> String {
-    env.render("index.twig", &Array::new())
+    env.render("index.twig", Array::new())
         .unwrap_or_else(|e| e.to_string())
 }
 
@@ -176,7 +176,7 @@ mod charset_boundary {
             Some(b"2\xD6\xD0".to_vec())
         );
         assert_eq!(
-            e.render("index.twig", &Array::new()).ok().as_deref(),
+            e.render("index.twig", Array::new()).ok().as_deref(),
             Some("2中")
         );
         let e = env_with("Big5", b"\xA4\xA4{{ 1 }}", None);
@@ -190,7 +190,7 @@ mod charset_boundary {
     fn gb18030_four_byte_sequences_and_boms() {
         let e = env_with("GB18030", b"\x94\x39\xFC\x36!", None);
         assert_eq!(
-            e.render("index.twig", &Array::new()).ok().as_deref(),
+            e.render("index.twig", Array::new()).ok().as_deref(),
             Some("\u{1F600}!")
         );
         assert_eq!(
@@ -199,7 +199,7 @@ mod charset_boundary {
         );
         let e = env_with("GBK", b"\xEF\xBB\xBF\xE4\xB8\xAD", None);
         assert_eq!(
-            e.render("index.twig", &Array::new()).ok().as_deref(),
+            e.render("index.twig", Array::new()).ok().as_deref(),
             Some("中")
         );
     }
@@ -232,7 +232,7 @@ mod charset_boundary {
     fn malformed_templates_and_bad_charsets_are_errors() {
         let e = env_with("UTF-8", b"ok\xFF", None);
         assert!(
-            e.render("index.twig", &Array::new())
+            e.render("index.twig", Array::new())
                 .err()
                 .is_some_and(|x| x.to_string().contains("malformed input at byte 2"))
         );

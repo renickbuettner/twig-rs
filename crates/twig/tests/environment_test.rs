@@ -75,14 +75,14 @@ fn globals_can_be_changed_before_and_after_loading() {
     env.add_global("foo", Value::str("bar"));
     assert_eq!(env.globals().get_str("foo"), Some(&Value::str("bar")));
     assert_eq!(
-        env.render("index", &Array::new()).ok().as_deref(),
+        env.render("index", Array::new()).ok().as_deref(),
         Some("bar")
     );
     // Rust borrows the environment while a template reference lives, so a global can only be
     // changed between uses; unlike PHP no LogicException is needed (see docs/parity.md).
     env.add_global("foo", Value::str("baz"));
     assert_eq!(
-        env.render("index", &Array::new()).ok().as_deref(),
+        env.render("index", Array::new()).ok().as_deref(),
         Some("baz")
     );
 }
@@ -114,12 +114,12 @@ fn resetting_globals_asks_the_extensions_again() {
     assert_eq!(g1.get_str("global_ext"), g2.get_str("global_ext"));
     assert_eq!(calls.load(Ordering::SeqCst), 1);
     assert_eq!(
-        env.render("index", &Array::new()).ok().as_deref(),
+        env.render("index", Array::new()).ok().as_deref(),
         Some("0-added")
     );
     env.reset_globals();
     assert_eq!(
-        env.render("index", &Array::new()).ok().as_deref(),
+        env.render("index", Array::new()).ok().as_deref(),
         Some("1-added")
     );
     assert_ne!(
@@ -204,10 +204,7 @@ fn adding_an_extension_registers_everything_it_provides() {
     assert!(env.function("foo_function").is_some());
     assert!(env.test("foo_test").is_some());
     assert!(env.globals().get_str("foo_global").is_some());
-    assert_eq!(
-        env.render("t", &Array::new()).ok().as_deref(),
-        Some("AbarB")
-    );
+    assert_eq!(env.render("t", Array::new()).ok().as_deref(), Some("AbarB"));
     assert!(visits.load(Ordering::SeqCst) > 0, "the node visitor ran");
 }
 
@@ -270,18 +267,18 @@ fn loading_twice_reuses_the_compiled_template_until_the_cache_is_cleared() {
     let mut env = Environment::new();
     env.set_loader(loader.clone());
     assert_eq!(
-        env.render("index.twig", &Array::new()).ok().as_deref(),
+        env.render("index.twig", Array::new()).ok().as_deref(),
         Some("x")
     );
     loader.set_template("index.twig", "y");
     // hot cache: the old compilation is used (PHP: `testHotCache`)
     assert_eq!(
-        env.render("index.twig", &Array::new()).ok().as_deref(),
+        env.render("index.twig", Array::new()).ok().as_deref(),
         Some("x")
     );
     env.clear_cache();
     assert_eq!(
-        env.render("index.twig", &Array::new()).ok().as_deref(),
+        env.render("index.twig", Array::new()).ok().as_deref(),
         Some("y")
     );
 }

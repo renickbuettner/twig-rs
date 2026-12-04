@@ -9,20 +9,56 @@ use crate::value::{Value, php};
 use std::sync::Arc;
 
 impl Interp<'_> {
+    /// The canonical name of `name` requested by the current template (see
+    /// `Environment::resolve_template_name`), with errors attributed to the caller.
+    pub(crate) fn resolve_for<'n>(
+        &self,
+        name: &'n str,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<std::borrow::Cow<'n, str>, Error> {
+        self.env
+            .resolve_template_name(scope.tpl.name(), name)
+            .map_err(|e| e.in_source(&scope.tpl.source).at_line(line))
+    }
+
     /// Loads a template, attributing loader errors to the template and line of the caller.
+    /// `name` is resolved against the requesting template first (`relative_template_names`).
     pub(crate) fn load_for(
         &mut self,
         name: &str,
         scope: &Scope,
         line: usize,
     ) -> Result<Arc<Template>, Error> {
-        self.env.load_template(name).map_err(|mut e| {
-            if matches!(e.kind(), ErrorKind::Loader) && e.template_name().is_none() {
-                e.set_source(Some(&scope.tpl.source));
-                e.set_template_line(Some(line));
-            }
-            e
-        })
+        let resolved = self.resolve_for(name, scope, line)?;
+        self.load_resolved(&resolved, name, scope, line)
+    }
+
+    /// Loads the already canonical `resolved` name that was requested as `requested`.
+    pub(crate) fn load_resolved(
+        &mut self,
+        resolved: &str,
+        requested: &str,
+        scope: &Scope,
+        line: usize,
+    ) -> Result<Arc<Template>, Error> {
+        let check = self.env.options().auto_reload && self.fresh_seen.insert(resolved.to_owned());
+        self.env
+            .load_template_checked(resolved, check)
+            .map_err(|mut e| {
+                if matches!(e.kind(), ErrorKind::Loader) && e.template_name().is_none() {
+                    if resolved != requested {
+                        e = Error::loader(format!(
+                            "{} (requested as \"{requested}\" from \"{}\")",
+                            e.raw_message().trim_end_matches('.'),
+                            scope.tpl.name()
+                        ));
+                    }
+                    e.set_source(Some(&scope.tpl.source));
+                    e.set_template_line(Some(line));
+                }
+                e
+            })
     }
 
     /// A template given as a name or as a template value (`TemplateWrapper`).

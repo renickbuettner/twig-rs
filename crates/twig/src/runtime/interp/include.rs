@@ -31,11 +31,12 @@ impl Interp<'_> {
                 return Ok(t);
             }
             let name = php::to_php_string(&acc, v).map_err(Error::from)?;
-            if count != 1 && !self.env.template_exists(&name) {
-                tried.push(name);
+            let resolved = self.resolve_for(&name, scope, line)?.into_owned();
+            if count != 1 && !self.env.template_exists(&resolved) {
+                tried.push(resolved);
                 continue;
             }
-            return self.load_for(&name, scope, line);
+            return self.load_resolved(&resolved, &name, scope, line);
         }
         Err(Error::new(
             ErrorKind::Loader,

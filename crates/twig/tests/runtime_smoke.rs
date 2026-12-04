@@ -72,7 +72,7 @@ fn inheritance() {
         ),
     ]);
     assert_eq!(
-        e.render("child.twig", &Array::new()).unwrap_or_default(),
+        e.render("child.twig", Array::new()).unwrap_or_default(),
         "[child+base]"
     );
 }
