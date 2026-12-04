@@ -8,6 +8,16 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- Opt-in includer-relative template names (`EnvironmentOptions::relative_template_names`,
+  default off): `./x` / `../x` resolve against the requesting template at every name site,
+  climbing above the root is an error (`docs/relative-names.md`). `Environment::resolve_template_name`.
+- `EnvironmentOptions::auto_reload` (default off): re-parse templates whose file changed, via
+  `Loader::is_fresh` (mtime + size for `FilesystemLoader`), at most one check per template per render.
+- `Environment::builder()` (`EnvironmentBuilder`); `FilesystemLoader` path arguments are
+  `AsRef<Path>`, plus `from_dir` and `rooted` (`docs/loaders.md`).
+- `twig_rs::context!` macro; `Environment::render`/`TemplateRef::render` take `impl AsRef<Array>`
+  (source compatible; clippy now suggests dropping the `&` on temporaries).
+- Conformance runner env toggles `TWIG_CONFORMANCE_RELATIVE_NAMES` / `TWIG_CONFORMANCE_AUTO_RELOAD`.
 - Parallel rendering study: `bench/parallel.sh`, `bench/micro.sh`, `bench/wasm-runtimes/` (Node, Bun, Chrome, manual page for other browsers), `docs/parallelism.md`, generated `docs/benchmark-matrix.md`. `Environment` and `Value` are checked to be `Send + Sync` (`tests/send_sync.rs`).
 - Assignment expressions and destructuring: `{% do a = b = 1 %}`, `{% do [a, , c] = seq %}`,
   `{% do {name, email: mail} = obj %}`. Sequence destructuring pulls only as many items as there

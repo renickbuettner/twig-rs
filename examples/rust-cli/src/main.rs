@@ -1,33 +1,24 @@
 //! Renders `templates/page.twig` (inheritance + macro + include) with a context built in Rust.
 use std::path::Path;
-use twig_rs::loader::FilesystemLoader;
-use twig_rs::{Array, Environment, Error, Value};
-
-/// An item as a Twig mapping.
-fn item(name: &str, qty: i64, cents: i64) -> Value {
-    let mut a = Array::new();
-    a.insert_str("name", Value::str(name));
-    a.insert_str("qty", Value::from(qty));
-    a.insert_str("cents", Value::from(cents));
-    Value::array(a)
-}
+use twig_rs::{Environment, Error, Value, context};
 
 fn render() -> Result<String, Error> {
     // Templates live next to the code, whatever the current directory is.
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
-    let mut env = Environment::new(); // autoescape "html" is the default
-    env.set_loader(FilesystemLoader::new([dir.to_string_lossy()], None)?);
+    // Options, loader and directories in one chain (autoescape "html" is the default).
+    let mut env = Environment::builder().templates_dir(dir).build()?;
+    // Registration needs `&mut`: do it before the environment is shared.
     env.add_global("shop_name", Value::str("Tom & Jerry's"));
 
-    let mut customer = Array::new();
-    customer.insert_str("name", Value::str("<Ada> Lovelace")); // escaped by the engine
-    let mut ctx = Array::new();
-    ctx.insert_str("customer", Value::array(customer));
-    ctx.insert_str(
-        "items",
-        Value::list([item("Pen", 3, 250), item("Notebook", 2, 1299)]),
-    );
-    env.render("page.twig", &ctx)
+    // `<Ada>` is escaped by the engine.
+    let ctx = context! {
+        "customer" => { "name" => "<Ada> Lovelace" },
+        "items" => [
+            { "name" => "Pen", "qty" => 3, "cents" => 250 },
+            { "name" => "Notebook", "qty" => 2, "cents" => 1299 },
+        ],
+    };
+    env.render("page.twig", ctx) // `&ctx` works too
 }
 
 fn main() {
