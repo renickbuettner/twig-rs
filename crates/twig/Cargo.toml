@@ -23,7 +23,12 @@ encoding = ["dep:encoding_rs"]
 # matcher in `runtime::pcre::compact` runs, which is what the `twig-wasm` artifacts use.
 pcre-fancy = ["dep:fancy-regex", "dep:regex-syntax"]
 
+# Templates next to the code: `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`).
+# Off by default; pulls in the dependency-free proc-macro crate `twig-embed`. Not for wasm builds.
+embed = ["dep:twig-embed"]
+
 [dependencies]
+twig-embed = { path = "../twig-embed", optional = true }
 encoding_rs = { version = "0.8.44", optional = true }
 fancy-regex = { version = "0.21.0", optional = true }
 foldhash = "0.2"

@@ -1,0 +1,12 @@
+[package]
+name = "twig-embed-tests"
+description = "Integration tests for the twig-rs `embed` feature (templates!, embed_templates!, template!)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+build = "build.rs"
+
+[dependencies]
+twig-rs = { path = "../twig", features = ["embed"] }
