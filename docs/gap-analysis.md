@@ -1,8 +1,20 @@
 # Gap analysis: what is missing to make twig-rs easy to adopt
 
-Status as of 2026-12-09. Priorities: **P0** blocks a first public release, **P1** needed for a good first
-impression, **P2** later. Items marked *done* are merged to `main`.
-Nothing here has been published: publishing to crates.io and npm is deferred by decision.
+Status as of 2026-12-09, all work merged to `main`. Nothing is published (deferred by owner decision, see [decisions.md](decisions.md)). Below: current state, 44 gap rows by section with priority and status, dependencies with measured numbers, release order.
+
+Priorities: **P0** blocks a first public release, **P1** needed for a good first impression, **P2** later. *Done* = merged to `main`.
+
+## Status overview
+
+| Section | Rows | P0 | P1 | P2 | Done |
+| --- | --- | --- | --- | --- | --- |
+| 1. Release and packaging | 8 | 5 | 3 | 0 | 0 |
+| 2. Public API and developer experience | 13 | 2 | 8 | 3 | 7 (3 with open follow-ups) |
+| 3. JavaScript, browser and React | 9 | 0 | 4 | 5 | 0 |
+| 4. Twig ecosystem | 3 | 0 | 2 | 1 | 0 |
+| 5. Quality and trust | 7 | 2 | 5 | 0 | 0 |
+| 6. Integrations and tooling | 4 | 0 | 0 | 4 | 0 |
+| **Total** | **44** | **9** | **22** | **13** | **7** |
 
 ## Where we stand
 
@@ -106,27 +118,47 @@ has **0** third-party crates, the default build **3** (`jiff`, `jiff-core`, `jif
 | `encoding_rs` (+ 5 small crates) | `convert_encoding`, `BytesLoader`, `render_bytes` | Opt-in feature `encoding`. Optional split: single-byte in-house, CJK via `encoding_rs`. |
 | `fancy-regex` (+ 6 crates, about 190k lines) | `matches` on full Unicode | Opt-in feature `pcre-fancy`; not additive (engine swap). The in-house compact matcher (default, what wasm uses) passes 483/483; gaps: `\p{Greek}` and other script classes (`NotImplemented`), no linear-time guarantee. Option: demote to a dev-dependency (differential oracle) once the gap is accepted. |
 
-Decision (owner, 2026-12-09, option C): `encoding` and `pcre-fancy` are opt-in; `date` and `tzdb-bundled` stay
-default (`default = ["unstable-ast", "date", "tzdb-bundled"]`). Binary sizes measured by the reviewer (release,
-LTO thin, strip): no features 1.68 MB, `date`+`tzdb-bundled` 2.14 MB, `encoding` 1.95 MB, `pcre-fancy` 3.44 MB,
-all 4.16 MB. Test and tool crates (`twig-conformance`, `bench/rust-bench`) have their own dependencies
-(`serde_json`, `regex`, `rayon`) that do not reach library users; `twig-wasm` needs `wasm-bindgen`, which is
-unavoidable for the JavaScript bindings. The proc-macro crate `twig-embed` has no dependencies. Open: `deny.toml`
-in CI to keep it that way.
+Decision (owner, 2026-12-09, option C): `encoding` and `pcre-fancy` are opt-in; `date` and `tzdb-bundled` stay default (`default = ["unstable-ast", "date", "tzdb-bundled"]`). Binary sizes measured by the reviewer (release, LTO thin, strip):
+
+| Feature set | Binary size |
+| --- | --- |
+| none | 1.68 MB |
+| `date` + `tzdb-bundled` | 2.14 MB |
+| `encoding` | 1.95 MB |
+| `pcre-fancy` | 3.44 MB |
+| all | 4.16 MB |
+
+| Other crate | Dependencies | Reach library users |
+| --- | --- | --- |
+| `twig-conformance`, `bench/rust-bench` | `serde_json`, `regex`, `rayon` | no |
+| `twig-wasm` | `wasm-bindgen` (unavoidable for the JS bindings) | wasm users |
+| `twig-embed` (proc-macro) | none | no |
+
+Open: `deny.toml` in CI to keep it that way.
 
 ## 8. Suggested order
 
-1. **Before any publish (P0):** API guide and doc tests, stable-surface decision, MSRV, crate metadata, CI matrix,
-   `SECURITY.md`, third-party notices, npm `prepack`.
-2. **Make it pleasant (P1):** (template DX, caches, relative names, auto-reload, `ToValue` and derives are done)
-   optional `serde` feature, Node `fsLoader`, browser preload, fuzzing, deny/audit, benchmark against other Rust
-   engines, community files.
-3. **Grow (P2):** framework glue crates, CLI, more Twig extension packages, edge-runtime examples.
+```mermaid
+flowchart LR
+    A["Done: DX, caches, derives,<br/>zero-dependency core"] --> B["1. Before any publish (P0)"]
+    B --> C["2. Make it pleasant (P1)"]
+    C --> D["3. Grow (P2)"]
+    B --> P{"Owner approves publish?"}
+    P -->|yes| R["0.1.0 on crates.io and npm"]
+```
+
+| Step | Items | Status |
+| --- | --- | --- |
+| 1. Before any publish (P0) | API guide and doc tests, stable-surface decision, MSRV, crate metadata, CI matrix, `SECURITY.md`, third-party notices, npm `prepack` | open |
+| 2. Make it pleasant (P1) | optional `serde` feature, Node `fsLoader`, browser preload, fuzzing, deny/audit, benchmark against other Rust engines, community files | open; template DX, caches, relative names, auto-reload, `ToValue` and derives are done |
+| 3. Grow (P2) | framework glue crates, CLI, more Twig extension packages, edge-runtime examples | open |
 
 ## Branches
 
-All work is merged to `main`. `exp/rwlock-cache` (an earlier lock experiment, superseded by the bounded cache) was
-deleted locally; if it still exists on `origin` it can be removed there.
+| Branch | State |
+| --- | --- |
+| all feature work | merged to `main` |
+| `exp/rwlock-cache` | earlier lock experiment, superseded by the bounded cache; deleted locally, remove on `origin` if it still exists |
 
 ## Unmeasured or unverified (carry-over)
 
