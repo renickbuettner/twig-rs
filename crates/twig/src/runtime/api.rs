@@ -44,8 +44,8 @@ impl<'e> TemplateRef<'e> {
     }
 
     /// Renders with `context` as the variables (`render()`).
-    pub fn render(&self, context: &Array) -> Result<String, Error> {
-        Ok(self.render_detailed(context)?.output)
+    pub fn render(&self, context: impl AsRef<Array>) -> Result<String, Error> {
+        Ok(self.render_detailed(context.as_ref())?.output)
     }
 
     /// Renders and encodes the output to the environment charset (`options().charset`).
@@ -361,7 +361,7 @@ impl Environment {
     }
 
     /// `Environment::render()`.
-    pub fn render(&self, name: &str, context: &Array) -> Result<String, Error> {
+    pub fn render(&self, name: &str, context: impl AsRef<Array>) -> Result<String, Error> {
         self.load(name)?.render(context)
     }
 }

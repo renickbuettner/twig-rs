@@ -4,6 +4,7 @@
 mod access;
 mod array;
 mod bytes;
+mod context_macro;
 mod key;
 mod markup;
 mod object;

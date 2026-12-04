@@ -25,7 +25,7 @@ fn env(dir: &PathBuf, auto_reload: bool) -> Environment {
 }
 
 fn render(env: &Environment, name: &str) -> String {
-    env.render(name, &Array::new())
+    env.render(name, Array::new())
         .unwrap_or_else(|e| e.to_string())
 }
 
