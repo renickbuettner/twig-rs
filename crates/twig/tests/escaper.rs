@@ -55,7 +55,7 @@ fn data(v: Value) -> Array {
 }
 
 fn render(env: &Environment, v: Value) -> String {
-    env.render("index.twig", &data(v))
+    env.render("index.twig", data(v))
         .unwrap_or_else(|e| e.to_string())
 }
 
@@ -81,7 +81,7 @@ fn explicit_escape_ignores_safe_classes_and_non_stringable_objects_pass_through(
     assert_eq!(render(&e, o), "&lt;b&gt;|\\u003Cb\\u003E");
     let plain = Value::Object(Arc::new(Plain));
     let e = env(Autoescape::Off, "{{ v|e }}");
-    assert!(e.render("index.twig", &data(plain)).is_err());
+    assert!(e.render("index.twig", data(plain)).is_err());
 }
 
 #[test]

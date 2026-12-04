@@ -44,8 +44,8 @@ impl<'e> TemplateRef<'e> {
     }
 
     /// Renders with `context` as the variables (`render()`).
-    pub fn render(&self, context: &Array) -> Result<String, Error> {
-        Ok(self.render_detailed(context)?.output)
+    pub fn render(&self, context: impl AsRef<Array>) -> Result<String, Error> {
+        Ok(self.render_detailed(context.as_ref())?.output)
     }
 
     /// Renders and encodes the output to the environment charset (`options().charset`).
@@ -252,15 +252,29 @@ impl Environment {
     }
 
     /// Loads (parses) a template through the loader, with an in-memory cache.
+    /// With `auto_reload` a cache hit first asks the loader whether the template changed.
     pub fn load_template(&self, name: &str) -> Result<Arc<Template>, Error> {
-        self.cache.get_or_load(name, || {
+        self.load_template_checked(name, self.options().auto_reload)
+    }
+
+    /// [`load_template`](Self::load_template) where `check_fresh` says whether a cache hit is
+    /// validated with `Loader::is_fresh` (only meaningful with `auto_reload`).
+    pub(crate) fn load_template_checked(
+        &self,
+        name: &str,
+        check_fresh: bool,
+    ) -> Result<Arc<Template>, Error> {
+        let fresh = |at| self.reload_is_fresh(name, at);
+        let check: Option<&dyn Fn(i64) -> bool> = check_fresh.then_some(&fresh);
+        self.cache.get_or_load(name, check, || {
             let Some(loader) = &self.loader else {
                 return Err(Error::loader(format!(
                     "Template \"{name}\" is not defined."
                 )));
             };
+            let loaded_at = crate::env::reload::now_secs();
             let source = loader.source(name)?;
-            self.compile(source)
+            Ok((self.compile(source)?, loaded_at))
         })
     }
 
@@ -323,8 +337,9 @@ impl Environment {
             Some(n) => format!("{n} (string template {hash})"),
             None => format!("__string_template__{hash}"),
         };
-        self.cache
-            .get_or_load(&name, || self.compile(Source::new(code, name.clone())))
+        self.cache.get_or_load(&name, None, || {
+            Ok((self.compile(Source::new(code, name.clone()))?, 0))
+        })
     }
 
     /// `Environment::render()` followed by encoding to the environment charset.
@@ -334,7 +349,7 @@ impl Environment {
     }
 
     /// `Environment::render()`.
-    pub fn render(&self, name: &str, context: &Array) -> Result<String, Error> {
+    pub fn render(&self, name: &str, context: impl AsRef<Array>) -> Result<String, Error> {
         self.load(name)?.render(context)
     }
 }

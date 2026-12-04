@@ -15,6 +15,8 @@ const ENTRY_OVERHEAD: usize = 128;
 struct Entry {
     key: Arc<str>,
     tpl: Arc<Template>,
+    /// When the template was loaded (`auto_reload`); handed back to the freshness check.
+    loaded_at: i64,
     cost: usize,
     /// Set by hits, cleared by the clock hand. Only written when it changes, so a hot entry is
     /// read-only on the hit path.
@@ -58,36 +60,57 @@ impl Bounded {
     }
 
     /// Read-locked lookup; marks the entry as referenced without writing when it already is.
-    fn lookup(&self, name: &str) -> Option<Arc<Template>> {
+    fn lookup(&self, name: &str) -> Option<(Arc<Template>, i64)> {
         let inner = self.inner.read().ok()?;
         let entry = inner.slab.get(*inner.index.get(name)?)?.as_ref()?;
         if !entry.referenced.load(Relaxed) {
             entry.referenced.store(true, Relaxed);
         }
-        Some(entry.tpl.clone())
+        Some((entry.tpl.clone(), entry.loaded_at))
     }
 
-    pub(crate) fn get(&self, name: &str) -> Option<Arc<Template>> {
-        let found = self.lookup(name);
-        if found.is_some() {
-            self.hits.incr();
+    fn hit(&self, name: &str) -> Option<Arc<Template>> {
+        let (t, _) = self.lookup(name)?;
+        self.hits.incr();
+        Some(t)
+    }
+
+    /// Drops the entry for `name` if it still is `stale` (a newer entry loaded meanwhile stays).
+    fn remove_if_same(&self, name: &str, stale: &Arc<Template>) {
+        let Ok(mut inner) = self.inner.write() else {
+            return;
+        };
+        let Some(i) = inner.index.get(name).copied() else {
+            return;
+        };
+        let same = inner
+            .slab
+            .get(i)
+            .and_then(Option::as_ref)
+            .is_some_and(|e| Arc::ptr_eq(&e.tpl, stale));
+        if same {
+            inner.remove_slot(i);
         }
-        found
     }
 
     pub(crate) fn get_or_load(
         &self,
         name: &str,
-        load: impl FnOnce() -> Result<Arc<Template>, Error>,
+        fresh: Option<&dyn Fn(i64) -> bool>,
+        load: impl FnOnce() -> Result<(Arc<Template>, i64), Error>,
     ) -> Result<Arc<Template>, Error> {
-        if let Some(t) = self.get(name) {
-            return Ok(t);
+        if let Some((t, at)) = self.lookup(name) {
+            if fresh.is_none_or(|f| f(at)) {
+                self.hits.incr();
+                return Ok(t);
+            }
+            self.remove_if_same(name, &t); // stale: recompile below
         }
         let flight = {
             let mut flights = self.flights.lock().map_err(|_| poisoned())?;
             // A leader inserts before it leaves `flights`, so re-checking under the lock
             // means "no flight" implies "cached or never compiled".
-            if let Some(t) = self.get(name) {
+            if let Some(t) = self.hit(name) {
                 return Ok(t);
             }
             flights.entry(name.to_owned()).or_default().clone()
@@ -101,8 +124,8 @@ impl Bounded {
             self.misses.fetch_add(1, Relaxed);
             let result = load.take().map_or_else(|| Err(poisoned()), |f| f());
             match result {
-                Ok(t) => {
-                    self.insert(name, &t);
+                Ok((t, at)) => {
+                    self.insert(name, &t, at);
                     Some(t)
                 }
                 Err(e) => {
@@ -125,14 +148,14 @@ impl Bounded {
         match loaded {
             Some(t) => Ok(t.clone()),
             None => {
-                let t = load.take().map_or_else(|| Err(poisoned()), |f| f())?;
-                self.insert(name, &t);
+                let (t, at) = load.take().map_or_else(|| Err(poisoned()), |f| f())?;
+                self.insert(name, &t, at);
                 Ok(t)
             }
         }
     }
 
-    fn insert(&self, name: &str, tpl: &Arc<Template>) {
+    fn insert(&self, name: &str, tpl: &Arc<Template>, loaded_at: i64) {
         let cost = tpl.heap_bytes() + 2 * name.len() + ENTRY_OVERHEAD;
         if cost > self.budget {
             return; // larger than the whole budget: compiled and returned, never cached
@@ -149,6 +172,7 @@ impl Bounded {
         let entry = Entry {
             key: key.clone(),
             tpl: tpl.clone(),
+            loaded_at,
             cost,
             referenced: AtomicBool::new(false),
         };

@@ -1,8 +1,8 @@
 name: CI
+# Manual only: CI minutes cost money. Start it from the Actions tab ("Run workflow") or with
+# `gh workflow run CI --ref <branch>`.
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -17,6 +17,7 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - run: cargo test --release -p twig-embed-tests
       - run: cargo test -p twig-rs --no-default-features --features unstable-ast,date,tzdb-bundled,encoding
       - run: cargo run -q -p twig-conformance --no-default-features --bin conformance
       - run: cargo check -p twig-rs --target wasm32-unknown-unknown

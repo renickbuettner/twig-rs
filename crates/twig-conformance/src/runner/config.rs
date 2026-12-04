@@ -9,6 +9,10 @@ use twig_rs::env::{Autoescape, EnvironmentOptions};
 pub fn options_for(config: &str) -> Result<EnvironmentOptions, phpdata::Unsupported> {
     let mut options = EnvironmentOptions {
         strict_variables: true,
+        // Opt-in engine options: `TWIG_CONFORMANCE_RELATIVE_NAMES=1` / `..._AUTO_RELOAD=1`
+        // rerun the whole suite with them on (results must not change).
+        relative_template_names: std::env::var_os("TWIG_CONFORMANCE_RELATIVE_NAMES").is_some(),
+        auto_reload: std::env::var_os("TWIG_CONFORMANCE_AUTO_RELOAD").is_some(),
         ..EnvironmentOptions::default()
     };
     if config.trim().is_empty() {

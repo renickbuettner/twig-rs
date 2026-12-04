@@ -79,7 +79,7 @@ fn second_chance_keeps_hot_entries() {
 #[test]
 fn oversize_entries_are_returned_but_not_cached() {
     let env = limited(Some(CacheLimit::bytes(64)), 1);
-    let out = env.render("t0", &ctx()).unwrap();
+    let out = env.render("t0", ctx()).unwrap();
     assert!(out.contains("<li>a 0</li>"));
     let s = env.cache_stats();
     assert_eq!((s.entries, s.approx_bytes, s.misses), (0, 0, 1));

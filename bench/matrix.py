@@ -66,7 +66,7 @@ if wr:
     out.append("\nFactor in brackets = wasm time / native time. PHP opcache warm for comparison: "
                + ", ".join(f"{s} {f(by[('php-opcache', 'none', 'warm', s)])}" for s in SIZES) + " ms.\n")
     if "ladybird" in wr:
-        out.append("Ladybird (alpha) is built from source in a podman image and driven over WebDriver (`bench/wasm-runtimes/ladybird/`).")
+        out.append("Ladybird 2026.50.0 (alpha, engine LibJS) has no prebuilt Linux binary: it is built from source in a podman image (about 23 minutes, 11.6 GB) and driven over WebDriver, see `bench/wasm-runtimes/ladybird/`. It runs twig-wasm with identical output and is about 8x slower than native, 3x slower than the other browsers.")
     else:
         out.append("Not measured here: **Ladybird** (alpha since November 2026) has no automated run in this table yet; use `node bench/wasm-runtimes/serve.mjs` and open the printed page in it, press Run, and add the result line.")
     out.append("Bun covers JavaScriptCore as an engine data point; the WebKit row is Playwright's WebKit build (the engine Safari uses, not Safari itself). Firefox and WebKit round their timers to 1 ms, so their cold values (one render per sample) are whole milliseconds; warm values are batched and not affected. Memory of all runtimes: [memory.md](memory.md).\n")
