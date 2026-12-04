@@ -3,6 +3,14 @@
 React bindings for [`twig-wasm`](../twig-wasm): a `<TwigTemplate>` component and a `useTwig` hook.
 ESM, no build step, no runtime dependencies; `react` and `twig-wasm` are peer dependencies.
 
+```mermaid
+flowchart LR
+    prov["TwigProvider"] --> inst["twig-wasm instance"]
+    tt["TwigTemplate"] --> inst
+    inst --> html["HTML string"]
+    html --> dom["dangerouslySetInnerHTML"]
+```
+
 ```jsx
 import { TwigProvider, TwigTemplate } from "twig-react";
 
@@ -12,19 +20,24 @@ import { TwigProvider, TwigTemplate } from "twig-react";
 </TwigProvider>
 ```
 
-* `TwigProvider` (props: `templates`, `loader`, any `twig-wasm` option, `create`, or `instance` to reuse
-  one) creates the wasm instance once and shares it. Option changes after the first render are ignored.
-* `TwigTemplate`: `template` (name), `source` (inline source registered under that name), `data`,
-  `as` (wrapper element, default `div`), `fallback` (while loading), `onError`, `errorFallback`; other
-  props go to the wrapper. Without a provider, pass `loader`/`templates`/`create`/`options` and it makes its own instance.
-  Pass a stable `data` reference (or memoise it): rendering is memoised on `template`, `source` and `data`.
-* `useTwig()` returns `{ twig, error, loading }` of the provider; `useTwig(options)` creates a private instance.
+| Export | Props / result |
+| --- | --- |
+| `TwigProvider` | `templates`, `loader`, any `twig-wasm` option, `create`, or `instance` to reuse one. Creates the wasm instance once and shares it; option changes after the first render are ignored |
+| `TwigTemplate` | `template` (name), `source` (inline source registered under that name), `data`, `as` (wrapper element, default `div`), `fallback` (while loading), `onError`, `errorFallback`; other props go to the wrapper |
+| `useTwig()` | `{ twig, error, loading }` of the provider |
+| `useTwig(options)` | creates a private instance |
+
+* Without a provider, `TwigTemplate` takes `loader`/`templates`/`create`/`options` and makes its own instance.
+* Rendering is memoised on `template`, `source` and `data`: pass a stable `data` reference (or memoise it).
 
 ## Async and sync builds
 
-By default the instance is created with `createTwig` from `twig-wasm` (async: the first render shows
-`fallback`, then the component re-renders). For synchronous rendering, also on the server with
-`renderToString`, pass a `create` that uses the sync build:
+| Build | Instance from | Behaviour |
+| --- | --- | --- |
+| async (default) | `createTwig` | first render shows `fallback`, then re-renders |
+| sync | your `create` using `createTwigSync` | synchronous, also on the server with `renderToString` |
+
+Sync build:
 
 ```js
 import { createTwigSync } from "twig-wasm/sync";
@@ -34,16 +47,21 @@ const create = (options) => createTwigSync({ wasmBytes, ...options }); // bytes 
 
 ## Errors
 
-A `TwigError` (syntax, runtime, loader; has `line`) is reported through `onError` (called in an effect;
-the component then shows `errorFallback`). Without `onError` it is thrown during render so an
-error boundary handles it.
+| Case | Behaviour |
+| --- | --- |
+| `onError` set | called in an effect (a `TwigError` has `line`); the component shows `errorFallback` |
+| no `onError` | thrown during render, so an error boundary handles it |
 
 ## Why `dangerouslySetInnerHTML` is safe here
 
 The rendered string is inserted as HTML. Twig's autoescape (on by default) escapes every `{{ }}`
-output, so user data cannot add markup. Keep it that way: do not set `autoescape: false` when data
-comes from users, do not use `|raw` or `markup()` on user input, and only load templates you trust
-(templates are code).
+output, so user data cannot add markup. Keep it that way:
+
+| Do not | Why |
+| --- | --- |
+| set `autoescape: false` when data comes from users | disables escaping |
+| use `\|raw` or `markup()` on user input | marks it safe |
+| load templates you do not trust | templates are code |
 
 ## Develop
 
