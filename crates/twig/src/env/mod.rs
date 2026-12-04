@@ -8,7 +8,9 @@ mod environment;
 mod extension;
 mod limits;
 mod module;
+pub mod names;
 mod registry;
+pub(crate) mod reload;
 #[cfg(test)]
 mod tests;
 

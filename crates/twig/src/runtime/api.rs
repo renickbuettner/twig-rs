@@ -248,19 +248,39 @@ impl Environment {
     }
 
     /// Loads (parses) a template through the loader, with an in-memory cache.
+    /// With `auto_reload` a cache hit first asks the loader whether the template changed.
     pub fn load_template(&self, name: &str) -> Result<Arc<Template>, Error> {
+        self.load_template_checked(name, self.options().auto_reload)
+    }
+
+    /// [`load_template`](Self::load_template) where `check_fresh` says whether a cache hit is
+    /// validated with `Loader::is_fresh` (only meaningful with `auto_reload`).
+    pub(crate) fn load_template_checked(
+        &self,
+        name: &str,
+        check_fresh: bool,
+    ) -> Result<Arc<Template>, Error> {
         if let Some(t) = self.cache.lock().ok().and_then(|c| c.get(name).cloned()) {
-            return Ok(t);
+            if !check_fresh || self.reload_is_fresh(name) {
+                return Ok(t);
+            }
         }
         let Some(loader) = &self.loader else {
             return Err(Error::loader(format!(
                 "Template \"{name}\" is not defined."
             )));
         };
+        let loaded_at = self
+            .options()
+            .auto_reload
+            .then(crate::env::reload::now_secs);
         let source = loader.source(name)?;
         let tpl = self.compile(source)?;
         if let Ok(mut c) = self.cache.lock() {
             c.insert(name.to_owned(), tpl.clone());
+        }
+        if let Some(time) = loaded_at {
+            self.reload_note(name, time);
         }
         Ok(tpl)
     }

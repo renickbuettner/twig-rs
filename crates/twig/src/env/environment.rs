@@ -83,6 +83,13 @@ pub struct EnvironmentOptions {
     pub autoescape: Autoescape,
     /// Bit set of enabled optimizations (`optimizations`; `-1` is all).
     pub optimizations: i32,
+    /// Resolve `./x` and `../x` template names against the requesting template's directory
+    /// (default `false`: PHP Twig treats them as root-relative names).
+    pub relative_template_names: bool,
+    /// Re-parse a cached template when the loader reports it changed (default `false`).
+    /// On a cache hit the environment asks `Loader::is_fresh`; with the option off the cache
+    /// path does no extra work.
+    pub auto_reload: bool,
 }
 
 impl Default for EnvironmentOptions {
@@ -93,6 +100,8 @@ impl Default for EnvironmentOptions {
             strict_variables: false,
             autoescape: Autoescape::Strategy("html".to_owned()),
             optimizations: -1,
+            relative_template_names: false,
+            auto_reload: false,
         }
     }
 }
@@ -105,6 +114,8 @@ pub struct Environment {
     lexer: OnceLock<Lexer>,
     pub(crate) loader: Option<Arc<dyn Loader>>,
     pub(crate) cache: Mutex<HashMap<String, Arc<Template>>>,
+    /// Load time per cached name (`auto_reload` only).
+    pub(crate) loaded_at: Mutex<HashMap<String, i64>>,
     pub(crate) natives: Natives,
     pub(crate) globals: Array,
     /// Extension globals merged with `globals`, computed on first use.
@@ -157,6 +168,7 @@ impl Environment {
             lexer: OnceLock::new(),
             loader: None,
             cache: Mutex::new(HashMap::new()),
+            loaded_at: Mutex::new(HashMap::new()),
             natives: Natives::default(),
             globals: Array::new(),
             merged_globals: Mutex::new(None),
