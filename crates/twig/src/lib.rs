@@ -88,4 +88,4 @@ pub use runtime::{BlockChain, ChainEntry, RenderOutput, TemplateRef};
 pub use sandbox::{Sandbox, SandboxConfig, SandboxRuntime, SecurityPolicy};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
-pub use value::{Array, InvalidUtf8, Key, Markup, Object, Value};
+pub use value::{Array, InvalidUtf8, Key, Markup, Object, ToValue, Value};
