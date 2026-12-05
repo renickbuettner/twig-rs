@@ -77,8 +77,8 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
         let _ = env.render(&cfg.entry, &ctx);
     });
     let serial_chunks = time(&mut || {
-        let _ = env.render("bench/cards.twig", &chunk_ctx(&ctx, &visible, 0));
-        let _ = env.render("bench/table.twig", &chunk_ctx(&ctx, &table_rows, 0));
+        let _ = env.render("bench/cards.twig", chunk_ctx(&ctx, &visible, 0));
+        let _ = env.render("bench/table.twig", chunk_ctx(&ctx, &table_rows, 0));
     });
     let k = cfg.threads.max(1);
     let pool = rayon::ThreadPoolBuilder::new()
@@ -89,7 +89,7 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
     let tsize = table_rows.len().div_ceil(k).max(1);
     // Output check: the concatenated parallel card chunks must equal the serial card render.
     let serial_cards = env
-        .render("bench/cards.twig", &chunk_ctx(&ctx, &visible, 0))
+        .render("bench/cards.twig", chunk_ctx(&ctx, &visible, 0))
         .map_err(|e| e.to_string())?;
     let mismatch = std::cell::Cell::new(false);
     let par_chunks = time(&mut || {
@@ -110,7 +110,7 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
                     parts
                         .par_iter()
                         .map(|(off, c)| {
-                            env.render("bench/cards.twig", &chunk_ctx(&ctx, c, *off))
+                            env.render("bench/cards.twig", chunk_ctx(&ctx, c, *off))
                                 .unwrap_or_default()
                         })
                         .collect()
@@ -119,7 +119,7 @@ pub fn run(cfg: &Cfg) -> Result<String, String> {
                     tparts
                         .par_iter()
                         .map(|(off, c)| {
-                            env.render("bench/table.twig", &chunk_ctx(&ctx, c, *off))
+                            env.render("bench/table.twig", chunk_ctx(&ctx, c, *off))
                                 .unwrap_or_default()
                         })
                         .collect()
