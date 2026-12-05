@@ -46,6 +46,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Changed
 
+- Default features are now `unstable-ast`, `date` and `tzdb-bundled`. `encoding` (`encoding_rs`) and `pcre-fancy` (`fancy-regex`) are opt-in. `pcre-fancy` is not additive: it swaps the `matches` engine for every user in the build. Without them `matches` runs on the in-house compact matcher, and `convert_encoding`, `BytesLoader`, `render_bytes` and non-UTF-8 charsets are absent. Using a filter or function whose feature is off now fails with `filter "date" requires the "date" Cargo feature of twig-rs`. `cargo test -p twig-rs --no-default-features` passes; the `charsets` example requires `encoding`; CI tests the three feature sets of `twig-rs` explicitly.
 - `Error` no longer stores the template path separately; `template_path()` reads it from the source.
 - `Extension::globals()` returns `Vec<(String, Value)>` (was an unused `Attr` placeholder).
 - Dependency `regex` replaced by `fancy-regex` and `regex-syntax`.
