@@ -395,7 +395,6 @@ dependencies = [
  "encoding_rs",
  "fancy-regex",
  "foldhash",
- "indexmap",
  "jiff",
  "regex-syntax",
  "xxhash-rust",

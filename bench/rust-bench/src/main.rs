@@ -1,6 +1,7 @@
 //! `rust-bench render|bench`: renders the complex-layout example with twig-rs.
 //!
 //! render --templates DIR --data FILE [--entry NAME]          writes the output to stdout
+//! map    --size N --op hit|miss|push|iterate|clone|shift-remove|build   Array micro-benchmark
 //! bench  --templates DIR --data FILE --mode cold|warm|warm-load
 //!        [--entry NAME] [--iters N] [--warmup N]              writes a JSON object to stdout
 //!
@@ -44,6 +45,7 @@ static GLOBAL_H: mem::track::Tracking = mem::track::Tracking;
 static GLOBAL_MI: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 mod data;
+mod mapbench;
 mod mem;
 mod par;
 #[cfg(feature = "prof")]
@@ -211,9 +213,12 @@ fn run() -> Result<(), String> {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let (cmd, rest) = raw
         .split_first()
-        .ok_or("usage: rust-bench render|bench|par ...")?;
+        .ok_or("usage: rust-bench render|bench|par|mem|map ...")?;
     if cmd == "par" {
         return par::run(rest);
+    }
+    if cmd == "map" {
+        return mapbench::run(rest);
     }
     if cmd == "mem" {
         return mem::run(rest);

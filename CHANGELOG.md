@@ -8,6 +8,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- In-house insertion-ordered map `value::ordmap` (safe Rust, entries `Vec` plus an open-addressing `u32` index table, hashes stored per entry) replacing the `indexmap` dependency (and `hashbrown`, `equivalent`) behind `Array`; same observable behaviour, `foldhash` stays the hasher. Randomised oracle test, `rust-bench map` micro-benchmark, `docs/ordmap.md`.
 - Optional byte-bounded template cache: `EnvironmentOptions::template_cache_limit: Option<CacheLimit>`
   (`CacheLimit::bytes`/`mib`), `Environment::cache_stats()` (entries, estimated bytes, hits, misses,
   evictions). Read-locked lookups with CLOCK eviction (no write per hit), single-flight compiles,
