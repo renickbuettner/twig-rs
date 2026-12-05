@@ -8,8 +8,9 @@ repository.workspace = true
 publish = false
 
 [features]
-default = ["pcre-fancy"]
+default = []
 # `matches` on fancy-regex; without it the in-house compact matcher runs (as in twig-wasm).
+# Not additive for twig-rs: enabling it changes `matches` for every crate in the build.
 pcre-fancy = ["twig-rs/pcre-fancy"]
 
 [dependencies]
