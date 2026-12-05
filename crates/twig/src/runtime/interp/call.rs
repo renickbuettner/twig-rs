@@ -191,9 +191,9 @@ impl Interp<'_> {
             .get_filter(filter.dynamic_name())
             .cloned()
         else {
-            return Err(Error::not_implemented(format!(
-                "filter {}",
-                filter.dynamic_name()
+            return Err(Error::not_implemented(super::feature_hint::missing_native(
+                "filter",
+                filter.dynamic_name(),
             )));
         };
         self.precheck_args(&native, node, 1, "filter", filter.name(), scope)?;
@@ -231,9 +231,9 @@ impl Interp<'_> {
             .get_function(function.dynamic_name())
             .cloned()
         else {
-            return Err(Error::not_implemented(format!(
-                "function {}",
-                function.dynamic_name()
+            return Err(Error::not_implemented(super::feature_hint::missing_native(
+                "function",
+                function.dynamic_name(),
             )));
         };
         self.precheck_args(&native, node, 0, "function", function.name(), scope)?;

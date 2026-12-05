@@ -250,6 +250,7 @@ pub fn parent_expression(name: &str, line: usize) -> Node {
 }
 
 /// `new AssignContextVariable` from an existing variable node.
+#[cfg_attr(not(feature = "unstable-ast"), allow(dead_code))]
 pub fn to_assign_variable(node: &Node) -> Result<Node, Error> {
     assign_context_variable(node.name_attr().unwrap_or_default(), node.line())
 }
