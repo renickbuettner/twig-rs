@@ -34,8 +34,14 @@
 //!   and may change until 1.0.
 //! * `date` (default): the `date` filter and function, `date_modify` and the
 //!   `DateTime`/`DateInterval` host values (uses `jiff`).
-//! * `encoding` (default): `convert_encoding`, charset decoding/encoding at the render
-//!   boundary and [`loader::BytesLoader`] (uses `encoding_rs`).
+//! * `tzdb-bundled` (default): implies `date`; compiles the IANA time zone database in
+//!   (otherwise only UTC, offsets and abbreviations resolve unless a provider is set).
+//! * `encoding` (opt-in): `convert_encoding`, charset decoding/encoding at the render
+//!   boundary and `loader::BytesLoader` (uses `encoding_rs`).
+//! * `pcre-fancy` (opt-in): `matches` on `fancy-regex` instead of the in-house matcher;
+//!   not additive (it swaps the engine for every crate in the build).
+//! * `derive` (opt-in): `#[derive(ToValue)]` and `#[derive(Template)]`; `embed` (opt-in,
+//!   implies `derive`): `templates!`, `embed_templates!`, `template!`.
 //!
 //! The crate compiles for `wasm32-unknown-unknown`; see [`sync::MaybeSendSync`] for the
 //! thread-safety bounds there.

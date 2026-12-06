@@ -41,4 +41,4 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | `twig-conformance` | default (compact matcher) and `pcre-fancy` | conformance |
 | `twig-wasm` | wasm32: `default`, `minimal`, `full`, `conformance`, `tzdata` builds | clippy, test, Node suites, size budget |
 
-Not covered: macOS, Windows, MSRV, `cargo doc -D warnings`, the examples, the coverage gate. CI has never run on the rewritten history ([gap-analysis.md](gap-analysis.md), section 5).
+Not covered: macOS, Windows, MSRV, `cargo doc -D warnings`, the examples, the coverage gate. CI ran green once on the rewritten history (run 48345162631, 2026-12-09; it is started by hand) ([gap-analysis.md](gap-analysis.md), section 5).

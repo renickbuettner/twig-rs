@@ -15,7 +15,7 @@ for f in files:
         tgt = (f.parent / path).resolve()
         if not tgt.exists(): print(f"{f.name}: broken link {t}"); bad += 1
         elif frag and tgt.suffix == ".md":
-            heads = {re.sub(r"[^a-z0-9 -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.*)$", tgt.read_text(), re.M)}
+            heads = {re.sub(r"[^a-z0-9_ -]", "", h.lower()).strip().replace(" ", "-") for h in re.findall(r"^#+ (.*)$", tgt.read_text(), re.M)}
             if frag not in heads: print(f"{f.name}: missing anchor {t}"); bad += 1
 print("ok" if not bad else f"{bad} problem(s)")
 sys.exit(1 if bad else 0)

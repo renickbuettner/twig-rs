@@ -87,7 +87,7 @@ Priorities: **P0** blocks a first public release, **P1** needed for a good first
 
 | Gap | Prio | Notes |
 | --- | --- | --- |
-| CI is manual and runs on Linux and the stable compiler only | P0 | CI is `workflow_dispatch` only (cost decision, 2026-12-09); it has **never run on the rewritten history**: start it once (`gh workflow run CI --ref main`) and fix what shows up. It checks fmt, clippy, tests for the default, `--all-features` and `--no-default-features` sets of `twig-rs`, conformance (also with `pcre-fancy`), the wasm32 build, file sizes and the wasm size budget. Add: macOS and Windows; MSRV; `cargo doc -D warnings`; the examples (`docs/examples.md` lists the commands); the coverage gate stated in conventions. |
+| CI is manual and runs on Linux and the stable compiler only | P0 | CI is `workflow_dispatch` only (cost decision, 2026-12-09); it ran green once on the rewritten history (run 48345162631, 2026-12-09); start it by hand before releases (`gh workflow run CI --ref main`). It checks fmt, clippy, tests for the default, `--all-features` and `--no-default-features` sets of `twig-rs`, conformance (also with `pcre-fancy`), the wasm32 build, file sizes and the wasm size budget. Add: macOS and Windows; MSRV; `cargo doc -D warnings`; the examples (`docs/examples.md` lists the commands); the coverage gate stated in conventions. |
 | No fuzzing | P1 | Parser, lexer and the compact regex matcher are exposed to untrusted input in sandbox use. Add `cargo-fuzz` targets (a `fuzz/` crate, not a dependency of the library) and run them for a while before release. |
 | Security policy | P0 | `SECURITY.md`, a threat model for the sandbox and limits (`maxSteps`, `maxOutputBytes`, nesting), a note on regex backtracking in `matches`. |
 | Supply chain | P1 | Add `deny.toml` (licence allow-list: MIT, Apache-2.0, Unlicense, Zlib, BSL-1.0, BSD-3-Clause) and run `cargo deny` and `cargo audit` in CI. |
@@ -162,7 +162,7 @@ flowchart LR
 
 ## Unmeasured or unverified (carry-over)
 
-- CI has not run on the rewritten history; the artifact page was never rendered by a viewer.
+- CI ran green once (2026-12-09) but only when started by hand; the artifact page was never rendered by a viewer; Mermaid diagrams in the docs were not rendered by a tool.
 - wasm run time of the in-house hasher, and a Node run of the new wasm build (the Node benchmark trapped for both
   baseline and candidate in the worktrees; not investigated).
 - `full` wasm variant not built in the latest checks.
