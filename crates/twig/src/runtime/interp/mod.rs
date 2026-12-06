@@ -127,11 +127,38 @@ impl<'e> Interp<'e> {
         Ok(())
     }
 
-    pub(crate) fn echo(&mut self, s: &str) {
-        self.out_bytes = self.out_bytes.saturating_add(s.len());
+    pub(crate) fn echo(&mut self, s: &str) -> Result<(), Error> {
+        self.add_output_bytes(s.len())?;
         if let Some(buf) = self.out.last_mut() {
             buf.push_str(s);
         }
+        Ok(())
+    }
+
+    pub(crate) fn add_output_bytes(&mut self, bytes: usize) -> Result<(), Error> {
+        let total = self.out_bytes.saturating_add(bytes);
+        if total > self.limits.max_output_bytes {
+            return Err(Error::runtime(format!(
+                "The template output exceeded the limit of {} bytes.",
+                self.limits.max_output_bytes
+            )));
+        }
+        self.out_bytes = total;
+        Ok(())
+    }
+
+    pub(crate) fn finish_output_write(&mut self, start: usize) -> Result<(), Error> {
+        let added = self
+            .out
+            .last()
+            .map_or(0, |buf| buf.len().saturating_sub(start));
+        if let Err(e) = self.add_output_bytes(added) {
+            if let Some(buf) = self.out.last_mut() {
+                buf.truncate(start);
+            }
+            return Err(e);
+        }
+        Ok(())
     }
 
     /// Runs `f` with a fresh output buffer and returns what it printed.
@@ -250,6 +277,7 @@ impl<'e> Interp<'e> {
     pub(crate) fn render(&mut self, tpl: &Arc<Template>, context: Array) -> Result<String, Error> {
         let mut scope = Scope::new(context, tpl.clone());
         self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
+        self.add_output_bytes(0)?;
         Ok(self.take_output())
     }
 
@@ -306,6 +334,7 @@ impl Interp<'_> {
         let table = self.template_blocks(tpl)?.all;
         scope.blocks = Arc::new(table);
         let ((), text) = self.capture(|this| this.display_block(name, &mut scope, true))?;
+        self.add_output_bytes(0)?;
         Ok(text)
     }
 }

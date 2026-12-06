@@ -96,6 +96,35 @@ fn output_budget_stops_runaway_output() {
     assert!(e.to_string().contains("output exceeded"), "{e}");
     assert!(render(limits, "{% for i in 1..10 %}0123456789{% endfor %}").is_ok());
 }
+#[test]
+fn output_budget_rejects_one_oversized_text_node() {
+    let limits = Limits {
+        max_output_bytes: 10,
+        ..Limits::default()
+    };
+    let e = render(limits, "0123456789x").expect_err("stopped");
+    assert!(e.to_string().contains("output exceeded"), "{e}");
+}
+
+#[test]
+fn output_budget_counts_integer_prints() {
+    let limits = Limits {
+        max_output_bytes: 10,
+        ..Limits::default()
+    };
+    let e = render(limits, "{% for i in 1..10 %}{{ i }}{% endfor %}").expect_err("stopped");
+    assert!(e.to_string().contains("output exceeded"), "{e}");
+}
+
+#[test]
+fn output_budget_counts_optimized_html_escaping() {
+    let limits = Limits {
+        max_output_bytes: 10,
+        ..Limits::default()
+    };
+    let e = render(limits, "{% for i in 1..3 %}{{ '<'|e }}{% endfor %}").expect_err("stopped");
+    assert!(e.to_string().contains("output exceeded"), "{e}");
+}
 
 #[test]
 fn range_limit_applies_to_function_and_operator() {
