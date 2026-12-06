@@ -73,10 +73,12 @@ fn read_autoescape(v: &JsValue) -> Result<Autoescape, String> {
     if let Some(f) = v.dyn_ref::<Function>() {
         let f = f.clone();
         return Ok(Autoescape::Callback(StrategyCallback::new(move |name| {
-            let out = f
-                .call1(&JsValue::UNDEFINED, &JsValue::from_str(name))
-                .ok()?;
-            out.as_string()
+            match f.call1(&JsValue::UNDEFINED, &JsValue::from_str(name)) {
+                Ok(out) => out.as_string(),
+                // StrategyCallback cannot return an error; never interpret an exception as
+                // an explicit request to disable escaping.
+                Err(_) => Some("html".to_owned()),
+            }
         })));
     }
     Err("option \"autoescape\" must be false, \"name\", a strategy name or a function".to_owned())

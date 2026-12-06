@@ -145,6 +145,13 @@ fn thrown_errors_become_runtime_errors_with_a_cause() {
 }
 
 #[wasm_bindgen_test]
+fn throwing_autoescape_callback_keeps_html_escaping_enabled() {
+    let e = engine("{ autoescape: () => { throw new Error('autoescape failed'); } }");
+    templates(&e, "{ t: '{{ value }}' }");
+    assert_eq!(render(&e, "t", "{ value: '<script>' }"), "&lt;script&gt;");
+}
+
+#[wasm_bindgen_test]
 fn loader_bridge_reports_missing_templates() {
     let e = engine("{ loader: { getSource: (n) => n === 'a' ? 'A{% include \"b\" %}' : null } }");
     let err = failure(&e, "a", "{}");
