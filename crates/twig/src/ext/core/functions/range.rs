@@ -76,7 +76,11 @@ pub fn range_limited(
     let float_mode = matches!(lo, Num::Float(_))
         || matches!(hi, Num::Float(_))
         || matches!(step_n, Num::Float(f) if f.fract() != 0.0);
-    let (l, h, s) = (lo.to_f64(), hi.to_f64(), step_n.to_f64().abs());
+    let (l, h, raw_step) = (lo.to_f64(), hi.to_f64(), step_n.to_f64());
+    if !l.is_finite() || !h.is_finite() || !raw_step.is_finite() {
+        return Err(value_error("range(): Arguments must be finite"));
+    }
+    let s = raw_step.abs();
     if step_n.to_f64() < 0.0 && l < h {
         return Err(value_error(
             "range(): Argument #3 ($step) must be greater than 0 for increasing ranges",
@@ -90,13 +94,16 @@ pub fn range_limited(
             "range(): Argument #3 ($step) must be less than the range spanned by argument #1 ($start) and argument #2 ($end)",
         ));
     }
-    if (h - l).abs() / s > max_elements as f64 {
+    let span = (h - l).abs();
+    let intervals = span / s;
+    let count = (intervals + 1e-9).floor() + 1.0;
+    if !count.is_finite() || count < 0.0 || count > max_elements as f64 {
         return Err(value_error(
             "The supplied range exceeds the maximum array size",
         ));
     }
     if float_mode {
-        let n = ((h - l).abs() / s + 1e-9).floor() as i64;
+        let n = count as i64 - 1;
         let out = (0..=n)
             .map(|i| {
                 Value::Float(if l <= h {
@@ -176,5 +183,26 @@ mod tests {
                 .unwrap_or(None),
             Some(2)
         );
+    }
+    #[test]
+    fn rejects_non_finite_range_values() {
+        let zero = Value::Int(0);
+        let one = Value::Int(1);
+        for step in [f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
+            assert!(range(&zero, &one, &Value::Float(step)).is_err());
+        }
+        assert!(range(&Value::Float(f64::INFINITY), &one, &one).is_err());
+        assert!(range(&zero, &Value::Float(f64::INFINITY), &one).is_err());
+    }
+
+    #[test]
+    fn rejects_extreme_integer_range_before_overflow() {
+        let result = range_limited(
+            &Value::Int(i64::MIN),
+            &Value::Int(i64::MAX),
+            &Value::Int(1),
+            10,
+        );
+        assert!(result.is_err());
     }
 }
