@@ -1,3 +1,6 @@
 # `cargo test -p twig-wasm --target wasm32-unknown-unknown` runs the wasm tests under Node.
+[alias]
+xtask = "run --package xtask --"
+
 [target.wasm32-unknown-unknown]
 runner = "wasm-bindgen-test-runner"
