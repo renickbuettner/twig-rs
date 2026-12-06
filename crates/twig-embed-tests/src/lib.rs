@@ -38,6 +38,7 @@
 use twig_rs::embed::TemplateDir;
 use twig_rs::loader::EmbeddedLoader;
 
+pub mod pages;
 pub mod sub;
 
 /// The small fixture next to this crate's `src/`: `templates!` as a user writes it.

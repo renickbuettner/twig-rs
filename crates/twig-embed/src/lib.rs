@@ -13,6 +13,7 @@ mod error;
 mod literal;
 mod parse;
 mod scan;
+mod template;
 mod to_value;
 
 use proc_macro::TokenStream;
@@ -65,4 +66,13 @@ fn compile_error(message: &str) -> TokenStream {
 #[proc_macro_derive(ToValue, attributes(twig))]
 pub fn derive_to_value(input: TokenStream) -> TokenStream {
     to_value::expand(input).unwrap_or_else(error::Error::into_stream)
+}
+
+/// `#[derive(Template)]` with `#[template(path = "page.twig")]` or `#[template(source = "...")]`
+/// (and optionally `name = "..."`): implements `twig_rs::derive::DerivedTemplate` and adds
+/// `render(&self, env)` and `render_to(&self, env, out)`. Field options as for `ToValue`.
+/// Re-exported as `twig_rs::Template`.
+#[proc_macro_derive(Template, attributes(template, twig))]
+pub fn derive_template(input: TokenStream) -> TokenStream {
+    template::expand(input).unwrap_or_else(error::Error::into_stream)
 }
