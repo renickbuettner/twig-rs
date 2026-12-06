@@ -95,7 +95,28 @@ impl Interp<'_> {
     /// The blocks a template brings: those of its `use` tags (aliased as requested), then its own.
     /// Returns `(traits, all, aliases)` like `$this->traits`, `$this->blocks`, `$this->traitAliases`.
     pub(crate) fn template_blocks(&mut self, tpl: &Arc<Template>) -> Result<Resolved, Error> {
+        self.template_blocks_inner(tpl, &mut Vec::new())
+    }
+
+    fn template_blocks_inner(
+        &mut self,
+        tpl: &Arc<Template>,
+        seen: &mut Vec<u64>,
+    ) -> Result<Resolved, Error> {
         self.ensure_traits_allowed(tpl)?;
+        if seen.contains(&tpl.id) {
+            let scope = Scope::new(crate::value::Array::new(), tpl.clone());
+            return Err(self.runtime_error(
+                &scope,
+                format!(
+                    "Circular trait inheritance detected in template \"{}\".",
+                    tpl.name()
+                ),
+                0,
+            ));
+        }
+        seen.push(tpl.id);
+
         let mut traits = BlockTable::new();
         let mut aliases: std::collections::HashMap<String, String> =
             std::collections::HashMap::new();
@@ -115,7 +136,7 @@ impl Interp<'_> {
                     line,
                 ));
             }
-            let mut blocks = self.template_blocks(&used)?.all;
+            let mut blocks = self.template_blocks_inner(&used, seen)?.all;
             if let Some(targets) = spec.node("targets") {
                 for (key, alias_node) in targets.children() {
                     let Some(entry) = blocks.get(key.as_str()).cloned() else {
@@ -146,6 +167,7 @@ impl Interp<'_> {
                 },
             );
         }
+        seen.pop();
         Ok(Resolved {
             traits,
             all,
@@ -196,6 +218,40 @@ impl Interp<'_> {
         use_blocks: bool,
         template_context: Option<&Arc<Template>>,
     ) -> Result<(), Error> {
+        self.yield_block_inner(
+            tpl,
+            name,
+            scope,
+            blocks,
+            use_blocks,
+            template_context,
+            &mut Vec::new(),
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn yield_block_inner(
+        &mut self,
+        tpl: &Arc<Template>,
+        name: &str,
+        scope: &mut Scope,
+        blocks: &Arc<BlockTable>,
+        use_blocks: bool,
+        template_context: Option<&Arc<Template>>,
+        seen: &mut Vec<u64>,
+    ) -> Result<(), Error> {
+        if seen.contains(&tpl.id) {
+            let sc = Scope::new(crate::value::Array::new(), tpl.clone());
+            return Err(self.runtime_error(
+                &sc,
+                format!(
+                    "Circular template inheritance detected in template \"{}\".",
+                    tpl.name()
+                ),
+                self.line,
+            ));
+        }
+        seen.push(tpl.id);
         let line = self.line;
         let own = self.template_blocks(tpl)?;
         let (owner, blocks) = if use_blocks && blocks.contains_key(name) {
@@ -228,13 +284,14 @@ impl Interp<'_> {
             merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
             let ctx_tpl = template_context.cloned().unwrap_or_else(|| tpl.clone());
             self.line = line;
-            return self.yield_block(
+            return self.yield_block_inner(
                 &parent,
                 name,
                 scope,
                 &Arc::new(merged),
                 false,
                 Some(&ctx_tpl),
+                seen,
             );
         }
         if let Some(b) = blocks.get(name) {
@@ -325,31 +382,39 @@ impl Interp<'_> {
         if let Some(t) = node.node("template") {
             let tv = self.eval(t, scope)?;
             let tpl = self.template_arg(&tv, scope, node.line())?;
-            return Ok(self.template_has_block(&tpl, name));
+            return self.template_has_block(&tpl, name);
         }
         if scope.blocks.contains_key(name) {
             return Ok(true);
         }
         let tpl = scope.tpl.clone();
-        Ok(self.template_has_block(&tpl, name))
+        self.template_has_block(&tpl, name)
     }
 
-    fn template_has_block(&mut self, tpl: &Arc<Template>, name: &str) -> bool {
+    fn template_has_block(&mut self, tpl: &Arc<Template>, name: &str) -> Result<bool, Error> {
         let mut cur = tpl.clone();
+        let mut seen = Vec::new();
         loop {
-            match self.template_blocks(&cur) {
-                Ok(r) if r.all.contains_key(name) => return true,
-                Ok(_) => {}
-                Err(_) => return false,
+            if seen.contains(&cur.id) {
+                let scope = Scope::new(crate::value::Array::new(), cur.clone());
+                return Err(self.runtime_error(
+                    &scope,
+                    format!(
+                        "Circular template inheritance detected in template \"{}\".",
+                        cur.name()
+                    ),
+                    0,
+                ));
+            }
+            seen.push(cur.id);
+            if self.template_blocks(&cur)?.all.contains_key(name) {
+                return Ok(true);
             }
             let Some(pe) = cur.parent_node().cloned() else {
-                return false;
+                return Ok(false);
             };
             let mut sc = Scope::new(crate::value::Array::new(), cur.clone());
-            match self.resolve_parent(&pe, &mut sc) {
-                Ok(p) => cur = p,
-                Err(_) => return false,
-            }
+            cur = self.resolve_parent(&pe, &mut sc)?;
         }
     }
 
