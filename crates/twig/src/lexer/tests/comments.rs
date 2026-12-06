@@ -16,6 +16,25 @@ fn comments_are_skipped() {
 }
 
 #[test]
+fn text_after_comment_with_ignored_tag_starts_is_emitted() {
+    assert_eq!(
+        repr("{# {{ #} trailing text"),
+        strings(&["TEXT_TYPE( trailing text)"])
+    );
+    assert_eq!(repr("{# {% #} after"), strings(&["TEXT_TYPE( after)"]));
+    assert_eq!(repr("{# {# #} after"), strings(&["TEXT_TYPE( after)"]));
+}
+
+#[test]
+fn text_after_comment_with_ignored_trimmed_tag_start_is_emitted() {
+    assert_eq!(
+        repr("{# {{- #} trailing text"),
+        strings(&["TEXT_TYPE( trailing text)"])
+    );
+    assert_eq!(repr("{# {{ #}"), Vec::<String>::new());
+}
+
+#[test]
 fn long_comments_do_not_blow_up() {
     // testLongComments / testLongVerbatim / testLongVar / testLongBlock
     let long = "*".repeat(100_000);
