@@ -1,5 +1,5 @@
-//! Replays `conformance/golden/render.golden` (PHP oracle, see `tools/php-oracle/gen_render_golden.py`):
-//! output and runtime error text must match PHP Twig. `NotImplemented` cases are counted, not compared.
+//! Replays checked-in PHP-Twig golden fixtures: output and runtime error text must match PHP Twig.
+//! `NotImplemented` cases are counted, not compared.
 
 mod support;
 

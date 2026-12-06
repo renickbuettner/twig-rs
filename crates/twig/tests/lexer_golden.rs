@@ -1,5 +1,4 @@
-//! Differential test: the Rust lexer against token streams recorded from
-//! Twig's PHP `Lexer` (regenerate with `tools/php-oracle/gen_lexer_golden.py`).
+//! Differential test: the Rust lexer against checked-in PHP-Twig golden fixtures.
 
 use std::collections::BTreeMap;
 use twig_rs::lexer::DEFAULT_OPERATOR_TOKENS;
