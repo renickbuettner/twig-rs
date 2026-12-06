@@ -1,8 +1,6 @@
 //! `Twig\Runtime\EscaperRuntime`: the strategy table, custom escapers and safe classes.
 //!
-//! Strings are always valid UTF-8 inside the engine; a non-UTF-8 `charset` only matters at the
-//! boundary (loader decoding, `render_bytes`), so the strategies work on Unicode text and the
-//! `iconv` round trips of the PHP implementation have no counterpart here.
+//! Strings are always UTF-8 here, so the PHP implementation's `iconv` round trips have no counterpart.
 
 use super::{escape_css, escape_html, escape_html_attr, escape_js, escape_url};
 use crate::error::Error;

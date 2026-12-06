@@ -1,14 +1,11 @@
 //! The lexer: a hand-written port of `Twig\Lexer`.
 //!
-//! The lexer is a state machine over the states `DATA`, `BLOCK`, `VAR`, `STRING`
-//! and `INTERPOLATION`. It works on bytes (like PHP) so offsets and columns are
-//! byte based. Deprecations (e.g. superfluous escapes in strings) are collected
-//! on the returned [`TokenStream`] instead of being triggered.
+//! A state machine over bytes (offsets and columns are byte based); deprecations
+//! are collected on the returned [`TokenStream`].
 //!
-//! Known deviations from PHP: `whitespace_line_chars` holds literal characters
-//! (not a regex class); string escapes producing bytes that are not valid UTF-8
-//! are converted lossily; `Token::ARROW_TYPE`/`SPREAD_TYPE` deprecations are not
-//! emitted by `Token::test`.
+//! Deviations from PHP: `whitespace_line_chars` holds literal characters, not a regex
+//! class; non-UTF-8 escape bytes are converted lossily; `Token::test` emits no
+//! `ARROW_TYPE`/`SPREAD_TYPE` deprecations.
 
 mod comments;
 mod data;

@@ -23,7 +23,6 @@ RUN curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --default-to
 ENV PATH=/home/builder/.cargo/bin:${PATH}
 RUN git clone --depth 1 --branch ${LADYBIRD_TAG} https://github.com/LadybirdBrowser/ladybird.git /ladybird
 WORKDIR /ladybird
-# Meta/ladybird.py bootstraps vcpkg, builds the dependencies, configures and builds the target.
 RUN ./Meta/ladybird.py build --preset Release --cc ${CC} --cxx ${CXX} -j ${JOBS} WebDriver \
  && rm -rf ~/.cache
 ENV LADYBIRD_DRIVER=/ladybird/Build/release/bin/ladybird-driver

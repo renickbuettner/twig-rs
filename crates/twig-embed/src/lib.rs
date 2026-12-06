@@ -1,12 +1,7 @@
-//! Proc macros for `twig-rs`: compile-time template embedding (`twig_rs::embed`, feature `embed`)
-//! and `#[derive(ToValue)]` / `#[derive(Template)]` (feature `derive`, see `docs/derive.md`). Only `proc_macro` from std is used: no `syn`,
-//! `quote` or `proc-macro2`.
-//!
-//! [`embed_dir!`] takes one string literal, a directory relative to the calling crate's
-//! `CARGO_MANIFEST_DIR`, and expands to a sorted `&[(&str, &str)]` of `(name, code)` for every
-//! `*.twig` file below it. Names are relative to the directory and always use `/`. Every file is
-//! pulled in with `include_str!` and an absolute path, so rustc tracks each existing file.
-//! Adding or removing a file needs a rebuild trigger, see `docs/embedding.md`.
+//! Proc macros for `twig-rs`: template embedding (`embed_dir!`, feature `embed`) and the
+//! `ToValue` / `Template` derives (feature `derive`, see `docs/derive.md`). Only std's `proc_macro` is used.
+//! `embed_dir!` expands to a sorted `&[(name, code)]` of every `*.twig` file below a crate-relative
+//! directory, each pulled in with `include_str!`. Adding or removing files needs a rebuild trigger, see `docs/embedding.md`.
 
 mod attrs;
 mod codegen;
@@ -61,18 +56,15 @@ fn compile_error(message: &str) -> TokenStream {
         .unwrap_or_default()
 }
 
-/// `#[derive(ToValue)]` for a struct with named fields: `impl ToValue` and
-/// `pub fn to_array(&self) -> Array`. Field options: `#[twig(rename = "x")]`, `#[twig(skip)]`,
-/// `#[twig(flatten)]`; struct option `#[twig(crate = "path")]`. Re-exported as `twig_rs::ToValue`.
+/// `#[derive(ToValue)]` for structs with named fields (re-exported as `twig_rs::ToValue`).
+/// Field options: `rename = "x"`, `skip`, `flatten`; struct option `crate = "path"`.
 #[proc_macro_derive(ToValue, attributes(twig))]
 pub fn derive_to_value(input: TokenStream) -> TokenStream {
     to_value::expand(input).unwrap_or_else(error::Error::into_stream)
 }
 
 /// `#[derive(Template)]` with `#[template(path = "page.twig")]` or `#[template(source = "...")]`
-/// (and optionally `name = "..."`): implements `twig_rs::derive::DerivedTemplate` and adds
-/// `render(&self, env)` and `render_to(&self, env, out)`. Field options as for `ToValue`.
-/// Re-exported as `twig_rs::Template`.
+/// (optionally `name = "..."`). Adds `render` and `render_to`; re-exported as `twig_rs::Template`.
 #[proc_macro_derive(Template, attributes(template, twig))]
 pub fn derive_template(input: TokenStream) -> TokenStream {
     template::expand(input).unwrap_or_else(error::Error::into_stream)

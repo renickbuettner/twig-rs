@@ -1,5 +1,3 @@
-//! The result of parsing a template.
-
 use crate::ast::{Attr, Node};
 use crate::deprecation::Deprecation;
 use crate::source::Source;

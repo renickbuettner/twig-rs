@@ -64,10 +64,7 @@ impl TokenParser for FromTokenParser {
         internal_var.set_attr("_ns", parser.next_macro_namespace_id());
         let internal_ref = expr::assign_macro_variable(internal_var, parser.is_main_scope());
         let node = stmt::import(template, internal_ref.clone(), token.line());
-        // Each alias is registered as a "function" imported symbol mapping the local name
-        // to the macro name and the internal macro variable: a bare call like "my_macro()"
-        // is syntactically a function call, so the function expression parser resolves it
-        // through this symbol into a macro reference.
+        // A bare `my_macro()` call is resolved to a macro reference via this "function" symbol.
         for (name, alias) in &targets {
             parser.add_imported_symbol("function", alias, Some(name), Some(internal_ref.clone()));
         }

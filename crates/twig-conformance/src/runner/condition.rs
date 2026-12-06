@@ -1,5 +1,4 @@
-//! Evaluation of a fixture's `--CONDITION--` against the pinned oracle: PHP 8.5.12 from the
-//! `php:8.5-cli` image, which loads no `xdebug`.
+//! Evaluates `--CONDITION--` against the pinned oracle (PHP 8.5.12, `php:8.5-cli`, no xdebug).
 
 use crate::phpdata;
 

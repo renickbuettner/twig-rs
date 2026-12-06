@@ -6,9 +6,8 @@ use crate::error::Error;
 use crate::token::{TokenType, TokenValue};
 
 impl Run<'_> {
-    /// `REGEX_STRING`: a complete `'...'` or `"..."` literal at the cursor.
-    /// Double-quoted strings containing `#` are left to the string state.
-    /// Returns the end offset (after the closing quote).
+    /// `REGEX_STRING`: end offset of a complete quoted literal; double-quoted
+    /// strings containing `#` are left to the string state.
     pub(super) fn match_simple_string(&self) -> Option<usize> {
         let quote = *self.bytes.get(self.cursor)?;
         if quote != b'"' && quote != b'\'' {
@@ -28,7 +27,6 @@ impl Run<'_> {
         }
     }
 
-    /// Lexes a quoted literal found by [`Run::match_simple_string`].
     pub(super) fn lex_simple_string(&mut self, end: usize) {
         let quote = self.bytes[self.cursor];
         let content = normalize_newlines(self.slice(self.cursor + 1, end - 1));

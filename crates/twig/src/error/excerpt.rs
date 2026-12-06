@@ -1,5 +1,3 @@
-//! Source excerpts for debug pages (`Error::source_excerpt`).
-
 use super::Error;
 
 /// One line of a [`source excerpt`](Error::source_excerpt).
@@ -14,11 +12,8 @@ pub struct SourceLine {
 }
 
 impl Error {
-    /// The template lines around the error: `context` lines before and after
-    /// [`template_line`](Error::template_line), clamped to the template.
-    ///
-    /// `None` when the error has no source or no line (for example a loader error). Lines
-    /// are split on `\n`, `\r\n` and `\r`, like [`Source::column`](crate::Source::column).
+    /// The lines around the error: `context` before and after [`template_line`](Error::template_line),
+    /// clamped. `None` without source or line. Lines split on `\n`, `\r\n` and `\r`.
     pub fn source_excerpt(&self, context: usize) -> Option<Vec<SourceLine>> {
         let source = self.source()?;
         let line = self.template_line().filter(|l| *l > 0)?;

@@ -84,8 +84,7 @@ impl ExpressionParsers {
         }
     }
 
-    /// The parser that handles literals (`LiteralExpressionParser`): the prefix
-    /// parser named `literal`.
+    /// The prefix parser named `literal` (`LiteralExpressionParser`).
     pub fn literal(&self) -> Option<Arc<dyn PrefixParser>> {
         self.parsers.iter().rev().find_map(|p| match p {
             ExpressionParser::Prefix(p) if p.name() == "literal" => Some(p.clone()),

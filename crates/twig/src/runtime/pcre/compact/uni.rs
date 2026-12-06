@@ -1,18 +1,7 @@
-//! Character predicates for the compact matcher.
+//! Character predicates built on `core`'s char tables instead of `regex-syntax` tables (size).
 //!
-//! Built on `core`'s char tables (already linked for `upper`/`lower`) instead of the several
-//! hundred kilobytes of `regex-syntax` tables, so a few rare code points differ from the
-//! `fancy-regex` engine:
-//!
-//! - `\d` is exact (a table of the decimal-digit blocks, Unicode 16).
-//! - `\w` is `Alphabetic`, `\d`, `_`, the common combining-mark blocks and connector
-//!   punctuation, which is `fancy-regex`'s `\w` minus a handful of obscure marks.
-//! - `\s` is `White_Space`, like `fancy-regex`.
-//! - Case-insensitive matching uses simple case mapping through `core` (`canon`), which equals
-//!   Unicode simple case folding except for a few dozen exotic characters.
-//! - `\p{..}`: `L`, `Lu`, `Ll`, `N`, `Nd` and `Han` are supported (`L` includes
-//!   letter-numbers and `Other_Alphabetic` marks); every other property or script is rejected
-//!   as not implemented.
+//! `\d` is exact; `\w` omits a few obscure marks and case folding is simple case mapping, so a
+//! few rare code points differ from `fancy-regex`. `\p{..}`: only `L Lu Ll N Nd Han`.
 
 use super::ast::Kind;
 
@@ -86,7 +75,6 @@ pub(super) fn is_word(c: char) -> bool {
     c.is_alphabetic() || is_digit(c) || in_ranges(c, WORD_EXTRA)
 }
 
-/// Whether `c` has the property (before any negation).
 pub(super) fn has(kind: Kind, c: char) -> bool {
     match kind {
         Kind::Digit => is_digit(c),
@@ -109,7 +97,6 @@ pub(super) fn has(kind: Kind, c: char) -> bool {
     }
 }
 
-/// Simple (single-character) lower-case mapping, or `c` itself.
 pub(super) fn lower1(c: char) -> char {
     let mut it = c.to_lowercase();
     match (it.next(), it.next()) {
@@ -118,7 +105,6 @@ pub(super) fn lower1(c: char) -> char {
     }
 }
 
-/// Simple (single-character) upper-case mapping, or `c` itself.
 pub(super) fn upper1(c: char) -> char {
     let mut it = c.to_uppercase();
     match (it.next(), it.next()) {

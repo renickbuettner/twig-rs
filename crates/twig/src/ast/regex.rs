@@ -1,9 +1,7 @@
 //! Compile-time validation of the regular expression of `matches`.
 //!
-//! PHP validates a constant pattern with `preg_match()` and turns the warning
-//! into a `SyntaxError`. Only the delimiter and modifier checks of the PCRE
-//! wrapper are reproduced here; syntax errors inside the pattern body are not
-//! detected (they surface when the engine compiles the pattern).
+//! Only the PCRE delimiter and modifier checks are reproduced; errors in the
+//! pattern body surface when the engine compiles it.
 
 use super::node::{Attr, Node};
 use crate::error::Error;

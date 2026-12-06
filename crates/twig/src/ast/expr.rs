@@ -1,7 +1,6 @@
 //! Constructors of the expression nodes (`Twig\Node\Expression\*`).
 //!
-//! Each function mirrors the PHP constructor of the same class, including the
-//! attributes it initialises and the validation it performs.
+//! Each function mirrors the PHP constructor, including attributes and validation.
 
 use super::kind::NodeKind as K;
 use super::node::{Attr, Node};
@@ -127,8 +126,6 @@ pub fn assign_macro_variable(var: Node, global: bool) -> Node {
     )
 }
 
-// ---- arrays ----
-
 /// `new ArrayExpression([], $line)`.
 pub fn array_expression(line: usize) -> Node {
     named(
@@ -204,8 +201,6 @@ pub fn arrow_function(expr: Node, names: Node, line: usize) -> Result<Node, Erro
         line,
     ))
 }
-
-// ---- operators ----
 
 /// `new <Unary>($node, $line)`.
 pub fn unary(kind: K, node: Node, line: usize) -> Node {

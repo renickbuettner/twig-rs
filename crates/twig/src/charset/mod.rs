@@ -1,11 +1,7 @@
 //! Charset handling at the engine boundaries (plan risk 5).
 //!
-//! Parser, interpreter and values only ever see UTF-8. Template sources are decoded when they
-//! are loaded ([`decode_source`], BOM sniffing, malformed input is a loader error with the byte
-//! offset) and rendered output is encoded to the environment charset at the very end
-//! ([`encode_output`]). Characters the target charset cannot represent follow the
-//! [`Unmappable`] policy. UTF-16 is accepted for sources that carry a BOM, never as an output
-//! charset.
+//! The engine only sees UTF-8: sources are decoded on load ([`decode_source`], BOM sniffing) and output is
+//! encoded at the very end ([`encode_output`], see [`Unmappable`]). UTF-16 is accepted only with a BOM.
 
 use crate::error::Error;
 use encoding_rs::{DecoderResult, Encoding};

@@ -9,15 +9,12 @@ const UNSET: usize = usize::MAX;
 /// Frames on the backtrack stack after which the match gives up as exhausted.
 const MAX_FRAMES: usize = 8_000_000;
 
-/// The backtrack budget ran out.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Limit;
 
 #[derive(Clone, Copy)]
 enum Frame {
-    /// Resume at `pc` with position `pos`.
     Branch(u32, usize),
-    /// Put `old` back into register `reg`.
     Restore(u32, usize),
 }
 
@@ -30,7 +27,6 @@ struct Vm<'a> {
     limit: usize,
 }
 
-/// Whether the program matches anywhere in `subject`, charging one step per backtrack.
 pub(super) fn is_match(prog: &Program, subject: &str, limit: usize) -> Result<bool, Limit> {
     let mut vm = Vm {
         prog,
@@ -111,7 +107,6 @@ impl Vm<'_> {
         self.regs.get(reg as usize).copied().unwrap_or(UNSET)
     }
 
-    /// Pops to the next branch, undoing register writes on the way.
     fn backtrack(&mut self, base: usize) -> Result<Option<(usize, usize)>, Limit> {
         while self.stack.len() > base {
             match self.stack.pop() {
@@ -147,7 +142,6 @@ impl Vm<'_> {
         self.stack.truncate(w);
     }
 
-    /// Undoes everything above `base`.
     fn unwind(&mut self, base: usize) {
         while self.stack.len() > base {
             if let Some(Frame::Restore(r, old)) = self.stack.pop()

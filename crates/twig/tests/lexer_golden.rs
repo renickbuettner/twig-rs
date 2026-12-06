@@ -58,7 +58,7 @@ impl Parser<'_> {
                     }
                     let key = self.string();
                     self.ws();
-                    self.i += 1; // ':'
+                    self.i += 1;
                     map.insert(key, self.value());
                     self.ws();
                     if self.s[self.i] == b',' {
@@ -119,7 +119,7 @@ impl Parser<'_> {
                         b'u' => {
                             let mut cp = self.hex4();
                             if (0xd800..0xdc00).contains(&cp) {
-                                self.i += 2; // \u
+                                self.i += 2;
                                 cp = 0x10000 + ((cp - 0xd800) << 10) + (self.hex4() - 0xdc00);
                             }
                             char::from_u32(cp).unwrap()

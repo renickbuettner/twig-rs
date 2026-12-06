@@ -1,8 +1,5 @@
-//! The engine error type.
-//!
-//! Port of `Twig\Error\Error` and its subclasses: one struct with a [`ErrorKind`]
-//! instead of an exception hierarchy. The `Display` output reproduces Twig's
-//! wording, e.g. `Unexpected "}" in "index.twig" at line 1 column 9.`
+//! The engine error type: port of `Twig\Error\Error` as one struct with an [`ErrorKind`].
+//! `Display` reproduces Twig's wording, e.g. `Unexpected "}" in "index.twig" at line 1 column 9.`
 
 mod excerpt;
 mod security;
@@ -196,9 +193,7 @@ impl Error {
         self.source = source.cloned();
     }
 
-    /// The source the error occurred in (`getSourceContext()`), when it is known: errors
-    /// raised while parsing or rendering a loaded template carry it, so tools can show the
-    /// failing code.
+    /// The source the error occurred in (`getSourceContext()`), when known.
     pub fn source(&self) -> Option<&Source> {
         self.source.as_ref()
     }
@@ -213,9 +208,7 @@ impl Error {
         self.to_string()
     }
 
-    /// Appends ` Did you mean "a", "b"?` for the close matches in `items`.
-    ///
-    /// Port of `SyntaxError::addSuggestions()`.
+    /// Appends ` Did you mean "a", "b"?` for the close matches in `items` (`addSuggestions()`).
     pub fn add_suggestions(&mut self, name: &str, items: &[&str]) {
         if let Some(text) = suggestions::suggestions(name, items) {
             self.append_message(&text);

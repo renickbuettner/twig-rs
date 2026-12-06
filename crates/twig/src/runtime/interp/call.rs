@@ -13,7 +13,6 @@ fn is_positional(key: &str) -> bool {
 }
 
 impl Interp<'_> {
-    /// Evaluates the `arguments` node into positional and named arguments.
     pub(crate) fn eval_args(
         &mut self,
         args: Option<&Node>,

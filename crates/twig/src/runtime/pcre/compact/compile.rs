@@ -16,23 +16,18 @@ pub(super) enum Inst {
     Assert(Assertion),
     Split(u32, u32),
     Jmp(u32),
-    /// Stores the position in a register (capture boundaries, loop starts, lookbehind origin).
     Save(u32),
     Backref(u32, bool),
     /// Fails an empty loop iteration out of the loop: `(register, exit)`.
     LoopCheck(u32, u32),
-    /// A lookaround whose body follows and ends in `Match`; resumes at `end`.
     Look {
         negate: bool,
         end: u32,
     },
-    /// An atomic group; same layout as `Look`.
     Atomic {
         end: u32,
     },
-    /// Moves the position back by a number of characters (lookbehind).
     Back(u32),
-    /// Requires the position to equal a register (lookbehind end).
     AtPos(u32),
     Fail,
     Match,
@@ -42,9 +37,7 @@ pub(super) struct Program {
     pub insts: Vec<Inst>,
     pub classes: Vec<Class>,
     pub regs: usize,
-    /// The pattern can only match at the start of the subject.
     pub anchored: bool,
-    /// The pattern can only start with this (case-sensitive) character.
     pub first: Option<char>,
 }
 
@@ -78,7 +71,6 @@ pub(super) fn compile(node: &Node, groups: usize) -> Result<Program, Fail> {
     })
 }
 
-/// The node every match starts with, when there is one.
 fn lead(node: &Node) -> Option<&Node> {
     match node {
         Node::Cat(v) => lead(v.first()?),
@@ -169,7 +161,6 @@ impl Compiler {
         Ok(())
     }
 
-    /// `a|b|c`: a chain of splits, each branch ending in a jump past the chain.
     fn alternation<T>(
         &mut self,
         branches: &[T],

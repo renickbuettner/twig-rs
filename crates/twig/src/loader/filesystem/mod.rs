@@ -1,12 +1,8 @@
 //! `Twig\Loader\FilesystemLoader`: templates from directories, grouped in namespaces.
 //!
-//! Template names look like `index.html` (main namespace) or `@admin/index.html`. Names are
-//! normalised (3.31 rules, see [`names`]) and may not climb out of the configured
-//! directories. Relative directories are resolved against the root path given to
-//! [`FilesystemLoader::new`] (the current directory by default).
-//!
-//! Not supported: `phar://` archives (PHP-only); other URL schemes are treated as absolute
-//! paths but resolved by the OS filesystem.
+//! Names are `index.html` (main namespace) or `@admin/index.html`, normalised with the 3.31
+//! rules (see [`names`]). Not supported: `phar://` archives; other URL schemes are treated as
+//! absolute paths.
 
 mod find;
 mod names;
@@ -102,9 +98,7 @@ impl FilesystemLoader {
         Ok(loader)
     }
 
-    /// A loader for one directory in the main namespace, relative paths resolved against the
-    /// current directory: `FilesystemLoader::from_dir("templates")?`. Accepts `&str`, `String`,
-    /// `&Path` and `PathBuf`.
+    /// A loader for one directory in the main namespace: `FilesystemLoader::from_dir("templates")?`.
     pub fn from_dir(dir: impl AsRef<Path>) -> Result<Self, Error> {
         Self::new([dir], None)
     }

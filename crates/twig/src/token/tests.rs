@@ -25,7 +25,6 @@ fn next() {
     while !stream.is_eof() {
         repr.push(stream.next().unwrap().value().to_string());
     }
-    // ->next() advances the pointer and returns the current token
     assert_eq!(repr.join(", "), "1, 2, 3, 4, 5, 6, 7");
 }
 
@@ -79,7 +78,6 @@ fn next_error_uses_the_line_of_the_last_token_and_keeps_advancing() {
         "Unexpected end of template in \"tpl\" at line 7."
     );
     assert_eq!(stream.position(), 1);
-    // the current token stays defined
     assert_eq!(stream.current().str_value(), "a");
 }
 
@@ -220,8 +218,6 @@ fn deprecations_are_attached() {
     let stream = TokenStream::new(Vec::new(), empty_source()).with_deprecations(vec![d.clone()]);
     assert_eq!(stream.deprecations(), [d]);
 }
-
-// ---- Token
 
 #[test]
 fn token_test_semantics() {

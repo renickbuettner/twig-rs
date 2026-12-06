@@ -15,7 +15,6 @@ pub fn default_options() -> EnvironmentOptions {
     }
 }
 
-/// An environment with the fixture extensions and the default options.
 pub fn fixture_environment() -> Environment {
     fixture_environment_with(default_options())
 }
@@ -32,10 +31,7 @@ pub fn fixture_environment_with(options: EnvironmentOptions) -> Environment {
     let _ = env.add_extension(TwigTestExtension);
     let _ = env.add_extension(AttributeFixtureExtension::with_attributes());
     let _ = env.add_extension(AttributeFixtureExtension::lazy());
-    // `IntegrationTest::getUndefinedTestCallbacks()`: ensures the callbacks do
-    // not conflict with the `divisible by` and `same as` tests. The callbacks
-    // that throw a `SyntaxError` for `throwing_undefined_*` cannot be expressed
-    // with the current `Option`-returning callback type.
+    // Mirrors `getUndefinedTestCallbacks()`; the throwing variants need a `Result` callback.
     env.register_undefined_test_callback(|name| {
         matches!(name, "divisible" | "same").then(|| Test::new(name))
     });

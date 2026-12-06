@@ -1,5 +1,3 @@
-//! `Twig\Environment`: configuration and registry access for the parser.
-
 use super::callable::{Filter, Function, Test};
 use super::extension::Extension;
 use super::module::Module;
@@ -83,16 +81,11 @@ pub struct EnvironmentOptions {
     pub autoescape: Autoescape,
     /// Bit set of enabled optimizations (`optimizations`; `-1` is all).
     pub optimizations: i32,
-    /// Byte budget of the template cache (`None`: unlimited). The limit is approximate: sizes
-    /// are estimated and templates in use by a running render outlive their eviction. See
-    /// `docs/template-cache.md`.
+    /// Byte budget of the template cache (`None`: unlimited); approximate, see `docs/template-cache.md`.
     pub template_cache_limit: Option<super::cache::CacheLimit>,
-    /// Resolve `./x` and `../x` template names against the requesting template's directory
-    /// (default `false`: PHP Twig treats them as root-relative names).
+    /// Resolve `./x` and `../x` against the requesting template (default `false`).
     pub relative_template_names: bool,
-    /// Re-parse a cached template when the loader reports it changed (default `false`).
-    /// On a cache hit the environment asks `Loader::is_fresh`; with the option off the cache
-    /// path does no extra work.
+    /// Re-parse a cached template when `Loader::is_fresh` reports a change (default `false`).
     pub auto_reload: bool,
 }
 
@@ -115,12 +108,8 @@ impl Default for EnvironmentOptions {
 ///
 /// # Configure first, then share
 ///
-/// `set_loader`, `add_global`, `add_filter`, `add_function`, `add_test`, `add_extension` and the
-/// other registration methods take `&mut self`. Rendering takes `&self` and the environment is
-/// `Send + Sync`, so the usual shape is: configure a plain `Environment`, then wrap it in an
-/// `Arc` (or a `static`/`OnceLock`) and share it. Once it is in an `Arc` it can no longer be
-/// configured (`Arc::get_mut` fails while there is a second handle); build it in one function
-/// or with [`Environment::builder`].
+/// Registration methods take `&mut self`; rendering takes `&self` and the environment is
+/// `Send + Sync`. Configure a plain `Environment`, then wrap it in an `Arc` to share it.
 ///
 /// ```
 /// use std::sync::Arc;
@@ -230,8 +219,6 @@ impl Environment {
         self.invalidate();
     }
 
-    // ---- registration ----
-
     /// Registers an extension. Fails when an extension with the same name exists.
     pub fn add_extension(&mut self, extension: impl Extension + 'static) -> Result<(), String> {
         self.invalidate();
@@ -326,8 +313,6 @@ impl Environment {
             .tag_callbacks
             .push(Arc::new(callback) as UndefinedTag);
     }
-
-    // ---- lookup ----
 
     /// `getFilter()`: exact name, then wildcard patterns, then the undefined callbacks.
     pub fn filter(&self, name: &str) -> Option<Arc<Filter>> {
@@ -450,8 +435,6 @@ impl Environment {
     pub fn extension_set(&self) -> &ExtensionSet {
         &self.set
     }
-
-    // ---- lexing and parsing ----
 
     /// The lexer, configured with the operators of the registered extensions.
     pub fn lexer(&self) -> &Lexer {

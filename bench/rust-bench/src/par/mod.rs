@@ -1,8 +1,6 @@
-//! `rust-bench par`: multi-threaded throughput experiments (see docs/parallelism.md).
-//!
+//! `rust-bench par`: multi-threaded experiments (see docs/parallelism.md).
 //! par --templates DIR --data FILE --mode MODE --threads N [--entry NAME] [--secs S] [--warm-secs S]
-//!     MODE: shared-env | shared-env-own-ctx | own-env | shared-tpl | intra
-//! Prints one JSON object. Pin CPUs externally (`taskset -c ...`); `--threads` is the thread count.
+//! MODE: shared-env | shared-env-own-ctx | own-env | shared-tpl | intra | preload. Pin CPUs externally.
 
 mod intra;
 mod preload;

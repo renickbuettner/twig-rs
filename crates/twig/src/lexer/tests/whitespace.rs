@@ -114,7 +114,6 @@ fn verbatim_text_token_line_is_taken_after_the_block() {
 
 #[test]
 fn line_directive() {
-    // testLineDirective
     let mut s = lex("foo\nbar\n{% line 10 %}\n{{\nbaz\n}}\n");
     assert_eq!(expect(&mut s, TokenType::Text).line(), 1);
     assert_eq!(expect(&mut s, TokenType::Text).line(), 10);
@@ -124,7 +123,6 @@ fn line_directive() {
 
 #[test]
 fn line_directive_inline() {
-    // testLineDirectiveInline
     let mut s = lex("foo\nbar{% line 10 %}{{\nbaz\n}}\n");
     assert_eq!(expect(&mut s, TokenType::Text).line(), 1);
     assert_eq!(expect(&mut s, TokenType::VarStart).line(), 10);
@@ -148,7 +146,6 @@ fn line_directive_variants() {
 
 #[test]
 fn custom_delimiters() {
-    // testOverridingSyntax
     let options = LexerOptions {
         tag_comment: ("[#".into(), "#]".into()),
         tag_block: ("/#".into(), "#/".into()),

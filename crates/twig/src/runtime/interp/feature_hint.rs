@@ -1,7 +1,6 @@
 //! Names the Cargo feature behind a callable whose native is missing.
 //!
-//! The metadata of the core extension is always registered, but the natives of `date`,
-//! `date_modify`, `date()` and `convert_encoding` only exist when their Cargo feature is on.
+//! Core extension metadata is always registered; some natives only exist with their feature.
 
 /// `(kind, name, feature, enabled)`: callables whose native is gated by a Cargo feature.
 const GATED: [(&str, &str, &str, bool); 4] = [

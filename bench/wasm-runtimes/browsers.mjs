@@ -1,8 +1,7 @@
 // Browser runner: node bench/wasm-runtimes/browsers.mjs [chromium|firefox|webkit|all] [secs] [mem <size> <iters>]
-// "mem" measures memory instead of time: RSS/PSS summed over every other process in the container (run it in the
-// Playwright container, see bench/wasm-runtimes/podman.sh), sampled while a fresh page renders one size.
-// No HTTP server: Playwright serves the repo from a fake origin via request routing.
-// Browser executables come from the Playwright cache (~/.cache/ms-playwright) or $BROWSER_<NAME> paths.
+// "mem" samples RSS/PSS of all other processes in the container (run via podman.sh) while a page renders one size.
+// No HTTP server: Playwright routes requests for the repo from a fake origin.
+// Browser executables come from the Playwright cache or $BROWSER_<NAME>.
 import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, extname } from "node:path";
 import { fileURLToPath } from "node:url";

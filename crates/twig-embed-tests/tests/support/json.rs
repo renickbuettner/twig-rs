@@ -126,7 +126,6 @@ impl Parser<'_> {
                     }
                 }
                 _ => {
-                    // copy a whole UTF-8 sequence
                     let start = self.i - 1;
                     let len = match c {
                         0..=0x7f => 1,

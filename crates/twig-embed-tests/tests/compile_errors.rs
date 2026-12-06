@@ -1,15 +1,13 @@
 //! The derive macros reject unsupported input with a message at the offending token.
 //!
-//! Each case is compiled with `cargo check` in a scratch project (no `trybuild`). A case that fails to compile for another reason than
-//! the expected message fails the test, because the message is asserted.
+//! Each case is compiled with `cargo check` in a scratch project (no `trybuild`). A failure for
+//! another reason than the expected message fails the test.
 
 use std::path::PathBuf;
 use std::process::Command;
 
-/// Compiles `code` as a library that depends on `twig-rs` (feature `embed`) with `cargo check`
-/// in a scratch project, so the harness does not depend on where cargo puts build artifacts
-/// (the layout of `target/` differs between cargo versions). All cases share one target
-/// directory, so `twig-rs` is built once. Returns (success, stderr).
+/// Runs `cargo check` on `code` as a library depending on `twig-rs` in a scratch project. All
+/// cases share one target dir, so `twig-rs` builds once. Returns (success, stderr).
 fn compile(name: &str, code: &str) -> (bool, String) {
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("compile-errors");
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
@@ -53,7 +51,6 @@ fn rejected(name: &str, code: &str, message: &str, snippet: &str) {
         stderr.contains(message),
         "{name}: missing `{message}` in\n{stderr}"
     );
-    // the caret line must point at the offending source text
     assert!(
         stderr.contains(snippet),
         "{name}: no span at `{snippet}` in\n{stderr}"

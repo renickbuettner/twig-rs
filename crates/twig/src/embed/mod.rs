@@ -1,10 +1,8 @@
 //! Templates next to the code (feature `embed`): [`templates!`](crate::templates),
 //! [`embed_templates!`](crate::embed_templates) and [`template!`](crate::template).
 //!
-//! `templates!("templates")` reads the directory from disk in debug builds (edit, reload, no
-//! rebuild) and compiles every `*.twig` file below it into the binary in release builds. Both
-//! give a [`TemplateDir`], one loader type, with the same names (path relative to the
-//! directory, `/` separators). See `docs/embedding.md`.
+//! `templates!("templates")` reads from disk in debug builds and embeds every `*.twig` file in
+//! release builds; both give a [`TemplateDir`] with the same names. See `docs/embedding.md`.
 
 mod macros;
 

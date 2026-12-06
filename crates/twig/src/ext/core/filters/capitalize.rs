@@ -1,7 +1,6 @@
 use super::super::util::{s, text};
 use crate::runtime::{Natives, Params};
 
-/// First character upper-cased, the rest lower-cased (`mb_*`).
 pub(super) fn register(n: &mut Natives) {
     n.filter("capitalize", Params::new().req("value"), |c, a| {
         let t = text(c, &a[0])?;

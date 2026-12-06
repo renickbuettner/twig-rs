@@ -1,9 +1,7 @@
 //! The open-addressing index table: linear probing over `u32` entry indexes.
 //!
-//! The table stores no keys and no hashes. The owner passes the hash of every entry it needs
-//! (rebuild, backward-shift deletion) and an equality closure (lookup). The slot count is a power
-//! of two and the load factor stays at or below 0.7, so a probe always ends at an empty slot.
-//! There are no tombstones: deletion shifts the following cluster back.
+//! Stores no keys or hashes (the owner passes them in). Power-of-two slots, load factor <= 0.7, no
+//! tombstones: deletion shifts the following cluster back.
 
 /// Marks an unused slot. Entry indexes are therefore limited to `u32::MAX - 1`.
 pub(super) const EMPTY: u32 = u32::MAX;
@@ -103,9 +101,8 @@ impl Table {
         }
     }
 
-    /// Removes the slot of entry `index` (stored under `hash`) and decrements every larger index,
-    /// mirroring the owner removing that entry from its vector with order kept. `hash_of` must
-    /// still answer for the entry layout from before the removal.
+    /// Removes the slot of entry `index` and decrements every larger index (the owner removed that
+    /// entry from its vector). `hash_of` must still answer for the pre-removal layout.
     pub(super) fn remove_shifting(
         &mut self,
         hash: u64,

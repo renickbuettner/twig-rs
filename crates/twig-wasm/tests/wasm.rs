@@ -6,7 +6,6 @@ use twig_wasm::Engine;
 use wasm_bindgen::{JsCast, JsValue};
 use wasm_bindgen_test::*;
 
-/// Evaluates a JS expression.
 fn js(code: &str) -> JsValue {
     Function::new_no_args(&format!("return ({code});"))
         .call0(&JsValue::UNDEFINED)

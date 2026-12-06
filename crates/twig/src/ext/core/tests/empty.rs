@@ -1,7 +1,6 @@
 use crate::runtime::{Call, Natives, Params};
 use crate::value::Value;
 
-/// `CoreExtension::testEmpty()`.
 pub(crate) fn is_empty(c: &Call<'_, '_>, v: &Value) -> bool {
     match v {
         Value::Null => true,

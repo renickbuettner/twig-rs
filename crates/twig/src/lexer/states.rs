@@ -79,7 +79,6 @@ impl<'a> Run<'a> {
         self.code.get(from..to).unwrap_or("")
     }
 
-    /// Builds a syntax error located in the current source.
     pub fn syntax_error(&self, message: String, line: usize, column: Option<usize>) -> Error {
         Error::syntax(message)
             .at_line(line)
@@ -87,7 +86,6 @@ impl<'a> Run<'a> {
             .at_column(column)
     }
 
-    /// Error for a byte that no lexing rule accepts.
     pub fn unexpected_character(&self) -> Error {
         let ch = self
             .code
@@ -122,9 +120,7 @@ impl<'a> Run<'a> {
         self.advance_to(self.cursor + len);
     }
 
-    /// `pushToken()`: skips empty text, attaches pending documentation and
-    /// records offset (default: the cursor), line (default: the current line)
-    /// and column.
+    /// `pushToken()`: skips empty text and attaches pending documentation.
     pub fn push_token(
         &mut self,
         token_type: TokenType,
@@ -151,13 +147,11 @@ impl<'a> Run<'a> {
         );
     }
 
-    /// Pushes a token with an empty string value (delimiters, EOF).
     pub fn push_empty(&mut self, token_type: TokenType) {
         self.push_token(token_type, TokenValue::Str(String::new()), None, None);
     }
 
-    /// `pushClosingToken()`: consumes the matched closing delimiter (`len` bytes
-    /// at `at`); the token points at the delimiter, after the leading whitespace.
+    /// `pushClosingToken()`: consumes the closing delimiter (`len` bytes at `at`).
     pub fn push_closing_token(&mut self, token_type: TokenType, at: usize, len: usize) {
         let matched = self.bytes.get(at..at + len).unwrap_or(&[]);
         let leading = matched.iter().take_while(|&&b| is_trim_default(b)).count();
@@ -166,7 +160,6 @@ impl<'a> Run<'a> {
         self.advance_to(at + len);
     }
 
-    /// `addDocumentation()`
     pub fn add_documentation(&mut self, text: &str) {
         let normalized = normalize_newlines(text);
         let trimmed = trim_default(&normalized);

@@ -3,15 +3,9 @@ import { ensureSource } from "./create.js";
 import { useTwig } from "./useTwig.js";
 
 /**
- * Renders a Twig template into a wrapper element.
- *
- * Safety: the HTML is set with `dangerouslySetInnerHTML`. That is safe as long as Twig's autoescape
- * is on (the default), because every `{{ value }}` is escaped and the output holds only the template's
- * own markup plus escaped text. Do not disable autoescape for data you do not control, and do not
- * pass user input through `|raw` or `markup()`. Templates themselves must come from a trusted source.
- *
- * Errors: with `onError` the component calls it (in an effect) and shows `errorFallback`; without
- * `onError` the error is thrown during render so a React error boundary can catch it.
+ * Renders a Twig template into a wrapper element via `dangerouslySetInnerHTML`. Safe only with autoescape on
+ * (the default): never pass user input through `|raw` or `markup()`, and render only trusted templates.
+ * With `onError` the error is reported and `errorFallback` shown; without it, the error is thrown for an error boundary.
  */
 export function TwigTemplate({
   template,

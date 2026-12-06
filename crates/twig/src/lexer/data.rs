@@ -9,7 +9,6 @@ use crate::token::{TokenType, TokenValue};
 impl Run<'_> {
     pub(super) fn lex_data(&mut self) -> Result<(), Error> {
         let count = self.starts.len() as isize;
-        // no tag starts left: the rest of the template is a text token
         if self.position == count - 1 {
             let text = self.slice(self.cursor, self.end);
             self.push_token(
@@ -22,7 +21,6 @@ impl Run<'_> {
             return Ok(());
         }
 
-        // find the first tag start at or after the cursor
         self.position += 1;
         let mut start = self.starts[self.position as usize];
         while start.pos < self.cursor {
@@ -61,12 +59,10 @@ impl Run<'_> {
                 let (line, cursor) = (self.line, self.cursor);
                 self.advance_by(start.len);
                 if let Some(len) = self.match_verbatim_open(self.cursor) {
-                    // {% verbatim %}
                     self.documentation.clear();
                     self.advance_by(len);
                     self.lex_raw_data()
                 } else if let Some((len, line_number)) = self.match_line_directive(self.cursor) {
-                    // {% line N %}
                     self.documentation.clear();
                     self.advance_by(len);
                     self.line = line_number;

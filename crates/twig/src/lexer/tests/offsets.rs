@@ -2,7 +2,6 @@ use super::*;
 
 #[test]
 fn tokens_carry_their_source_offset() {
-    // testTokensCarryTheirSourceOffset
     let mut s = lex("Hello {{ name }}!");
     let expected = [
         (TokenType::Text, 0),
@@ -37,7 +36,6 @@ fn tokens_carry_their_column() {
 
 #[test]
 fn offsets_allow_recovering_the_raw_expression_source() {
-    // testOffsetsAllowRecoveringTheRawExpressionSource
     let template = "Hello {{ name|upper ~ '!' }}";
     let mut s = lex(template);
     expect(&mut s, TokenType::Text);
@@ -51,7 +49,6 @@ fn offsets_allow_recovering_the_raw_expression_source() {
 
 #[test]
 fn offsets_refer_to_the_original_source_when_line_endings_are_normalised() {
-    // testOffsetsReferToTheOriginalSourceWhenLineEndingsAreNormalized
     let template = "Hello\r\n{{ name }}";
     let mut s = lex(template);
     expect(&mut s, TokenType::Text);
@@ -65,7 +62,6 @@ fn offsets_refer_to_the_original_source_when_line_endings_are_normalised() {
 
 #[test]
 fn block_tag_delimiters_point_at_the_markers() {
-    // testBlockTagDelimitersPointAtTheMarkers
     let template = "{% set x = 1 %}";
     let mut s = lex(template);
     assert_eq!(expect(&mut s, TokenType::BlockStart).offset(), Some(0));
@@ -101,7 +97,6 @@ fn column_uses_original_source_offsets() {
 
 #[test]
 fn syntax_error_reports_the_column() {
-    // testSyntaxErrorReportsTheColumn
     let e = lex_err("{{ 1 + 3) }}\n{{ ok }}");
     assert_eq!(e.template_line(), Some(1));
     assert_eq!(e.template_column(), Some(9));

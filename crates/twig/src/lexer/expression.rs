@@ -41,7 +41,6 @@ impl Run<'_> {
     }
 
     pub(super) fn lex_expression(&mut self) -> Result<(), Error> {
-        // whitespace
         let spaces = self.count_space(self.cursor);
         if spaces > 0 {
             self.advance_by(spaces);
@@ -64,14 +63,12 @@ impl Run<'_> {
 
         let lexer = self.lexer;
         if let Some((end, operator)) = lexer.operators.match_at(self.bytes, self.cursor) {
-            // operators
             if matches!(operator.as_str(), "{" | "(" | "[") {
                 self.check_brackets(&operator)?;
             }
             self.push_token(TokenType::Operator, TokenValue::Str(operator), None, None);
             self.advance_to(end);
         } else if is_name_start(byte) {
-            // names
             let len = self.bytes[self.cursor..]
                 .iter()
                 .take_while(|&&b| is_name_char(b))
@@ -80,26 +77,21 @@ impl Run<'_> {
             self.push_token(TokenType::Name, TokenValue::Str(name), None, None);
             self.advance_by(len);
         } else if let Some(end) = self.match_number() {
-            // numbers
             let value = number_value(self.slice(self.cursor, end));
             self.push_token(TokenType::Number, value, None, None);
             self.advance_to(end);
         } else if PUNCTUATION.contains(&byte) {
-            // punctuation
             let text = char::from(byte).to_string();
             self.check_brackets(&text)?;
             self.push_token(TokenType::Punctuation, TokenValue::Str(text), None, None);
             self.advance_by(1);
         } else if let Some(end) = self.match_simple_string() {
-            // strings
             self.lex_simple_string(end);
         } else if byte == b'"' {
-            // opening double quoted string
             self.brackets.push((Bracket::Quote, self.line));
             self.push_state(State::String);
             self.advance_by(1);
         } else if let Some(len) = self.match_inline_comment() {
-            // inline comment
             self.lex_inline_comment(len);
         } else {
             return Err(self.unexpected_character());
@@ -140,7 +132,6 @@ impl Run<'_> {
         Ok(())
     }
 
-    /// The text of an opening bracket as shown in `Unclosed "..."` errors.
     pub(super) fn bracket_text(&self, bracket: Bracket) -> &str {
         match bracket {
             Bracket::Brace => "{",

@@ -1,8 +1,5 @@
-//! Lexes every template of every upstream fixture with the Rust lexer.
-//!
-//! Every template must lex or fail with a syntax error; fixtures expecting a
-//! lexer-level `SyntaxError` must produce the byte-identical message; lexer
-//! deprecations must be listed by the fixture's `--DEPRECATION--` section.
+//! Lexes every template of every upstream fixture. Each must lex or fail with a syntax error; expected
+//! lexer `SyntaxError`s must match byte-for-byte, and lexer deprecations must be listed.
 
 use std::path::Path;
 use twig_conformance::{Fixture, load_all};

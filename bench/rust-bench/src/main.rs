@@ -1,12 +1,8 @@
-//! `rust-bench render|bench`: renders the complex-layout example with twig-rs.
-//!
-//! render --templates DIR --data FILE [--entry NAME]          writes the output to stdout
-//! map    --size N --op hit|miss|push|iterate|clone|shift-remove|build   Array micro-benchmark
-//! bench  --templates DIR --data FILE --mode cold|warm|warm-load
-//!        [--entry NAME] [--iters N] [--warmup N]              writes a JSON object to stdout
-//!
-//! Timing happens inside the process with `Instant`; template/JSON file reading and the
-//! JSON -> `Value` conversion are done before the clock starts.
+//! `rust-bench`: renders and benchmarks the complex-layout example with twig-rs.
+//! render --templates DIR --data FILE [--entry NAME]
+//! map    --size N --op hit|miss|push|iterate|clone|shift-remove|build
+//! bench  --templates DIR --data FILE --mode cold|warm|warm-load [--entry NAME] [--iters N] [--warmup N]
+//! File reading and JSON -> `Value` conversion happen before the clock starts.
 
 #[cfg(feature = "alloc-count")]
 mod counting {

@@ -97,7 +97,6 @@ impl Interp<'_> {
         }
     }
 
-    /// Appends the string form of `v` to the output.
     pub(crate) fn echo_value(&mut self, v: &Value) -> Result<(), Error> {
         match v {
             Value::Str(s) => self.echo(s),

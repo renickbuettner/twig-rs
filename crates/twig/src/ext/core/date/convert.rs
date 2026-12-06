@@ -18,13 +18,11 @@ fn parse_zone(c: &Call<'_, '_>, name: &str) -> Result<Zone, Error> {
     Zone::parse(name).map_err(|m| php_error(c, &m))
 }
 
-/// The Twig-level default timezone (`CoreExtension::getTimezone()`).
 fn default_zone(c: &Call<'_, '_>) -> Result<Zone, Error> {
     let cfg = c.interp.environment().core_config();
     parse_zone(c, cfg.timezone.as_deref().unwrap_or(&cfg.default_timezone))
 }
 
-/// PHP's `date_default_timezone_get()`.
 fn php_default_zone(c: &Call<'_, '_>) -> Result<Zone, Error> {
     parse_zone(c, &c.interp.environment().core_config().default_timezone)
 }
@@ -54,7 +52,6 @@ fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
 
-/// `convertDate($date, $timezone)`.
 pub(super) fn convert_date(
     c: &Call<'_, '_>,
     date: &Value,

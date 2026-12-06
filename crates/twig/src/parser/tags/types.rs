@@ -42,7 +42,6 @@ fn parse_simple_mapping(parser: &mut Parser<'_>) -> Result<Mapping, Error> {
                 Values::One(","),
                 "A type string must be followed by a comma",
             )?;
-            // trailing ,?
             if at_end(parser) {
                 break;
             }

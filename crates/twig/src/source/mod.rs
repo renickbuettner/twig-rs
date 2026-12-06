@@ -1,6 +1,4 @@
-//! Template source: code, name, path and offset-to-column mapping.
-//!
-//! Port of `Twig\Source`.
+//! Template source: code, name, path and offset-to-column mapping (port of `Twig\Source`).
 
 use std::borrow::Cow;
 use std::fmt;
@@ -42,8 +40,7 @@ impl Source {
         }
     }
 
-    /// A source over `&'static` text (templates compiled into the binary): the code and the
-    /// name are borrowed, not copied. Only the shared handle is allocated.
+    /// A source over `&'static` text (compiled-in templates): code and name are borrowed.
     pub fn from_static(code: &'static str, name: &'static str) -> Self {
         Self {
             inner: Arc::new(Inner {
@@ -86,8 +83,7 @@ impl Source {
     }
 
     /// Returns the 1-based column (in bytes) of a byte offset.
-    ///
-    /// `"\r\n"` and a lone `"\r"` count as a single line terminator, exactly
+    /// The 1-based column (in bytes) of a byte offset; `\r\n` and lone `\r` are one line terminator
     /// like `Source::getColumn()`. Offsets past the end are clamped.
     pub fn column(&self, offset: usize) -> usize {
         let starts = self.line_starts();

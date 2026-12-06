@@ -1,8 +1,5 @@
-//! Conformance harness for twig-rs.
-//!
-//! Parses the upstream Twig `.test` fixture format (see
-//! `vendor/twig/src/Test/IntegrationTestCase.php`), runs fixtures against the
-//! Rust engine and ratchets results in `conformance/status.toml`.
+//! Conformance harness for twig-rs: runs the upstream Twig `.test` fixtures against the engine
+//! and ratchets the results in `conformance/status.toml`.
 
 pub mod attribute_extensions;
 pub mod env;

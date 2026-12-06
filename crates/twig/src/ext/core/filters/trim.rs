@@ -5,7 +5,6 @@ use std::sync::Arc;
 
 const DEFAULT_MASK: &str = " \t\n\r\0\u{0b}";
 
-/// Expands PHP's `a..z` ranges in a trim character mask.
 fn expand(mask: &str) -> Vec<char> {
     let chars: Vec<char> = mask.chars().collect();
     let mut out = Vec::new();

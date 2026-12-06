@@ -83,7 +83,6 @@ impl Parser {
         })
     }
 
-    /// `\gN`, `\g{N}`, `\g{-N}` and `\g{name}`.
     fn g_reference(&mut self, at: usize) -> Result<Node, Fail> {
         let braced = self.eat('{');
         let relative = self.eat('-');
@@ -131,7 +130,6 @@ impl Parser {
         Ok(Node::Backref(n, self.flags.i))
     }
 
-    /// A single-character escape (the character after the backslash is `c`).
     pub(super) fn char_escape(&mut self, c: char) -> Result<char, Fail> {
         Ok(match c {
             'n' => '\n',

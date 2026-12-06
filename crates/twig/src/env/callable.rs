@@ -1,9 +1,6 @@
 //! Filter, function and test metadata (`TwigFilter`, `TwigFunction`, `TwigTest`).
 //!
-//! Only the metadata the parser and the node visitors need lives here; the
-//! runtime implementation is attached in a later milestone. Names may contain
-//! `*` wildcards (`*_path`), in which case the matched parts are recorded as
-//! the dynamic arguments of the resolved callable.
+//! Names may contain `*` wildcards (`*_path`); matched parts become the dynamic arguments.
 
 use crate::ast::{Node, NodeKind};
 use crate::deprecation::Deprecation;
@@ -16,9 +13,6 @@ use std::sync::Arc;
 pub use super::callable_info::{CallableKind, DeprecatedCallableInfo};
 
 /// A function that parses its own arguments (`parser_callable`).
-///
-/// Receives the parser, the parsed arguments (a `Nodes` node, keys are
-/// positions or names) and the line of the call.
 pub type ParserCallable =
     Arc<dyn Fn(&mut Parser<'_>, Node, usize) -> Result<Node, Error> + Send + Sync>;
 

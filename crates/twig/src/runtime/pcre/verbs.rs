@@ -2,18 +2,14 @@
 
 use crate::error::Error;
 
-/// What the leading verbs of a pattern configure.
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct Options {
-    /// `(*LIMIT_MATCH=n)`.
     pub match_limit: Option<usize>,
 }
 
 /// Strips `(*NAME)` / `(*NAME=n)` settings from the start of `body`.
-///
-/// Supported: `LIMIT_MATCH=n`; accepted with no effect: `UTF8`, `UTF`, `UCP`, `NO_JIT`,
-/// `NO_START_OPT`, `NO_AUTO_POSSESS`. Everything else (`LIMIT_DEPTH`, `LIMIT_HEAP`, newline
-/// and `\R` conventions, ...) is `NotImplemented`.
+/// `LIMIT_MATCH=n` is honoured; `UTF8`, `UTF`, `UCP`, `NO_JIT`, `NO_START_OPT`, `NO_AUTO_POSSESS`
+/// are accepted as no-ops; everything else is `NotImplemented`.
 pub(super) fn leading_verbs(mut body: &str) -> Result<(Options, &str), Error> {
     let mut options = Options::default();
     while let Some(rest) = body.strip_prefix("(*") {

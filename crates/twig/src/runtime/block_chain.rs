@@ -1,8 +1,6 @@
-//! `Twig\BlockChain`: blocks composed from several templates (and their parents) without
-//! composing their bodies or macros.
+//! `Twig\BlockChain`: blocks composed from several templates without composing their bodies.
 //!
-//! Deviation from PHP: the lineage is resolved on every call (PHP caches it once no parent
-//! expression can move any more); results are identical.
+//! Deviation from PHP: the lineage is resolved on every call (PHP caches it); results are identical.
 
 use super::TemplateRef;
 use super::interp::Interp;

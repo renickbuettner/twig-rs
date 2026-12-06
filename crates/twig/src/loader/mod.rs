@@ -1,9 +1,6 @@
-//! Template loaders (`Twig\Loader\*`).
-//!
-//! A [`Loader`] turns a template name into a [`Source`]. The built-in loaders mirror
-//! Twig's: [`ArrayLoader`] (in memory), [`FilesystemLoader`] (directories with namespaces)
-//! and [`ChainLoader`] (first loader that knows the name wins). `BytesLoader` (feature `encoding`) additionally
-//! decodes non-UTF-8 templates (feature `encoding`).
+//! Template loaders (`Twig\Loader\*`): a [`Loader`] turns a template name into a [`Source`].
+//! Built in: [`ArrayLoader`], [`FilesystemLoader`], [`ChainLoader`], [`EmbeddedLoader`] and
+//! `BytesLoader` (feature `encoding`, decodes non-UTF-8 templates).
 
 mod array;
 #[cfg(feature = "encoding")]

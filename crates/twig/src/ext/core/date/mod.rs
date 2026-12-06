@@ -1,8 +1,6 @@
 //! The `date` and `date_modify` filters, the `date()` function and the DateTime, DateTimeZone
 //! and DateInterval host values (feature `date`, built on `jiff`'s tz database).
-//!
-//! PHP's date parser (`strtotime()`) is only implemented for the subset documented in
-//! [`parse`]; everything else fails with PHP's message.
+//! `strtotime()` is only implemented for the subset documented in [`parse`].
 
 pub mod civil;
 mod convert;

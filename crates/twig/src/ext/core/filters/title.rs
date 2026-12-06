@@ -2,10 +2,8 @@ use super::super::util::{s, text};
 use crate::runtime::{Natives, Params};
 use crate::value::Value;
 
-/// `mb_convert_case(MB_CASE_TITLE)`, following PHP 8.3's word rules: a word is a run of cased
-/// letters and case-ignorable characters; its first cased letter is title-cased and the rest
-/// lower-cased (with the final-sigma rule). Digits and punctuation other than the
-/// case-ignorable ones end a word.
+/// `mb_convert_case(MB_CASE_TITLE)` with PHP 8.3 word rules: a word is a run of cased and
+/// case-ignorable characters; its first cased letter is title-cased, the rest lower-cased.
 pub(super) fn register(n: &mut Natives) {
     n.filter("title", Params::new().req("value"), |c, a| {
         if matches!(a[0], Value::Array(_)) {
@@ -21,13 +19,11 @@ fn is_titlecase_letter(ch: char) -> bool {
     matches!(ch, '\u{01C5}' | '\u{01C8}' | '\u{01CB}' | '\u{01F2}' | '\u{1F88}'..='\u{1F8F}' | '\u{1F98}'..='\u{1F9F}' | '\u{1FA8}'..='\u{1FAF}' | '\u{1FBC}' | '\u{1FCC}' | '\u{1FFC}')
 }
 
-/// Unicode `Cased`: Lowercase, Uppercase or Titlecase letters.
 fn is_cased(ch: char) -> bool {
     ch.is_lowercase() || ch.is_uppercase() || is_titlecase_letter(ch)
 }
 
-/// Unicode `Case_Ignorable` (marks, format characters, modifier letters and mid-word
-/// punctuation), as far as the common scripts need.
+/// Unicode `Case_Ignorable`, as far as the common scripts need.
 fn is_case_ignorable(ch: char) -> bool {
     matches!(ch,
         '\'' | '.' | ':' | '^' | '`' | '\u{00A8}' | '\u{00AD}' | '\u{00AF}' | '\u{00B4}' | '\u{00B7}' | '\u{00B8}'
@@ -39,7 +35,6 @@ fn is_case_ignorable(ch: char) -> bool {
         | '\u{FF07}' | '\u{FF0E}' | '\u{FF1A}')
 }
 
-/// The title-case mapping where it differs from "upper-case the first letter".
 fn push_title(out: &mut String, ch: char) {
     match ch {
         '\u{01C4}'..='\u{01C6}' => out.push('\u{01C5}'),

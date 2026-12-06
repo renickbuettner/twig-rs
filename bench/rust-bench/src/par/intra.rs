@@ -1,9 +1,5 @@
-//! Intra-render upper bound (emulated in the harness, no engine change).
-//!
-//! The two big loops of the page (article cards and the overview table) are rendered as separate
-//! chunk templates. We time (a) the serial page, (b) the serial chunk work, (c) the chunk work split
-//! over K rayon workers, and report the Amdahl-style estimate
-//! `serial_page - serial_chunks + parallel_chunks`.
+//! Intra-render upper bound, emulated in the harness: the card and table loops are rendered as chunk
+//! templates, timed serially and split over K rayon workers, then combined Amdahl-style.
 
 use super::{Cfg, alloc_name};
 use std::time::Instant;

@@ -1,10 +1,6 @@
-//! `rust-bench map`: micro-benchmark of `Array`'s map operations (public API only, so the same
-//! source builds against any implementation of the crate under test; see docs/ordmap.md).
-//!
-//! map --size N --op OP [--iters N] [--warmup N]
-//! OP: hit | miss | push | iterate | clone | shift-remove | build
-//! One sample is `reps` rounds of the operation over N elements; the JSON record carries
-//! `ops_per_sample` (= reps * N) so a consumer can compute ns per element.
+//! `rust-bench map`: `Array` map micro-benchmarks via the public API only (see docs/ordmap.md).
+//! map --size N --op hit|miss|push|iterate|clone|shift-remove|build [--iters N] [--warmup N]
+//! A sample is `reps` rounds over N elements; `ops_per_sample` (= reps * N) gives ns per element.
 
 use crate::stats;
 use std::hint::black_box;

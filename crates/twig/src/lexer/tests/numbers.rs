@@ -28,7 +28,6 @@ fn integer_overflow_becomes_float() {
         number("{{ 9223372036854775808 }}"),
         TokenValue::Float(9_223_372_036_854_775_808.0)
     );
-    // testBigNumbers
     let v = number("{{ 922337203685477580700 }}");
     assert_eq!(v, TokenValue::Float(9.223372036854776e20));
     assert_eq!(v.to_php_string(), "9.2233720368548E+20");
@@ -85,7 +84,6 @@ fn malformed_numbers_split_like_php() {
             "VAR_END_TYPE()"
         ])
     );
-    // ranges
     assert_eq!(
         repr("{{ 1..2 }}"),
         strings(&[

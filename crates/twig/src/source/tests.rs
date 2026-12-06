@@ -5,16 +5,12 @@ use super::Source;
 #[test]
 fn get_column() {
     let source = Source::new("foo\nbarbaz\nqux", "index");
-    // first line: column is the 1-based offset
     assert_eq!(source.column(0), 1);
     assert_eq!(source.column(2), 3);
-    // a "\n" closes the line; the next character starts a new line at column 1
     assert_eq!(source.column(4), 1);
     assert_eq!(source.column(7), 4);
-    // "\r\n" and "\r" also close the line
     assert_eq!(Source::new("foo\r\nbar", "index").column(5), 1);
     assert_eq!(Source::new("foo\rbar", "index").column(4), 1);
-    // an unknown offset yields None
     assert_eq!(source.column_at(None), None);
     assert_eq!(source.column_at(Some(2)), Some(3));
 }
@@ -26,7 +22,6 @@ fn column_edge_cases() {
     assert_eq!(crlf.column(3), 1);
     assert_eq!(crlf.column(2), 3);
     assert_eq!(crlf.column(4), 1);
-    // clamped past the end
     assert_eq!(crlf.column(100), 3);
     assert_eq!(Source::new("", "i").column(0), 1);
 }

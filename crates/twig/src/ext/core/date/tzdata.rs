@@ -18,21 +18,17 @@ thread_local! {
 
 /// Installs (or, with `None`, removes) the timezone data provider of this thread.
 ///
-/// The provider is consulted when `jiff`'s own database does not know a name: always with
-/// `tzdb-bundled` off, never successfully-resolved names otherwise. Names are passed as
-/// written in the template (`europe/paris` stays lower-case); matching them case-insensitively
-/// is the provider's job.
+/// Consulted only for names `jiff` does not know; names arrive as written in the template, so
+/// case-insensitive matching is the provider's job.
 pub fn set_tz_provider(provider: Option<TzProvider>) {
     PROVIDER.with(|p| *p.borrow_mut() = provider);
     CACHE.with(|c| c.borrow_mut().clear());
 }
 
-/// Whether a provider is installed.
 pub(super) fn has_provider() -> bool {
     PROVIDER.with(|p| p.borrow().is_some())
 }
 
-/// The zone for `name` from the provider, parsing and caching it.
 pub(super) fn lookup(name: &str) -> Option<TimeZone> {
     if let Some(tz) = CACHE.with(|c| c.borrow().get(name).cloned()) {
         return Some(tz);
@@ -58,7 +54,6 @@ mod tests {
         assert!(has_provider());
         let zone = Zone::parse("Test/Zone");
         assert!(zone.is_ok(), "{zone:?}");
-        // 2024-07-01T00:00:00Z is CEST in Paris.
         let info = zone.map(|z| z.info_at(1_719_792_000));
         assert_eq!(info.map(|i| (i.offset, i.dst)), Ok((7200, true)));
         assert!(Zone::parse("Nope/Zone").is_err());

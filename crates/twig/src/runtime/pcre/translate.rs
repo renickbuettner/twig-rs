@@ -1,9 +1,5 @@
-//! PCRE body to `fancy-regex` syntax.
-//!
-//! Differences handled here: `\Z` (end, or before a final newline), `\h`, a literal `]` first
-//! in a class, and `(*FAIL)`. Other `(*VERB)` constructs inside the pattern
-//! (`(*SKIP)`, `(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*ACCEPT)`) have no counterpart and are
-//! `NotImplemented`.
+//! PCRE body to `fancy-regex` syntax: `\Z`, `\h`, a leading literal `]` in a class and
+//! `(*FAIL)`. Other in-pattern verbs (`(*SKIP)`, `(*COMMIT)`, ...) are `NotImplemented`.
 
 use crate::error::Error;
 

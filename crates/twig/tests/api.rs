@@ -96,7 +96,6 @@ fn globals_and_constants() {
     )]);
     env.add_global("site", Value::str("S"));
     env.add_constant("MY_CONST", Value::Int(42));
-    // The context wins over globals.
     let mut c = ctx("n", Value::Int(1));
     c.insert_str("site", Value::str("override"));
     assert_eq!(

@@ -1,17 +1,10 @@
 //! A small, fast, non-cryptographic hasher for the PHP-array map.
 //!
-//! The structure (a 128-bit "sponge" for integer writes, a folded multiply as the mixing step, a
-//! length-dependent short-input path and a two-lane long-input loop) is derived from the `foldhash`
-//! crate (Zlib licence, see `THIRD_PARTY_NOTICES.md`). It is not byte-compatible with it. Differences:
-//! no per-instance seed (the state is a zero-sized type, which shrinks `Array`), fixed constants (the
-//! digits of pi), and safe Rust only. It is not DoS-resistant; the keys come from templates and data
-//! the host already trusts, as before with the fixed-seed `foldhash`.
+//! Derived from the `foldhash` crate (Zlib, see `THIRD_PARTY_NOTICES.md`) but not byte-compatible: no
+//! per-instance seed, fixed constants, safe Rust only. Not DoS-resistant (keys come from trusted data).
 //!
-//! The ordered map indexes its table with the low bits of the hash, so the low bits must be good:
-//! `fold_mul` xors the high and the low half of a 128-bit product, which feeds the well-mixed middle
-//! bits into both ends. The multiplier taken from the integer sponge is forced odd (`| 1`): with an even
-//! multiplier the low product bits lose entropy (a run of negative integers clustered 2x worse than
-//! SipHash before this). `fold_probe_tests` pins the probe lengths for several key families.
+//! The map indexes with the low hash bits, so they must be good: `fold_mul` xors both product halves and
+//! the sponge multiplier is forced odd (`| 1`); an even one clustered integer runs 2x worse than SipHash.
 
 use std::hash::{BuildHasher, Hasher};
 

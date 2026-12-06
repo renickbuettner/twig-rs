@@ -1,15 +1,7 @@
-//! A documented subset of PHP's `strtotime()` grammar (timelib's parser), covering what
-//! templates realistically pass to `date()`, `date_modify` and `DateTime::modify()`:
-//!
-//! * `@timestamp`, ISO and slash dates (`2010-10-04`, `2010/10/04`, `10/04/2010`, `04-10-2010`,
-//!   `04.10.2010`, `20101004`), textual dates (`4 October 2010`, `October 4, 2010`, `Oct 2010`),
-//! * times (`13:45`, `13:45:10.5`, `1pm`, `T13:45:00`) with zone suffixes (`Z`, `UTC`, `+02:00`,
-//!   `+0200`, `Europe/Paris`, `EST`),
-//! * keywords (`now`, `today`, `midnight`, `noon`, `tomorrow`, `yesterday`),
-//! * relative parts (`+1 day`, `-2 weeks`, `3 months ago`, `next month`, `last year`,
-//!   `monday`, `next friday`, `last monday`, `first day of next month`, `last day of february`).
-//!
-//! Everything else is reported with PHP's `Failed to parse time string` message.
+//! A subset of PHP's `strtotime()` grammar (timelib's parser) for `date()`, `date_modify` and
+//! `DateTime::modify()`: `@timestamp`, ISO/slash/textual dates, times with zone suffixes, keywords
+//! (`now`, `tomorrow`, ...) and relative parts (`+1 day`, `next friday`, `last day of february`).
+//! Everything else fails with PHP's `Failed to parse time string` message.
 
 mod scanner;
 #[cfg(test)]
@@ -397,7 +389,6 @@ fn word(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
     Ok(())
 }
 
-/// Consumes the given words (case-insensitive) if they follow.
 fn lookahead(s: &mut Scanner, words: &[&str]) -> bool {
     let save = s.pos;
     for expected in words {

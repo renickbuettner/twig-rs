@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Shared-environment contention micro benchmark: loop / macro / include templates over the medium
-# article list, 8 P-core threads, shared env vs shared env + own context vs env per thread.
-# Usage: bench/micro.sh BIN_A [BIN_B]   (rust-bench binaries, e.g. baseline and a branch build)
-# Interleaves the binaries, REPEATS (default 3) runs each, prints median renders/s as JSON lines.
+# Shared-environment contention micro benchmark (loop/macro/include templates, 8 P-core threads).
+# Usage: bench/micro.sh BIN_A [BIN_B]. Binaries are interleaved, REPEATS (default 3) runs each.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"; root="$here/.."
 cpus="${CPUS:-0,2,4,6,8,10,12,14}"; n=$(awk -F, '{print NF}' <<<"$cpus"); reps="${REPEATS:-3}"

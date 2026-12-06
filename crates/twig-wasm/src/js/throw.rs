@@ -76,7 +76,6 @@ pub fn to_js(info: &ErrorInfo, cause: Option<JsValue>) -> JsValue {
     o.into()
 }
 
-/// An engine error as a thrown value.
 pub fn engine_error(e: &Error) -> JsValue {
     let cause = cause_for(&e.to_string());
     to_js(&ErrorInfo::from_error(e), cause)

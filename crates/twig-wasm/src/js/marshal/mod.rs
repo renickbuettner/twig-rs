@@ -1,13 +1,7 @@
-//! Values crossing the boundary (plan section 5, "Marshalling").
-//!
-//! JS to Twig ([`to_value`]): `null`/`undefined` are null; a `number` is an `Int` when it is
-//! integer-valued within +-2^53, else a `Float`; a `bigint` is an `Int` (range-checked); arrays are
-//! lists; `Map`s and plain objects are mappings in iteration order (JS orders integer-like object
-//! keys first, which PHP does not: use a `Map` to avoid it); `Date` is a `DateTimeImmutable`;
-//! `Markup` instances are safe strings; functions and every other object become lazy proxies
-//! ([`JsObject`](super::proxy::JsObject)) that read properties and call methods on demand.
-//!
-//! Twig to JS ([`to_js`]): the inverse; mappings become plain objects.
+//! Values crossing the boundary. JS to Twig ([`to_value`]): integers within +-2^53 become `Int`,
+//! other numbers `Float`; `Map` keeps insertion order (plain objects put integer-like keys first,
+//! unlike PHP); functions and other objects become lazy proxies ([`JsObject`](super::proxy::JsObject)).
+//! Twig to JS ([`to_js`]) is the inverse.
 
 mod to_js;
 mod to_value;

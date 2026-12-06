@@ -44,7 +44,6 @@ impl PrefixParser for GroupingParser {
             let item = to_assign_context_variable(parser, &inner)?;
             return Ok(expr::list_expression(vec![item], token.line()));
         }
-        // determine if we are parsing an arrow function arguments
         if !parser.test(TokenType::Punctuation, Values::One(",")) {
             parser.expect_msg(
                 TokenType::Punctuation,

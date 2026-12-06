@@ -6,15 +6,11 @@ use crate::source::Source;
 /// One embedded template: `(name, code)`.
 pub type EmbeddedTemplate = (&'static str, &'static str);
 
-/// Templates compiled into the binary: a static table of `(name, code)` pairs.
+/// Templates compiled into the binary: a static `(name, code)` table.
 ///
-/// Lookups binary-search the table by name (no allocation for a canonical name such as
-/// `layouts/base.twig`); [`Loader::source`] borrows the code, it does not copy it. The table
-/// should be sorted by name, which `twig_rs::embed::templates!` and `embed!` guarantee; an
-/// unsorted table still works but is searched linearly. Names are matched the way
-/// `FilesystemLoader` matches them after normalisation: `\` equals `/`, empty and `.` segments
-/// are dropped and `..` is resolved. `@namespace/` prefixes are not special: they are part of
-/// the name.
+/// Lookups binary-search by name, so the table should be sorted (`templates!` and `embed!` do
+/// this); an unsorted table is searched linearly. Names are normalised like `FilesystemLoader`
+/// does, except that `@namespace/` prefixes are part of the name.
 ///
 /// ```
 /// use twig_rs::loader::EmbeddedLoader;

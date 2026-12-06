@@ -1,7 +1,5 @@
-//! The compact matcher against the `fancy-regex` engine on a pattern/subject grid.
-//!
-//! Both must agree on the match result, and on whether a pattern is rejected. Known,
-//! documented differences (see `compact/uni.rs`) are not in the corpus.
+//! The compact matcher against the `fancy-regex` engine on a pattern/subject grid; known
+//! differences (see `compact/uni.rs`) are excluded.
 
 use super::{Request, compact, fancy};
 

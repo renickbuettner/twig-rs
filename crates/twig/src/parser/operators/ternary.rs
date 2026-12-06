@@ -27,10 +27,8 @@ impl InfixParser for TernaryParser {
             .next_if(TokenType::Punctuation, Values::One(":"))?
             .is_some()
         {
-            // Ternary operator (expr ? expr2 : expr3)
             parser.parse_expression(self.precedence())?
         } else {
-            // Ternary without else (expr ? expr2)
             expr::constant(Attr::Str(String::new()), token.line())
         };
         Ok(expr::conditional_ternary(

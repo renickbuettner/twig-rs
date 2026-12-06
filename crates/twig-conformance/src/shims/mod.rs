@@ -1,6 +1,5 @@
-//! Rust stand-ins for the PHP helper classes and the PHP-code `--DATA--` of fixtures the
-//! literal parser cannot evaluate. Each shim is a hand-written equivalent of the fixture's
-//! DATA code, selected by fixture name.
+//! Hand-written equivalents of the PHP helper classes and `--DATA--` code the literal parser
+//! cannot evaluate, selected by fixture name.
 
 mod cases;
 mod countable_stub;

@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
-# Runs php-render.php inside php:8.5-cli with the pinned Twig submodule. Extra podman flags via PODMAN_EXTRA,
-# php ini flags via PHP_FLAGS, e.g. PHP_FLAGS="-d opcache.enable_cli=1". Remaining args go to php-render.php.
-# Paths in the arguments must be relative to the repo root (it is mounted read-only at /repo).
+# Runs php-render.php in php:8.5-cli against the pinned Twig submodule; PODMAN_EXTRA and PHP_FLAGS are passed through.
+# Path arguments are relative to the repo root (mounted read-only at /repo).
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"

@@ -48,8 +48,7 @@ impl Lexer {
         set
     }
 
-    /// Scans the whole code for tag starts, non-overlapping, left to right,
-    /// exactly like `preg_match_all` with the `lex_tokens_start` pattern.
+    /// Non-overlapping, left-to-right scan, like `preg_match_all` with `lex_tokens_start`.
     pub(super) fn find_starts(&self, bytes: &[u8]) -> Vec<Start> {
         let mut starts = Vec::new();
         let mut i = 0;

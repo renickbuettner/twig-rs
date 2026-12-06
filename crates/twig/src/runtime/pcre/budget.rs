@@ -1,25 +1,15 @@
-//! A backtracking matcher with a step budget, used for patterns that set
-//! `(*LIMIT_MATCH=n)`.
+//! Backtracking matcher with a step budget, for patterns with `(*LIMIT_MATCH=n)`.
 //!
-//! PCRE counts calls of its internal `match()` function and fails with
-//! `PREG_BACKTRACK_LIMIT_ERROR` once the count passes the limit. The `regex` and
-//! `fancy-regex` engines cannot be made to count, so a pattern that carries the setting is
-//! parsed to `regex-syntax`'s HIR and run by this small matcher, which charges one step per
-//! node visit. Step counts are comparable to PCRE's only in order of magnitude; the faithful
-//! part is that a limit error exists and is reported with the same message.
-//!
-//! Supported: literals, classes, anchors, word boundaries, concatenation, alternation,
-//! greedy and lazy repetition, capture groups (as plain groups). Anything else is
-//! `NotImplemented`.
+//! One step per HIR node visit: comparable to PCRE's `match()` count only in order of
+//! magnitude, but the limit error and its message are the same. Unsupported constructs
+//! (anything beyond literals, classes, anchors, groups, alternation, repetition) are `NotImplemented`.
 
 use crate::error::Error;
 use regex_syntax::hir::{Class, Hir, HirKind, Look};
 
-/// Recursion depth after which the matcher gives up as if the limit was exhausted
-/// (PCRE would have run out of heap or stack at a comparable point).
+/// Recursion depth treated as an exhausted budget (PCRE would exhaust heap/stack there).
 const MAX_DEPTH: usize = 1_000;
 
-/// The matcher ran out of budget.
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct LimitExhausted;
 
@@ -41,7 +31,6 @@ enum MatchStop {
     Unsupported(String),
 }
 
-/// Whether `source` matches anywhere in `subject` within `limit` steps.
 pub(super) fn is_match(source: &str, subject: &str, limit: usize) -> Outcome {
     let hir = regex_syntax::parse(source)
         .map_err(|e| Error::not_implemented(format!("budgeted matching of this pattern: {e}")))?;

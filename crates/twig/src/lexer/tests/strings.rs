@@ -16,7 +16,6 @@ fn deprecations(code: &str) -> Vec<String> {
 
 #[test]
 fn string_with_escaped_delimiter() {
-    // getStringWithEscapedDelimiter()
     assert_eq!(string_value(r"{{ '\x6' }}"), "\x06");
     assert_eq!(string_value(r"{{ '\065\x64' }}"), "5d");
     // octal escape overflowing a single byte is constrained with % 256: "\xff" (lossy, invalid UTF-8)
@@ -61,7 +60,6 @@ fn unknown_escapes_drop_the_backslash_and_deprecate() {
 
 #[test]
 fn deprecation_messages() {
-    // getStringWithEscapedDelimiterProducingDeprecation()
     assert_eq!(
         deprecations(r"{{ 'App\Test' }}"),
         [
@@ -82,7 +80,6 @@ fn deprecation_messages() {
     );
     assert_eq!(string_value(r#"{{ "foo \' bar" }}"#), "foo ' bar");
     assert_eq!(string_value(r#"{{ 'foo \" bar' }}"#), "foo \" bar");
-    // the line number is the line of the string start
     let d = deprecations("a\n{{ 'x\\q' }}");
     assert!(
         d[0].ends_with("at position 3 in \"index\" at line 2."),

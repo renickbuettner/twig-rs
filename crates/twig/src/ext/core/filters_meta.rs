@@ -13,7 +13,6 @@ fn sandboxed(name: &str) -> Filter {
 
 pub(super) fn filters() -> Vec<Filter> {
     vec![
-        // formatting filters
         Filter::new("date"),
         Filter::new("date_modify"),
         Filter::new("format"),
@@ -21,11 +20,9 @@ pub(super) fn filters() -> Vec<Filter> {
         Filter::new("number_format"),
         Filter::new("abs"),
         Filter::new("round"),
-        // encoding
         Filter::new("url_encode"),
         Filter::new("json_encode"),
         Filter::new("convert_encoding"),
-        // string filters
         charset("title"),
         charset("capitalize"),
         charset("upper"),
@@ -37,7 +34,6 @@ pub(super) fn filters() -> Vec<Filter> {
             .pre_escape("html")
             .is_safe(&["html"])
             .deprecated(DeprecatedCallableInfo::new("twig/twig", "3.12")),
-        // array helpers
         Filter::new("join"),
         charset("split"),
         sandboxed("sort"),
@@ -48,14 +44,12 @@ pub(super) fn filters() -> Vec<Filter> {
         sandboxed("map"),
         sandboxed("reduce"),
         sandboxed("find"),
-        // string/array filters
         charset("reverse"),
         charset("shuffle"),
         charset("length"),
         charset("slice"),
         charset("first"),
         charset("last"),
-        // iteration and runtime
         Filter::new("default").node_class(NodeKind::DefaultFilter),
         Filter::new("keys"),
         Filter::new("invoke"),

@@ -1,8 +1,6 @@
 #!/usr/bin/env python3
-"""Runs the twig-wasm benchmark in Ladybird (headless, via ladybird-driver / WebDriver). Runs inside the container.
-
-Usage: run.py timing <secs>  |  run.py mem <size> <iters>
-Prints exactly one JSON line on stdout (diagnostics go to stderr). The repo is read from $REPO (default /repo).
+"""Runs the twig-wasm benchmark in Ladybird (headless, ladybird-driver over WebDriver) inside the container.
+Usage: run.py timing <secs> | run.py mem <size> <iters>. Prints one JSON line; diagnostics go to stderr; repo from $REPO.
 """
 import http.client, json, os, socket, subprocess, sys, tempfile, threading, time
 from pathlib import Path

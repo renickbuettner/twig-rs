@@ -97,7 +97,6 @@ mod tests {
         assert_eq!(info.missing_template.as_deref(), Some("a/b.twig"));
         let other = ErrorInfo::from_error(&Error::loader("Unable to read."));
         assert_eq!(other.missing_template, None);
-        // Only loader errors carry it.
         let rt = Error::runtime("Template \"a\" is not defined.");
         assert_eq!(ErrorInfo::from_error(&rt).missing_template, None);
     }

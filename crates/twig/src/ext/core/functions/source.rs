@@ -3,7 +3,6 @@ use crate::error::ErrorKind;
 use crate::runtime::{Natives, Params};
 use crate::value::{Value, php};
 
-/// `source(name, ignore_missing = false)`: the raw template code.
 pub(super) fn register(n: &mut Natives) {
     n.function(
         "source",

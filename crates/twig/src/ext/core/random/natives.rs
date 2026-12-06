@@ -10,7 +10,6 @@ fn php_error(c: &Call<'_, '_>, message: &str) -> Error {
     ))
 }
 
-/// `mt_rand($min, $max)`.
 fn mt_rand(c: &Call<'_, '_>, min: i64, max: i64) -> Result<i64, Error> {
     if max < min {
         return Err(php_error(

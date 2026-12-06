@@ -1,8 +1,5 @@
-//! PHP's scalar semantics: truthiness, loose comparison, arithmetic with
-//! overflow to float, numeric strings and string conversion.
-//!
-//! Every rule is pinned by golden tables generated with the PHP reference
-//! (`conformance/golden/php-*.golden`, see `tools/php-oracle`).
+//! PHP's scalar semantics: truthiness, loose comparison, arithmetic with overflow to float,
+//! numeric strings and string conversion. Pinned by `conformance/golden/php-*.golden` (`tools/php-oracle`).
 
 mod arith;
 mod compare;

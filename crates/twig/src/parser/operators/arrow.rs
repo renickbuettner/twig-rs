@@ -23,8 +23,7 @@ impl InfixParser for ArrowParser {
     }
 
     fn parse(&self, parser: &mut Parser<'_>, left: Node, token: Token) -> Result<Node, Error> {
-        // As the expression of the arrow function is independent from the current
-        // precedence, we want a precedence of 0.
+        // The body is independent of the surrounding precedence.
         let body = parser.parse_expression(0)?;
         expr::arrow_function(body, left, token.line())
     }

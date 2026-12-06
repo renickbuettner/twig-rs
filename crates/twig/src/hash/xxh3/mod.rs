@@ -1,9 +1,7 @@
-//! Scalar XXH3, 64 and 128 bit, unseeded, with the default 192-byte secret.
+//! Scalar XXH3, 64 and 128 bit, unseeded, default 192-byte secret; safe Rust, one-shot only.
 //!
-//! Safe Rust, one-shot only. The algorithm and constants follow the xxHash reference implementation
-//! (BSD-2-Clause, Yann Collet) and were checked against the `xxhash-rust` crate (BSL-1.0); see
-//! `THIRD_PARTY_NOTICES.md`. Seeds and custom secrets are not supported because nothing here uses them.
-//! Output is verified bit for bit against reference vectors in `tests`.
+//! Follows the xxHash reference (BSD-2-Clause) and is verified bit for bit in `tests`;
+//! see `THIRD_PARTY_NOTICES.md`.
 
 mod long;
 mod short;

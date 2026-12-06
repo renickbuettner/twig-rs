@@ -64,9 +64,8 @@ impl InfixParser for FunctionCallParser {
             return Err(parser.error("Function name must be an identifier.", line));
         }
         let name = left.name_attr().unwrap_or_default().to_owned();
-        // A bare call to a macro imported via "from" is syntactically a function call;
-        // it is resolved through the "function" imported symbol registered by the
-        // `from` tag, which maps the local alias to the macro name and its template.
+        // `{% from %}` registers macros as "function" imported symbols: a bare macro call
+        // is syntactically a function call.
         if let Some((macro_name, reference)) = parser.imported_symbol("function", &name) {
             let arguments = parse_callable_arguments(parser, line, false, true)?;
             let template = reference
@@ -83,8 +82,7 @@ impl InfixParser for FunctionCallParser {
         let function = parser.get_function(&name, line)?;
         if let Some(callable) = function.options().parser_callable.clone() {
             let mut node = callable(parser, args, line)?;
-            // remember the original function name so the sandbox can enforce
-            // the allow-list even though the parser callable returned a specialized node
+            // The sandbox allow-list needs the original name; the callable may return a specialised node.
             node.set_attr("sandboxed_function_name", Attr::Str(name));
             node.set_attr("sandboxed_function", Attr::Function(function));
             return Ok(node);

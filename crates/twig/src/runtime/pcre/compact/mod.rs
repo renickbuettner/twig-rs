@@ -1,19 +1,8 @@
-//! A compact backtracking PCRE matcher for `matches` (used when Cargo feature `pcre-fancy` is
-//! off, i.e. in the `twig-wasm` artifacts, where `fancy-regex` and `regex-syntax` with their
-//! Unicode tables cost over 300 KB gzip).
+//! Dependency-free backtracking PCRE matcher for `matches` when `pcre-fancy` is off (`twig-wasm`,
+//! where `fancy-regex` and its Unicode tables cost over 300 KB gzip).
 //!
-//! Supported: literals, `. ^ $`, classes (ranges, `\d \w \s \h \v`, POSIX `[:alpha:]`, `\p{..}`
-//! for a few properties), greedy, lazy and possessive quantifiers (`* + ? {n,m}`), capture,
-//! named, non-capturing and atomic groups, alternation, `\b \B \A \z \Z`, backreferences
-//! (`\1`, `\g{n}`, `\k<name>`), lookahead and fixed-length lookbehind, inline flags
-//! `(?imsx-imsx)`, flags `i m s x`, `\Q..\E`, `\xhh`, `\x{..}`, `\n \t ...`, `(*FAIL)`.
-//!
-//! Not implemented (reported as `NotImplemented`): recursion, conditionals, branch reset,
-//! `\R \X \C \G \K`, backtracking verbs other than `(*FAIL)`, Unicode properties and scripts
-//! beyond `L Lu Ll N Nd Han`. Case-insensitive matching and `\w` use `core`'s char tables
-//! (see [`uni`]). Matching is by backtracking with PCRE's priority order, so atomic groups,
-//! possessive quantifiers and lookarounds behave like PCRE; the budget counts backtracks and
-//! defaults to PHP's `pcre.backtrack_limit`.
+//! Supports the subset templates use (classes, quantifiers, groups, backreferences, lookaround,
+//! inline flags); everything else is `NotImplemented`. Backtracking follows PCRE's priority order.
 
 mod ast;
 mod class;

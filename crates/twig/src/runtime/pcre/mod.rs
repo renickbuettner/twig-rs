@@ -1,18 +1,8 @@
 //! `preg_match()` for the `matches` operator.
 //!
-//! This module parses the PHP side of a pattern (delimiters, modifiers, leading `(*VERB)`
-//! settings) and hands the body to one of two engines:
-//!
-//! - [`fancy`] (Cargo feature `pcre-fancy`, on by default): a translator to the `fancy-regex`
-//!   crate. Full Unicode tables, linear-time matching for patterns without backreferences or
-//!   lookaround. Large when compiled to WebAssembly.
-//! - [`compact`]: an in-house backtracking matcher with no dependencies, used when
-//!   `pcre-fancy` is off (the `twig-wasm` build). It supports the PCRE subset templates use;
-//!   see its module docs for the exact dialect and the Unicode limits.
-//!
-//! What neither engine can express (recursion, conditionals, most backtracking control verbs,
-//! newline conventions) is reported as `NotImplemented` rather than approximated; see
-//! [`verbs`] for the leading settings.
+//! Parses delimiters, modifiers and leading `(*VERB)` settings, then runs the body on [`fancy`]
+//! (feature `pcre-fancy`) or the dependency-free [`compact`] matcher (`twig-wasm`). Unsupported
+//! constructs (recursion, conditionals, most verbs) are `NotImplemented`, never approximated.
 
 #[cfg(any(not(feature = "pcre-fancy"), test))]
 mod compact;
@@ -32,18 +22,13 @@ pub(super) const DEFAULT_BACKTRACK_LIMIT: usize = 1_000_000;
 
 /// A parsed `matches` request: pattern pieces after delimiter, modifier and leading-verb handling.
 pub(super) struct Request<'a> {
-    /// The full pattern with delimiters, for messages.
     pub pattern: &'a str,
-    /// The pattern body without delimiters and leading verbs.
     pub body: &'a str,
-    /// Active flag letters out of `i m s x`.
     pub flags: &'a str,
-    /// `(*LIMIT_MATCH=n)`.
     pub match_limit: Option<usize>,
     pub subject: &'a str,
 }
 
-/// Whether the pattern carries the `u` modifier.
 pub(crate) fn has_utf8_flag(pattern: &str) -> bool {
     let Some(open) = pattern.chars().next() else {
         return false;
@@ -67,9 +52,8 @@ fn closing_delimiter(open: char) -> char {
 
 /// `preg_match($pattern, $subject)` as a boolean.
 ///
-/// A leading `(*LIMIT_MATCH=n)` lowers the backtrack budget. Engines count steps differently
-/// from PCRE's `match()` calls, so only the *existence* of a limit error is faithful for small
-/// `n`; the threshold differs.
+/// A leading `(*LIMIT_MATCH=n)` lowers the budget; engines count steps differently from PCRE,
+/// so only the existence of a limit error is faithful.
 pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
     let mut chars = pattern.chars();
     let Some(open) = chars

@@ -1,6 +1,5 @@
-//! Port of `ErrorTest.php`: errors carry the template name, line and source so a debug page
-//! can show an excerpt. PHP-only parts (wrapping of `\Exception`s, compiled-class file and line,
-//! custom compile nodes) have no counterpart; see docs/parity.md.
+//! Port of `ErrorTest.php`: errors carry template name, line and source for debug excerpts.
+//! PHP-only parts (`\Exception` wrapping, compiled-class file/line, custom compile nodes) are omitted; see docs/parity.md.
 
 use twig_rs::env::{EnvironmentOptions, Function};
 use twig_rs::loader::{ArrayLoader, FilesystemLoader};

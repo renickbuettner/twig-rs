@@ -1,9 +1,4 @@
-//! The `fancy-regex` engine behind `matches` (Cargo feature `pcre-fancy`).
-//!
-//! `fancy-regex` covers backreferences, lookaround, atomic groups and possessive quantifiers;
-//! [`super::translate`] adapts PCRE spellings. A leading `(*LIMIT_MATCH=n)` runs the pattern on
-//! the budgeted matcher in [`super::budget`], or on `fancy-regex` with the same limit when it
-//! uses backreferences or lookaround.
+//! The `fancy-regex` engine behind `matches` (feature `pcre-fancy`), via [`super::translate`].
 
 use super::{DEFAULT_BACKTRACK_LIMIT, Request, budget, invalid, limit_error, translate};
 use crate::error::Error;

@@ -1,7 +1,4 @@
 //! `Twig\Extension\CoreExtension`: tags, operators, filters, functions and tests.
-//!
-//! Only metadata lives here (names and options); runtime implementations are
-//! attached in a later milestone.
 
 #[cfg(feature = "date")]
 pub mod date;

@@ -15,7 +15,6 @@ struct Item {
 #[derive(ToValue, Debug, Clone)]
 #[allow(dead_code)]
 pub(crate) struct Page {
-    /// the title
     #[doc = "x"]
     pub title: String,
     pub(crate) items: Vec<Item2>,
@@ -109,7 +108,6 @@ fn nested_structs_render_in_a_template() {
     // `..parent` takes the derived array
     let ctx = context! { "title" => "Own", ..page.to_array() };
     assert_eq!(render("{{ title }}", ctx), "Own");
-    // and the struct itself is a value
     assert_eq!(context! { page }.len(), 1);
 }
 

@@ -1,9 +1,6 @@
 //! `enum()` and `enum_cases()`: PHP enums provided by the host.
-//!
-//! The engine has no reflection, so the host registers its enums with
-//! [`Environment::register_enum`](crate::Environment::register_enum); `enum('Fully\Qualified')`
-//! then returns the first case and `enum_cases()` all of them. A case value exposes `name` and
-//! (backed enums) `value`, every case as a constant-like attribute, and a `cases()` method.
+//! The engine has no reflection, so hosts register enums with
+//! [`Environment::register_enum`](crate::Environment::register_enum).
 
 mod compile;
 mod natives;

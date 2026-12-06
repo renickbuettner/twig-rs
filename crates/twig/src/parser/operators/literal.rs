@@ -25,7 +25,6 @@ impl PrefixParser for LiteralParser {
     }
 
     fn precedence(&self) -> i32 {
-        // not used
         0
     }
 
@@ -125,13 +124,11 @@ fn parse_sequence(parser: &mut Parser<'_>) -> Result<Node, Error> {
                 Values::One(","),
                 "A sequence element must be followed by a comma",
             )?;
-            // trailing ,?
             if parser.test(TokenType::Punctuation, Values::One("]")) {
                 break;
             }
         }
         first = false;
-        // Check for empty slots (comma with no expression)
         if parser.test(TokenType::Punctuation, Values::One(",")) {
             let line = parser.current_token().line();
             expr::array_add_element(&mut node, expr::empty_expression(line), None);
@@ -170,7 +167,6 @@ fn parse_mapping(parser: &mut Parser<'_>) -> Result<Node, Error> {
                 Values::One(","),
                 "A mapping value must be followed by a comma",
             )?;
-            // trailing ,?
             if parser.test(TokenType::Punctuation, Values::One("}")) {
                 break;
             }
@@ -185,12 +181,7 @@ fn parse_mapping(parser: &mut Parser<'_>) -> Result<Node, Error> {
             expr::array_add_element(&mut node, value, None);
             continue;
         }
-        // a mapping key can be:
-        //
-        //  * a number -- 12
-        //  * a string -- 'a'
-        //  * a name, which is equivalent to a string -- a
-        //  * an expression, which must be enclosed in parentheses -- (1 + 2)
+        // Mapping key: number, string, name (same as a string) or parenthesised expression.
         let key;
         if let Some(token) = parser.next_if(TokenType::Name, Values::Any)? {
             key = expr::constant(token_value_attr(token.value()), token.line());

@@ -6,7 +6,6 @@ use crate::attrs::{self, Meta};
 use crate::error::Error;
 use proc_macro::{Delimiter, Spacing, Span, TokenStream, TokenTree};
 
-/// Everything the code generators read from the input.
 pub struct Item {
     pub name: String,
     pub name_span: Span,
@@ -19,13 +18,10 @@ pub struct Item {
 /// `<'a, T: Bound = Default, const N: usize> where ...`, split for `impl` headers.
 #[derive(Default)]
 pub struct Generics {
-    /// The parameters as declared in an `impl<...>` (defaults removed).
     pub decl: String,
-    /// The parameters as used in `Name<...>`.
     pub uses: String,
-    /// Names of the type parameters (they get a `ToValue` bound).
+    /// Type parameters get a `ToValue` bound.
     pub type_params: Vec<String>,
-    /// The user's `where` predicates (no keyword).
     pub predicates: String,
 }
 
@@ -34,7 +30,6 @@ pub struct Field {
     /// The identifier as written (`r#type` keeps its prefix, valid in `self.r#type`).
     pub ident: String,
     pub span: Span,
-    /// The array key: `rename`, else the identifier without `r#`.
     pub key: String,
     pub skip: bool,
     pub flatten: bool,
@@ -141,7 +136,6 @@ fn attribute(tokens: &[TokenTree], pos: &mut usize) -> Option<TokenTree> {
     None
 }
 
-/// `pub`, `pub(crate)`, `pub(in path)`.
 fn visibility(tokens: &[TokenTree], pos: &mut usize) {
     if is_ident(tokens.get(*pos), "pub") {
         *pos += 1;
@@ -209,7 +203,7 @@ fn parse_generics(tokens: &[TokenTree], pos: &mut usize) -> Result<Generics, Err
         return Err(Error::new(span, "unclosed `<` in the generic parameters"));
     }
     let inner = &tokens[start..*pos];
-    *pos += 1; // the closing `>`
+    *pos += 1;
     let mut g = Generics::default();
     let (mut decls, mut uses) = (Vec::new(), Vec::new());
     for param in split_commas(inner) {

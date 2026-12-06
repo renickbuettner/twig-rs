@@ -1,9 +1,8 @@
 //! A from-scratch Rust implementation of the [Twig](https://twig.symfony.com) template
 //! language, tracking Twig 3.31.1.
 //!
-//! The engine lexes, parses and interprets templates directly; there is no PHP code
-//! generation. PHP scalar semantics (loose comparison, float printing, array keys) are
-//! reproduced and checked against the PHP reference.
+//! The engine lexes, parses and interprets templates directly (no PHP code generation).
+//! PHP scalar semantics are reproduced and checked against the PHP reference.
 //!
 //! # Quick start
 //!
@@ -23,10 +22,8 @@
 //! # Ok::<(), twig_rs::Error>(())
 //! ```
 //!
-//! Load templates from disk with [`loader::FilesystemLoader`], combine loaders with
-//! [`loader::ChainLoader`], add filters/functions/tests/tags through [`env::Extension`],
-//! and restrict untrusted templates with the [`sandbox`] module. Errors are one
-//! [`Error`] type with an [`ErrorKind`] that maps to Twig's exception classes.
+//! Further entry points: [`loader::FilesystemLoader`], [`loader::ChainLoader`], extensions via
+//! [`env::Extension`], the [`sandbox`] module, and one [`Error`] type with an [`ErrorKind`].
 //!
 //! # Features
 //!
@@ -54,8 +51,7 @@
     not(test),
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
-// Single-threaded wasm drops the `Send + Sync` bound of host objects (see `sync`), so `Value` is
-// legitimately `!Send` there.
+// Single-threaded wasm drops the `Send + Sync` bound of host objects (see `sync`), so `Value` is `!Send` there.
 #![cfg_attr(
     all(target_arch = "wasm32", not(target_feature = "atomics")),
     allow(clippy::arc_with_non_send_sync)

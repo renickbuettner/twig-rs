@@ -4,9 +4,7 @@ use super::kind::TokenType;
 use super::value::TokenValue;
 use std::fmt;
 
-/// Expected token values for [`Token::test`] and friends.
-///
-/// Mirrors PHP's `$values` argument: `null`, a string, or an array of strings.
+/// Expected token values for [`Token::test`]: `null`, a string, or an array of strings (PHP `$values`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Values<'a> {
     /// Any value (PHP `null`).

@@ -26,7 +26,6 @@ pub(crate) fn empty_blocks() -> Arc<BlockTable> {
     EMPTY.with(Arc::clone)
 }
 
-/// A shared empty array.
 pub(crate) fn empty_array() -> Arc<Array> {
     thread_local! {
         static EMPTY: Arc<Array> = Arc::new(Array::new());

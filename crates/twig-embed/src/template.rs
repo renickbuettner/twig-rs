@@ -1,8 +1,6 @@
-//! `#[derive(Template)]`: a struct with a template of its own.
-//!
-//! `#[template(path = "page.twig")]` is resolved next to the Rust file that contains the struct
+//! `#[derive(Template)]`. `#[template(path = "page.twig")]` is resolved next to the struct's Rust file
 //! (`Span::local_file`, stable since Rust 1.88), then below `<CARGO_MANIFEST_DIR>/templates`.
-//! `#[template(source = "...")]` embeds the text. `name = "..."` sets the template name.
+//! `#[template(source = "...")]` embeds the text; `name = "..."` sets the template name.
 
 use crate::attrs::{self, Meta};
 use crate::codegen::{array_body, impl_header, krate};
@@ -107,8 +105,6 @@ fn unknown(m: &Meta, key: &str) -> Error {
     )
 }
 
-/// The file `path` refers to: next to the Rust file of the struct first, then below
-/// `<CARGO_MANIFEST_DIR>/templates`.
 fn resolve(path: &str, struct_span: Span, path_span: Span) -> Result<PathBuf, Error> {
     let mut tried: Vec<PathBuf> = Vec::new();
     if let Some(dir) = source_dir(struct_span) {

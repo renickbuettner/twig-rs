@@ -23,8 +23,7 @@ function build(glue, options, tzdata) {
 
 /**
  * Builds `createTwig` / `createTwigSync` for one wasm-bindgen glue module and artifact URL.
- * `usesTzdata` is true for the artifact that expects host-supplied timezone data (the default
- * build); it loads the shipped pack on demand when `tzdata: true` or a non-UTC `timezone` is given.
+ * `usesTzdata`: the default build loads the shipped pack on demand (`tzdata: true` or a non-UTC `timezone`).
  */
 export function makeFactories(glue, defaultUrl, { usesTzdata = false } = {}) {
   return {

@@ -1,10 +1,6 @@
-//! Parses every template of every upstream fixture with the Rust parser and compares
-//! the result with the PHP parser (`conformance/golden/parse-fixtures.golden`, written by
-//! `tools/php-oracle/gen_parse_fixtures_golden.py` using the `fixtures` oracle profile).
-//!
-//! Per template the AST dump (or the `Class: message` error) and the deprecations must be
-//! byte-identical. Mismatches not listed in `conformance/parse-known-mismatches.txt` fail
-//! the test; the full list goes to `target/parse-fixtures-report.txt`.
+//! Compares the Rust parser with the PHP parser per fixture template (AST dump or error, and
+//! deprecations, byte-identical) against `conformance/golden/parse-fixtures.golden`. Mismatches
+//! not in `conformance/parse-known-mismatches.txt` fail; the full list goes to `target/`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -84,8 +80,7 @@ fn every_fixture_template_parses_like_php() {
             seen += 1;
             let is_compile_error =
                 matches!(&rec.outcome, Outcome::Error(e) if Some(e.as_str()) == expected_exception);
-            // The template text PHP's IntegrationTestCase extracts (it keeps the newline after
-            // the `--TEMPLATE--` marker, so line numbers are one higher than `fixture.rs` yields).
+            // PHP keeps the newline after `--TEMPLATE--`, so its line numbers are one higher.
             let php_code = rec.source.as_deref().unwrap_or(code);
             match php_code.strip_prefix('\n') {
                 Some(rest) if rest == code => source_leading_newline += 1,

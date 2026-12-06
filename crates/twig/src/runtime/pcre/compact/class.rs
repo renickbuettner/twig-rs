@@ -38,7 +38,6 @@ fn posix(name: &str) -> Option<&'static [(char, char)]> {
     })
 }
 
-/// The `\p` / `\P` property after the letter; `negate` is true for `\P`.
 pub(super) fn property(p: &mut Parser, negate: bool) -> Result<(Kind, bool), Fail> {
     let mut name = String::new();
     let mut negate = negate;
@@ -76,7 +75,6 @@ pub(super) fn property(p: &mut Parser, negate: bool) -> Result<(Kind, bool), Fai
     Ok((kind, negate))
 }
 
-/// What a backslash means inside a class.
 enum Esc {
     Item(Item),
     Char(char),
@@ -103,7 +101,6 @@ fn class_escape(p: &mut Parser) -> Result<Esc, Fail> {
     }
 }
 
-/// A `[:name:]` item, with the opening `[` already consumed and `:` next.
 fn posix_item(p: &mut Parser) -> Result<Option<Item>, Fail> {
     let start = p.pos;
     p.pos += 1;
@@ -125,7 +122,6 @@ fn posix_item(p: &mut Parser) -> Result<Option<Item>, Fail> {
     Ok(None)
 }
 
-/// Parses a class after its opening `[`.
 pub(super) fn parse_class(p: &mut Parser) -> Result<Node, Fail> {
     let negated = p.peek() == Some('^');
     p.pos += usize::from(negated);

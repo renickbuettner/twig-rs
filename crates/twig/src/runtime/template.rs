@@ -50,7 +50,6 @@ impl Template {
         t
     }
 
-    /// The template compiled for `{% embed %}` number `index` of this template.
     pub(crate) fn embedded_template(&self, index: i64) -> Option<Arc<Template>> {
         self.embeds.get(index)
     }
@@ -84,7 +83,6 @@ impl Template {
         self.node.node("parent")
     }
 
-    /// The `BlockNode` named `name` defined by this template.
     pub(crate) fn block(&self, name: &str) -> Option<&Node> {
         let wrapper = self.node.node("blocks")?.node(name)?;
         // The module stores each block as `BodyNode[BlockNode]`.
@@ -100,7 +98,6 @@ impl Template {
         self.node.node("macros")?.node(name)
     }
 
-    /// Declared macros in definition order.
     pub(crate) fn macros(&self) -> Vec<(&str, &Node)> {
         self.node
             .node("macros")

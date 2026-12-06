@@ -25,7 +25,6 @@ impl TokenParser for GuardTokenParser {
         }
         let mut name = parser.expect(TokenType::Name)?.str_value().to_owned();
         if guard_type == "test" && parser.test(TokenType::Name, Values::Any) {
-            // try 2-words tests
             name = format!("{name} {}", parser.current_token().str_value());
             parser.stream_mut().next()?;
         }

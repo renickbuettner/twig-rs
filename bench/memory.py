@@ -29,7 +29,6 @@ o = ["# Memory usage\n",
      "| Unit | MB = 10^6 bytes; RSS (resident set) unless stated |\n"
      "| Browsers | PSS (shared pages divided between processes), summed over all of the browser's processes |\n"]
 
-# 1. Native engine heap
 o.append("## 1. twig-rs native: where the memory goes\n")
 o.append("Exact heap bytes from a counting allocator (`--features heap-track`), one thread, `bench/rust-bench mem`. 200 renders after the first one; "
          "\"growth\" is the change in live heap over those 200 renders (0 = no leak, no cache growth).\n")
@@ -47,7 +46,6 @@ o.append("\n| Note | Detail |\n|---|---|\n"
          "| Transient peak | scales with the page (output string, intermediate values) and is freed again |\n"
          "| Allocator | the engine allocates far more over a render than its peak, so allocator choice matters: mimalloc gives about +6 % throughput for about twice the resident memory (section 2) |\n")
 
-# 2. Process RSS comparison
 o.append("## 2. Process memory while rendering, all runtimes\n")
 o.append("One process (or one page) renders the page once, then 200 times.\n\n"
          "| Column | Meaning |\n|---|---|\n"
@@ -90,7 +88,6 @@ phpo = [b for b in med_rows if b[1] == "PHP 8.5, opcache"][0]; nod = [b for b in
 o[1] = (f"Medium page, total process memory: twig-rs native {nat[2]} MB (mimalloc {mim[2]}), PHP opcache {phpo[2]} MB, twig-wasm in Node {nod[2]} MB; browsers {min(float(b[2]) for b in br):.0f} to {max(float(b[2]) for b in br):.0f} MB (mostly the browser itself).\n"
         "Native heap per render is flat (0 B growth over 200 renders); the engine's own share is single-digit MB.\n")
 
-# 3. Multi-thread
 o.append("## 3. Memory with many threads (native)\n")
 o.append("RSS at the end of a 2 s throughput run with N render threads (`bench/rust-bench par`).\n\n"
          "| Setup | Holds |\n|---|---|\n"
@@ -121,7 +118,6 @@ if php:
     o.append(f"\n**PHP** (one request per process): with opcache one worker is about {mb(one)} MB RSS on the medium page, so 8 workers are up to {8 * one / MB:.0f} MB. "
              "Upper bound: the PHP binary, opcache shared memory and shared libraries are shared between processes, which RSS counts once per process.\n")
 
-# 4. PHP detail
 o.append("## 4. PHP Twig detail (PHP-level memory)\n")
 o.append("`memory_get_usage()` differences, medium page. Compiled template classes live in opcache shared memory, which this does not count.\n")
 body = []

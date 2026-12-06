@@ -22,12 +22,10 @@ fn change(precedence: i32) -> PrecedenceChange {
 pub fn expression_parsers() -> Vec<ExpressionParser> {
     let infix = |p: Bin| ExpressionParser::infix(p);
     vec![
-        // unary operators
         ExpressionParser::prefix(Un::new(K::NotUnary, "not", 50).precedence_change(change(70))),
         ExpressionParser::prefix(SpreadParser),
         ExpressionParser::prefix(Un::new(K::NegUnary, "-", 500)),
         ExpressionParser::prefix(Un::new(K::PosUnary, "+", 500)),
-        // binary operators
         infix(
             Bin::new(K::ElvisBinary, "?:", 5)
                 .right()
@@ -75,23 +73,16 @@ pub fn expression_parsers() -> Vec<ExpressionParser> {
                 .right()
                 .description("Exponentiation operator"),
         ),
-        // ternary operator
         ExpressionParser::infix(TernaryParser),
-        // assignment operator
         ExpressionParser::infix(AssignmentParser::new("=")),
-        // Twig callables
         ExpressionParser::infix(IsParser),
         ExpressionParser::infix(IsNotParser),
         ExpressionParser::infix(FilterParser),
         ExpressionParser::infix(FunctionCallParser),
-        // get attribute operators
         ExpressionParser::infix(DotParser),
         ExpressionParser::infix(SquareBracketParser),
-        // group expression
         ExpressionParser::prefix(GroupingParser),
-        // arrow function
         ExpressionParser::infix(ArrowParser),
-        // all literals
         ExpressionParser::prefix(LiteralParser),
     ]
 }

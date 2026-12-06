@@ -46,10 +46,8 @@ export interface TwigOptions {
   onDeprecation?: (message: string) => void;
   limits?: Limits;
   /**
-   * Timezone data for the default build (it does not bundle the IANA database): `true` loads the
-   * pack shipped as `twig-wasm/tzdata.bin`, which also happens when `timezone` is a non-UTC zone;
-   * or pass the pack bytes, or a function `(zoneName) => Uint8Array | null` returning TZif data.
-   * `createTwigSync` needs the bytes or the function. A provider stays installed for the life of the wasm instance (it is shared by every `Twig` created from the same module). Ignored by `twig-wasm/full` and `twig-wasm/minimal`.
+   * Timezone data (the default build does not bundle IANA): `true` loads `twig-wasm/tzdata.bin`, or pass the
+   * bytes or `(zoneName) => Uint8Array | null`. Installed once per wasm instance; ignored by `full` and `minimal`.
    */
   tzdata?: boolean | BufferSource | ((zoneName: string) => Uint8Array | null);
   /** Instantiation overrides: a compiled module, bytes, or a URL of the `.wasm` file. */
@@ -125,10 +123,7 @@ export class Twig {
   clearCache(): this;
   /** The template names `name` references literally. */
   staticDependencies(name: string): string[];
-  /**
-   * Renders with an asynchronous source: fetches static dependencies up front and retries when a
-   * dynamic include misses. `fetchSource` returns the source, or `null`/`undefined` when absent.
-   */
+  /** Renders with an async source: fetches static dependencies first, retries on dynamic include misses. */
   renderAsync(
     name: string,
     context: Context | undefined,

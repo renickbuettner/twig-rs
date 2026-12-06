@@ -28,8 +28,7 @@ struct Spec {
 }
 
 fn leak(name: String) -> &'static str {
-    // Parameter names are `&'static str` in the engine. They are registered once per callable,
-    // so the leak is bounded by the number of declared parameters.
+    // Engine parameter names are `&'static str`; the leak is bounded by declared parameters.
     Box::leak(name.into_boxed_str())
 }
 
@@ -176,7 +175,6 @@ pub fn register(
     Ok(())
 }
 
-/// Used by `JsCast` consumers that need the callback as a typed `Function`.
 pub fn as_function(v: &JsValue) -> Result<Function, String> {
     v.clone()
         .dyn_into::<Function>()

@@ -1,10 +1,9 @@
-//! In-house hash functions, so that the engine crate has no third-party runtime dependency.
+//! In-house hash functions, so the engine has no third-party runtime dependency.
 //!
-//! - [`FoldState`]: the hasher behind `Array` (`value::ordmap`), a folded-multiply hasher.
-//! - [`xxh3`]: scalar XXH3 (64 and 128 bit, unseeded) for the `createTemplate` name and the embedded
-//!   loader cache key; the output must match PHP's `xxh128` bit for bit.
+//! - [`FoldState`]: the hasher behind `Array` (`value::ordmap`).
+//! - [`xxh3`]: unseeded XXH3 64/128 bit; must match PHP's `xxh128` bit for bit.
 //!
-//! See `docs/hashing.md` for the design, the licence notes and the performance gate.
+//! See `docs/hashing.md`.
 
 mod fold;
 pub(crate) mod xxh3;
