@@ -38,14 +38,20 @@ pub(crate) fn escape_value(
             m.content().to_owned()
         }
         Value::Str(s) => s.to_string(),
-        Value::Object(o) if o.is_stringable() => {
-            if auto && runtime.is_safe_class(o.type_name(), &o.parent_types(), &strategy) {
-                return Ok(Value::from(
-                    acc.object_to_string(&**o).map_err(Error::from)?,
-                ));
+        Value::Object(o) => match acc.try_object_to_string(&**o)? {
+            Some(plain) => {
+                if auto && runtime.is_safe_class(o.type_name(), &o.parent_types(), &strategy) {
+                    return Ok(Value::from(plain));
+                }
+                plain
             }
-            acc.object_to_string(&**o).map_err(Error::from)?
-        }
+            None => {
+                if BUILTIN_STRATEGIES.contains(&strategy.as_str()) {
+                    return Ok(value.clone());
+                }
+                php::to_php_string(&acc, value).map_err(Error::from)?
+            }
+        },
         other => {
             if BUILTIN_STRATEGIES.contains(&strategy.as_str()) {
                 return Ok(other.clone());

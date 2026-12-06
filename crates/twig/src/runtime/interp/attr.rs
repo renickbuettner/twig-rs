@@ -8,21 +8,6 @@ use crate::runtime::scope::Scope;
 use crate::value::php;
 use crate::value::{Key, Value};
 
-/// `CoreExtension::ARRAY_LIKE_CLASSES`: native classes whose offsets need no policy entry.
-const ARRAY_LIKE_CLASSES: [&str; 11] = [
-    "ArrayIterator",
-    "ArrayObject",
-    "CachingIterator",
-    "RecursiveArrayIterator",
-    "RecursiveCachingIterator",
-    "SplDoublyLinkedList",
-    "SplFixedArray",
-    "SplObjectStorage",
-    "SplQueue",
-    "SplStack",
-    "WeakMap",
-];
-
 fn is_property_error(e: &Error) -> bool {
     matches!(
         e.security_detail(),
@@ -273,22 +258,19 @@ impl Interp<'_> {
             let _ = this;
             e
         };
-        // `goto methodCheck` after a rejected property read
+        // A rejected property read may still fall back to an allowed method. Check before any
+        // ArrayAccess probe so denied offsets never reach host code.
         let mut method_check_only = false;
         if sandboxed
             && call != "method"
             && let Value::Object(o) = object
-            && acc.offset(&**o, item).is_some()
-            && !ARRAY_LIKE_CLASSES.contains(&o.type_name())
+            && let Err(e) = acc.check_property_allowed(&**o, &item_str)
         {
-            let key = php::to_php_string(&acc, item).unwrap_or_default();
-            if let Err(e) = acc.check_property_allowed(&**o, &key) {
-                if !is_property_error(&e) {
-                    return Err(located(self, e));
-                }
-                property_error = Some(e);
-                method_check_only = true;
+            if !is_property_error(&e) {
+                return Err(located(self, e));
             }
+            property_error = Some(e);
+            method_check_only = true;
         }
         if call != "method" && !method_check_only {
             let array_item = match item {
@@ -392,17 +374,6 @@ impl Interp<'_> {
                 return miss(self, msg);
             }
         };
-        if call != "method"
-            && !method_check_only
-            && sandboxed
-            && let Err(e) = acc.check_property_allowed(&*obj, &item_str)
-        {
-            if !is_property_error(&e) {
-                return Err(located(self, e));
-            }
-            property_error = Some(e);
-            method_check_only = true;
-        }
         if call != "method"
             && !method_check_only
             && let Some(v) = acc

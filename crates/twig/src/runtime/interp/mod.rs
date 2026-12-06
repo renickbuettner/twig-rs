@@ -264,15 +264,14 @@ impl<'e> Interp<'e> {
             return Err(Error::runtime("The callable is not a closure.").at_line(line));
         };
         let Some(c) = o.as_any().downcast_ref::<super::closure::Closure>() else {
-            return match o.invoke(&args) {
-                Some(r) => r.map_err(|e| {
-                    if e.template_line().is_none() {
-                        e.at_line(line)
-                    } else {
-                        e
-                    }
+            return match self.access().invoke(&**o, &args) {
+                Ok(Some(v)) => Ok(v),
+                Ok(None) => Err(Error::runtime("The callable is not a closure.").at_line(line)),
+                Err(e) => Err(if e.template_line().is_none() {
+                    e.at_line(line)
+                } else {
+                    e
                 }),
-                None => Err(Error::runtime("The callable is not a closure.").at_line(line)),
             };
         };
         if self.depth >= MAX_DEPTH {
