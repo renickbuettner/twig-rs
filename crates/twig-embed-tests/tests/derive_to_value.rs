@@ -50,6 +50,7 @@ struct Full {
 }
 
 #[derive(ToValue)]
+#[allow(dead_code)]
 struct Generic<'a, T: Clone, const N: usize = 2>
 where
     T: Default,
