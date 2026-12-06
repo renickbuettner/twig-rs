@@ -1,4 +1,39 @@
 //! Call sites of the `embed` macros, used by the integration tests in `tests/`.
+//!
+//! The doc tests below are the `compile_fail` coverage of the derives; `tests/compile_errors.rs`
+//! asserts the messages and spans of the same cases.
+//!
+//! ```
+//! use twig_rs::ToValue;
+//! #[derive(ToValue)]
+//! struct Fine { a: u8, #[twig(rename = "b")] c: Vec<String> }
+//! # let _ = Fine { a: 1, c: vec![] }.to_array();
+//! ```
+//!
+//! ```compile_fail
+//! use twig_rs::ToValue;
+//! #[derive(ToValue)]
+//! struct Tuple(u8);
+//! ```
+//!
+//! ```compile_fail
+//! use twig_rs::ToValue;
+//! #[derive(ToValue)]
+//! enum Choice { A, B }
+//! ```
+//!
+//! ```compile_fail
+//! use twig_rs::ToValue;
+//! #[derive(ToValue)]
+//! struct Unknown { #[twig(nope)] a: u8 }
+//! ```
+//!
+//! ```compile_fail
+//! use twig_rs::ToValue;
+//! struct NotConvertible;
+//! #[derive(ToValue)]
+//! struct Holder { a: NotConvertible }
+//! ```
 
 use twig_rs::embed::TemplateDir;
 use twig_rs::loader::EmbeddedLoader;

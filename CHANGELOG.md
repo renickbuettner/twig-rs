@@ -8,6 +8,7 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
+- `#[derive(ToValue)]` (new feature `derive`, implied by `embed`; hand-parsed in `twig-embed`, still no dependencies): structs with named fields, generics, lifetimes and const parameters become an eager `Array` (`to_array()`); options `#[twig(rename = "x")]`, `skip`, `flatten`, `crate = "path"`; errors carry the span of the offending token. Tests incl. compile-error cases in `crates/twig-embed-tests`.
 - `ToValue`: by-reference conversion to `Value` (all integer and float types, `char`, strings, `Option`, `Vec`, slices, arrays, `HashMap`/`BTreeMap` with string keys, `&T`/`&mut T`/`Box`/`Rc`/`Arc`, `Array`, `Markup`, `Value`); `context!` converts through it (values are borrowed, not moved), accepts the shorthand `context! { title, items }` and `..parent`. **Behaviour change:** a type that only implements `Into<Value>` is no longer accepted by `context!`; the existing `From` impls are unchanged.
 - In-house insertion-ordered map `value::ordmap` (safe Rust, entries `Vec` plus an open-addressing `u32` index table, hashes stored per entry) replacing the `indexmap` dependency (and `hashbrown`, `equivalent`) behind `Array`; same observable behaviour, `foldhash` stays the hasher. Randomised oracle test, `rust-bench map` micro-benchmark, `docs/ordmap.md`.
 - Optional byte-bounded template cache: `EnvironmentOptions::template_cache_limit: Option<CacheLimit>`

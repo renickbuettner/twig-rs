@@ -89,3 +89,7 @@ pub use sandbox::{Sandbox, SandboxConfig, SandboxRuntime, SecurityPolicy};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
 pub use value::{Array, InvalidUtf8, Key, Markup, Object, ToValue, Value};
+
+/// `#[derive(ToValue)]` (feature `derive`); the trait of the same name is [`value::ToValue`].
+#[cfg(feature = "derive")]
+pub use twig_embed::ToValue;
