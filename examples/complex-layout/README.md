@@ -23,7 +23,7 @@ templates/
   partials/                 header (menu loop, `include ... with ... only`), footer, tag list
   macros/                   forms, cards, nav (breadcrumbs, side menu), pagination, table
 data/{small,medium,large}.json   20 / 200 / 2000 articles (plus site, user, page, form, stats)
-generate.py                      seeded generator for the JSON fixtures
+fixtures are generated with `rust-bench gen-fixtures`
 ```
 
 Output is date- and random-free, hence deterministic. The diagram shows the `extends` chain (arrows point to the child) and the `embed`.
@@ -40,7 +40,7 @@ Output is date- and random-free, hence deterministic. The diagram shows the `ext
 ## Reproduce
 
 ```sh
-python3 examples/complex-layout/generate.py          # rewrites data/*.json (identical bytes every time)
+rust-bench gen-fixtures                              # rewrites data/*.json (identical bytes every time)
 bench/verify.sh                                      # PHP Twig vs twig-rs, `cmp` on all three sizes
 cargo build --release --manifest-path bench/rust-bench/Cargo.toml
 bench/rust-bench/target/release/rust-bench render \

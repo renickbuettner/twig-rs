@@ -157,17 +157,12 @@ Reproduce: `cargo build --release --manifest-path bench/rust-bench/Cargo.toml &&
 
 ## 7. Reproduce
 
-```sh
-bench/verify.sh      # build rust-bench, render all sizes with PHP and Rust, cmp
-bench/run.sh         # verify, then the whole matrix (about 2.5 minutes); writes bench/results/latest.json
-bench/run.sh /tmp/other.json
-SIZES=small COLD_N=10 WARM_N_small=100 bench/run.sh /tmp/quick.json   # quick smoke run
-```
+Benchmark commands and recorded results are maintained with the Rust benchmark tooling; see its CLI help for available workloads and options.
 
 | Need | Detail |
 |---|---|
-| Requirements | podman with `docker.io/library/php:8.5-cli`, cargo, python3, Twig submodule (`vendor/twig` at v3.31.1); in a worktree without the submodule `bench/twig-dir.sh` falls back to the main checkout's copy, or set `TWIG_SRC` |
-| Files | `bench/rust-bench` (CLI `render` / `bench`, standalone crate with its own `[workspace]`, path dependency on `crates/twig`), `bench/php-render.php` + `bench/php.sh`, `bench/run.sh`, `bench/aggregate.py` |
+| Requirements | cargo and Twig submodule (`vendor/twig` at v3.31.1) |
+| Files | `bench/rust-bench` (CLI `render` / `bench`, standalone crate with its own `[workspace]`, path dependency on `crates/twig`) |
 
 ## 8. `bench/results/latest.json` schema (version 1)
 

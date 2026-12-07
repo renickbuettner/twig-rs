@@ -7,7 +7,7 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | Rule | What | Enforced by |
 | --- | --- | --- |
 | Domain modules | Code is organised by domain (`lexer/`, `parser/`, `ast/`, `value/`, `runtime/`, `escaper/`, `sandbox/`, `loader/`, `ext/core/{filters,functions,tests,tags}/`, `error/`), not by technical layer. A domain is a directory with a small `mod.rs` that re-exports its public surface. | review |
-| Small files | Target < 300 lines per file, hard limit 500. One filter/function/tag per file in the core extension where practical. | `tools/check-file-size.sh` |
+| Small files | Target < 300 lines per file, hard limit 500. One filter/function/tag per file in the core extension where practical. | `cargo xtask check-file-size` |
 | Tests | Unit tests next to the code (`#[cfg(test)]`). Parity is also measured by the upstream fixtures (`conformance/status.toml`). | `cargo test`, conformance |
 | Coverage | >= 90 % line coverage for the engine crate, never lowered silently. | `cargo llvm-cov` (manual, not in CI) |
 | No panics | `unwrap`/`expect` are denied by clippy outside tests. | clippy `-D warnings` |
@@ -26,9 +26,9 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | Conformance, default | `cargo run -q -p twig-conformance --bin conformance` | 483/483 non-excluded upstream fixtures, ratchet in `conformance/status.toml` | yes |
 | Conformance, `pcre-fancy` | `cargo run -q -p twig-conformance --features pcre-fancy --bin conformance` | the alternative `matches` engine | yes |
 | wasm32 check | `cargo check -p twig-rs --target wasm32-unknown-unknown` | core builds for wasm | yes |
-| File size | `tools/check-file-size.sh` | no `crates/**/*.rs` over 500 lines | yes |
+| File size | `cargo xtask check-file-size` | no `crates/**/*.rs` over 500 lines | yes |
 | wasm job | clippy and tests of `twig-wasm` on wasm32, `tools/wasm-build.sh default minimal full conformance tzdata`, `node --test packages/twig-wasm/test/*.test.js` | wasm package | yes (job `wasm`) |
-| wasm size | `tools/wasm-size-check.sh` against `tools/wasm-size.budget` (gzip -9: default 350000, minimal 289000, full 564000 bytes) | size regressions | yes (job `wasm`) |
+| wasm size | `cargo xtask wasm-size-check` | size regressions | yes (job `wasm`) |
 | Coverage | `cargo llvm-cov -p twig-rs` | >= 90 % | no |
 
 ## CI feature combinations

@@ -1,5 +1,5 @@
 /target
 /pkg
 node_modules/
-__pycache__/
+
 packages/twig-wasm/dist/

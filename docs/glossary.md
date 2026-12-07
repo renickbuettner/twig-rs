@@ -13,8 +13,8 @@ Terms used across the docs. One line each.
 | Escaper | Output escaping by strategy (html, js, css, url, html_attr, ...), driven by safe-analysis and `Markup`. | [parity.md](parity.md) |
 | Sandbox | `SecurityPolicy` allow-lists, `{% sandbox %}` and `render_sandboxed()`; all host access goes through one `Access` chokepoint. | [parity.md](parity.md) |
 | Conformance | Runner for the 488 upstream Twig `.test` fixtures; result per fixture in `conformance/status.toml`. | [conventions.md](conventions.md) |
-| Oracle | The PHP 8.5 + Twig 3.31.1 reference run in podman (`tools/php-oracle`); produces the checked-in golden files. | [parity.md](parity.md) |
-| Golden file | Checked-in PHP output that tests compare against, so `cargo test` needs no PHP. | [parity.md](parity.md) |
+| Oracle | PHP 8.5 + Twig 3.31.1 reference used to produce checked-in golden files. | [parity.md](parity.md) |
+| Golden file | Checked-in PHP-Twig output that tests compare against, so `cargo test` needs no PHP. | [parity.md](parity.md) |
 | Gate | A pass/fail rule for a change, such as the +5 % micro-benchmark rule or the wasm size budget. | [hashing.md](hashing.md) |
 | CLOCK cache | Template cache eviction (second chance): a reference flag per entry, set at most once per sweep on a hit. Optional byte limit. | [template-cache.md](template-cache.md) |
 | ordmap | In-house insertion-ordered map behind `Array` (entries `Vec` plus open-addressing `u32` index). | [ordmap.md](ordmap.md) |

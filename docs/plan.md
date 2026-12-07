@@ -99,7 +99,7 @@ pub enum Value {
 | `crates/twig-wasm` | npm `twig-wasm` | cdylib, wasm-bindgen glue, marshalling, loader/callback bridges | |
 | `crates/twig-extra-*` | crates.io | html-extra and string-extra equivalents | M8, not built |
 | `vendor/twig` | submodule at `v3.31.1` | fixtures, test ports, oracle | no vendored copy |
-| `tools/php-oracle/` | no | podman wrapper, `oracle.php`, regenerates goldens | |
+| `conformance/golden/` | yes | checked-in PHP-Twig golden fixtures | |
 
 No `twig-lexer`/`twig-parser`/`twig-value` split: the parser depends on the environment registry [verified] and the value type is used everywhere; revisit only if a third party needs the parser alone.
 
@@ -127,7 +127,7 @@ DATA pipeline:
 | 4 | `--EXCEPTION--` compares `Class: message` |
 | 5 | `--DEPRECATION--` compares collected messages; `.legacy.test` runs in a separate non-gating job |
 
-Differential testing: `tools/php-oracle/oracle.php` runs under podman (`php:8.5-cli`), takes JSON `{templates, data, config}`, returns `{output | error}`. Golden corpora cross operators with a value pool (`null, true, false, 0, 1, -1, 0.0, -0.0, 1.5, "", "0", "0.0", "1e3", " 1", "1 ", "abc", [], [1], {"a":1}`), filters, `date` formats, `format`/`number_format`/`round`/`json_encode` edge cases and escaper tables; each file records PHP version, Twig version, `precision`, `serialize_precision`. Bumping PHP or Twig is an explicit PR with the golden diff. Grammar-driven fuzzing (`proptest`, nightly) was planned for M5 and not built ([gap-analysis.md](gap-analysis.md) section 5).
+Differential testing used the PHP 8.5/Twig reference. Golden corpora cross operators with a value pool (`null, true, false, 0, 1, -1, 0.0, -0.0, 1.5, "", "0", "0.0", "1e3", " 1", "1 ", "abc", [], [1], {"a":1}`), filters, `date` formats, `format`/`number_format`/`round`/`json_encode` edge cases and escaper tables; each file records PHP version, Twig version, `precision`, `serialize_precision`. Bumping PHP or Twig is an explicit PR with the golden diff. Grammar-driven fuzzing (`proptest`, nightly) was planned for M5 and not built ([gap-analysis.md](gap-analysis.md) section 5).
 
 Planned PHPUnit ports (priority order; outcome in [parity.md](parity.md)): `LexerTest`, `ExpressionParserTest`, `ParserTest`, `TokenStreamTest`, `Extension/CoreTest`, `EscaperTest`, `EscaperRuntimeTest`, `SafeAnalysisTest`, `NodeVisitor/*`, `Sandbox*`, `TemplateTest`, `TemplateEscapeStrategyTest`, `FileExtensionEscapingStrategyTest`, `Loader/*`, `MarkupTest`, `ErrorTest`, `EnvironmentTest`, `Util/*`.
 
