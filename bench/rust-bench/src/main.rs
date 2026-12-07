@@ -1,4 +1,5 @@
 //! `rust-bench`: renders and benchmarks the complex-layout example with twig-rs.
+//! gen-fixtures [OUTDIR] (default: examples/complex-layout/data)
 //! render --templates DIR --data FILE [--entry NAME]
 //! map    --size N --op hit|miss|push|iterate|clone|shift-remove|build
 //! bench  --templates DIR --data FILE --mode cold|warm|warm-load [--entry NAME] [--iters N] [--warmup N]
@@ -41,6 +42,7 @@ static GLOBAL_H: mem::track::Tracking = mem::track::Tracking;
 static GLOBAL_MI: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
 mod data;
+mod r#gen;
 mod mapbench;
 mod mem;
 mod par;
@@ -209,7 +211,10 @@ fn run() -> Result<(), String> {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let (cmd, rest) = raw
         .split_first()
-        .ok_or("usage: rust-bench render|bench|par|mem|map ...")?;
+        .ok_or("usage: rust-bench gen-fixtures|render|bench|par|mem|map ...")?;
+    if cmd == "gen-fixtures" {
+        return r#gen::run(rest);
+    }
     if cmd == "par" {
         return par::run(rest);
     }

@@ -8,13 +8,13 @@ ex="examples/complex-layout"
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
 
-# fixtures must be reproducible from the seeded generator
-python3 "$root/$ex/generate.py" "$out/data"
-for f in small medium large; do cmp -s "$out/data/$f.json" "$root/$ex/data/$f.json" || { echo "fixture $f.json differs from generate.py output"; exit 1; }; done
-echo "OK    fixtures reproducible"
-
+# Build the Rust fixture generator before comparing regenerated fixtures.
 (cd "$here/rust-bench" && cargo build --release --quiet)
 rb="$here/rust-bench/target/release/rust-bench"
+"$rb" gen-fixtures "$out/data"
+for f in small medium large; do cmp -s "$out/data/$f.json" "$root/$ex/data/$f.json" || { echo "fixture $f.json differs from gen-fixtures output"; exit 1; }; done
+echo "OK    fixtures reproducible"
+
 fail=0
 for size in ${SIZES:-small medium large}; do
   (cd "$root" && "$here/php.sh" render "$ex/templates" "$ex/data/$size.json") > "$out/$size.php.html"
