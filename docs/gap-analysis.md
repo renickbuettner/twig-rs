@@ -96,8 +96,8 @@ transitive** crates. The default build adds 17 more, all because of four optiona
 
 | Dependency | Used for | Replace by in-house code? | Recommendation |
 | --- | --- | --- | --- |
-| `foldhash` | hasher for the PHP-array map and the callable tables (4 call sites) | about 40 to 80 lines | replace; low risk, measure with `bench/micro.sh` |
-| `xxhash-rust` | one call: the `__string_template__<hash>` name of `createTemplate` (PHP-compatible `xxh3_128`) | about 300 to 400 lines, must be bit-exact | replace; not on a hot path, testable with reference vectors |
+| `foldhash` | hasher for the PHP-array map and the callable tables (4 call sites) | about 40 to 80 lines | **done** on branch `hashing`: `hash::FoldState` (about 200 lines incl. the wasm32 flavour) for `Array`, std's default hasher for the never-iterated native tables; gate in `docs/hashing.md` |
+| `xxhash-rust` | the `__string_template__<hash>` name of `createTemplate` and `EmbeddedLoader::cache_key` (PHP-compatible `xxh3_128`, `xxh3_64`) | about 300 to 400 lines, must be bit-exact | **done** on branch `hashing`: scalar `hash::xxh3` (about 400 lines in three files plus tests), 37 literal reference vectors plus the upstream fixture |
 | `indexmap` (+ `hashbrown`, `equivalent`) | the insertion-ordered `Array`, the hottest data structure | about 300 to 500 lines of safe Rust | in-house `value::ordmap` on branch `ordmap` (`docs/ordmap.md`); merge only after the benchmark gate there shows no regression |
 | `jiff` (+ `jiff-core`, tz data) | `date` feature, time zone resolution only (calendar math is already in-house) | 500 to 800 lines for a TZif parser and POSIX-TZ rule | stays default (`date`, `tzdb-bundled`); replace later, test against `jiff` as a dev dependency |
 | `encoding_rs` (+ 5 small crates) | `convert_encoding` and non-UTF-8 charsets | single-byte and UTF-16 about 300 lines; CJK needs about 100 KB of tables | opt-in (default off since option C); optionally split single-byte (in-house) from CJK (`encoding_rs`) |
@@ -107,7 +107,7 @@ Decision (owner, 2026-12-09, option C): `encoding` and `pcre-fancy` are opt-in; 
 A default user then has 3 crates instead of 21. The cost is behavioural: `matches` would use the compact
 matcher (limited `\p{..}` classes, no linear-time guarantee) and `date`/charset support must be named
 explicitly. This changes native defaults and is **your decision**. After that, replacing `foldhash`, `xxhash-rust`
-and `indexmap` gives a core with zero third-party dependencies (about 700 to 1000 lines of new code in total, only
+and `indexmap` (all three done on the `ordmap` and `hashing` branches) gives a core with zero third-party dependencies (about 700 to 1000 lines of new code in total, only
 `indexmap` is performance-relevant). Test and tool crates (`twig-conformance`, `bench/rust-bench`) have their own
 dependencies (`serde_json`, `regex`, `rayon`) that do not reach library users; `twig-wasm` needs `wasm-bindgen`,
 which is unavoidable for the JavaScript bindings. Optional-feature code that is not replaced stays behind its flag.

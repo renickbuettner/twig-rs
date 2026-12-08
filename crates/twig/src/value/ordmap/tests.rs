@@ -25,7 +25,7 @@ impl BuildHasher for ConstState {
     }
 }
 
-pub(super) type Map = OrdMap<i64, FixedState>;
+pub(super) type Map = OrdMap<i64, FoldState>;
 pub(super) type Colliding = OrdMap<i64, ConstState>;
 
 pub(super) fn k(s: &str) -> Key {
@@ -132,7 +132,7 @@ fn borrowed_lookup_matches_owned_lookup() {
     assert_eq!(m.get_index_of(&KeyRef::Str("07")), Some(1));
     check(&m);
     // Key and KeyRef hash identically for every variant.
-    let s = FixedState::default();
+    let s = FoldState::default();
     assert_eq!(s.hash_one(Key::Int(-3)), s.hash_one(KeyRef::Int(-3)));
     assert_eq!(s.hash_one(k("abc")), s.hash_one(KeyRef::Str("abc")));
 }
@@ -265,7 +265,7 @@ fn growth_across_the_load_factor_boundary() {
 
 #[test]
 fn with_capacity_avoids_growth() {
-    let mut m = Map::with_capacity_and_hasher(100, FixedState::default());
+    let mut m = Map::with_capacity_and_hasher(100, FoldState::default());
     let slots = m.table.slot_count();
     let cap = m.entries.capacity();
     assert!(cap >= 100);

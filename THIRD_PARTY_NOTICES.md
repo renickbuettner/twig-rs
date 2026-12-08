@@ -51,8 +51,8 @@ team or SensioLabs.
 
 ## Rust dependencies
 
-Direct dependencies of the published crate (`crates/twig`) and their licences, as declared in
-their `Cargo.toml`. Transitive dependencies carry their own notices; `cargo tree` and
+The core crate has no mandatory third-party dependency. The crates below are optional (feature flags) and
+are listed with their licences, as declared in their `Cargo.toml`. Transitive dependencies carry their own notices; `cargo tree` and
 `cargo metadata` list them.
 
 | Crate | Licence | Used for |
@@ -61,7 +61,78 @@ their `Cargo.toml`. Transitive dependencies carry their own notices; `cargo tree
 | `fancy-regex` (feature `pcre-fancy`) | MIT | PCRE-style `matches` operator (opt-in; default is the in-house matcher) |
 | `jiff` (feature `date`) | Unlicense OR MIT | `date` filter and function |
 | `regex-syntax` (feature `pcre-fancy`) | MIT OR Apache-2.0 | pattern parsing for the budgeted matcher |
-| `xxhash-rust` | BSL-1.0 | `xxh3` hash of string templates |
 
 The conformance harness (`crates/twig-conformance`, not published) additionally uses
 `serde_json` (MIT OR Apache-2.0) and `regex` (MIT OR Apache-2.0).
+
+## Code derived from third-party hash functions
+
+`crates/twig/src/hash/` contains two in-house implementations that follow published designs. No source file
+of the projects below is copied; the structure and constants are reimplemented, and the notices are kept
+because the designs and test vectors are theirs.
+
+### foldhash (Zlib) -- `hash/fold.rs`
+
+The hasher behind `Array` is structurally derived from [`foldhash`](https://github.com/orlp/foldhash) by
+Orson Peters (128-bit sponge for integer writes, folded multiply as mixing step, length-dependent short
+path, two-lane long path, and the cfg split between a 128-bit product and a 32-bit approximation). It is
+not byte-compatible with it. foldhash is distributed under the Zlib licence:
+
+```
+Copyright (c) 2024 Orson Peters
+
+This software is provided 'as-is', without any express or implied warranty. In
+no event will the authors be held liable for any damages arising from the use of
+this software.
+
+Permission is granted to anyone to use this software for any purpose, including
+commercial applications, and to alter it and redistribute it freely, subject to
+the following restrictions:
+
+1. The origin of this software must not be misrepresented; you must not claim
+   that you wrote the original software. If you use this software in a product,
+   an acknowledgment in the product documentation would be appreciated but is
+   not required.
+
+2. Altered source versions must be plainly marked as such, and must not be
+   misrepresented as being the original software.
+
+3. This notice may not be removed or altered from any source distribution.
+```
+
+### xxHash (BSD-2-Clause) and xxhash-rust (BSL-1.0) -- `hash/xxh3/`
+
+The scalar XXH3 port (64 and 128 bit, default secret) follows the algorithm, constants and default secret of
+[xxHash](https://github.com/Cyan4973/xxHash) by Yann Collet (BSD-2-Clause), and was checked against, and its
+test vectors generated with, [`xxhash-rust`](https://github.com/DoumanAsh/xxhash-rust) by Douman (BSL-1.0).
+The xxHash licence:
+
+```
+xxHash Library
+Copyright (c) 2012-2021 Yann Collet
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+* Redistributions of source code must retain the above copyright notice, this
+  list of conditions and the following disclaimer.
+
+* Redistributions in binary form must reproduce the above copyright notice, this
+  list of conditions and the following disclaimer in the documentation and/or
+  other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+`xxhash-rust` is Boost Software License 1.0 (https://www.boost.org/LICENSE_1_0.txt); it is not a dependency
+of any build and no code of it is included.

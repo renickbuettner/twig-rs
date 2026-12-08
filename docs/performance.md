@@ -43,7 +43,7 @@ many small things per node (allocation, `Arc` clones, hashing, name lookups), so
 * **Copy-on-write context.** `Scope.ctx` is `Arc<Array>`; includes, loops and macro calls share instead of
   cloning arrays. `with ... only` reuses the `with` array.
 * **Borrowed lookups.** `KeyRef` hashes like `Key` so array lookups by `&str` never allocate; `peek()` evaluates
-  variable and constant-key attribute chains by reference; foldhash replaces SipHash.
+  variable and constant-key attribute chains by reference; the in-house `FoldState` hasher (`docs/hashing.md`) replaces SipHash.
 * **Inline auto-escape print.** The `escape` filter is tagged `Builtin::Escape`; `{{ expr }}` escapes straight
   into the output buffer (`escape_html_into`).
 * **`for` loops.** Interned `loop` keys, the `loop` array updated in place, and a conservative static scan
