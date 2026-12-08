@@ -1,7 +1,7 @@
 # Gap analysis: what is missing to make twig-rs easy to adopt
 
 Status as of 2026-12-09. Priorities: **P0** blocks a first public release, **P1** needed for a good first
-impression, **P2** later. Items marked *in progress* are being built on branches (see the end).
+impression, **P2** later. Items marked *done* are merged to `main`.
 Nothing here has been published: publishing to crates.io and npm is deferred by decision.
 
 ## Where we stand
@@ -13,7 +13,9 @@ Nothing here has been published: publishing to crates.io and npm is deferred by 
 | Memory | 2 to 7 MB added per render process, no growth over repeated renders ([memory.md](memory.md)) |
 | Threads | `Environment` is `Send + Sync`; scales to the hardware ceiling with one per thread ([parallelism.md](parallelism.md)) |
 | WebAssembly | 330 KB gzip default build, within 3x of native, Node, Bun, Chrome, Firefox, WebKit measured |
-| Examples | Rust CLI, Rust HTTP server, Node, browser, React component, Vite app ([examples.md](examples.md)) |
+| Examples | Rust CLI (with the derives), Rust HTTP server, Node, browser, React component, Vite app ([examples.md](examples.md)) |
+| Dependencies | the core crate with `--no-default-features` has **zero** third-party crates; the default build has 3 (`jiff`, `jiff-core`, `jiff-tzdb` for `date`); all features 16 (section 7) |
+| Template DX | `templates!`/`template!`/`embed_templates!`, `#[derive(ToValue, Template)]`, `context!`, builder, auto-reload, relative names, bounded cache ([derive.md](derive.md), [embedding.md](embedding.md), [loaders.md](loaders.md), [template-cache.md](template-cache.md)) |
 | Licence | MIT |
 
 ## 1. Release and packaging
@@ -33,16 +35,17 @@ Nothing here has been published: publishing to crates.io and npm is deferred by 
 
 | Gap | Prio | Notes |
 | --- | --- | --- |
-| Building a context is verbose | P1 | `Array::new()` + `insert_str` + `Value::array(..)`. A `context!` macro and `render` taking something lighter are *in progress* (branch `names-loader`). |
-| No conversion from Rust data | P1 | An optional `serde` feature (`Serialize` -> `Value`) is what most users expect from a template library; it must stay opt-in because of the dependency preference. A zero-dependency alternative is a small `IntoValue` trait with impls for std types and a derive (see [embedding.md](embedding.md) once merged for the assessment). |
-| Template files next to the code | P1 | Directory loader with reload in debug, embedding in release, one call site: *in progress* (branch `embed`). |
-| Includer-relative names (`./partial.twig`) | P2 | Opt-in, off by default so Twig parity is unchanged: *in progress* (branch `names-loader`). |
-| Bounded in-memory template cache | P1 | Fixed budget such as 64, 128 or 256 MiB with eviction, no per-hit write: *in progress* (branch `cache-limit`). Today the cache is unbounded and also holds string templates. |
-| Auto-reload for development | P1 | `is_fresh` is never called in the load path today: *in progress* (branch `names-loader`). |
+| Building a context is verbose | P1 | **Done**: `context!` (shorthand keys, `..parent`), `render` takes `impl AsRef<Array>`, builder (`Environment::builder()`). |
+| Conversion from Rust data | P1 | **Done without a dependency**: `ToValue` (by reference; std types, `Vec<T>`, maps, `Option`, smart pointers) and `#[derive(ToValue)]`. Still open: an optional `serde` feature (`Serialize` -> `Value`) for hosts that only have `Serialize` types; for cms-rs a `serde_json::Value` -> `twig_rs::Value` converter (about 40 lines) in the adapter is enough. Note: `context!` no longer accepts types that only implement `Into<Value>`. |
+| Template files next to the code | P1 | **Done**: `templates!` (disk in debug, embedded in release), `template!`, `embed_templates!`, and `#[derive(Template)]` with `path`/`source`. Open: verify the derive's path lookup under rust-analyzer, `--remap-path-prefix`, Windows and path dependencies outside the workspace (`Span::local_file()` was verified for `cargo run/test/--release` only). |
+| Includer-relative names (`./partial.twig`) | P2 | **Done**, opt-in and off by default so Twig parity is unchanged (`relative_template_names`). Open decision: climbing above the root is swallowed by `ignore missing` (matches PHP). |
+| Bounded in-memory template cache | P1 | **Done**: `template_cache_limit` with `CacheLimit::mib(n)`, CLOCK eviction, no write per hit, stampede protection, `cache_stats()`. Default is still unbounded (today's behaviour). The size estimate is calibrated at 0.84x to 1.02x of the measured heap; RSS is about 1.2x to 1.5x the limit (documented guess). A limit below one template's size makes `include` recompile on every use (17x slower in the test), so set it above the working set. |
+| Auto-reload for development | P1 | **Done**: `auto_reload` checks mtime and size once per template per render. The derive reload is second-granular. |
+| Compile-time template syntax check | P2 | Not built: needs a crate split (`twig-rs` depends on `twig-embed`) and a syntax-only parse mode. Use `testing::check_templates` in a test and `strict_variables` in development. |
 | API documentation is thin | P0 | `docs/api.md` is 99 lines. Needs a guide in rustdoc (crate-level docs with a quick start), doc tests for every public entry point, a "coming from PHP Twig" page and an extension-writing guide (filters, functions, tests, token parsers). |
 | Stable surface | P0 | `unstable-ast` is documented as unstable; decide which modules are 0.x-stable, mark the rest `#[doc(hidden)]` or behind the feature, and run `cargo-semver-checks` in CI. |
 | Errors | P1 | Make sure every error carries template name, line and a source excerpt, and that `Display` output is readable in a terminal (examples show `?` for a missing template name in JS). |
-| `FilesystemLoader` takes `&str` | P1 | Accept `AsRef<Path>`: *in progress*. |
+| `FilesystemLoader` takes `&str` | P1 | **Done**: `AsRef<Path>`, `from_dir`, `rooted`. |
 | Docs on configuration order | P1 | `set_loader`, `add_global`, `add_filter` need `&mut` before the `Environment` is placed in an `Arc`. |
 | No async API | P2 | Rendering is CPU-bound and synchronous; document it and show `spawn_blocking` in the HTTP example for async servers. |
 
@@ -72,11 +75,11 @@ Nothing here has been published: publishing to crates.io and npm is deferred by 
 
 | Gap | Prio | Notes |
 | --- | --- | --- |
-| CI runs on Linux and the stable compiler only | P0 | It already checks fmt, clippy, tests, conformance, the wasm32 build, file sizes and the wasm size budget. Add: macOS and Windows; MSRV; `cargo doc -D warnings`; the examples (`docs/examples.md` lists the commands); the coverage gate stated in conventions. |
+| CI is manual and runs on Linux and the stable compiler only | P0 | CI is `workflow_dispatch` only (cost decision, 2026-12-09); it has **never run on the rewritten history**: start it once (`gh workflow run CI --ref main`) and fix what shows up. It checks fmt, clippy, tests for the default, `--all-features` and `--no-default-features` sets of `twig-rs`, conformance (also with `pcre-fancy`), the wasm32 build, file sizes and the wasm size budget. Add: macOS and Windows; MSRV; `cargo doc -D warnings`; the examples (`docs/examples.md` lists the commands); the coverage gate stated in conventions. |
 | No fuzzing | P1 | Parser, lexer and the compact regex matcher are exposed to untrusted input in sandbox use. Add `cargo-fuzz` targets (a `fuzz/` crate, not a dependency of the library) and run them for a while before release. |
 | Security policy | P0 | `SECURITY.md`, a threat model for the sandbox and limits (`maxSteps`, `maxOutputBytes`, nesting), a note on regex backtracking in `matches`. |
 | Supply chain | P1 | Add `deny.toml` (licence allow-list: MIT, Apache-2.0, Unlicense, Zlib, BSL-1.0, BSD-3-Clause) and run `cargo deny` and `cargo audit` in CI. |
-| Third-party notices | P0 | `THIRD_PARTY_NOTICES.md` lists Twig only; `encoding_rs` has a BSD-3-Clause part that requires its notice. |
+| Third-party notices | P1 | `THIRD_PARTY_NOTICES.md` now covers Twig, `foldhash` (Zlib, derived hasher), xxHash (BSD-2-Clause, port) and the optional crates; still check the `encoding_rs` BSD-3-Clause part before shipping binaries. |
 | Benchmarks against other Rust engines | P1 | Only PHP Twig is compared. Readers will ask about Tera, MiniJinja, Askama and Handlebars. A fair comparison needs the same template translated to each syntax; do it with caveats stated (Askama compiles templates, so it is not a like-for-like interpreter). |
 | Community files | P1 | CONTRIBUTING, CODE_OF_CONDUCT, issue and PR templates, a roadmap page, README badges (CI, crates.io, docs.rs, npm, licence). |
 
@@ -91,41 +94,46 @@ Nothing here has been published: publishing to crates.io and npm is deferred by 
 
 ## 7. Dependencies (owner preference: as few as possible)
 
-Measured with `cargo tree` on 2026-12-09. The core crate with `--no-default-features` has **3 direct and 5
-transitive** crates. The default build adds 17 more, all because of four optional features.
+Measured with `cargo tree -e normal` on 2026-12-09 after the merges: the core crate with `--no-default-features`
+has **0** third-party crates, the default build **3** (`jiff`, `jiff-core`, `jiff-tzdb`), all features **16**.
 
-| Dependency | Used for | Replace by in-house code? | Recommendation |
-| --- | --- | --- | --- |
-| `foldhash` | hasher for the PHP-array map and the callable tables (4 call sites) | about 40 to 80 lines | **done** on branch `hashing`: `hash::FoldState` (about 200 lines incl. the wasm32 flavour) for `Array`, std's default hasher for the never-iterated native tables; gate in `docs/hashing.md` |
-| `xxhash-rust` | the `__string_template__<hash>` name of `createTemplate` and `EmbeddedLoader::cache_key` (PHP-compatible `xxh3_128`, `xxh3_64`) | about 300 to 400 lines, must be bit-exact | **done** on branch `hashing`: scalar `hash::xxh3` (about 400 lines in three files plus tests), 37 literal reference vectors plus the upstream fixture |
-| `indexmap` (+ `hashbrown`, `equivalent`) | the insertion-ordered `Array`, the hottest data structure | about 300 to 500 lines of safe Rust | in-house `value::ordmap` on branch `ordmap` (`docs/ordmap.md`); merge only after the benchmark gate there shows no regression |
-| `jiff` (+ `jiff-core`, tz data) | `date` feature, time zone resolution only (calendar math is already in-house) | 500 to 800 lines for a TZif parser and POSIX-TZ rule | stays default (`date`, `tzdb-bundled`); replace later, test against `jiff` as a dev dependency |
-| `encoding_rs` (+ 5 small crates) | `convert_encoding` and non-UTF-8 charsets | single-byte and UTF-16 about 300 lines; CJK needs about 100 KB of tables | opt-in (default off since option C); optionally split single-byte (in-house) from CJK (`encoding_rs`) |
-| `fancy-regex` (+ 6 crates, about 190k lines) | the `matches` operator with full Unicode, feature `pcre-fancy` | the in-house compact matcher (1.8k lines) already exists and is the default and what wasm uses | opt-in (default off since option C); not additive, see `docs/api.md` |
+| Dependency | Used for | State |
+| --- | --- | --- |
+| `indexmap` (+ `hashbrown`, `equivalent`) | insertion-ordered `Array` | **Replaced** by the in-house `value::ordmap` ([ordmap.md](ordmap.md)); end to end -2.6 % medium, -3.2 % large, push and build faster, hit/miss/shift-remove slower at 2000 entries (1.1x to 1.5x), wasm about 4 KB gzip smaller. Inserting more than `u32::MAX - 1` keys silently drops the key (unreachable in practice, documented). |
+| `foldhash` | hasher for `Array` | **Replaced** by `hash::FoldState` (about 200 lines, zero-sized, wasm32 flavour); the native lookup tables use std's hasher. Gate in [hashing.md](hashing.md): one micro cell (`miss`, 4 entries, +7.6 %) exceeds the +5 % rule and was accepted by the owner as probe luck; end to end -0.5 % to +0.8 %. Still **no HashDoS protection** (fixed seed, as before). wasm speed of the 32-bit multiply path is not measured. |
+| `xxhash-rust` | `__string_template__<hash>` and `EmbeddedLoader::cache_key` | **Replaced** by a scalar `hash::xxh3` port (bit-exact, 37 reference vectors plus the upstream fixture `85e7b092...`). Vectors come from `xxhash-rust`, not from PHP: add a few PHP-generated ones via `tools/php-oracle`. |
+| `jiff` (+ `jiff-core`, `jiff-tzdb`) | `date` feature, time zone resolution (calendar math is in-house) | Default on (`date`, `tzdb-bundled`). A replacement needs a TZif parser and POSIX-TZ rule support (500 to 800 lines); test against `jiff` as a dev dependency. Decide whether it is worth it. |
+| `encoding_rs` (+ 5 small crates) | `convert_encoding`, `BytesLoader`, `render_bytes` | Opt-in feature `encoding`. Optional split: single-byte in-house, CJK via `encoding_rs`. |
+| `fancy-regex` (+ 6 crates, about 190k lines) | `matches` on full Unicode | Opt-in feature `pcre-fancy`; not additive (engine swap). The in-house compact matcher (default, what wasm uses) passes 483/483; gaps: `\p{Greek}` and other script classes (`NotImplemented`), no linear-time guarantee. Option: demote to a dev-dependency (differential oracle) once the gap is accepted. |
 
-Decision (owner, 2026-12-09, option C): `encoding` and `pcre-fancy` are opt-in; `date` and `tzdb-bundled` stay default (`default = ["unstable-ast", "date", "tzdb-bundled"]`). Originally proposed: make all heavy features opt-in (`default = ["unstable-ast"]`).
-A default user then has 3 crates instead of 21. The cost is behavioural: `matches` would use the compact
-matcher (limited `\p{..}` classes, no linear-time guarantee) and `date`/charset support must be named
-explicitly. This changes native defaults and is **your decision**. After that, replacing `foldhash`, `xxhash-rust`
-and `indexmap` (all three done on the `ordmap` and `hashing` branches) gives a core with zero third-party dependencies (about 700 to 1000 lines of new code in total, only
-`indexmap` is performance-relevant). Test and tool crates (`twig-conformance`, `bench/rust-bench`) have their own
-dependencies (`serde_json`, `regex`, `rayon`) that do not reach library users; `twig-wasm` needs `wasm-bindgen`,
-which is unavoidable for the JavaScript bindings. Optional-feature code that is not replaced stays behind its flag.
+Decision (owner, 2026-12-09, option C): `encoding` and `pcre-fancy` are opt-in; `date` and `tzdb-bundled` stay
+default (`default = ["unstable-ast", "date", "tzdb-bundled"]`). Binary sizes measured by the reviewer (release,
+LTO thin, strip): no features 1.68 MB, `date`+`tzdb-bundled` 2.14 MB, `encoding` 1.95 MB, `pcre-fancy` 3.44 MB,
+all 4.16 MB. Test and tool crates (`twig-conformance`, `bench/rust-bench`) have their own dependencies
+(`serde_json`, `regex`, `rayon`) that do not reach library users; `twig-wasm` needs `wasm-bindgen`, which is
+unavoidable for the JavaScript bindings. The proc-macro crate `twig-embed` has no dependencies. Open: `deny.toml`
+in CI to keep it that way.
 
 ## 8. Suggested order
 
 1. **Before any publish (P0):** API guide and doc tests, stable-surface decision, MSRV, crate metadata, CI matrix,
    `SECURITY.md`, third-party notices, npm `prepack`.
-2. **Make it pleasant (P1):** merge the in-progress branches (context macro, embedding, relative names, bounded
-   cache, auto-reload), serde feature or `IntoValue`, Node `fsLoader`, browser preload, fuzzing, deny/audit, benchmark
-   against other Rust engines, community files.
+2. **Make it pleasant (P1):** (template DX, caches, relative names, auto-reload, `ToValue` and derives are done)
+   optional `serde` feature, Node `fsLoader`, browser preload, fuzzing, deny/audit, benchmark against other Rust
+   engines, community files.
 3. **Grow (P2):** framework glue crates, CLI, more Twig extension packages, edge-runtime examples.
 
-## In-progress work (not merged yet)
+## Branches
 
-| Branch | Content |
-| --- | --- |
-| `cache-limit` | byte-budget template cache with eviction and statistics |
-| `names-loader` | opt-in includer-relative names, loader ergonomics, auto-reload, `context!` macro |
-| `embed` | zero-dependency embedding macro and `EmbeddedLoader` for template files next to the code |
-| `exp/rwlock-cache` | earlier lock experiment, superseded by `cache-limit` for the cache design |
+All work is merged to `main`. The only other branch is `exp/rwlock-cache`, an earlier lock experiment superseded by
+the bounded cache; it can be deleted.
+
+## Unmeasured or unverified (carry-over)
+
+- CI has not run on the rewritten history; the artifact page was never rendered by a viewer.
+- wasm run time of the in-house hasher, and a Node run of the new wasm build (the Node benchmark trapped for both
+  baseline and candidate in the worktrees; not investigated).
+- `full` wasm variant not built in the latest checks.
+- Derive path lookup under rust-analyzer, `--remap-path-prefix`, Windows; eager `Array` contexts vs. large data
+  (no benchmark).
+- Publishing to crates.io and npm is deferred by decision; names were free on 2026-12-09.
