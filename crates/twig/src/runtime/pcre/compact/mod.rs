@@ -1,5 +1,4 @@
-//! Dependency-free backtracking PCRE matcher for `matches` when `pcre-fancy` is off (`twig-wasm`,
-//! where `fancy-regex` and its Unicode tables cost over 300 KB gzip).
+//! Dependency-free backtracking PCRE matcher for `matches`.
 //!
 //! Supports the subset templates use (classes, quantifiers, groups, backreferences, lookaround,
 //! inline flags); everything else is `NotImplemented`. Backtracking follows PCRE's priority order.

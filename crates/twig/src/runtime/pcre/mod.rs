@@ -1,19 +1,11 @@
 //! `preg_match()` for the `matches` operator.
 //!
-//! Parses delimiters, modifiers and leading `(*VERB)` settings, then runs the body on [`fancy`]
-//! (feature `pcre-fancy`) or the dependency-free [`compact`] matcher (`twig-wasm`). Unsupported
-//! constructs (recursion, conditionals, most verbs) are `NotImplemented`, never approximated.
+//! Parses delimiters, modifiers and leading `(*VERB)` settings, then runs the dependency-free
+//! [`compact`] matcher. Unsupported constructs (recursion, conditionals, most verbs) are
+//! `NotImplemented`, never approximated.
 
-#[cfg(any(not(feature = "pcre-fancy"), test))]
 mod compact;
-#[cfg(feature = "pcre-fancy")]
-mod fancy;
 mod verbs;
-
-#[cfg(feature = "pcre-fancy")]
-mod budget;
-#[cfg(feature = "pcre-fancy")]
-mod translate;
 
 use crate::error::Error;
 
@@ -90,9 +82,6 @@ pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
         match_limit: options.match_limit,
         subject,
     };
-    #[cfg(feature = "pcre-fancy")]
-    return fancy::run(&request);
-    #[cfg(not(feature = "pcre-fancy"))]
     compact::run(&request)
 }
 
@@ -108,7 +97,5 @@ fn limit_error(pattern: &str) -> Error {
     ))
 }
 
-#[cfg(all(test, feature = "pcre-fancy"))]
-mod differential;
 #[cfg(test)]
 mod tests;
