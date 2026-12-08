@@ -1,56 +1,45 @@
 //! The derive macros reject unsupported input with a message at the offending token.
 //!
-//! Each case is compiled with `rustc` directly against the freshly built `twig_rs` rlib in this
-//! test's `deps` directory (no `trybuild`). A case that fails to compile for another reason than
+//! Each case is compiled with `cargo check` in a scratch project (no `trybuild`). A case that fails to compile for another reason than
 //! the expected message fails the test, because the message is asserted.
 
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::process::Command;
 
-fn deps_dir() -> PathBuf {
-    let exe = std::env::current_exe().expect("test executable path");
-    exe.parent().expect("deps directory").to_path_buf()
-}
-
-fn newest_twig_rs(deps: &Path) -> PathBuf {
-    let mut found: Vec<(std::time::SystemTime, PathBuf)> = std::fs::read_dir(deps)
-        .expect("read deps")
-        .filter_map(Result::ok)
-        .filter(|e| {
-            let n = e.file_name().to_string_lossy().into_owned();
-            n.starts_with("libtwig_rs-") && n.ends_with(".rlib")
-        })
-        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
-        .collect();
-    found.sort();
-    found.pop().expect("a built twig_rs rlib").1
-}
-
-/// Compiles `code`; returns (success, stderr).
+/// Compiles `code` as a library that depends on `twig-rs` (feature `embed`) with `cargo check`
+/// in a scratch project, so the harness does not depend on where cargo puts build artifacts
+/// (the layout of `target/` differs between cargo versions). All cases share one target
+/// directory, so `twig-rs` is built once. Returns (success, stderr).
 fn compile(name: &str, code: &str) -> (bool, String) {
-    let deps = deps_dir();
-    let dir = std::env::temp_dir().join(format!("twig-compile-errors-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).expect("temp dir");
-    let file = dir.join(format!("{name}.rs"));
-    std::fs::write(&file, code).expect("write case");
-    let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
-    let out = Command::new(rustc)
-        .args([
-            "--edition",
-            "2024",
-            "--crate-type",
-            "lib",
-            "--emit=metadata",
-        ])
-        .arg("--out-dir")
-        .arg(&dir)
-        .arg("-L")
-        .arg(format!("dependency={}", deps.display()))
-        .arg("--extern")
-        .arg(format!("twig_rs={}", newest_twig_rs(&deps).display()))
-        .arg(&file)
+    let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("compile-errors");
+    let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let twig = manifest_dir
+        .join("../twig")
+        .canonicalize()
+        .expect("path of the twig-rs crate");
+    let project = root.join("cases").join(name);
+    std::fs::create_dir_all(project.join("src")).expect("case directory");
+    let manifest = format!(
+        "[package]\nname = \"case-{name}\"\nversion = \"0.0.0\"\nedition = \"2024\"\n\n\
+         [dependencies]\ntwig-rs = {{ path = {:?}, features = [\"embed\"] }}\n\n[workspace]\n",
+        twig.display().to_string()
+    );
+    std::fs::write(project.join("Cargo.toml"), manifest).expect("write manifest");
+    std::fs::write(project.join("src/lib.rs"), code).expect("write case");
+    // the workspace lock file pins the same dependency versions as the rest of the tests
+    let _ = std::fs::copy(
+        manifest_dir.join("../../Cargo.lock"),
+        project.join("Cargo.lock"),
+    );
+    let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
+    let out = Command::new(cargo)
+        .args(["check", "--quiet", "--color", "never", "--manifest-path"])
+        .arg(project.join("Cargo.toml"))
+        .env("CARGO_TARGET_DIR", root.join("target"))
+        .env_remove("RUSTFLAGS")
+        .env_remove("CARGO_ENCODED_RUSTFLAGS")
         .output()
-        .expect("run rustc");
+        .expect("run cargo");
     (
         out.status.success(),
         String::from_utf8_lossy(&out.stderr).into_owned(),
