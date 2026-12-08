@@ -8,7 +8,8 @@ Nothing has been published to crates.io or npm (`publish = false`).
 
 ### Added
 
-- In-house insertion-ordered map `value::ordmap` (safe Rust, entries `Vec` plus an open-addressing `u32` index table, hashes stored per entry) replacing the `indexmap` dependency (and `hashbrown`, `equivalent`) behind `Array`; same observable behaviour, `foldhash` stays the hasher. Randomised oracle test, `rust-bench map` micro-benchmark, `docs/ordmap.md`.
+- The core crate no longer has any third-party runtime dependency (`foldhash` and `xxhash-rust` removed; only the optional feature crates remain). New `hash` module: `FoldState`, a zero-sized folded-multiply hasher for `Array` (safe Rust, wide and 32-bit multiply flavours, `Array` shrinks from 72 to 64 bytes; found and fixed an even-multiplier clustering weakness with a probe-length test over seven key families), and a scalar `xxh3_64`/`xxh3_128` port that is bit-exact with the reference (37 literal vectors, the upstream `createTemplate` fixture; template names and `EmbeddedLoader` cache keys are unchanged). The native lookup tables use std's default hasher. `THIRD_PARTY_NOTICES.md` now carries the foldhash (Zlib), xxHash (BSD-2-Clause) and xxhash-rust (BSL-1.0) attributions that were missing. Performance gate and driver: `docs/hashing.md`, `bench/hash-gate.py`.
+- In-house insertion-ordered map `value::ordmap` (safe Rust, entries `Vec` plus an open-addressing `u32` index table, hashes stored per entry) replacing the `indexmap` dependency (and `hashbrown`, `equivalent`) behind `Array`; same observable behaviour. Randomised oracle test, `rust-bench map` micro-benchmark, `docs/ordmap.md`.
 - Optional byte-bounded template cache: `EnvironmentOptions::template_cache_limit: Option<CacheLimit>`
   (`CacheLimit::bytes`/`mib`), `Environment::cache_stats()` (entries, estimated bytes, hits, misses,
   evictions). Read-locked lookups with CLOCK eviction (no write per hit), single-flight compiles,
