@@ -1,6 +1,6 @@
 [package]
 name = "twig-embed"
-description = "Proc-macro for twig-rs: embeds a directory of templates (no dependencies besides std)"
+description = "Proc-macros for twig-rs: embed templates, derive ToValue and Template (no dependencies besides std)"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

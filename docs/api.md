@@ -32,6 +32,8 @@ The same snippet is the crate-level doctest in `crates/twig/src/lib.rs`.
 | `error` | `Error`, `ErrorKind`, `SecurityDetail`, `levenshtein` | stable |
 | `sandbox`, `ext::SandboxExtension` | `SecurityPolicy` allow-lists, `SandboxConfig`, `Sandbox` / `SandboxRuntime` (dedicated sandbox for `render_sandboxed()`) | stable |
 | `escaper` | `escape_html`, `escape_js`, `escape_css`, `escape_url`, `escape_html_attr`, `EscaperRuntime`, `guess_strategy` | stable |
+| `derive` (feature `derive`) | `DerivedTemplate`, `TemplateDesc`, `TemplateSet`, `render`/`render_to`; the macros are `twig_rs::{ToValue, Template}` | new, may change |
+| `testing` | `check_templates`, `check_derived`: parse every template, report all failures | new, may change |
 | `charset` (feature `encoding`) | decoding/encoding of non-UTF-8 sources and output | stable |
 | `ext` | `CoreExtension`, `EscaperExtension`, `SandboxExtension`, `SandboxBridgeExtension`, `DebugExtension`, `StringLoaderExtension`; `ext::core::date` value types for the `date` feature | extensions stable; `ext::core::date` internals follow the host-value use in `twig-conformance` |
 | `lexer`, `token`, `parser` | `Lexer`, `Token`, `TokenStream`, `Parser`, the `parser::tags::TokenParser` trait for custom tags | usable for extensions and tooling; may change before 1.0 |

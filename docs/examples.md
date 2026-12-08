@@ -5,7 +5,7 @@ The JavaScript examples import `twig-wasm` from this repository; they need the w
 (`cd packages/twig-wasm && npm run build`).
 
 * [`examples/rust-cli`](../examples/rust-cli): a Rust program that loads templates from a directory with
-  `FilesystemLoader` and renders inheritance, a macro and an include with a context built in Rust. `cargo run`, `cargo test`.
+  `FilesystemLoader` and renders inheritance, a macro and an include with a context built in Rust: a struct with `#[derive(ToValue, Template)]` (feature `derive`), the same page via `context!`, and a test that parses every template. `cargo run`, `cargo test`.
 * [`examples/rust-http`](../examples/rust-http): a framework-free HTTP server on `std::net`; one `Environment`
   in an `Arc` shared by worker threads, `GET /` rendered from a template.
 * [`examples/node`](../examples/node): Node ESM scripts with `twig-wasm`: directory loader, `addTemplates`,

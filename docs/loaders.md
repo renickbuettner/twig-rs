@@ -67,16 +67,21 @@ it in an `Arc` (or a `OnceLock`) and share it. After that it cannot be configure
 
 ```rust
 use twig_rs::context;
+let (title, items) = ("Hi", vec![1, 2, 3]);
 let ctx = context! {
-    "title" => "Hi",
-    "items" => [1, 2, 3],
+    title,                              // shorthand for "title" => title
+    items,
     "user" => { "name" => "Ada" },
+    ..defaults                          // last: entries of another Array that are not set above
 };
 env.render("page.twig", &ctx)?;   // or env.render("page.twig", ctx)?
 ```
 
-Values go through `Value::from` (`&str`, `String`, integers, `f64`, `bool`, `Option<T>`, `Value`,
-`Array`, `Vec<Value>`); keys may be any expression giving a `&str`/`String`. `Environment::render`
-and `TemplateRef::render` take `impl AsRef<Array>`, so `Array`, `&Array` and `Arc<Array>` all work.
+Values go through the by-reference trait `ToValue` (`&str`, `String`, all integer and float types,
+`bool`, `Option<T>`, `Vec<T>`, slices, arrays, maps with string keys, `&T`, `Box`/`Rc`/`Arc`,
+`Value`, `Array`, `#[derive(ToValue)]` structs), so a variable is borrowed, not moved. Keys may be
+any expression giving a `&str`/`String`. A type that only has `Into<Value>` needs a `ToValue`
+impl or `Value::from(x)` at the call site. `Environment::render` and `TemplateRef::render` take
+`impl AsRef<Array>`, so `Array`, `&Array` and `Arc<Array>` all work.
 Note: clippy's `needless_borrows_for_generic_args` now flags `render(name, &Array::new())`;
 drop the `&` for temporaries.

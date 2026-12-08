@@ -6,3 +6,5 @@
 - [decisions.md](decisions.md) — decisions that need the maintainer's confirmation (licence proposal).
 - [conventions.md](conventions.md) — code conventions.
 - [benchmarks.md](benchmarks.md) — Rust vs PHP benchmark method and results.
+- [embedding.md](embedding.md) — `templates!`, `embed_templates!`, `template!`: templates next to the code.
+- [derive.md](derive.md) — `ToValue`, `#[derive(ToValue)]`, `#[derive(Template)]`, `testing::check_templates`.

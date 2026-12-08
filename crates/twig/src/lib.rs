@@ -63,6 +63,8 @@ pub(crate) mod ast;
 #[cfg(feature = "encoding")]
 pub mod charset;
 pub mod deprecation;
+#[cfg(feature = "derive")]
+pub mod derive;
 #[cfg(feature = "embed")]
 pub mod embed;
 pub mod env;
@@ -76,6 +78,7 @@ pub mod runtime;
 pub mod sandbox;
 pub mod source;
 pub mod sync;
+pub mod testing;
 pub mod token;
 pub mod util;
 pub mod value;
@@ -88,4 +91,8 @@ pub use runtime::{BlockChain, ChainEntry, RenderOutput, TemplateRef};
 pub use sandbox::{Sandbox, SandboxConfig, SandboxRuntime, SecurityPolicy};
 pub use source::Source;
 pub use token::{Token, TokenStream, TokenType, TokenValue, Values};
-pub use value::{Array, InvalidUtf8, Key, Markup, Object, Value};
+pub use value::{Array, InvalidUtf8, Key, Markup, Object, ToValue, Value};
+
+/// `#[derive(ToValue)]` (feature `derive`); the trait of the same name is [`value::ToValue`].
+#[cfg(feature = "derive")]
+pub use twig_embed::{Template, ToValue};
