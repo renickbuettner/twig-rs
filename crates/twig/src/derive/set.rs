@@ -12,18 +12,19 @@ use crate::source::Source;
 ///
 /// ```
 /// use twig_rs::derive::TemplateSet;
-/// use twig_rs::loader::ChainLoader;
-/// use twig_rs::{Environment, Template, ToValue};
+/// use twig_rs::loader::{ArrayLoader, ChainLoader};
+/// use twig_rs::{Environment, Template, ToValue, context};
 ///
 /// #[derive(ToValue, Template)]
 /// #[template(source = "<b>{{ name }}</b>", name = "partials/name.twig")]
 /// struct Name { name: String }
 ///
+/// let chain = ChainLoader::new();
+/// chain.add_loader(ArrayLoader::with_templates([("page.twig", "{% include 'partials/name.twig' %}!")]));
+/// chain.add_loader(TemplateSet::new().with::<Name>());
 /// let mut env = Environment::new();
-/// env.set_loader(TemplateSet::new().with::<Name>());
-/// let ctx = twig_rs::context! { "n" => 1 };
-/// assert_eq!(env.render("partials/name.twig", &twig_rs::context! { "name" => "x" })?, "<b>x</b>");
-/// # let _ = (ctx, ChainLoader::new(vec![]));
+/// env.set_loader(chain);
+/// assert_eq!(env.render("page.twig", context! { "name" => "x" })?, "<b>x</b>!");
 /// # Ok::<(), twig_rs::Error>(())
 /// ```
 #[derive(Debug, Default)]
