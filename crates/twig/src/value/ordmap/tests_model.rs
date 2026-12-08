@@ -164,7 +164,7 @@ fn run<S: BuildHasher + Clone>(hasher: S, seed: u64, steps: usize, space: u64) {
 fn model_random_operations_default_hasher() {
     for seed in 1..=6u64 {
         run(
-            FixedState::default(),
+            FoldState::default(),
             seed * 0x9E37_79B9,
             1500,
             24 + seed * 10,
@@ -181,5 +181,5 @@ fn model_random_operations_colliding_hashers() {
 
 #[test]
 fn model_grows_large_then_shrinks() {
-    run(FixedState::default(), 4242, 3000, 700);
+    run(FoldState::default(), 4242, 3000, 700);
 }

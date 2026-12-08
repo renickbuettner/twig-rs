@@ -1,7 +1,7 @@
 use super::Loader;
 use crate::error::Error;
+use crate::hash::xxh3::xxh3_64;
 use crate::source::Source;
-use xxhash_rust::xxh3::xxh3_64;
 
 /// One embedded template: `(name, code)`.
 pub type EmbeddedTemplate = (&'static str, &'static str);

@@ -45,10 +45,8 @@ required-features = ["unstable-ast"]
 twig-embed = { path = "../twig-embed", optional = true }
 encoding_rs = { version = "0.8.44", optional = true }
 fancy-regex = { version = "0.21.0", optional = true }
-foldhash = "0.2"
 jiff = { version = "1.1.0", default-features = false, features = ["std"], optional = true }
 regex-syntax = { version = "0.8", optional = true }
-xxhash-rust = { version = "0.8.21", features = ["xxh3"] }
 
 [dev-dependencies]
 jiff-tzdb = "1"

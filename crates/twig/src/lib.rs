@@ -69,6 +69,7 @@ pub mod env;
 pub mod error;
 pub mod escaper;
 pub mod ext;
+pub(crate) mod hash;
 pub mod lexer;
 pub mod loader;
 pub mod parser;

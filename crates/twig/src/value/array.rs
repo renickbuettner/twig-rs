@@ -3,12 +3,12 @@
 use super::key::KeyRef;
 use super::ordmap::OrdMap;
 use super::{Key, Value};
-use foldhash::fast::FixedState;
+use crate::hash::FoldState;
 
 /// An insertion-ordered map with PHP key normalisation and a next-index counter.
 #[derive(Debug, Clone, Default)]
 pub struct Array {
-    map: OrdMap<Value, FixedState>,
+    map: OrdMap<Value, FoldState>,
     next_index: i64,
     /// Nesting of arrays below this one (0 for an array without array elements).
     depth: u32,
@@ -23,7 +23,7 @@ impl Array {
     /// An empty array with room for `n` entries.
     pub fn with_capacity(n: usize) -> Self {
         Array {
-            map: OrdMap::with_capacity_and_hasher(n, FixedState::default()),
+            map: OrdMap::with_capacity_and_hasher(n, FoldState::default()),
             next_index: 0,
             depth: 0,
         }
