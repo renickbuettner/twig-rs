@@ -1,7 +1,9 @@
 # Templates next to the code (feature `embed`)
 
 Rust has no decorators, so "this file belongs to this code" is spelled with macros. `twig-rs` has an optional feature
-`embed` (off by default; the wasm builds never enable it) that adds three call-site macros and a loader. Without the
+`embed` (off by default; the wasm builds never enable it) that adds three call-site macros and a loader. It implies the
+feature `derive` (`#[derive(ToValue)]`, `#[derive(Template)]`, see [derive.md](derive.md)); `derive` alone is enough when
+you only want structs as contexts and templates. Without the
 feature you only get the plain [`EmbeddedLoader`](#embeddedloader-without-macros) type (a few hundred bytes of code, no
 dependency, no proc macro).
 
@@ -207,13 +209,13 @@ Statements marked (u) are from memory of the projects' documentation and were **
 | | twig-rs `embed` | Askama | MiniJinja | Tera | Handlebars (+ rust-embed) | Sailfish |
 |---|---|---|---|---|---|---|
 | Template engine model | runtime, dynamic | compile-time Rust code per struct (u) | runtime, dynamic | runtime, dynamic | runtime, dynamic | compile-time Rust code per struct (u) |
-| Call site | `templates!("templates")` | `#[derive(Template)] #[template(path = "x.html")]` (u) | `path_loader("templates")` or `minijinja-embed` (u) | `Tera::new("templates/**/*")` (u) | `#[derive(RustEmbed)] #[folder = "templates"]` plus handlebars' rust-embed support (u) | `#[derive(Template)] #[template(path = "x.stpl")]` (u) |
+| Call site | `templates!("templates")`, or `#[derive(Template)] #[template(path = "page.twig")]` | `#[derive(Template)] #[template(path = "x.html")]` (u) | `path_loader("templates")` or `minijinja-embed` (u) | `Tera::new("templates/**/*")` (u) | `#[derive(RustEmbed)] #[folder = "templates"]` plus handlebars' rust-embed support (u) | `#[derive(Template)] #[template(path = "x.stpl")]` (u) |
 | Debug: reload from disk | yes (`FilesystemLoader`), reload needs `clear_cache` today | no, compiled in (u) | `path_loader` reads disk; auto-reload via a separate crate (u) | `autoreload()` (u) | rust-embed reads disk in debug (u) | no, compiled in (u) |
 | Release: embedded | yes, static sorted table | yes, as code (u) | yes via `minijinja-embed` (`build.rs` embeds the files) (u) | no built-in; `add_raw_templates` with `include_str!` (u) | yes, rust-embed (u) | yes, as code (u) |
 | One call site, two behaviours | yes | n/a | no, two setups (u) | no | yes, rust-embed's debug/release split (u) | n/a |
 | Proc macro / build script | proc macro, std only; `build.rs` line for new files | proc macros with `syn`/`quote` (u) | `build.rs` helper crate (u) | none | proc macro (rust-embed) (u) | proc macros with `syn`/`quote` (u) |
 | Third-party deps added by the embedding | **none** (`twig-embed` uses std only) | several (u) | `minijinja-embed` (u) | none | `rust-embed` and its macro crates (u) | several (u) |
-| Template errors found at compile time | no (parsed at first load) | yes (u) | no (u) | no (u) | no (u) | yes (u) |
+| Template errors found at compile time | no (parsed at first load; `testing::check_templates` in a test) | yes (u) | no (u) | no (u) | no (u) | yes (u) |
 | Added file picked up in release without a hint | no: needs `build.rs` line | needs rebuild; derive tracks only named files (u) | `build.rs` rerun handles it (u) | n/a | rust-embed tracks the folder (u) | needs rebuild (u) |
 
 What the table does not say: Askama and Sailfish give type-checked contexts, which a dynamic engine cannot; the

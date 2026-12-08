@@ -46,6 +46,22 @@ assert_eq!(env.render("hello.twig", &context)?, "<h1>Hello Fabien!</h1>");
 # Ok::<(), twig_rs::Error>(())
 ```
 
+A struct as the context, and as its own template (feature `derive`, [docs/derive.md](docs/derive.md)):
+
+```rust
+use twig_rs::{Template, ToValue, context};
+
+#[derive(ToValue)]
+struct Item { name: String, price: f64 }
+
+#[derive(ToValue, Template)]
+#[template(path = "page.twig")]       // next to this .rs file, or in <crate>/templates/
+struct Page<'a> { title: &'a str, items: Vec<Item> }
+
+let html = Page { title: "Shop", items }.render(&env)?;         // debug: file read at run time
+let ctx = context! { title, items, ..defaults };                // or by hand: borrowed, shorthand keys
+```
+
 Templates from directories, with namespaces, chained behind other loaders
 (`cargo run -p twig-rs --example quickstart`):
 
@@ -133,6 +149,8 @@ their `Source`, so `Error::source_excerpt(2)` returns the failing lines for a de
 | `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (`jiff`, bundled tzdb) |
 | `encoding` | yes | `BytesLoader`, `render_bytes`, `convert_encoding` (`encoding_rs`) |
 | `unstable-ast` | yes | `twig_rs::ast`: the node tree, visitors, `ast::dump` (shape follows Twig's node classes; may change) |
+| `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([docs/derive.md](docs/derive.md)); proc-macro crate without dependencies |
+| `embed` | no | `templates!`, `embed_templates!`, `template!` ([docs/embedding.md](docs/embedding.md)); implies `derive` |
 
 Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --target wasm32-unknown-unknown`).
 
@@ -144,7 +162,7 @@ Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --targ
 | `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `tools/php-oracle` | container script that runs the PHP reference to regenerate golden files |
-| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md), [embedding templates](docs/embedding.md) |
+| `docs/` | [plan](docs/plan.md), [API map](docs/api.md), [parity](docs/parity.md), [decisions](docs/decisions.md), [benchmarks](docs/benchmarks.md), [embedding templates](docs/embedding.md), [derives](docs/derive.md) |
 
 ## Development
 
