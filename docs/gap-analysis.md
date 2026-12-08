@@ -125,8 +125,8 @@ in CI to keep it that way.
 
 ## Branches
 
-All work is merged to `main`. The only other branch is `exp/rwlock-cache`, an earlier lock experiment superseded by
-the bounded cache; it can be deleted.
+All work is merged to `main`. `exp/rwlock-cache` (an earlier lock experiment, superseded by the bounded cache) was
+deleted locally; if it still exists on `origin` it can be removed there.
 
 ## Unmeasured or unverified (carry-over)
 
