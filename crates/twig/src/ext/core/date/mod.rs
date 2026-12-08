@@ -1,5 +1,5 @@
 //! The `date` and `date_modify` filters, the `date()` function and the DateTime, DateTimeZone
-//! and DateInterval host values (feature `date`, built on `jiff`'s tz database).
+//! and DateInterval host values (feature `date`, using system or host-provided TZif data).
 //! `strtotime()` is only implemented for the subset documented in [`parse`].
 
 pub mod civil;
@@ -12,6 +12,7 @@ mod natives;
 pub mod parse;
 pub mod relative;
 mod tzdata;
+mod tzif;
 pub mod zone;
 pub mod zone_value;
 

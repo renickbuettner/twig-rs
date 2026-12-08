@@ -1,9 +1,8 @@
 //! `DateTimeZone`: identifiers (tz database), UTC offsets and abbreviations.
 
 use super::civil::Local;
-use jiff::Timestamp;
-use jiff::civil::DateTime;
-use jiff::tz::TimeZone;
+use super::tzif::Tzif;
+use std::sync::Arc;
 
 /// What a zone says about one instant.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -19,7 +18,7 @@ pub struct OffsetInfo {
 #[derive(Debug, Clone)]
 enum Kind {
     /// An identifier of the tz database (PHP `timezone_type` 3), `UTC` included.
-    Id(TimeZone),
+    Id(Arc<Tzif>),
     /// A fixed offset such as `+04:00` (type 1).
     Offset(i64),
     /// A zone abbreviation such as `EST` (type 2): offset and DST flag.
@@ -123,7 +122,7 @@ impl Zone {
     pub fn utc() -> Zone {
         Zone {
             name: "UTC".to_owned(),
-            kind: Kind::Id(TimeZone::UTC),
+            kind: Kind::Id(Arc::new(Tzif::utc())),
         }
     }
 
@@ -150,10 +149,7 @@ impl Zone {
                 kind: Kind::Abbreviation(*secs, *dst),
             });
         }
-        match TimeZone::get(name)
-            .ok()
-            .or_else(|| super::tzdata::lookup(name))
-        {
+        match super::tzdata::lookup(name) {
             Some(tz) => {
                 // PHP reports the spelling it was given (`europe/paris` stays lower-case).
                 Ok(Zone {
@@ -163,7 +159,7 @@ impl Zone {
             }
             None => Err(format!(
                 "DateTimeZone::__construct(): Unknown or bad timezone ({name}){}",
-                if cfg!(feature = "tzdb-bundled") || super::tzdata::has_provider() {
+                if super::tzdata::has_provider() || super::tzdata::has_system_tzdb() {
                     ""
                 } else {
                     "; this build has no timezone database, register one with set_tz_provider"
@@ -199,21 +195,7 @@ impl Zone {
                 dst: *dst,
                 abbreviation: self.name.clone(),
             },
-            Kind::Id(tz) => match Timestamp::new(ts.clamp(-377_705_023_201, 253_402_207_200), 0) {
-                Ok(t) => {
-                    let info = tz.to_offset_info(t);
-                    OffsetInfo {
-                        offset: i64::from(info.offset().seconds()),
-                        dst: info.dst().is_dst(),
-                        abbreviation: info.abbreviation().to_owned(),
-                    }
-                }
-                Err(_) => OffsetInfo {
-                    offset: 0,
-                    dst: false,
-                    abbreviation: "UTC".to_owned(),
-                },
-            },
+            Kind::Id(tz) => tz.offset_info(ts),
         }
     }
 
@@ -222,22 +204,7 @@ impl Zone {
         let naive = local.as_utc_seconds();
         match &self.kind {
             Kind::Offset(o) | Kind::Abbreviation(o, _) => naive - o,
-            Kind::Id(tz) => {
-                let dt = i16::try_from(local.year).ok().and_then(|y| {
-                    DateTime::new(
-                        y,
-                        i8::try_from(local.month).ok()?,
-                        i8::try_from(local.day).ok()?,
-                        i8::try_from(local.hour).ok()?,
-                        i8::try_from(local.minute).ok()?,
-                        i8::try_from(local.second).ok()?,
-                        0,
-                    )
-                    .ok()
-                });
-                dt.and_then(|dt| tz.to_ambiguous_timestamp(dt).compatible().ok())
-                    .map_or(naive, |t| t.as_second())
-            }
+            Kind::Id(tz) => tz.local_to_timestamp(local),
         }
     }
 }
@@ -333,8 +300,8 @@ mod tests {
             paris.local_to_timestamp(&fold),
             fold.as_utc_seconds() - 7200
         );
-        // Out-of-range years fall back to the naive reading.
+        // TZif POSIX rules keep named zones usable beyond explicit transitions.
         let far = Local::new(300_000, 1, 1, 0, 0, 0, 0);
-        assert_eq!(paris.local_to_timestamp(&far), far.as_utc_seconds());
+        assert_eq!(paris.local_to_timestamp(&far), far.as_utc_seconds() - 3600);
     }
 }

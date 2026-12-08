@@ -21,6 +21,10 @@ pub fn install(env: &mut Environment, options: &JsValue) {
 #[cfg(feature = "date")]
 pub fn install_tzdata(options: &JsValue) {
     let Some(f) = function(options, "tzdata") else {
+        #[cfg(feature = "tzdb")]
+        twig_rs::ext::core::date::set_tz_provider(Some(Box::new(|name| {
+            jiff_tzdb::get(name).map(|(_, bytes)| bytes.to_vec())
+        })));
         return;
     };
     twig_rs::ext::core::date::set_tz_provider(Some(Box::new(move |name| {
