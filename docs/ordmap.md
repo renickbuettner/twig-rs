@@ -81,7 +81,7 @@ small hits; slower on 2000-key hit/miss and `shift-remove` at 2000). It is not t
 - Hit/miss at large sizes: the new layout has one more dependent load (table, then entry, then the key's
   `Arc<str>`); `hashbrown` also needs the entry load but not the extra table-width effects.
 - End-to-end renders (cold, warm, parallel) and wasm speed and size (hashbrown's 29 KB in
-  `docs/wasm-size.md` should disappear; not re-measured here).
+  `docs/wasm-size.md` should disappear; not re-measured in isolation: total wasm size over all recent work is +0.9 KB gzip, see `docs/hashing.md`).
 - Memory: entries now carry an 8-byte hash and the table is a `u32` per slot at up to 2x entries; heap-track
   numbers for the example were not re-collected.
 - Behaviour under adversarial keys (hash flooding): `FoldState` has no seed (as the fixed-seed `foldhash` it replaced); linear probing
