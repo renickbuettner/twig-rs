@@ -369,6 +369,7 @@ dependencies = [
 name = "twig-rs"
 version = "0.1.0"
 dependencies = [
+ "serde",
  "twig-embed",
 ]
 

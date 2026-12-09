@@ -11,6 +11,8 @@ mod object;
 mod ordmap;
 #[doc(hidden)]
 pub mod php;
+#[cfg(feature = "serde")]
+mod serde;
 mod to_value;
 
 pub use access::{Access, Policy};

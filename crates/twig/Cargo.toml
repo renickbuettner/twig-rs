@@ -6,7 +6,6 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
-homepage.workspace = true
 keywords.workspace = true
 categories.workspace = true
 readme = "README.md"
@@ -23,6 +22,8 @@ date = []
 # `#[derive(ToValue)]` and `#[derive(Template)]` (`twig_rs::derive`). Off by default; pulls in the
 # dependency-free proc-macro crate `twig-embed`. Not for wasm builds.
 derive = ["dep:twig-embed"]
+# Converts Serde-serializable values into Twig values and template contexts.
+serde = ["dep:serde"]
 # Templates next to the code: `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`).
 # Implies `derive` (one proc-macro crate for both).
 embed = ["derive"]
@@ -34,6 +35,7 @@ required-features = ["unstable-ast"]
 
 [dependencies]
 twig-embed = { version = "0.1.0", path = "../twig-embed", optional = true }
+serde = { version = "1", default-features = false, features = ["std"], optional = true }
 
 [[bench]]
 name = "engine"
