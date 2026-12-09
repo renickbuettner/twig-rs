@@ -1,9 +1,13 @@
 # Public API map (`twig-rs`)
 
-Status: 0.x, `publish = false`. Everything below is the surface of the `twig-rs` crate
-(`crates/twig`). `#![warn(missing_docs)]` is on and `cargo doc --workspace --no-deps` is
-warning-free (CI runs it with `-D warnings`). Names follow Twig 3.31.1; where a PHP method
-has a counterpart, its doc comment says so.
+The surface of the `twig-rs` crate (`crates/twig`): modules, stability, extension points,
+errors, threading and features. Status 0.x, `publish = false`; internals are in [architecture.md](architecture.md).
+
+| Fact | Value |
+| --- | --- |
+| Crate | `twig-rs`, `crates/twig` |
+| Docs | `#![warn(missing_docs)]`; `cargo doc --workspace --no-deps` is warning-free (CI uses `-D warnings`) |
+| Naming | follows Twig 3.31.1; a PHP counterpart is named in the doc comment |
 
 ## Quick start
 
@@ -16,9 +20,18 @@ env.set_loader(ArrayLoader::with_templates([("hello.twig", "Hello {{ name|upper 
 let mut ctx = Array::new();
 ctx.insert_str("name", Value::str("world"));
 assert_eq!(env.render("hello.twig", &ctx)?, "Hello WORLD!");
+# Ok::<(), twig_rs::Error>(())
 ```
 
 The same snippet is the crate-level doctest in `crates/twig/src/lib.rs`.
+
+```mermaid
+flowchart LR
+    ctx["Array context"] --> env["Environment"]
+    ldr["Loader"] --> env
+    ext["Extension"] --> env
+    env --> html["String"]
+```
 
 ## Modules
 
@@ -44,52 +57,51 @@ The same snippet is the crate-level doctest in `crates/twig/src/lib.rs`.
 
 ### Hidden internals
 
-These are `pub` only because other workspace crates (the conformance harness, integration
-tests) need them; they are `#[doc(hidden)]` and carry no stability promise:
-`value::php` (PHP scalar semantics: comparison, arithmetic, float printing),
-`parser::operators`, `ext::core::{filters, functions, tests}` (the core extension's native
-implementations), and from `runtime` the interpreter plumbing `Interp`, `Scope`,
-`BlockOwner`, `BlockTable`, `Macros`.
+`pub` only because other workspace crates need them; `#[doc(hidden)]`, no stability promise.
+
+| Path | What |
+| --- | --- |
+| `value::php` | PHP scalar semantics: comparison, arithmetic, float printing |
+| `parser::operators` | operator tables |
+| `ext::core::{filters, functions, tests}` | native implementations of the core extension |
+| `runtime::{Interp, Scope, BlockOwner, BlockTable, Macros}` | interpreter plumbing |
 
 ## Extension points
 
-* **Filters, functions, tests**: build a `Filter`/`Function`/`Test` (`env::callable`) with
-  its options (`needs_environment`, `needs_context`, `is_safe`, `pre_escape`,
-  `preserves_safety`, `variadic`, `deprecated`, ...), register it with
-  `Environment::add_filter` etc., and give it a body through `Environment::natives_mut()`
-  (`Natives::filter/function/test` with `Params` declaring the argument names).
-* **Extensions**: implement `env::Extension` (`filters`, `functions`, `tests`,
-  `token_parsers`, node visitors, operators) and call `Environment::add_extension`.
-* **Tags**: implement `parser::tags::TokenParser` and register it with
-  `Environment::add_token_parser`.
-* **Host objects**: implement `value::Object` (properties, methods, `ArrayAccess`,
-  iteration, `Countable`, `__toString`, `iterate_lazy` for generator-like sources). All access
-  goes through `Access`, which is where the sandbox policy is enforced.
-* **Loaders**: implement `loader::Loader` (`source`, `exists`; optional `cache_key`,
-  `is_fresh`).
-* **Globals**: `Extension::globals()` (cached until `Environment::reset_globals()`) and
-  `Environment::add_global` (wins on a name clash); `Environment::globals()` returns the merge.
-* **Fallbacks**: `register_undefined_{filter,function,test,token_parser}_callback`.
+| Point | How |
+| --- | --- |
+| Filters, functions, tests | build a `Filter`/`Function`/`Test` (`env::callable`) with options (`needs_environment`, `needs_context`, `is_safe`, `pre_escape`, `preserves_safety`, `variadic`, `deprecated`, ...); register with `Environment::add_filter` etc.; give it a body through `Environment::natives_mut()` (`Natives::filter/function/test`, `Params` declares argument names) |
+| Extensions | implement `env::Extension` (`filters`, `functions`, `tests`, `token_parsers`, node visitors, operators); call `Environment::add_extension` |
+| Tags | implement `parser::tags::TokenParser`; register with `Environment::add_token_parser` |
+| Host objects | implement `value::Object`: properties, methods, `ArrayAccess`, iteration, `Countable`, `__toString`, `iterate_lazy` for generator-like sources. All access goes through `Access`, where the sandbox policy is enforced |
+| Loaders | implement `loader::Loader`: `source`, `exists`; optional `cache_key`, `is_fresh` |
+| Globals | `Extension::globals()` (cached until `Environment::reset_globals()`) and `Environment::add_global` (wins on a clash); `Environment::globals()` returns the merge |
+| Fallbacks | `register_undefined_{filter,function,test,token_parser}_callback` |
 
 ## Error model
 
-One `Error` struct with an `ErrorKind` (`Syntax`, `Runtime`, `Loader`, `Security`,
-`NotImplemented`) instead of an exception hierarchy. Errors keep the `Source` they occurred in (`Error::source()`), and `Error::source_excerpt(n)` returns
-the failing line with `n` lines of context for debug pages. `Display` reproduces Twig's wording
-(`... in "index.twig" at line 3.`); `ErrorKind::php_class()` gives the PHP class name the
-upstream fixtures compare against. `NotImplemented` is never raised by PHP Twig: it marks a
-feature this engine lacks (see `docs/parity.md`). Engine code never panics:
-`unwrap`/`expect`/`panic` are denied by clippy outside tests. Resource limits
-(`env::Limits`) turn hostile templates into `Syntax`/`Runtime` errors.
+One `Error` struct with an `ErrorKind` instead of an exception hierarchy.
+
+| Item | Detail |
+| --- | --- |
+| `ErrorKind` | `Syntax`, `Runtime`, `Loader`, `Security`, `NotImplemented` |
+| Source | errors keep the `Source` they occurred in (`Error::source()`); `Error::source_excerpt(n)` returns the failing line with `n` lines of context for debug pages |
+| Message | `Display` reproduces Twig's wording (`... in "index.twig" at line 3.`) |
+| PHP class | `ErrorKind::php_class()` gives the class name the upstream fixtures compare against |
+| `NotImplemented` | never raised by PHP Twig: marks a feature this engine lacks (see [parity.md](parity.md)) |
+| No panics | `unwrap`/`expect`/`panic` are denied by clippy outside tests |
+| Limits | `env::Limits` turns hostile templates into `Syntax`/`Runtime` errors |
 
 ## Thread safety
 
-Host callables are stored in `Arc<dyn ...>` registries and must be `Send + Sync`, so an
-`Environment` can be shared across threads. The bound is spelled `sync::MaybeSendSync`: it
-is `Send + Sync` everywhere except `wasm32` without the `atomics` target feature (one
-thread), where it is empty so JS handles can be held without `unsafe`.
+| Item | Detail |
+| --- | --- |
+| Registries | host callables are stored in `Arc<dyn ...>` and must be `Send + Sync`, so an `Environment` can be shared across threads |
+| Bound | spelled `sync::MaybeSendSync`: `Send + Sync` everywhere except `wasm32` without the `atomics` target feature (one thread), where it is empty so JS handles can be held without `unsafe` |
 
 ## Feature flags
+
+Default: `unstable-ast`, `date`, `tzdb-bundled`. With `--no-default-features` the core has zero third-party dependencies.
 
 | Feature | Default | Effect |
 | --- | --- | --- |
@@ -97,13 +109,14 @@ thread), where it is empty so JS handles can be held without `unsafe`.
 | `date` | yes | `date` filter/function, `date_modify`, `DateTime`/`DateInterval` host values (`jiff`) |
 | `tzdb-bundled` | yes | implies `date`; compiles the whole IANA tz database in (about 90 KB gzip in wasm). Without it only `UTC`, offsets and abbreviations resolve until the host calls `ext::core::date::set_tz_provider` |
 | `encoding` | no | `convert_encoding`, charset handling at the render boundary, `BytesLoader` (`encoding_rs`) |
-| `pcre-fancy` | no | `matches` runs on `fancy-regex` (full Unicode tables) instead of the in-house compact matcher. **Not additive**: it swaps the regex engine, so any crate in the dependency graph that enables it changes `matches` for every user of `twig-rs` in that build |
-| `embed` | no | `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`, pulls in the `twig-embed` proc-macro crate); not for wasm builds |
+| `pcre-fancy` | no | `matches` runs on `fancy-regex` (full Unicode tables) instead of the in-house compact matcher. **Not additive**: any crate in the dependency graph that enables it changes `matches` for every user of `twig-rs` in that build |
+| `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([derive.md](derive.md)); dependency-free proc-macro crate `twig-embed`; not for wasm builds |
+| `embed` | no | `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`, [embedding.md](embedding.md)); implies `derive`; not for wasm builds |
 
-With a gated feature off the metadata stays registered, and using the filter or function fails with
-`filter "date" requires the "date" Cargo feature of twig-rs` (likewise `date_modify`, `date()` and
-`convert_encoding`/`encoding`). Opt in with e.g. `twig-rs = { version = "...", features = ["encoding"] }`;
-opt out of the defaults with `default-features = false`.
-
-The crate also builds for `wasm32-unknown-unknown` (checked in CI). It is not published to
-crates.io or npm.
+| Topic | Detail |
+| --- | --- |
+| Gated feature off | the metadata stays registered; using the filter or function fails with `filter "date" requires the "date" Cargo feature of twig-rs` (likewise `date_modify`, `date()`, `convert_encoding`/`encoding`) |
+| Opt in | `twig-rs = { version = "...", features = ["encoding"] }` |
+| Opt out of defaults | `default-features = false` |
+| wasm | builds for `wasm32-unknown-unknown` (checked in CI) |
+| Publishing | not published to crates.io or npm |
