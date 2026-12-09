@@ -3,6 +3,8 @@ use crate::error::Error;
 use crate::runtime::{Call, Natives, Params};
 use crate::value::{Value, php};
 
+const MAX_FORMAT_WIDTH: usize = 1_048_576;
+
 struct Spec {
     arg: Option<usize>,
     left: bool,
@@ -11,6 +13,20 @@ struct Spec {
     width: usize,
     precision: Option<usize>,
     conv: char,
+}
+fn parse_size(value: &str, kind: &str) -> Result<usize, Error> {
+    if value.is_empty() {
+        return Ok(0);
+    }
+    let size = value
+        .parse::<usize>()
+        .map_err(|_| Error::runtime(format!("Format {kind} exceeds the maximum allowed size.")))?;
+    if size > MAX_FORMAT_WIDTH {
+        return Err(Error::runtime(format!(
+            "Format {kind} exceeds the maximum allowed size."
+        )));
+    }
+    Ok(size)
 }
 
 fn exp_format(v: f64, prec: usize, upper: bool) -> String {
@@ -49,6 +65,15 @@ fn general(v: f64, prec: usize, upper: bool) -> String {
 }
 
 fn render(c: &Call<'_, '_>, spec: &Spec, v: &Value) -> Result<String, Error> {
+    let max = c
+        .interp
+        .environment()
+        .limits()
+        .max_output_bytes
+        .min(MAX_FORMAT_WIDTH);
+    if spec.width > max || spec.precision.is_some_and(|p| p > max) {
+        return Err(c.error("Format width or precision exceeds the maximum allowed size."));
+    }
     let body = match spec.conv {
         'd' | 'i' => {
             let i = php::to_int(v);
@@ -157,7 +182,7 @@ pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<Val
             w.push(chars[i]);
             i += 1;
         }
-        spec.width = w.parse().unwrap_or(0);
+        spec.width = parse_size(&w, "width").map_err(|e| c.error(e.to_string()))?;
         if chars.get(i) == Some(&'.') {
             i += 1;
             let mut p = String::new();
@@ -165,7 +190,7 @@ pub(crate) fn sprintf(c: &Call<'_, '_>, fmt: &str, args: &[Value]) -> Result<Val
                 p.push(chars[i]);
                 i += 1;
             }
-            spec.precision = Some(p.parse().unwrap_or(0));
+            spec.precision = Some(parse_size(&p, "precision").map_err(|e| c.error(e.to_string()))?);
         }
         let Some(&conv) = chars.get(i) else {
             return Err(c.error("An exception has been thrown during the rendering of a template (\"Missing format specifier at end of string\")."));
@@ -207,4 +232,21 @@ pub(super) fn register(n: &mut Natives) {
             .unwrap_or_default();
         sprintf(c, &fmt, &args)
     });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_huge_width_and_precision() {
+        assert!(parse_size("9999999999", "width").is_err());
+        assert!(parse_size("9999999999", "precision").is_err());
+    }
+
+    #[test]
+    fn accepts_conventional_sizes() {
+        assert_eq!(parse_size("1000", "width").unwrap(), 1000);
+        assert_eq!(parse_size("1000", "precision").unwrap(), 1000);
+    }
 }
