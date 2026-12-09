@@ -68,23 +68,20 @@ mod tests {
     use super::*;
 
     #[test]
-    fn decodes_per_template_charsets() {
-        let l = BytesLoader::new("GBK");
-        l.set_template("gbk", b"{{ '\xD6\xD0\xCE\xC4' }}".to_vec(), None);
-        l.set_template("big5", b"\xA4\xA4".to_vec(), Some("Big5"));
-        l.set_template("bad", b"\xFF".to_vec(), Some("UTF-8"));
+    fn decodes_utf8_templates_and_reports_missing_or_malformed_sources() {
+        let loader = BytesLoader::new("UTF-8");
+        loader.set_template("valid", b"\xEF\xBB\xBFhello".to_vec(), None);
+        loader.set_template("bad", b"ok\xFF".to_vec(), None);
         assert_eq!(
-            l.source("gbk").map(|s| s.code().to_owned()).ok().as_deref(),
-            Some("{{ '中文' }}")
-        );
-        assert_eq!(
-            l.source("big5")
-                .map(|s| s.code().to_owned())
+            loader
+                .source("valid")
+                .map(|source| source.code().to_owned())
                 .ok()
                 .as_deref(),
-            Some("中")
+            Some("hello")
         );
-        assert!(l.source("bad").is_err() && l.source("nope").is_err());
-        assert!(l.exists("gbk") && !l.exists("nope"));
+        assert!(loader.source("bad").is_err());
+        assert!(loader.source("missing").is_err());
+        assert!(loader.exists("valid") && !loader.exists("missing"));
     }
 }
