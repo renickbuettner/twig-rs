@@ -51,7 +51,8 @@ Start with the path below; each row says what a file is for and who needs it.
 | --- | --- | --- |
 | [plan.md](plan.md) | implementation plan and architecture decisions | maintainers |
 | [gap-analysis.md](gap-analysis.md) | what is missing to make the library easy to adopt | maintainers |
-| [decisions.md](decisions.md) | open decisions that need the maintainer's confirmation | maintainers |
+| [decisions.md](decisions.md) | decision log (date, reason, who decided, status) and decisions still pending | maintainers |
+| [glossary.md](glossary.md) | terms used across the docs (Environment, Loader, Gate, ordmap, ...) | everyone |
 
 ## Other READMEs
 
