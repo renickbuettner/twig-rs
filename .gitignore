@@ -1,5 +1,6 @@
 /target
 /pkg
+/tmp/
 node_modules/
 
 packages/twig-wasm/dist/

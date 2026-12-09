@@ -20,6 +20,7 @@ jobs:
       - run: cargo fmt --manifest-path bench/rust-bench/Cargo.toml -- --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - run: RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
       - run: cargo test --release -p twig-embed-tests
       # Test every feature combination on twig-rs itself (0 external dependencies).
       - run: cargo test -p twig-rs
