@@ -31,11 +31,14 @@ impl Array {
 
     /// A list with keys `0..n`.
     pub fn from_list(items: impl IntoIterator<Item = Value>) -> Self {
-        let mut a = Array::new();
-        for v in items {
-            a.push(v);
+        let items = items.into_iter();
+        let mut array = Self::with_capacity(items.size_hint().0);
+        for value in items {
+            array.note_depth(&value);
+            array.map.push_unique(Key::Int(array.next_index), value);
+            array.next_index = array.next_index.saturating_add(1);
         }
-        a
+        array
     }
 
     /// The number of elements.
@@ -73,9 +76,11 @@ impl Array {
     /// Replaces the value of an existing key or inserts the entry.
     pub fn set(&mut self, key: &Key, value: Value) {
         self.note_depth(&value);
-        match self.map.get_mut(key) {
-            Some(slot) => *slot = value,
-            None => self.insert(key.clone(), value),
+        if self.map.upsert_with(key, || key.clone(), value).is_none()
+            && let Key::Int(i) = key
+            && *i >= self.next_index
+        {
+            self.next_index = i.saturating_add(1);
         }
     }
 
@@ -128,15 +133,18 @@ impl Array {
 
     /// Sets a string key, normalising numeric strings to integers like PHP.
     pub fn insert_str(&mut self, key: &str, value: Value) {
-        let kr = KeyRef::normalized(key);
-        if self.map.contains_key(&kr) {
-            self.note_depth(&value);
-            if let Some(slot) = self.map.get_mut(&kr) {
-                *slot = value;
-            }
-            return;
+        let normalized = KeyRef::normalized(key);
+        self.note_depth(&value);
+        let make_key = || match normalized {
+            KeyRef::Int(i) => Key::Int(i),
+            KeyRef::Str(s) => Key::Str(s.into()),
+        };
+        if self.map.upsert_with(&normalized, make_key, value).is_none()
+            && let KeyRef::Int(i) = normalized
+            && i >= self.next_index
+        {
+            self.next_index = i.saturating_add(1);
         }
-        self.insert(Key::from_str_normalized(key), value);
     }
 
     /// `unset($array[$key])` for a string key with PHP normalisation (no allocation).

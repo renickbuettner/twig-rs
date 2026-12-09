@@ -16,6 +16,13 @@ const MIN_SLOTS: usize = 4;
 pub(super) struct Table {
     slots: Vec<u32>,
 }
+/// A successful match or the empty slot found by a table probe.
+pub(super) enum FindResult {
+    /// The table slot and entry index for a matching key.
+    Found { slot: usize, index: usize },
+    /// The empty slot where a new entry can be recorded.
+    Vacant(usize),
+}
 
 /// The smallest power of two that holds `n` entries at a load factor of at most 0.7.
 fn slots_for(n: usize) -> usize {
@@ -48,6 +55,20 @@ impl Table {
         self.rebuild(slots_for(len.saturating_add(1)).max(doubled), hashes);
     }
 
+    /// Finds an entry or its insertion slot, growing before probing when a new entry needs room.
+    pub(super) fn find_or_insert(
+        &mut self,
+        hash: u64,
+        len: usize,
+        hashes: impl Iterator<Item = u64>,
+        eq: impl FnMut(usize) -> bool,
+    ) -> FindResult {
+        if len < MAX_ENTRIES && !self.has_room(len) {
+            self.grow(len, hashes);
+        }
+        self.find_slot(hash, eq)
+    }
+
     /// Re-inserts all entries into a table of the current size (after entries were removed).
     pub(super) fn refill(&mut self, hashes: impl Iterator<Item = u64>) {
         self.rebuild(self.slots.len(), hashes);
@@ -77,25 +98,40 @@ impl Table {
         }
     }
 
-    /// The entry index whose `eq` holds, probing from the home slot of `hash`.
-    pub(super) fn find(&self, hash: u64, eq: impl FnMut(usize) -> bool) -> Option<usize> {
-        self.find_slot(hash, eq).map(|(_, index)| index)
+    /// Records an entry at a slot already found vacant by `find_or_insert`.
+    pub(super) fn insert_at(&mut self, slot: usize, index: u32) {
+        if let Some(slot) = self.slots.get_mut(slot) {
+            *slot = index;
+        }
     }
 
-    /// The `(slot, entry index)` whose `eq` holds.
-    fn find_slot(&self, hash: u64, mut eq: impl FnMut(usize) -> bool) -> Option<(usize, usize)> {
+    /// The entry index whose `eq` holds, probing from the home slot of `hash`.
+    pub(super) fn find(&self, hash: u64, eq: impl FnMut(usize) -> bool) -> Option<usize> {
+        match self.find_slot(hash, eq) {
+            FindResult::Found { index, .. } => Some(index),
+            FindResult::Vacant(_) => None,
+        }
+    }
+
+    /// The match or first empty slot found by linear probing.
+    fn find_slot(&self, hash: u64, mut eq: impl FnMut(usize) -> bool) -> FindResult {
         if self.slots.is_empty() {
-            return None;
+            return FindResult::Vacant(0);
         }
         let mask = self.mask();
         let mut pos = hash as usize & mask;
         loop {
-            let s = *self.slots.get(pos)?;
-            if s == EMPTY {
-                return None;
+            let Some(&slot) = self.slots.get(pos) else {
+                return FindResult::Vacant(pos);
+            };
+            if slot == EMPTY {
+                return FindResult::Vacant(pos);
             }
-            if eq(s as usize) {
-                return Some((pos, s as usize));
+            if eq(slot as usize) {
+                return FindResult::Found {
+                    slot: pos,
+                    index: slot as usize,
+                };
             }
             pos = (pos + 1) & mask;
         }
@@ -109,7 +145,7 @@ impl Table {
         index: usize,
         hash_of: impl Fn(usize) -> u64,
     ) {
-        if let Some((slot, _)) = self.find_slot(hash, |i| i == index) {
+        if let FindResult::Found { slot, .. } = self.find_slot(hash, |i| i == index) {
             self.backward_shift(slot, hash_of);
         }
         let index = index as u32;

@@ -15,7 +15,7 @@ use super::Key;
 use crate::hash::FoldState;
 use std::fmt;
 use std::hash::{BuildHasher, Hash};
-use table::{MAX_ENTRIES, Table};
+use table::{FindResult, MAX_ENTRIES, Table};
 
 /// Borrowed lookup: a type that hashes like [`Key`] and compares equal to one.
 ///
@@ -133,6 +133,56 @@ impl<V, S: BuildHasher> OrdMap<V, S> {
         self.table.insert(hash, len as u32);
         self.entries.push(Entry { hash, key, value });
         None
+    }
+
+    /// Sets the value for `query` with one hash and one table probe.
+    ///
+    /// `make_key` is called only when `query` is absent, allowing borrowed string keys to avoid
+    /// allocating their owned representation when replacing an entry.
+    pub(crate) fn upsert_with<Q, F>(&mut self, query: &Q, make_key: F, value: V) -> Option<V>
+    where
+        Q: Hash + Equivalent + ?Sized,
+        F: FnOnce() -> Key,
+    {
+        let hash = self.hash_of(query);
+        let len = self.entries.len();
+        let entries = &self.entries;
+        match self
+            .table
+            .find_or_insert(hash, len, entries.iter().map(|entry| entry.hash), |i| {
+                entries
+                    .get(i)
+                    .is_some_and(|entry| entry.hash == hash && query.equivalent(&entry.key))
+            }) {
+            FindResult::Found { index, .. } => self
+                .entries
+                .get_mut(index)
+                .map(|entry| std::mem::replace(&mut entry.value, value)),
+            FindResult::Vacant(slot) => {
+                if len >= MAX_ENTRIES {
+                    return None;
+                }
+                let key = make_key();
+                self.table.insert_at(slot, len as u32);
+                self.entries.push(Entry { hash, key, value });
+                None
+            }
+        }
+    }
+
+    /// Appends a key known to be absent without comparing keys during table probing.
+    pub(crate) fn push_unique(&mut self, key: Key, value: V) {
+        let len = self.entries.len();
+        if len >= MAX_ENTRIES {
+            return;
+        }
+        if !self.table.has_room(len) {
+            self.table
+                .grow(len, self.entries.iter().map(|entry| entry.hash));
+        }
+        let hash = self.hash_of(&key);
+        self.table.insert(hash, len as u32);
+        self.entries.push(Entry { hash, key, value });
     }
 
     /// Removes `q` and returns its value; the order of the remaining entries is kept.

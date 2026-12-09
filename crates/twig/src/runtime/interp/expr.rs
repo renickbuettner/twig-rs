@@ -176,9 +176,9 @@ impl Interp<'_> {
     }
 
     fn eval_array(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
-        let mut out = Array::new();
-        let mut is_seq = true;
         let items = node.children();
+        let mut out = Array::with_capacity(items.len() / 2);
+        let mut is_seq = true;
         let mut i = 0;
         while i + 1 < items.len() {
             let (key, value) = (&items[i].1, &items[i + 1].1);
