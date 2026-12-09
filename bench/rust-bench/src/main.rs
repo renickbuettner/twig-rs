@@ -3,6 +3,7 @@
 //! render --templates DIR --data FILE [--entry NAME]
 //! map    --size N --op hit|miss|push|iterate|clone|shift-remove|build
 //! bench  --templates DIR --data FILE --mode cold|warm|warm-load [--entry NAME] [--iters N] [--warmup N]
+//! compare [--features compare]: compare twig-rs, minijinja, and tera workloads.
 //! File reading and JSON -> `Value` conversion happen before the clock starts.
 
 #[cfg(feature = "alloc-count")]
@@ -41,6 +42,8 @@ static GLOBAL_H: mem::track::Tracking = mem::track::Tracking;
 #[global_allocator]
 static GLOBAL_MI: mimalloc::MiMalloc = mimalloc::MiMalloc;
 
+#[cfg(feature = "compare")]
+mod compare;
 mod data;
 mod r#gen;
 mod mapbench;
@@ -211,7 +214,7 @@ fn run() -> Result<(), String> {
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let (cmd, rest) = raw
         .split_first()
-        .ok_or("usage: rust-bench gen-fixtures|render|bench|par|mem|map ...")?;
+        .ok_or("usage: rust-bench gen-fixtures|render|bench|par|mem|map|compare ...")?;
     if cmd == "gen-fixtures" {
         return r#gen::run(rest);
     }
@@ -223,6 +226,12 @@ fn run() -> Result<(), String> {
     }
     if cmd == "mem" {
         return mem::run(rest);
+    }
+    if cmd == "compare" {
+        #[cfg(feature = "compare")]
+        return compare::run();
+        #[cfg(not(feature = "compare"))]
+        return Err("the compare subcommand requires `cargo run --manifest-path bench/rust-bench/Cargo.toml --features compare -- compare`".into());
     }
     let args = parse_args(rest)?;
     let mut templates = Vec::new();
