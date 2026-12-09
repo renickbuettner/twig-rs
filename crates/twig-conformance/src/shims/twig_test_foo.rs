@@ -19,7 +19,6 @@ impl TwigTestFoo {
         })
     }
 
-    /// `$foo->position = $other`.
     pub fn set_position(&self, value: Value) {
         if let Ok(mut p) = self.position.lock() {
             *p = value;

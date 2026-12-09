@@ -3,20 +3,15 @@
 
 use super::ast::{Assertion, Node, RepKind};
 
-/// Why a pattern was rejected.
 #[derive(Debug)]
 pub(super) enum Fail {
-    /// A syntax error: message and character offset.
     Syntax(String, usize),
-    /// A compile error without a position.
     Invalid(String),
-    /// A valid PCRE construct this engine does not implement.
     Unsupported(String),
 }
 
 pub(super) struct Parsed {
     pub node: Node,
-    /// Number of capture groups.
     pub groups: usize,
 }
 
@@ -350,7 +345,6 @@ impl Parser {
         }))
     }
 
-    /// `(?name>` after the opener: registers a capture group and returns its number.
     fn named(&mut self, close: char) -> Result<usize, Fail> {
         let mut name = String::new();
         loop {
@@ -368,7 +362,6 @@ impl Parser {
         Ok(self.groups)
     }
 
-    /// `(?flags)` or `(?flags:`; returns whether a group body follows.
     fn inline_flags(&mut self) -> Result<bool, Fail> {
         let mut on = true;
         loop {

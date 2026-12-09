@@ -14,7 +14,6 @@ fn local_of(d: &DateTimeValue, same_zone: bool) -> Local {
     Local::from_utc_seconds(d.timestamp() + offset, d.micro())
 }
 
-/// `$a->diff($b, $absolute)`.
 pub(super) fn diff(a: &DateTimeValue, b: &DateTimeValue, absolute: bool) -> IntervalValue {
     let same_zone = a.zone().name() == b.zone().name();
     let invert = (a.timestamp(), a.micro()) > (b.timestamp(), b.micro());

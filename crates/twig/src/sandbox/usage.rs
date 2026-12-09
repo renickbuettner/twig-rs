@@ -1,5 +1,3 @@
-//! `SandboxNodeVisitor`: which tags, filters, functions and tests a template uses.
-
 use crate::ast::{Attr, Node, NodeKind as K};
 
 /// The first line each tag, filter, function and test is used on (insertion ordered).

@@ -118,10 +118,7 @@ export class Twig {
   clearCache(): this;
   /** The template names `name` references literally. */
   staticDependencies(name: string): string[];
-  /**
-   * Renders with an asynchronous source: fetches static dependencies up front and retries when a
-   * dynamic include misses. `fetchSource` returns the source, or `null`/`undefined` when absent.
-   */
+  /** Renders with an async source: fetches static dependencies first, retries on dynamic include misses. */
   renderAsync(
     name: string,
     context: Context | undefined,

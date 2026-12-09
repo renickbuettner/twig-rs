@@ -1,10 +1,7 @@
 //! `MaybeSendSync`: `Send + Sync` everywhere except single-threaded WebAssembly.
 //!
-//! Host callables (loaders, objects, natives, clock/rng hooks) are stored in `Arc<dyn ..>`
-//! registries. Natively they must be `Send + Sync` so an [`Environment`](crate::Environment)
-//! can be shared between threads. On `wasm32` without the `atomics` target feature there is
-//! exactly one thread, and JS handles (`js_sys::Function`, `JsValue`) are not `Send`; the
-//! bound is then empty, so no `unsafe impl Send` is needed in the glue crate.
+//! Host callables must be `Send + Sync` natively. On `wasm32` without `atomics` there is one thread and
+//! JS handles are not `Send`, so the bound is empty (no `unsafe impl Send` in the glue crate).
 
 /// `Send + Sync` off single-threaded wasm, no requirement on it.
 #[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]

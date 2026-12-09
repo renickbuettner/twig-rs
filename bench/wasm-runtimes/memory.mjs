@@ -15,7 +15,7 @@ const MB = 1 / 1048576;
 const probe = () => {
   const m = process.memoryUsage();
   let peak = null;
-  try { peak = process.resourceUsage().maxRSS / 1024; } catch {} // KB -> MB
+  try { peak = process.resourceUsage().maxRSS / 1024; } catch {}
   return { rss_mb: m.rss * MB, heap_used_mb: m.heapUsed * MB, external_mb: m.external * MB, peak_rss_mb: peak };
 };
 const res = await runMemory({ createTwig, templates: readTemplates(join(ex, "templates")), data, size, iters, probe });

@@ -17,7 +17,6 @@ impl TemplateObject {
         Value::Object(Arc::new(TemplateObject { tpl }))
     }
 
-    /// The template inside `v`, if it is a template value.
     pub(crate) fn unwrap(v: &Value) -> Option<Arc<Template>> {
         match v {
             Value::Object(o) => o

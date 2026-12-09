@@ -14,12 +14,8 @@ fn special_char(c: u8) -> Option<u8> {
 }
 
 impl Run<'_> {
-    /// Port of the private `stripcslashes()` of `Twig\Lexer`: `\f \n \r \t \v`,
-    /// `\\`, escaped quotes, `\#{`, `\xH`/`\xHH` and one to three octal digits.
-    /// Any other escape drops the backslash and records a Twig 4 deprecation.
-    ///
-    /// Bytes above 0x7f produced by `\x`/octal escapes are kept as bytes; if the
-    /// result is not valid UTF-8 it is converted lossily.
+    /// Port of `Twig\Lexer::stripcslashes()`; unknown escapes drop the backslash and
+    /// record a Twig 4 deprecation. Invalid UTF-8 from `\x`/octal escapes is converted lossily.
     pub(super) fn stripcslashes(&mut self, input: &str, quote: u8) -> String {
         let s = input.as_bytes();
         let len = s.len();

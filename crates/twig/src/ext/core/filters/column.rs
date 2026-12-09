@@ -17,7 +17,6 @@ fn field(c: &Call<'_, '_>, row: &Value, name: &Value) -> Option<Value> {
     }
 }
 
-/// `array_column`.
 pub(super) fn register(n: &mut Natives) {
     n.filter(
         "column",

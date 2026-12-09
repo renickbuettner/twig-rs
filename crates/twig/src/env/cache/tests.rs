@@ -18,7 +18,6 @@ fn limited(limit: Option<CacheLimit>, n: usize) -> Environment {
     env
 }
 
-/// The accounted cost of one template of `body()`.
 fn unit_cost() -> usize {
     let env = limited(Some(CacheLimit::mib(1)), 1);
     env.load("t0").unwrap();

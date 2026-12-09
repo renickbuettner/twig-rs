@@ -100,18 +100,14 @@ fn documentation_comments_attach_to_the_next_token() {
     assert_eq!(d[1].1, None);
     // asymmetric closing marker
     assert_eq!(docs("{## doc #}{{ y }}")[0].1.as_deref(), Some("doc"));
-    // whitespace-only text between the comment and the tag does not take the documentation
     let d = docs("{## doc ##}\n\n  {{ y }}");
     assert_eq!(d[0], ("TEXT_TYPE(\n  )".to_owned(), None));
     assert_eq!(d[1].1.as_deref(), Some("doc"));
-    // several comments are joined with a newline
     assert_eq!(
         docs("{## a ##}{## b ##}{{ y }}")[0].1.as_deref(),
         Some("a\nb")
     );
-    // text takes the documentation
     assert_eq!(docs("{## a ##}text{{ y }}")[0].1.as_deref(), Some("a"));
-    // trim markers
     assert_eq!(docs("{##- doc -##}{{ y }}")[0].1.as_deref(), Some("doc"));
     assert_eq!(docs("{##~ doc ~##} {{ y }}")[0].1.as_deref(), Some("doc"));
 }

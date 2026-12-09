@@ -5,8 +5,7 @@ use js_sys::{Date, Function, Math};
 use twig_rs::Environment;
 use wasm_bindgen::{JsCast, JsValue};
 
-/// Installs `now` (ms since the epoch, or a `Date`) and `random` (`[0, 1)`) hooks; the defaults are
-/// `Date.now()` and `Math.random()`. Hooks make renders deterministic in tests.
+/// Installs the `now` and `random` hooks (defaults: `Date.now()`, `Math.random()`).
 pub fn install(env: &mut Environment, options: &JsValue) {
     match function(options, "now") {
         Some(f) => env.set_clock(move || clock_from(&f)),
@@ -18,8 +17,7 @@ pub fn install(env: &mut Environment, options: &JsValue) {
     }
 }
 
-/// Registers the `tzdata` option (a function from a zone name to TZif bytes or `null`) as the
-/// timezone provider; builds with `tzdb` have the database compiled in and never ask it.
+/// Registers the `tzdata` option (zone name to TZif bytes) as the timezone provider.
 #[cfg(feature = "date")]
 pub fn install_tzdata(options: &JsValue) {
     let Some(f) = function(options, "tzdata") else {

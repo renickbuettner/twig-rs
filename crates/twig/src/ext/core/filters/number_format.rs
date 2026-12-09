@@ -15,9 +15,8 @@ pub(crate) fn php_round(value: f64, places: i64) -> f64 {
         return value;
     }
     let mut r = scaled.round();
-    // Compensate representation error such as 1.005 * 100 = 100.49999999999999. Only values
-    // within a hair of a `.5` boundary can round differently, so everything else skips the
-    // (slow) decimal re-parse.
+    // Compensate representation errors such as 1.005 * 100 = 100.49999999999999; only values
+    // near a `.5` boundary take the slow decimal re-parse.
     let dist = (scaled.fract().abs() - 0.5).abs();
     if dist < 1e-9 * scaled.abs().max(1.0) {
         let pre = format!("{:.15e}", scaled).parse::<f64>().unwrap_or(scaled);
@@ -40,7 +39,6 @@ fn number_of(v: &Value) -> Option<Num> {
     }
 }
 
-/// `number_format()`.
 pub(crate) fn number_format(value: f64, decimals: i64, point: &str, thousands: &str) -> String {
     let dec = decimals.max(0) as usize;
     // A negative `decimals` rounds to tens, hundreds, ... and prints no fraction (PHP 8.3).
@@ -58,7 +56,6 @@ pub(crate) fn number_format(value: f64, decimals: i64, point: &str, thousands: &
     if neg {
         out.push('-');
     }
-    // The integer part is ASCII digits only.
     let digits = int_part.as_bytes();
     for (i, d) in digits.iter().enumerate() {
         if i > 0 && (digits.len() - i).is_multiple_of(3) {

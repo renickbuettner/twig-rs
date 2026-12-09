@@ -1,12 +1,9 @@
-//! `rust-bench mem`: memory footprint of the engine (see docs/memory.md).
-//!
+//! `rust-bench mem`: RSS and, with `--features heap-track`, exact heap bytes (see docs/memory.md).
 //! mem --templates DIR --data FILE [--entry NAME] [--iters N]
-//! Prints one JSON object with process RSS/peak RSS from /proc and, when built with
-//! `--features heap-track`, exact heap bytes (live, per-render transient peak, bytes allocated per render).
 
 #[cfg(feature = "heap-track")]
 pub mod track {
-    //! Global allocator wrapper that counts live bytes, the peak since the last reset and total bytes allocated.
+    //! Global allocator wrapper tracking live, peak and total heap bytes.
     use std::alloc::{GlobalAlloc, Layout, System};
     use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
     pub static LIVE: AtomicUsize = AtomicUsize::new(0);

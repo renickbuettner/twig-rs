@@ -1,15 +1,11 @@
-//! The attribute-based extensions of `IntegrationTest.php`:
-//! `TwigTestExtensionWithAttributes` and `AttributeExtension(TwigTestLazyExtensionWithAttributes)`.
-//!
-//! The PHP versions read `#[AsTwigFunction]`, `#[AsTwigFilter]` and `#[AsTwigTest]`
-//! attributes by reflection; here the resulting callables are declared directly.
+//! Attribute-based fixture extensions of `IntegrationTest.php`; the callables are declared directly
+//! instead of being read from `#[AsTwig*]` attributes.
 
 use twig_rs::env::{Extension, Filter, Function, Test};
 use twig_rs::runtime::{Natives, Params};
 use twig_rs::{Error, Value};
 
-/// An extension with one function, one filter and one test, all taking a
-/// single string argument and none requesting any implicit argument.
+/// One function, filter and test, each taking a single string argument.
 #[derive(Debug, Clone)]
 pub struct AttributeFixtureExtension {
     name: &'static str,
@@ -20,7 +16,6 @@ pub struct AttributeFixtureExtension {
 }
 
 impl AttributeFixtureExtension {
-    /// `TwigTestExtensionWithAttributes`.
     pub fn with_attributes() -> Self {
         Self {
             name: "Twig\\Tests\\TwigTestExtensionWithAttributes",
@@ -31,7 +26,6 @@ impl AttributeFixtureExtension {
         }
     }
 
-    /// `new AttributeExtension(TwigTestLazyExtensionWithAttributes::class)`.
     pub fn lazy() -> Self {
         Self {
             name: "Twig\\Extension\\AttributeExtension",
@@ -84,7 +78,6 @@ impl AttributeFixtureExtension {
 }
 
 impl AttributeFixtureExtension {
-    /// The runtime of the three callables (`attributeFunction`, `attributeFilter`, `attributeTest`).
     pub fn natives(&self, natives: &mut Natives) {
         let w = self.wrapper;
         natives.function(self.function, Params::new().req("value"), move |_, a| {

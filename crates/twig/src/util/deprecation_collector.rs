@@ -2,9 +2,8 @@ use crate::env::Environment;
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// `Twig\Util\DeprecationCollector`: finds the deprecations a set of templates would trigger
-/// by parsing them (nothing is rendered). Templates with syntax errors are skipped, exactly
-/// like upstream.
+/// `Twig\Util\DeprecationCollector`: finds the deprecations templates would trigger by parsing
+/// them. Templates with syntax errors are skipped, like upstream.
 pub struct DeprecationCollector<'e> {
     env: &'e Environment,
 }
@@ -15,8 +14,7 @@ impl<'e> DeprecationCollector<'e> {
         Self { env }
     }
 
-    /// The deprecation messages (`Since pkg version: ...`) of `(name, code)` templates, in
-    /// template order. Names appear in the messages, so pass the names users know.
+    /// The deprecation messages of `(name, code)` templates, in template order.
     pub fn collect<N, C>(&self, templates: impl IntoIterator<Item = (N, C)>) -> Vec<String>
     where
         N: AsRef<str>,
@@ -36,9 +34,8 @@ impl<'e> DeprecationCollector<'e> {
         found
     }
 
-    /// Like [`collect`](Self::collect) for every file below `dir` whose name ends with
-    /// `ext` (usually `.twig`). Files are visited in path order; template names are the paths
-    /// relative to `dir`, with `/` separators. Files that are not UTF-8 are skipped.
+    /// Like [`collect`](Self::collect) for every file below `dir` ending in `ext`, in path order;
+    /// names are `/`-separated relative paths. Non-UTF-8 files are skipped.
     pub fn collect_dir(&self, dir: &Path, ext: &str) -> io::Result<Vec<String>> {
         let mut files = Vec::new();
         walk(dir, &mut files)?;

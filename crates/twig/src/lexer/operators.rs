@@ -1,22 +1,17 @@
 //! The operator table of the lexer (`Lexer::getOperatorRegex()`).
 //!
-//! PHP compiles every operator token of every registered expression parser
-//! into one alternation, longest first. This module keeps the tokens in that
-//! order and matches them by hand.
+//! PHP compiles all operator tokens into one alternation, longest first; here the
+//! tokens are kept in that order and matched by hand.
 
 use super::whitespace::is_space;
 
-/// Operator tokens of `CoreExtension::getExpressionParsers()` in registration
-/// order (prefix parsers first, then infix parsers, as
-/// `ExpressionParsers::getIterator()` yields them).
+/// Operator tokens of `CoreExtension::getExpressionParsers()` in registration order.
 pub const DEFAULT_OPERATOR_TOKENS: &[&str] = &[
-    // prefix parsers
     "not",
     "...",
     "-",
     "+",
     "(",
-    // infix parsers
     "?:",
     "? :",
     "??",
@@ -90,10 +85,8 @@ impl Default for OperatorSet {
 }
 
 impl OperatorSet {
-    /// Builds a set from operator tokens in registration order. Tokens are
-    /// sorted by length, longest first (stable, like PHP's `arsort`);
-    /// duplicates keep their first position. A token containing a space
-    /// (`not in`) matches any amount of whitespace between its words.
+    /// Builds a set from tokens in registration order, sorted longest first (stable,
+    /// like PHP's `arsort`). A token with a space (`not in`) matches any whitespace.
     pub fn new<I, S>(tokens: I) -> Self
     where
         I: IntoIterator<Item = S>,

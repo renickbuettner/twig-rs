@@ -1,6 +1,5 @@
-//! `Twig\Tests\TokenParser\GuardTokenParserTest`. The PHP callback throws a `SyntaxError` that
-//! the guard swallows; Rust callbacks return `Option`, so "undefined" is `None` (deviation noted
-//! in docs/parity.md).
+//! Port of `GuardTokenParserTest`. PHP's callback throws a `SyntaxError` the guard swallows; Rust
+//! callbacks return `Option`, so "undefined" is `None` (see docs/parity.md).
 
 use std::sync::{Arc, Mutex};
 use twig_rs::env::EnvironmentOptions;

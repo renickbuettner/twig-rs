@@ -1,10 +1,7 @@
 //! The node classes of Twig 3.31 (`Twig\Node\*`).
 //!
-//! Twig's AST is a tree of generic `Node` objects whose behaviour is chosen by
-//! the PHP class. This port keeps that shape: one [`Node`](super::Node) type
-//! tagged with a [`NodeKind`]. The class hierarchy that the parser and the
-//! node visitors rely on (`instanceof AbstractExpression`, `ReturnBoolInterface`,
-//! ...) is exposed as predicates on the kind.
+//! One [`Node`](super::Node) type tagged with a [`NodeKind`]; PHP `instanceof`
+//! checks are exposed as predicates on the kind.
 
 macro_rules! node_kinds {
     ($($variant:ident),* $(,)?) => {
@@ -36,28 +33,22 @@ macro_rules! node_kinds {
 }
 
 node_kinds! {
-    // Statements and structure
     AutoEscapeNode, BlockNode, BlockReferenceNode, BodyNode, CaptureNode,
     ConfigNode, DeprecatedNode, DoNode, EmbedNode, EmptyNode, FlushNode,
     ForElseNode, ForLoopNode, ForNode, IfNode, ImportNode, IncludeNode,
     MacroDeclarationNode, MacroNode, MacrosNode, ModuleNode, Nodes, PrintNode,
     SandboxNode, SetNode, TextNode, TypeNode, TypesNode, WithNode,
     CheckSecurityNode, CheckSecurityCallNode, CheckToStringNode,
-    // Expressions
     ArrayExpression, ArrowFunctionExpression, BlockReferenceExpression,
     ConditionalTernary, ConstantExpression, EmptyExpression, GetAttrExpression,
     ListExpression, MacroReferenceExpression, ParentExpression,
-    // Variables
     ContextVariable, AssignContextVariable, LocalVariable, MacroVariable,
     AssignMacroVariable,
-    // Callables
     FilterExpression, DefaultFilter, EscapeFilter, RawFilter,
     FunctionExpression, EnumCasesFunction, EnumFunction, RenderSandboxedFunction,
     TestExpression, ConstantTest, DefinedTest, DivisiblebyTest, EvenTest,
     NonStringCoercingInputTest, NullTest, OddTest, SameasTest, TrueTest,
-    // Unary operators
     NegUnary, NotUnary, PosUnary, SpreadUnary, StringCastUnary,
-    // Binary operators
     AddBinary, AndBinary, BitwiseAndBinary, BitwiseOrBinary, BitwiseXorBinary,
     ConcatBinary, DivBinary, ElvisBinary, EndsWithBinary, EqualBinary,
     FloorDivBinary, GreaterBinary, GreaterEqualBinary, HasEveryBinary,

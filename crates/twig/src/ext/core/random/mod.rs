@@ -10,7 +10,6 @@ use crate::env::{Clock, Rng};
 use std::sync::{Arc, Mutex};
 
 /// The system clock (`(seconds, microseconds)`).
-///
 /// On `wasm32-unknown-unknown` there is no system clock (`SystemTime::now()` panics), so the
 /// default reads as the epoch; hosts install a real one with `Environment::set_clock`.
 pub fn system_clock() -> Clock {

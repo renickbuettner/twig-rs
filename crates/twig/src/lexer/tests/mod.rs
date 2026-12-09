@@ -18,7 +18,6 @@ pub(super) fn lexer() -> Lexer {
     Lexer::default()
 }
 
-/// Tokenizes with the default lexer, panicking on errors.
 pub(super) fn lex(code: &str) -> TokenStream {
     lexer().tokenize(&Source::new(code, "index")).unwrap()
 }
@@ -33,7 +32,6 @@ pub(super) fn lex_err(code: &str) -> Error {
     lexer().tokenize(&Source::new(code, "index")).unwrap_err()
 }
 
-/// All tokens as `TYPE(value)` strings, EOF excluded.
 pub(super) fn repr(code: &str) -> Vec<String> {
     let stream = lex(code);
     let tokens = stream.tokens();

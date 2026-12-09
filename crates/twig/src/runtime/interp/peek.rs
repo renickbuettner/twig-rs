@@ -9,9 +9,8 @@ use crate::runtime::scope::Scope;
 use crate::value::Value;
 
 impl Interp<'_> {
-    /// The value `node` evaluates to, when it is a plain variable or a constant-key attribute
-    /// chain that resolves entirely through arrays. `None` means "take the generic path":
-    /// the generic path produces the same value, or the error, the miss or the host call.
+    /// The value of a plain variable or constant-key attribute chain resolving through arrays;
+    /// `None` means "take the generic path".
     pub(crate) fn peek<'s>(&self, node: &Node, scope: &'s Scope) -> Option<&'s Value> {
         let meta = lower::meta(node, self.env);
         if meta.defined_test {

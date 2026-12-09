@@ -1,14 +1,9 @@
 <?php
 // Renders / benchmarks the complex-layout example with PHP Twig (vendor/twig mounted at /twig).
-// Usage: php php-render.php render|bench <templates-dir> <data.json> [mode] [iters] [warmup] [entry]
-// Modes:
-//   cold       one fresh PHP process per sample (Twig compiles the templates, or with TWIG_CACHE_DIR set
-//              loads the already compiled classes from that directory); the timed span is
-//              new Environment + render, after Twig's own classes were primed (see below).
-//   warm       Environment and template already loaded, `$tpl->render()` only.
-//   warm-load  `$env->render($name)` per iteration (template lookup in the environment's class cache).
-// cold-child and populate are internal modes used by `cold`.
-// Timing uses hrtime inside the process; file reading and json_decode happen before the clock starts.
+// Usage: php php-render.php render|bench|mem <templates-dir> <data.json> [mode] [iters] [warmup] [entry]
+// Modes: cold (fresh process per sample; TWIG_CACHE_DIR loads compiled classes from disk), warm (template
+// loaded, render only), warm-load (`$env->render()` per iteration). cold-child and populate are internal.
+// Timing uses hrtime; file reading and json_decode happen before the clock starts.
 require '/twig/vendor-autoload.php';
 
 use Twig\Environment;
@@ -113,9 +108,8 @@ if ($cmd === 'populate') {
     exit(0);
 }
 
-// Prime Twig's own classes (lexer, parser, compiler, node classes, extensions) so that "cold" measures
-// compiling/loading the example's templates and not PHP autoloading the engine. The prime templates carry a
-// trailing comment, which changes ArrayLoader's cache key and therefore the generated class names.
+// Prime Twig's own classes so "cold" measures compiling the templates, not PHP autoloading the engine.
+// The `{# prime #}` suffix changes ArrayLoader's cache key, hence the generated class names.
 $prime = array_map(fn($t) => $t . '{# prime #}', $templates);
 newEnv($prime, false)->render($entry, $ctx);
 

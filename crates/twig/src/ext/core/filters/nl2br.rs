@@ -1,7 +1,6 @@
 use super::super::util::{s, text};
 use crate::runtime::{Natives, Params};
 
-/// `nl2br`: inserts `<br />` before every newline (`\r\n`, `\n\r`, `\n`, `\r`).
 pub(super) fn register(n: &mut Natives) {
     n.filter("nl2br", Params::new().req("value"), |c, a| {
         let t = text(c, &a[0])?;

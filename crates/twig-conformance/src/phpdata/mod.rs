@@ -1,9 +1,5 @@
-//! A parser for the PHP-literal subset used by `--DATA--` and `--CONFIG--` sections.
-//!
-//! Supported: scalars, arrays, a few well-known constants and `new` for `Twig\Markup`,
-//! `ArrayObject`, `ArrayIterator` and `stdClass`. Anything else (closures, helper
-//! classes, `$twig`) is reported as [`Unsupported`] so the runner can skip the fixture
-//! with a precise reason instead of faking the value.
+//! Parser for the PHP-literal subset of `--DATA--`/`--CONFIG--` sections. Anything else (closures,
+//! helper classes, `$twig`) is [`Unsupported`], so the runner skips with a precise reason.
 
 pub mod export;
 mod lexer;

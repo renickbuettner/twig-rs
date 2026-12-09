@@ -1,7 +1,5 @@
-//! Calibrates the template cache's size estimate (`CacheStats::approx_bytes`) against the heap
-//! actually allocated by parsing templates, measured with a counting `#[global_allocator]`.
-//! Its own test binary with a single test, so nothing else allocates concurrently.
-//! The measured numbers are documented in `docs/template-cache.md`.
+//! Calibrates `CacheStats::approx_bytes` against heap bytes measured by a counting `#[global_allocator]`.
+//! Own test binary with a single test, so nothing else allocates concurrently.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::path::Path;

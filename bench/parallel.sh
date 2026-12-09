@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# Multi-thread throughput matrix for twig-rs (see docs/parallelism.md). Runs strictly serially.
-# Usage: bench/parallel.sh [out.jsonl]     Tunables: SECS=4 WARM=1 REPEATS=3 SIZES="small medium large"
-# CPU sets assume the Intel i7-14700 layout (cpus 0-15 = 8 P-cores x 2 SMT, 16-27 = E-cores);
-# override with SETS="1:0 2:0,2 ..." (format threads:cpulist) on other machines.
+# Multi-thread throughput matrix (see docs/parallelism.md), run strictly serially.
+# Usage: bench/parallel.sh [out.jsonl]. SETS (threads:cpulist) assumes an i7-14700; override on other machines.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -15,9 +13,9 @@ sets="${SETS:-1:0 2:0,2 4:0,2,4,6 8:0,2,4,6,8,10,12,14 16:0-15 28:0-27}"
 sys="$here/rust-bench/target/release/rust-bench"
 mi="$here/rust-bench/target-mi/release/rust-bench"
 : > "$out"
-emit() { # size alloc mode threads cpus rep json
+emit() {
   printf '{"size":"%s","cpus":"%s","rep":%s,"load":"%s","r":%s}\n' "$1" "$5" "$6" "$(cut -d' ' -f1 /proc/loadavg)" "$7" >> "$out"; }
-run1() { # bin size mode spec rep
+run1() {
   local bin="$1" size="$2" mode="$3" spec="$4" rep="$5" n="${4%%:*}" cpus="${4#*:}"
   emit "$size" x "$mode" "$n" "$cpus" "$rep" "$(taskset -c "$cpus" "$bin" par --templates "$ex/templates" --data "$ex/data/$size.json" --mode "$mode" --threads "$n" --secs "$secs" --warm-secs "$warm")"
 }

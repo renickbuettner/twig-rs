@@ -16,9 +16,7 @@ pub use string_loader::StringLoaderExtension;
 
 use crate::env::Environment;
 
-/// Registers what `Twig\Environment::__construct()` registers: the core and
-/// escaper extensions. (The optimizer and yield-readiness extensions only
-/// matter for code generation and are not needed by the parser.)
+/// Registers what `Twig\Environment::__construct()` does: the core and escaper extensions.
 pub fn register_defaults(env: &mut Environment) {
     let strategy = env.options().autoescape.clone();
     // Registration of distinct built-in extensions cannot fail on a fresh environment.

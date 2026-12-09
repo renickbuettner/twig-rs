@@ -1,5 +1,3 @@
-//! The public configuration and statistics types of the template cache.
-
 /// A byte budget for the template cache (`EnvironmentOptions::template_cache_limit`).
 ///
 /// The budget is approximate: sizes are estimated, and entries still referenced by a running

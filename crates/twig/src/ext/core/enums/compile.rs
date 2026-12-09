@@ -44,7 +44,6 @@ fn check_call(env: &Environment, node: &Node, source: &Source) -> Result<(), Err
     Ok(())
 }
 
-/// Checks every `enum()` and `enum_cases()` call of a parsed template.
 pub(crate) fn check(env: &Environment, node: &Node, source: &Source) -> Result<(), Error> {
     if matches!(
         node.kind(),

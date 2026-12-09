@@ -1,8 +1,6 @@
 //! Helpers for the test suite of an application: parse every template, report all errors.
 //!
-//! Template syntax is checked when a template is first loaded, not when the Rust code is
-//! compiled (the proc macro cannot depend on the engine). One test that loads every template
-//! brings the failure forward to `cargo test`.
+//! Template syntax is only checked at first load; one test that loads every template moves failures into `cargo test`.
 //!
 //! ```
 //! use twig_rs::{Environment, testing};
@@ -60,12 +58,9 @@ impl fmt::Display for TemplateErrors {
 
 impl std::error::Error for TemplateErrors {}
 
-/// Loads every `*.twig` file below `dir` through `env` (so its loader, filters, functions, tests
-/// and extensions apply) and returns all failures, or the number of templates checked.
-/// Names are the paths relative to `dir` with `/` separators, so the environment's loader must
-/// serve the same directory (`Environment::builder().templates_dir(dir)`, `templates!(..)`).
-/// Only parsing and compiling is checked, nothing is rendered; `strict_variables` is a render-time
-/// check, enable it in the environment you render with.
+/// Loads every `*.twig` file below `dir` through `env` and returns all failures, or the number checked.
+/// The environment's loader must serve the same directory (names are relative paths with `/`).
+/// Only parsing and compiling is checked; `strict_variables` is a render-time check.
 pub fn check_templates(env: &Environment, dir: impl AsRef<Path>) -> Result<usize, TemplateErrors> {
     let mut names = Vec::new();
     if let Err(e) = collect(dir.as_ref(), "", &mut names) {

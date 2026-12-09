@@ -6,9 +6,8 @@ use crate::sync::MaybeSendSync;
 use std::any::Any;
 use std::fmt::Debug;
 
-/// A host object. Every method has a "not supported" default; the engine only
-/// calls them through [`Access`](super::Access), which is where the sandbox
-/// policy is enforced.
+/// A host object. Every method has a "not supported" default; the engine calls them only through
+/// [`Access`](super::Access), which enforces the sandbox policy.
 pub trait Object: Any + Debug + MaybeSendSync {
     /// The class name shown in error messages (`Foo\Bar`).
     fn type_name(&self) -> &str;
@@ -16,9 +15,8 @@ pub trait Object: Any + Debug + MaybeSendSync {
     /// Downcasting support: return `self`.
     fn as_any(&self) -> &dyn Any;
 
-    /// `$object instanceof $class`, used by the sandbox policy. The default compares the class
-    /// name (case-insensitively, ignoring a leading backslash); hosts with class hierarchies
-    /// override it to include parent classes and interfaces.
+    /// `$object instanceof $class` for the sandbox policy. The default compares class names
+    /// case-insensitively; hosts with class hierarchies override it.
     fn is_instance_of(&self, class: &str) -> bool {
         self.type_name()
             .trim_start_matches('\\')
@@ -52,7 +50,6 @@ pub trait Object: Any + Debug + MaybeSendSync {
         false
     }
 
-    /// Calls a method; `None` when the method does not exist.
     /// The parameter names of method `name`, for binding named arguments (`None`: unknown).
     fn method_params(&self, _name: &str) -> Option<Vec<String>> {
         None
@@ -89,9 +86,8 @@ pub trait Object: Any + Debug + MaybeSendSync {
         None
     }
 
-    /// A lazy [`iterate`](Object::iterate): pairs are produced on demand, so a consumer that
-    /// stops early (sequence destructuring) never advances a generator-like host object past
-    /// what it needs. The default drains `iterate()` eagerly.
+    /// A lazy [`iterate`](Object::iterate): early-exiting consumers never advance a generator-like
+    /// object past what they need. The default drains `iterate()`.
     fn iterate_lazy(&self) -> Option<Box<dyn Iterator<Item = (Value, Value)> + '_>> {
         self.iterate().map(|pairs| Box::new(pairs.into_iter()) as _)
     }

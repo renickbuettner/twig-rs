@@ -140,9 +140,7 @@ impl Environment {
         self.reset_globals();
     }
 
-    /// `Environment::getGlobals()`: the globals of the extensions, then the ones added with
-    /// [`add_global`](Self::add_global), which win on a name clash. Extension globals are
-    /// computed once and cached.
+    /// `Environment::getGlobals()`: extension globals (cached), overridden by [`add_global`](Self::add_global).
     pub fn globals(&self) -> Arc<Array> {
         if let Some(g) = self.merged_globals.lock().ok().and_then(|g| g.clone()) {
             return g;

@@ -1,5 +1,3 @@
-//! Rendering a derived template with an [`Environment`].
-
 use super::DerivedTemplate;
 use super::TemplateDesc;
 use crate::env::Environment;
@@ -7,11 +5,8 @@ use crate::error::Error;
 use crate::runtime::TemplateRef;
 
 impl Environment {
-    /// Loads the template of a derived struct. The compiled template is cached under the
-    /// description's key (not under a hash of the code), so a template edited in a debug build
-    /// replaces its cache entry instead of adding one. The entry lives in the same cache as
-    /// the loader's templates (and counts against `template_cache_limit`), under the
-    /// namespace `derive:`; `include`/`extends` inside it resolve through the loader as usual.
+    /// Loads the template of a derived struct, cached under the description's key (not a code
+    /// hash) so an edited template replaces its entry. Lives in the shared cache under `derive:`.
     pub fn load_derived(&self, desc: &TemplateDesc) -> Result<TemplateRef<'_>, Error> {
         let key = format!("derive:{}", desc.key());
         let fresh = |at| desc.is_fresh(at);

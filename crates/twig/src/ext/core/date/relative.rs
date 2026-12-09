@@ -11,8 +11,7 @@ pub enum DayOf {
     Last,
 }
 
-/// A weekday target: `weekday` in `0..=6` (Sunday = 0) and timelib's `weekday_behavior`
-/// (`1`: today counts, `0`: strictly after/before today).
+/// A weekday target; `weekday_behavior` is timelib's flag (`1`: today counts, `0`: strictly after/before).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct WeekdayRel {
     /// The weekday, 0 = Sunday.
@@ -245,7 +244,6 @@ mod tests {
 
     #[test]
     fn weekday_targets() {
-        // 2010-10-04 is a Monday.
         let target = |weekday, behavior, days| {
             let r = Relative {
                 weekday: Some(WeekdayRel { weekday, behavior }),

@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
 # Reproducible benchmark: PHP Twig 3.31.1 (podman php:8.5-cli) vs twig-rs on examples/complex-layout.
-# Usage: bench/run.sh [out.json]            (default: bench/results/latest.json)
-# Tunables (env): SIZES="small medium large"  COLD_N=30  COLD_WARMUP=3  SKIP_VERIFY=1
-#                 WARM_N_small=500 WARM_N_medium=200 WARM_N_large=50 (warmup = 10% of N, min 5)
-# See docs/benchmarks.md for methodology and the JSON schema.
+# Usage: bench/run.sh [out.json]. Methodology and JSON schema: docs/benchmarks.md.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/.." && pwd)"
@@ -33,11 +30,9 @@ for size in $sizes; do
   data="$ex/data/$size.json"
   wn="$(warm_n "$size")"; ww="$(warm_w "$wn")"
   echo "== $size: cold N=$cold_n, warm N=$wn" >&2
-  # --- Rust (in-process timing; `cold` = fresh Environment per iteration)
   "$rb" bench --templates "$root/$ex/templates" --data "$root/$data" --mode cold --iters "$cold_n" --warmup "$cold_w" > "$raw/rust.none.cold.$size.json"
   "$rb" bench --templates "$root/$ex/templates" --data "$root/$data" --mode warm --iters "$wn" --warmup "$ww" > "$raw/rust.none.warm.$size.json"
   "$rb" bench --templates "$root/$ex/templates" --data "$root/$data" --mode warm-load --iters "$wn" --warmup "$ww" > "$raw/rust.none.warm-load.$size.json"
-  # --- PHP
   for v in "${variants[@]}"; do
     name="${v%%|*}"; flags="${v#*|}"
     for cache in none tmpfs; do

@@ -9,7 +9,6 @@ use crate::runtime::scope::Scope;
 use crate::value::{Array, Key, Value};
 
 impl Interp<'_> {
-    /// Evaluates one of the three assignment operators.
     pub(crate) fn eval_assignment(
         &mut self,
         node: &Node,
@@ -30,9 +29,8 @@ impl Interp<'_> {
         }
     }
 
-    /// `CoreExtension::destructureSequence()` for traversables, `array_pad()` + list
-    /// assignment for arrays. Only as many items as there are targets are drawn from a
-    /// traversable, so a lazy generator is not advanced further. Returns the right-hand side.
+    /// `CoreExtension::destructureSequence()` / `array_pad()` + list assignment. Draws only as many
+    /// items as there are targets, so a lazy generator is not advanced further.
     fn destructure_sequence(
         &mut self,
         node: &Node,

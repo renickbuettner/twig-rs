@@ -40,11 +40,8 @@ impl Run<'_> {
             .map_or(0, |rest| rest.iter().take_while(|&&b| is_space(b)).count())
     }
 
-    /// Matches a closing delimiter at `pos`, returning its length.
-    ///
-    /// Alternatives in regex order: `<trim><end>\s*`, `<line-trim><end>[chars]*`,
-    /// `<end>` plus the `plain` trailer. With `with_hash` the documentation
-    /// comment forms (`-##}` ...) are tried before the regular ones.
+    /// Matches a closing delimiter at `pos` (regex alternative order: trim, line-trim,
+    /// plain); with `with_hash` the `##}` documentation forms are tried first.
     pub(super) fn match_tag_end(
         &self,
         pos: usize,

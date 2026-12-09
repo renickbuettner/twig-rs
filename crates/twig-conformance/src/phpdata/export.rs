@@ -1,6 +1,5 @@
-//! The typed-JSON fallback for `--DATA--` sections that need PHP code (see
-//! `conformance/golden/data/README.md`): the PHP oracle evaluated the code and exported the
-//! result; this module rebuilds the context and the environment setup from it.
+//! Typed-JSON fallback for `--DATA--` sections that need PHP code: the PHP oracle exported the
+//! evaluated result (see `conformance/golden/data/README.md`); this module rebuilds it.
 
 use serde_json::Value as Json;
 use std::path::PathBuf;
@@ -16,7 +15,6 @@ pub struct ExtensionCall {
     pub args: Vec<Value>,
 }
 
-/// What evaluating a DATA section produced.
 pub struct Export {
     pub value: Value,
     pub default_timezone: String,
@@ -33,8 +31,7 @@ thread_local! {
         std::cell::RefCell::new(std::collections::HashMap::new());
 }
 
-/// Registers the content of `conformance/golden/data/<file_name>` for [`load`], taking
-/// precedence over the file system.
+/// Registers `conformance/golden/data/<file_name>` for [`load`], overriding the file system.
 pub fn preload(file_name: &str, text: &str) {
     PRELOADED.with(|p| p.borrow_mut().insert(file_name.to_owned(), text.to_owned()));
 }

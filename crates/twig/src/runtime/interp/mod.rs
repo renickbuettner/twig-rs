@@ -247,7 +247,6 @@ impl<'e> Interp<'e> {
         }
     }
 
-    /// Renders `tpl` with `context` (globals already merged) and returns the output.
     pub(crate) fn render(&mut self, tpl: &Arc<Template>, context: Array) -> Result<String, Error> {
         let mut scope = Scope::new(context, tpl.clone());
         self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;

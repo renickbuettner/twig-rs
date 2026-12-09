@@ -1,5 +1,3 @@
-//! The `Twig\Sandbox\SecurityNotAllowed*Error` family.
-
 use super::{Error, ErrorKind};
 
 /// Which `SecurityError` subclass an [`Error`] of kind [`ErrorKind::Security`] is.

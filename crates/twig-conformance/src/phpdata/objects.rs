@@ -22,7 +22,6 @@ impl PhpObject {
         }
     }
 
-    /// An object with no members.
     pub fn plain(class: &str) -> Self {
         PhpObject {
             class: class.to_owned(),
@@ -79,8 +78,7 @@ mod tests {
     }
 }
 
-/// A structural snapshot of a PHP object exported by the oracle: public properties, iteration,
-/// count, string value and the results of zero-argument getters.
+/// Structural snapshot of a PHP object recorded by the oracle.
 #[derive(Debug)]
 pub struct Snapshot {
     class: String,

@@ -29,28 +29,21 @@ pub(crate) struct Meta {
 pub(crate) enum Lowered {
     /// Nothing precomputed: take the generic path.
     Plain,
-    /// `ConstantExpression`.
     Const(Value),
-    /// `ContextVariable`.
     Name {
         key: Key,
         kind: NameKind,
         always_defined: bool,
         ignore: bool,
     },
-    /// `PrintNode`.
     Print(PrintPlan),
-    /// `GetAttrExpression`.
     Attr(AttrInfo),
     /// A filter, function or test call.
     Call(CallInfo),
-    /// `ForNode`.
     For(ForInfo),
-    /// `ArrowFunctionExpression`.
     Arrow(Arc<ArrowDef>),
     /// `MacroNode`: the signature and argument keys.
     Macro(MacroDef),
-    /// `MacroReferenceExpression`.
     MacroRef(MacroRefInfo),
     /// `SetNode` assigning a single context variable.
     Set(SetInfo),
@@ -157,7 +150,6 @@ thread_local! {
     }));
 }
 
-/// The cached [`Meta`] of `node`.
 pub(crate) fn meta<'n>(node: &'n Node, env: &Environment) -> &'n Meta {
     node.cache()
         .get_or_init(|| build(node, env))
@@ -377,7 +369,6 @@ fn build(node: &Node, env: &Environment) -> Meta {
     }
 }
 
-/// The name under which a `MacroVariable` is stored in the `$macros` map.
 pub(crate) fn macro_var_name(var: &Node) -> String {
     match var.attr("name") {
         Some(Attr::Str(s)) => s.clone(),
@@ -389,7 +380,6 @@ pub(crate) fn macro_var_name(var: &Node) -> String {
     }
 }
 
-/// An `Attr` constant as a value.
 pub(crate) fn const_value(a: &Attr) -> Value {
     match a {
         Attr::Bool(b) => Value::Bool(*b),

@@ -283,8 +283,6 @@ fn render_block_and_create_template_are_sandboxed() {
     );
 }
 
-// ---- SandboxBridgeExtensionTest
-
 fn trusted(template: &str) -> Environment {
     let sandbox_env = env(&[("content", "<strong>{{ name }}</strong>")]);
     let sandbox = Sandbox::new(sandbox_env, strict().with_filters(&["escape"])).unwrap();

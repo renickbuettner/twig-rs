@@ -44,7 +44,6 @@ out.append(native_table("Warm render (template already loaded)", "warm", "none")
 out.append(native_table("Cold, Twig cache off (new process: PHP compiles the templates)", "cold", "none"))
 out.append(native_table("Cold, PHP Twig cache on tmpfs (pre-compiled classes, the production setup)", "cold", "tmpfs"))
 
-# WASM runtimes
 wr = collections.defaultdict(list)
 wp = res / "wasm-runtimes.jsonl"
 if wp.exists():
@@ -86,7 +85,6 @@ if wr:
     notes.append("| Firefox and WebKit timers | rounded to 1 ms, so cold values (one render per sample) are whole milliseconds; warm values are batched and unaffected |")
     out.append("\n".join(notes) + "\n")
 
-# parallel
 pj = res / "parallel.json"
 if pj.exists():
     p = json.loads(pj.read_text())

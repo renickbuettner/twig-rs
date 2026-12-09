@@ -1,5 +1,3 @@
-//! The extension registry (`Twig\ExtensionSet`).
-
 use super::callable::{Filter, Function, Test};
 use super::extension::Extension;
 use crate::ast::NodeVisitor;
@@ -8,8 +6,7 @@ use crate::parser::tags::TokenParser;
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-/// Matches `name` against a wildcard pattern where each `*` is a lazy
-/// `(.*?)` group (`#^...$#` with `preg_quote`), returning the captures.
+/// Matches `name` against a wildcard pattern (each `*` a lazy `(.*?)` group), returning the captures.
 pub fn match_wildcard(pattern: &str, name: &str) -> Option<Vec<String>> {
     let parts: Vec<&str> = pattern.split('*').collect();
     let mut captures = Vec::new();

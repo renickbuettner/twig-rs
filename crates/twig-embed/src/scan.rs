@@ -3,9 +3,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-/// `(name, path)` pairs, sorted by name (byte order, which is what the binary search in
-/// `EmbeddedLoader` needs). Names are relative to `root` and use `/` on every platform; the
-/// paths are `root` joined with the entry, so they are absolute when `root` is.
+/// `(name, path)` pairs sorted by byte order, as the binary search in `EmbeddedLoader` requires.
+/// Names are relative to `root` with `/` on every platform.
 pub fn twig_files(root: &Path) -> io::Result<Vec<(String, PathBuf)>> {
     let mut out = Vec::new();
     walk(root, "", &mut out)?;

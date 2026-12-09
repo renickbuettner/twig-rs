@@ -2,7 +2,6 @@ use crate::escaper;
 use crate::runtime::{Builtin, Natives, Params};
 use crate::value::Value;
 
-/// `escape` / `e` (`EscaperRuntime::escape()`).
 pub(super) fn register(n: &mut Natives) {
     let params = || {
         Params::new()

@@ -1,7 +1,5 @@
-//! The single chokepoint for host-object access (plan risk 12).
-//!
-//! `to_string`, attribute reads and method calls on [`Object`]s are only reachable
-//! through [`Access`], which consults the sandbox [`Policy`] first.
+//! The single chokepoint for host-object access (plan risk 12): `to_string`, attribute reads and
+//! method calls on [`Object`]s go through [`Access`], which consults the sandbox [`Policy`] first.
 
 use super::php::PhpError;
 use super::{Object, Value};

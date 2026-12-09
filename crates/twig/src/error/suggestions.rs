@@ -1,5 +1,3 @@
-//! "Did you mean" suggestions (`SyntaxError::addSuggestions()` and PHP's `levenshtein()`).
-
 /// PHP's `levenshtein()` with unit costs, over bytes.
 pub fn levenshtein(a: &str, b: &str) -> usize {
     let (a, b) = (a.as_bytes(), b.as_bytes());

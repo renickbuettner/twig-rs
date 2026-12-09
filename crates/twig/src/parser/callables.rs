@@ -57,7 +57,6 @@ impl Parser<'_> {
     pub fn get_test(&mut self, line: usize) -> Result<Arc<Test>, Error> {
         let mut name = self.expect(TokenType::Name)?.str_value().to_owned();
         if self.stream.test(TokenType::Name, Values::Any) {
-            // try 2-words tests
             name = format!("{name} {}", self.stream.current().str_value());
             self.stream.next()?;
         }

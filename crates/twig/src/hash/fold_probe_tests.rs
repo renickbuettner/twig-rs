@@ -1,7 +1,5 @@
-//! Distribution probe: the ordered map indexes its table with `hash & mask` and probes linearly, so a
-//! hasher with weak low bits turns lookups into scans. This simulates the table for several key
-//! families and compares the average probe length with std's SipHash (random-like behaviour) as the
-//! reference. Limits: at most 2x the reference average, and never above 10 (which would mean O(n)).
+//! Distribution probe: simulates the map's `hash & mask` linear-probing table for several key families
+//! and bounds the average probe length (at most 2x SipHash, never above 10).
 
 use super::fold::{Build, FoldState};
 use crate::value::Key;

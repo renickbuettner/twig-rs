@@ -55,9 +55,8 @@ impl Items {
 }
 
 impl Interp<'_> {
-    /// A `for` loop nothing can observe the context bookkeeping of (see `loop_scan`): runs on the
-    /// context in place and afterwards drops the variables the loop body created and restores the
-    /// ones the loop variables shadowed. The result is what PHP's snapshot-and-merge yields.
+    /// `for` without observable context bookkeeping (see `loop_scan`): runs in place, then drops
+    /// body-created variables and restores shadowed ones, matching PHP's snapshot-and-merge.
     fn exec_for_simple(
         &mut self,
         node: &Node,

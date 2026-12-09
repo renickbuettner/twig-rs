@@ -57,8 +57,7 @@ pub(super) fn run_case(fx: &Fixture, case: &Case, index: usize) -> Outcome {
     let loader = ArrayLoader::new();
     for (name, source) in &fx.templates {
         let is_last = fx.template_order.last() == Some(name);
-        // The last template ends where the next marker starts: `\s*` (exception fixtures) or
-        // PCRE's `$`, which stops before a final newline.
+        // The last template ends at `\s*` (exceptions) or PCRE `$` (no final newline).
         let source = match (is_last, fx.exception.is_some()) {
             (true, true) => source.trim_end(),
             (true, false) => source.strip_suffix('\n').unwrap_or(source),

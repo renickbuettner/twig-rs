@@ -1,5 +1,3 @@
-//! `Twig\Sandbox\Sandbox`: renders untrusted templates through a dedicated environment.
-
 use super::SecurityPolicy;
 use crate::env::Environment;
 use crate::error::Error;

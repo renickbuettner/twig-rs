@@ -116,8 +116,7 @@ impl Array {
         }
     }
 
-    /// How deeply arrays are nested inside this one. It only grows (removals keep it), which is
-    /// all the nesting limit needs.
+    /// How deeply arrays are nested inside this one; it only grows, which suffices for the nesting limit.
     pub fn depth(&self) -> usize {
         self.depth as usize
     }

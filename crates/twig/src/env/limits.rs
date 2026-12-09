@@ -1,9 +1,7 @@
 //! Resource limits (`Environment::set_limits`): protection against hostile templates.
 //!
-//! Parsing and evaluation recurse over the template tree, so unbounded nesting would overflow
-//! the native stack (a trap on WebAssembly). The nesting limit is always on; the step, output
-//! and range budgets default to "effectively unlimited" and are lowered by hosts that run
-//! untrusted templates (the wasm package does).
+//! The nesting limit is always on (native stack / wasm trap); the other budgets default to
+//! unlimited and are lowered by hosts running untrusted templates.
 
 /// The limits of one [`Environment`](super::Environment).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

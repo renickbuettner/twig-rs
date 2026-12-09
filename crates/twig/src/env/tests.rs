@@ -1,5 +1,3 @@
-//! Unit tests for the callable types, the registry and the environment API.
-
 use super::*;
 use crate::ast::{Node, NodeKind};
 use crate::deprecation::Deprecation;

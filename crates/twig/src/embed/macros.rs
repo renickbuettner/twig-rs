@@ -9,9 +9,8 @@
 /// env.set_loader(twig_rs::templates!("templates"));
 /// ```
 ///
-/// Template names are the path relative to `dir` with `/` separators, in both modes.
-/// Returns a [`TemplateDir`](crate::embed::TemplateDir). In release builds adding or removing a
-/// template needs a rebuild trigger, see `docs/embedding.md`.
+/// Names are paths relative to `dir` with `/` separators in both modes. Adding or removing a
+/// template in release builds needs a rebuild trigger, see `docs/embedding.md`.
 #[macro_export]
 macro_rules! templates {
     ($dir:literal) => {{

@@ -27,7 +27,7 @@ export async function runCore({ createTwig, templates, data, secs = 3 }) {
     const ctx = data[size];
     const k = BATCH[size];
     const first = twig.render(ENTRY, ctx);
-    for (let i = 0; i < k * 2; i++) twig.render(ENTRY, ctx); // warm-up
+    for (let i = 0; i < k * 2; i++) twig.render(ENTRY, ctx);
     const batches = [];
     const end = performance.now() + secs * 1000;
     while (performance.now() < end || batches.length < 5) {

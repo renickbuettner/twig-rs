@@ -1,8 +1,6 @@
 //! Lexer configuration (the `$options` array of `Twig\Lexer`).
 
-/// Delimiters and whitespace-control settings.
-///
-/// Defaults are Twig's: `{# #}`, `{% %}`, `{{ }}`, `-`, `~`, `#{ }`.
+/// Delimiters and whitespace-control settings (defaults are Twig's).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LexerOptions {
     /// Comment delimiters (default `{#` and `#}`).

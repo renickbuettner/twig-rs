@@ -1,5 +1,3 @@
-//! `Environment::builder()`: options, template directories and a loader in one chain.
-
 use super::{Autoescape, Environment, EnvironmentOptions};
 use crate::error::Error;
 use crate::loader::{FilesystemLoader, Loader, MAIN_NAMESPACE};

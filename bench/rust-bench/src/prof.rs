@@ -1,6 +1,5 @@
-//! Optional SIGPROF sampling profiler (feature `prof`, x86_64 Linux only), used because
-//! `perf` is not permitted on the benchmark host. Build with `RUSTFLAGS="-C force-frame-pointers=yes"`;
-//! raw stacks are written to the file given by `PROF_OUT` (one sample per line, hex addresses).
+//! SIGPROF sampling profiler (feature `prof`, x86_64 Linux); `perf` is not allowed on the bench host.
+//! Needs `-C force-frame-pointers=yes`; raw stacks go to the file named by `PROF_OUT`.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 

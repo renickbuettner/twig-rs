@@ -61,7 +61,6 @@ impl Interp<'_> {
             })
     }
 
-    /// A template given as a name or as a template value (`TemplateWrapper`).
     fn template_arg(
         &mut self,
         value: &Value,
@@ -379,7 +378,6 @@ impl Interp<'_> {
     }
 }
 
-/// The blocks a template contributes.
 pub(crate) struct Resolved {
     pub traits: BlockTable,
     pub all: BlockTable,

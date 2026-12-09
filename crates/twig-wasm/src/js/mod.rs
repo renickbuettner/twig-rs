@@ -15,8 +15,7 @@ pub use engine::Engine;
 
 use wasm_bindgen::prelude::*;
 
-/// Registers the JS constructor behind `markup()` values: `(content, strategies) => Markup`.
-/// Without it, safe strings reach callbacks as plain strings.
+/// Registers the `markup()` constructor; without it, safe strings reach callbacks as plain strings.
 #[wasm_bindgen(js_name = registerMarkup)]
 pub fn register_markup(factory: js_sys::Function) {
     marshal::set_markup_factory(factory);

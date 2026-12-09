@@ -1,7 +1,6 @@
 use super::super::util::{s, text};
 use crate::runtime::{Natives, Params};
 
-/// `spaceless` (deprecated): removes whitespace between HTML tags.
 pub(super) fn register(n: &mut Natives) {
     n.filter("spaceless", Params::new().req("value"), |c, a| {
         let t = text(c, &a[0])?;

@@ -1,8 +1,4 @@
-//! [`ToValue`]: converting a host value to a template [`Value`] by reference.
-//!
-//! `From<T> for Value` consumes its argument, which is wrong for a render context that is built
-//! from `&self`. `ToValue` borrows, so `context! { items }` and `#[derive(ToValue)]` can read a
-//! struct without moving out of it. Strings are copied once; a `Value` or `Arc` is shared.
+//! [`ToValue`]: converts a host value to a template [`Value`] by reference (`From` would consume it).
 
 use super::{Array, Markup, Value};
 use std::borrow::Cow;
@@ -12,10 +8,8 @@ use std::sync::Arc;
 
 /// Converts `&self` to a [`Value`].
 ///
-/// Implemented for the primitive types, strings, `Option<T>`, `Vec<T>`, slices, arrays, maps
-/// with string-like keys, smart pointers and references of those, [`Array`], [`Markup`] and
-/// [`Value`]. `#[derive(ToValue)]` (feature `derive`) covers structs with named fields.
-///
+/// Implemented for primitives, strings, `Option`, `Vec`, slices, maps, smart pointers, [`Array`],
+/// [`Markup`] and [`Value`]; `#[derive(ToValue)]` (feature `derive`) covers structs.
 /// Numbers: integers that do not fit an `i64` (`u64`, `usize` above `i64::MAX`) become a
 /// float, like PHP's integer overflow. `f32` widens to `f64`. `None` is `null`.
 ///
@@ -181,8 +175,7 @@ impl<K: AsRef<str>, V: ToValue> ToValue for BTreeMap<K, V> {
     }
 }
 
-/// Keys are sorted, because a `HashMap` has no order and templates should render the same
-/// every time.
+/// Keys are sorted so that rendering is deterministic.
 impl<K: AsRef<str>, V: ToValue, S> ToValue for HashMap<K, V, S> {
     fn to_value(&self) -> Value {
         let mut pairs: Vec<(&K, &V)> = self.iter().collect();

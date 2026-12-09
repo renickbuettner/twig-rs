@@ -112,10 +112,8 @@ export class Twig {
   }
 
   /**
-   * Renders with an asynchronous source: prefetches the static dependencies with
-   * `fetchSource(name)`, then renders and retries whenever a (dynamic) include misses, adding each
-   * fetched source. `fetchSource` returns the source or `null`/`undefined` when it does not exist.
-   * The render restarts after each fetch, so callbacks may run more than once.
+   * Renders with an async source: prefetches static dependencies, then re-renders as dynamic includes miss.
+   * The render restarts after each fetch, so `fetchSource` may run more than once.
    */
   async renderAsync(name, context, fetchSource, { maxFetches = 100 } = {}) {
     let fetched = 0;

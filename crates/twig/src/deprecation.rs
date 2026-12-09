@@ -3,9 +3,6 @@
 use std::fmt;
 
 /// A deprecation notice, equivalent to PHP's `trigger_deprecation()` call.
-///
-/// Twig emits deprecations as PHP errors; this implementation collects them
-/// instead so that the host can decide what to do with them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Deprecation {
     /// The Composer package that deprecates the feature, e.g. `twig/twig`.

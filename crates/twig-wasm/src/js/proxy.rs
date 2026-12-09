@@ -1,8 +1,5 @@
-//! Class instances and functions as lazy Twig objects.
-//!
-//! Nothing is copied: `{{ user.name }}` reads `Reflect.get(user, "name")` when the template asks,
-//! `{{ user.greet("x") }}` calls the method, `{{ user }}` uses a user-defined `toString`,
-//! `{% for x in user %}` walks `Symbol.iterator`, and `|length` reads `length`/`size`.
+//! Class instances and functions as lazy Twig objects: nothing is copied, members are read from
+//! JS on demand (`name`, methods, `toString`, `Symbol.iterator`, `length`/`size`).
 
 use super::marshal::{to_js, to_value};
 use super::throw::callback_error;
@@ -15,7 +12,6 @@ use wasm_bindgen::{JsCast, JsValue};
 /// Iterating a proxy collects at most this many items (an endless generator must not hang).
 const ITERATION_LIMIT: usize = 1_000_000;
 
-/// A JS value behind a [`twig_rs::Object`].
 #[derive(Debug)]
 pub struct JsObject {
     value: JsValue,
@@ -275,7 +271,7 @@ impl twig_rs::Object for JsObject {
     fn parent_types(&self) -> Vec<String> {
         let mut out = Vec::new();
         let mut proto = Object::get_prototype_of(&self.value);
-        // The first prototype is the object's own class: skip it, list its ancestors.
+        // Skip the object's own class prototype; list ancestors only.
         proto = Object::get_prototype_of(&proto);
         while !proto.is_null() && !proto.is_undefined() {
             if let Some(name) = constructor_name(&proto)

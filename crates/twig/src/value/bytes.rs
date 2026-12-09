@@ -1,10 +1,7 @@
 //! A PHP string that is not valid UTF-8.
 //!
-//! [`Value::Str`](super::Value::Str) always holds valid UTF-8. Hosts that receive raw bytes can
-//! wrap invalid ones with [`Value::from_bytes`](super::Value::from_bytes); every use that PHP
-//! would perform on the bytes unchanged (`htmlspecialchars` with `ENT_SUBSTITUTE`, printing,
-//! comparing) sees the lossy conversion with U+FFFD, and the functions that split into
-//! characters or run `/u` regular expressions report PHP's "Malformed UTF-8" errors instead.
+//! [`Value::Str`](super::Value::Str) is always UTF-8; invalid bytes wrap via [`Value::from_bytes`](super::Value::from_bytes).
+//! Byte-transparent uses see the lossy U+FFFD form; char-splitting functions and `/u` regexes raise "Malformed UTF-8".
 
 use super::{Object, Value};
 use crate::error::Error;

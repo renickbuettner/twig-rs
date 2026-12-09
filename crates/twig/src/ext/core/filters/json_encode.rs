@@ -94,7 +94,6 @@ fn encode(out: &mut String, v: &Value, o: i64, depth: usize) {
     }
 }
 
-/// How deeply arrays are nested (`[]` is 1, a scalar 0).
 fn nesting(v: &Value) -> usize {
     match v {
         Value::Array(a) => 1 + a.values().map(nesting).max().unwrap_or(0),

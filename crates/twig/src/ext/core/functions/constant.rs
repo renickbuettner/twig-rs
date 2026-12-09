@@ -1,7 +1,6 @@
 use crate::runtime::{Natives, Params};
 use crate::value::Value;
 
-/// `constant(name, object = null, check_defined = false)`.
 pub(super) fn register(n: &mut Natives) {
     n.function(
         "constant",

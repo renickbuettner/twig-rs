@@ -25,7 +25,6 @@ impl InfixParser for SquareBracketParser {
     fn parse(&self, parser: &mut Parser<'_>, left: Node, token: Token) -> Result<Node, Error> {
         let lineno = token.line();
         let arguments = expr::array_expression(lineno);
-        // slice?
         let mut slice = false;
         let attribute = if parser.test(TokenType::Punctuation, Values::One(":")) {
             slice = true;

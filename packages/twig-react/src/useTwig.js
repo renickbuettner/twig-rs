@@ -10,7 +10,7 @@ const NONE = { twig: null, error: null, promise: null };
 function useCreated(options) {
   const ref = useRef(null);
   const [, rerender] = useReducer((n) => n + 1, 0);
-  if (options && !ref.current) ref.current = start(options); // lazy ref init: runs once
+  if (options && !ref.current) ref.current = start(options);
   const state = ref.current ?? NONE;
   useEffect(() => {
     if (!state.promise) return undefined;
@@ -27,8 +27,7 @@ function useCreated(options) {
 }
 
 /**
- * `useTwig()` returns the instance of the nearest `TwigProvider`.
- * `useTwig(options)` creates its own (`create`, `templates`, `loader` and any twig-wasm option).
+ * `useTwig()` returns the nearest `TwigProvider`'s instance; `useTwig(options)` creates its own.
  * Result: `{ twig, error, loading }`. A sync `create` (twig-wasm/sync) is ready on the first render.
  */
 export function useTwig(options) {

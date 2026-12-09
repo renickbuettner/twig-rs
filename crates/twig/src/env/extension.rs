@@ -1,5 +1,3 @@
-//! The extension API (`Twig\Extension\ExtensionInterface`).
-
 use super::callable::{Filter, Function, Test};
 use crate::ast::NodeVisitor;
 use crate::parser::operators::ExpressionParser;
@@ -9,9 +7,7 @@ use std::sync::Arc;
 
 /// A bundle of tags, filters, functions, tests, operators and node visitors.
 ///
-/// Every method has an empty default so that an extension only implements
-/// what it contributes. Extensions are registered in order; later
-/// registrations of the same name win, exactly as in Twig.
+/// Every method has an empty default; later registrations of the same name win, as in Twig.
 pub trait Extension: MaybeSendSync {
     /// The identity of the extension (PHP uses the class name); registering
     /// two extensions with the same name is an error.

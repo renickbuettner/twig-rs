@@ -54,7 +54,6 @@ pub fn impl_header(item: &Item, krate: &str, trait_path: &str) -> String {
     format!("#[automatically_derived] impl{decl} {target}{wh}")
 }
 
-/// The statements that fill `__array` from the fields of `self`.
 pub fn fill_array(item: &Item, krate: &str) -> String {
     let mut out = String::new();
     for f in item.fields.iter().filter(|f| !f.skip) {
@@ -73,7 +72,6 @@ pub fn fill_array(item: &Item, krate: &str) -> String {
     out
 }
 
-/// `{ let mut __array = Array::with_capacity(n); ...; __array }` as the body of a method.
 pub fn array_body(item: &Item, krate: &str) -> String {
     let n = item.fields.iter().filter(|f| !f.skip).count();
     format!(

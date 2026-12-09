@@ -1,14 +1,10 @@
-//! [`TemplateSet`]: derived templates as a [`Loader`].
-
 use super::{DerivedTemplate, TemplateDesc};
 use crate::error::Error;
 use crate::loader::Loader;
 use crate::source::Source;
 
-/// A loader over derived templates, so that other templates can `include`/`extends` them by
-/// name (the name is `#[template(name = "...")]`, default the `path` as written). Combine it
-/// with other loaders in a `ChainLoader`. Lookups go through the environment's normal cache
-/// and, with `auto_reload`, through `is_fresh`, which follows the file in debug builds.
+/// A loader over derived templates, so other templates can `include`/`extends` them by name
+/// (`#[template(name = "...")]`, default the `path` as written). Combine via a `ChainLoader`.
 ///
 /// ```
 /// use twig_rs::derive::TemplateSet;

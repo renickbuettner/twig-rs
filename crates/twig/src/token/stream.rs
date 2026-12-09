@@ -80,10 +80,8 @@ impl TokenStream {
         self.at(self.current)
     }
 
-    /// Sets the pointer to the next token and returns the old one.
-    ///
-    /// Like PHP, the pointer advances even when it fails at the end. The name
-    /// mirrors `TokenStream::next()`; this is not an `Iterator`.
+    /// Advances the pointer and returns the old token, even when it fails at the end like PHP.
+    /// Not an `Iterator`; mirrors `TokenStream::next()`.
     #[allow(clippy::should_implement_trait)]
     pub fn next(&mut self) -> Result<Token, Error> {
         self.current += 1;

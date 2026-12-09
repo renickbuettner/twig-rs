@@ -1,5 +1,3 @@
-//! `Twig\Sandbox\SecurityPolicy`.
-
 use crate::deprecation::Deprecation;
 use crate::error::{Error, SecurityDetail};
 use crate::value::{Object, Policy};

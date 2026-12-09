@@ -1,5 +1,4 @@
-//! The byte-bounded cache: a read-locked map, CLOCK (second chance) eviction, and per-key
-//! single-flight compilation.
+//! Byte-bounded cache: read-locked map, CLOCK eviction, per-key single-flight compilation.
 
 use super::counters::Counter;
 use super::limit::{CacheLimit, CacheStats};
@@ -9,7 +8,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 
-/// Fixed cost charged per entry on top of the template estimate (map slot, slab slot, key).
+/// Per-entry cost (map slot, slab slot, key) added to the template estimate.
 const ENTRY_OVERHEAD: usize = 128;
 
 struct Entry {

@@ -1,6 +1,5 @@
-//! The host objects of `expressions/set.test`: a `stdClass` with public properties, a class
-//! with only a `getName()` method, and a generator-backed `IteratorAggregate` whose public
-//! `yielded` counter shows how far the engine advanced it.
+//! Host objects of `expressions/set.test`; `CountingGenerator.yielded` shows how far the engine
+//! advanced the iterator.
 
 use std::any::Any;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -45,7 +44,7 @@ impl Object for GetNameObject {
     }
 }
 
-/// `getIterator()` is `foreach (...) { ++$this->yielded; yield $key => $value; }`.
+/// `getIterator()` yielding while counting in `yielded`.
 #[derive(Debug, Default)]
 pub struct CountingGenerator {
     yielded: AtomicI64,

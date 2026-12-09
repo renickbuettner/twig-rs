@@ -1,18 +1,13 @@
-//! `staticDependencies(name)`: the template names the parser can see literally.
-//!
-//! Collects the constant names of `extends`, `use`, `include`, `embed`, `import`, `from` and of
-//! the `include()` / `source()` functions, including the alternatives of `['a', 'b']` and
-//! `cond ? 'a' : 'b'` expressions. Dynamic names (`include var`) are invisible by nature, which is
-//! why the loader contract stays synchronous and `renderAsync` retries on missing templates.
+//! `staticDependencies(name)`: the literal template names of `extends`, `use`, `include`, `embed`,
+//! `import`, `from`, `include()` and `source()`, including `['a', 'b']` and ternary alternatives.
+//! Dynamic names are invisible, which is why the loader stays synchronous.
 
 use twig_rs::ast::{Attr, Node, NodeKind};
 
-/// The distinct literal template names referenced by `module`, (module header and embedded templates first, then the body in
-/// document order).
+/// Distinct literal template names of `module`, in document order (header and embeds first).
 pub fn static_dependencies(module: &Node) -> Vec<String> {
     let mut out = Vec::new();
-    // An explicit stack instead of recursion: the tree is bounded by `Limits::max_nesting`, but
-    // there is no reason to spend native stack on it.
+    // Explicit stack, not recursion, so nesting does not consume native stack.
     let mut stack: Vec<&Node> = vec![module];
     while let Some(node) = stack.pop() {
         visit(node, &mut out);
@@ -45,7 +40,7 @@ fn visit(node: &Node, out: &mut Vec<String>) {
                 }
             }
         }
-        // The expression of an `embed` is a placeholder; the real parent lives in the embedded module.
+        // An `embed` expression is a placeholder; its parent lives in the embedded module.
         NodeKind::EmbedNode => {}
         NodeKind::IncludeNode | NodeKind::ImportNode => {
             if let Some(expr) = node.node("expr") {

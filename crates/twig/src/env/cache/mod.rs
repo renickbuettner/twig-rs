@@ -1,5 +1,3 @@
-//! The template cache of an `Environment`: unbounded by default, optionally byte-bounded.
-
 mod bounded;
 mod counters;
 mod limit;

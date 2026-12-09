@@ -1,9 +1,8 @@
 //! The parser (`Twig\Parser`): token stream to AST.
 //!
-//! Expressions are parsed by a Pratt parser driven by the operators registered
-//! in the [`Environment`]; tags are parsed by
-//! [`tags::TokenParser`] implementations. Unknown tags, filters, functions and
-//! tests are compile-time syntax errors, so parsing needs the environment.
+//! Expressions use a Pratt parser driven by the operators registered in the
+//! [`Environment`]; tags use [`tags::TokenParser`]. Unknown tags and callables are
+//! syntax errors, so parsing needs the environment.
 
 mod callables;
 pub(crate) mod docs;
@@ -101,8 +100,6 @@ impl<'env> Parser<'env> {
             .in_source(self.stream.source())
     }
 
-    // ---- stream shortcuts ----
-
     /// Consumes a token of `token_type` or fails with a syntax error.
     pub fn expect(&mut self, token_type: TokenType) -> Result<Token, Error> {
         self.stream.expect(token_type, Values::Any, None)
@@ -141,8 +138,6 @@ impl<'env> Parser<'env> {
     pub fn test(&self, token_type: TokenType, value: Values<'_>) -> bool {
         self.stream.test(token_type, value)
     }
-
-    // ---- parsing ----
 
     /// Parses the whole stream into a `ModuleNode`.
     pub fn parse_module(&mut self) -> Result<Node, Error> {

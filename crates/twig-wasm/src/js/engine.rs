@@ -33,7 +33,7 @@ pub struct Engine {
     env: RefCell<Environment>,
     loader: Arc<JsLoader>,
     on_deprecation: Option<Function>,
-    /// Templates whose compile-time deprecations were already reported (PHP reports them once, on compilation).
+    /// Templates whose compile-time deprecations were already reported (PHP reports them once).
     reported: RefCell<std::collections::HashSet<String>>,
 }
 
@@ -133,7 +133,6 @@ impl Engine {
         })
     }
 
-    /// `render(name, context)`.
     pub fn render(&self, name: &str, context: JsValue) -> JsResult<String> {
         let ctx = to_array(&context).map_err(api_error)?;
         throw::clear_cause();

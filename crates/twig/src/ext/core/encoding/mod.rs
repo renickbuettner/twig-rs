@@ -1,11 +1,6 @@
 //! `convert_encoding` (`mb_convert_encoding`) on top of `encoding_rs` (feature `encoding`).
-//!
-//! Strings are UTF-8 internally, so converting *to* another charset yields bytes that are
-//! carried as an [`InvalidUtf8`](crate::value::InvalidUtf8) string when they are not valid
-//! UTF-8, and converting *from* a charset decodes the bytes of the input string. Every label
-//! `encoding_rs` knows is accepted (UTF-8, ISO-8859-x, Windows-125x, Shift_JIS, EUC-JP,
-//! EUC-KR, GBK, GB18030, Big5, UTF-16LE/BE, ...); `ISO-2022-JP` is encoded by a small
-//! hand-written encoder because WHATWG defines no encoder for it.
+//! Output bytes that are not valid UTF-8 are carried as an [`InvalidUtf8`](crate::value::InvalidUtf8) string;
+//! `ISO-2022-JP` has a hand-written encoder because WHATWG defines none.
 
 mod iso2022jp;
 mod natives;
@@ -20,7 +15,6 @@ pub(crate) fn lookup(label: &str) -> Option<&'static Encoding> {
     Encoding::for_label(label.trim().as_bytes())
 }
 
-/// Whether `label` names ISO-2022-JP (decoded by `encoding_rs`, encoded by [`iso2022jp`]).
 fn is_iso2022jp(enc: &'static Encoding) -> bool {
     enc == encoding_rs::ISO_2022_JP
 }
@@ -51,7 +45,6 @@ pub(crate) fn encode(text: &str, to: &'static Encoding) -> Vec<u8> {
     encode_with(text, to, Unmappable::QuestionMark)
 }
 
-/// The text of a character the target cannot represent, per `policy`.
 fn unmappable(ch: char, policy: Unmappable) -> Vec<u8> {
     match policy {
         Unmappable::QuestionMark => b"?".to_vec(),
@@ -59,7 +52,6 @@ fn unmappable(ch: char, policy: Unmappable) -> Vec<u8> {
     }
 }
 
-/// [`encode`] with an explicit policy for unrepresentable characters.
 pub(crate) fn encode_with(text: &str, to: &'static Encoding, policy: Unmappable) -> Vec<u8> {
     if is_iso2022jp(to) {
         return iso2022jp::encode(text, policy);

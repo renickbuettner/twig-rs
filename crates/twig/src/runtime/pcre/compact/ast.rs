@@ -1,15 +1,12 @@
 //! Syntax tree of a PCRE pattern.
 
-/// Zero-width assertions.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Assertion {
     /// `^` with `m`: start of text or after `\n`.
     LineStart,
     /// `$` with `m`: end of text or before `\n`.
     LineEnd,
-    /// `^` and `\A`.
     TextStart,
-    /// `$` and `\z`.
     TextEnd,
     /// `\Z`: end of text, or before a final `\n`.
     TextEndNl,
@@ -42,9 +39,7 @@ pub(super) enum Kind {
 #[derive(Clone, Debug)]
 pub(super) enum Item {
     Range(char, char),
-    /// A property, negated for `\D`, `\P{..}`, ...
     Kind(Kind, bool),
-    /// A POSIX class such as `[:alpha:]`, possibly negated.
     Ranges(&'static [(char, char)], bool),
 }
 
@@ -66,7 +61,6 @@ pub(super) enum Node {
     Assert(Assertion),
     Cat(Vec<Node>),
     Alt(Vec<Node>),
-    /// A group; `Some(n)` for capture group `n`.
     Group(Box<Node>, Option<usize>),
     Repeat {
         node: Box<Node>,
@@ -86,7 +80,6 @@ pub(super) enum Node {
 }
 
 impl Node {
-    /// The fewest characters the node can match.
     pub(super) fn min_len(&self) -> usize {
         match self {
             Node::Char(..) | Node::Any(_) | Node::Class(_) | Node::Fail => 1,

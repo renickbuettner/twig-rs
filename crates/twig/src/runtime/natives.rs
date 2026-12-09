@@ -217,11 +217,8 @@ fn normalize(name: &str) -> String {
     name.replace('_', "").to_ascii_lowercase()
 }
 
-/// Validates the arguments of a call before any argument is evaluated, in the order of
-/// `CallableArgumentsExtractor::extractArguments()`: `keys` are the argument node's child keys
-/// (numeric = positional, a spread counts as one positional), `leading` counts implicit
-/// positional values such as a filter's input. The error carries the index of the offending
-/// argument, when it has a line of its own.
+/// Validates call arguments before evaluation (`CallableArgumentsExtractor::extractArguments()`).
+/// `keys`: argument node child keys; `leading`: implicit positionals such as a filter's input.
 pub fn precheck(
     params: &Params,
     keys: &[&str],

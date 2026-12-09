@@ -30,12 +30,10 @@ pub fn unoptimized_env() -> Environment {
     Environment::with_options(unoptimized_options())
 }
 
-/// Parses `code` as template `name`, returning the `ModuleNode`.
 pub fn parse_named(env: &Environment, code: &str, name: &str) -> Result<Node, Error> {
     env.parse(&Source::new(code, name)).map(|m| m.into_node())
 }
 
-/// Parses `code` as template `index` and panics on error.
 pub fn module(env: &Environment, code: &str) -> Node {
     match parse_named(env, code, "index") {
         Ok(node) => node,
@@ -43,7 +41,6 @@ pub fn module(env: &Environment, code: &str) -> Node {
     }
 }
 
-/// The error of parsing `code` as template `index`; panics when it parses.
 pub fn parse_error(env: &Environment, code: &str) -> Error {
     match parse_named(env, code, "index") {
         Ok(node) => panic!("expected {code:?} to fail, got:\n{}", dump(&node)),
@@ -70,18 +67,15 @@ pub fn child<'a>(node: &'a Node, name: &str) -> &'a Node {
     }
 }
 
-/// The `expr` of the first print/do node of the template body.
 pub fn first_expr(module: &Node) -> &Node {
     child(body0(module), "expr")
 }
 
-/// Parses `{{ <expr> }}` and returns the printed expression.
 pub fn parse_expr(env: &Environment, expr: &str) -> Node {
     let m = module(env, &format!("{{{{ {expr} }}}}"));
     first_expr(&m).clone()
 }
 
-/// All descendants (and `node` itself) of the given kind, depth first.
 pub fn collect(node: &Node, kind: NodeKind, out: &mut Vec<Node>) {
     if node.kind() == kind {
         out.push(node.clone());
@@ -91,7 +85,6 @@ pub fn collect(node: &Node, kind: NodeKind, out: &mut Vec<Node>) {
     }
 }
 
-/// The deprecation messages of parsing `code` as template `index`.
 pub fn deprecations(env: &Environment, code: &str) -> Vec<String> {
     match env.parse(&Source::new(code, "index")) {
         Ok(m) => m.deprecations().iter().map(|d| d.to_string()).collect(),
@@ -99,10 +92,7 @@ pub fn deprecations(env: &Environment, code: &str) -> Vec<String> {
     }
 }
 
-/// Registers bare filters, functions and tests that the registry lacks.
-///
-/// Only the name matters to the parser, so tests do not depend on the
-/// extension metadata that is filled in elsewhere.
+/// Registers bare filters, functions and tests that the registry lacks (only names matter).
 pub fn ensure(env: &mut Environment, filters: &[&str], functions: &[&str], tests: &[&str]) {
     use crate::env::{Filter, Function, Test};
     for name in filters {
@@ -132,7 +122,6 @@ pub fn dump_flat(node: &Node) -> String {
         .join("\n")
 }
 
-/// Asserts that two nodes dump identically (ignoring parentheses marks).
 #[track_caller]
 pub fn assert_same_ast(actual: &Node, expected: &Node, context: &str) {
     let (a, e) = (dump_flat(actual), dump_flat(expected));

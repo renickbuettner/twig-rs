@@ -1,8 +1,6 @@
-// Timezone data for the default and minimal-date builds, which do not bundle the IANA database.
-//
-// The pack (`dist/tzdata.bin`, built by `tools/wasm-build.sh tzdata` with `twig-tzpack`) is
-// "TZP1" | u32 count | count x { u8 nameLen, name, u32 offset, u32 len } | data (little endian).
-// `tzdataProvider` parses the index only; each zone's TZif bytes are sliced out on first use.
+// Timezone data for the default and minimal-date builds (no bundled IANA database).
+// Pack `dist/tzdata.bin` (from `tools/wasm-build.sh tzdata`): "TZP1" | u32 count | count x { u8 nameLen, name, u32 offset, u32 len } | data (LE).
+// Only the index is parsed up front; each zone's TZif bytes are sliced out on first use.
 import { readFileUrl, isNode } from "./load.js";
 
 const decoder = new TextDecoder();

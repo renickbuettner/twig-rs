@@ -70,7 +70,6 @@ fn parse_definition(
                 Values::One(","),
                 "Arguments must be separated by a comma",
             )?;
-            // if the comma above was a trailing comma, early exit the argument parse loop
             if parser.test(TokenType::Punctuation, Values::One(")")) {
                 break;
             }

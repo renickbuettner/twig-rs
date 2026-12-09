@@ -1,9 +1,7 @@
 //! Includer-relative template names (opt-in, `EnvironmentOptions::relative_template_names`).
 //!
-//! `./x.twig` is a valid root-relative name in PHP Twig, so the feature is off by default.
-//! When it is on, a requested name starting with `./` or `../` is resolved against the
-//! directory of the *requesting* template's name; every other name stays root-relative.
-//! The result is the canonical name: it is the cache key and what the loader sees.
+//! Off by default because `./x.twig` is a valid root-relative name in PHP Twig. The resolved
+//! name is canonical: it is the cache key and what the loader sees.
 
 use super::Environment;
 use crate::error::Error;
@@ -57,9 +55,7 @@ pub fn resolve_relative(parent: &str, requested: &str) -> Result<Option<String>,
 impl Environment {
     /// The canonical name of `requested` when it is asked for by the template `parent`.
     ///
-    /// The identity unless `relative_template_names` is on and `requested` starts with `./` or
-    /// `../`. Called at every site that turns a template name into a template at render time
-    /// (`include`, `extends`, `embed`, `import`, `from`, `use`, `source()`, `block()`).
+    /// The identity unless `relative_template_names` is on and `requested` starts with `./` or `../`.
     pub fn resolve_template_name<'n>(
         &self,
         parent: &str,

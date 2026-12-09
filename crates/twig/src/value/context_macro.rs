@@ -1,17 +1,11 @@
 //! The `context!` macro: a render context (an [`Array`](crate::Array)) written like a literal.
 
 /// Builds an [`Array`](crate::Array) from `key => value` pairs; `{ ... }` nests a mapping and
-/// `[ ... ]` a list. Every other value goes through [`ToValue`](crate::ToValue), by reference
-/// (`&str`, `String`, all integer and float types, `bool`, `Option<T>`, `Vec<T>`, slices, maps,
-/// `Value`, `Array`, `#[derive(ToValue)]` structs, ...). A value is borrowed, not moved.
+/// `[ ... ]` a list. Values go through [`ToValue`](crate::ToValue) by reference.
 ///
-/// Two more spellings:
-///
-/// * `context! { title, items }` is `context! { "title" => title, "items" => items }`: a bare
-///   identifier is both the key and the variable (raw identifiers keep their `r#`; write
-///   `"type" => type_` for those).
-/// * `..parent` (last, like struct update syntax) adds the entries of `parent` (an `Array`,
-///   `&Array`, `Arc<Array>`, ...) whose keys are not set before it.
+/// * `context! { title, items }` is `context! { "title" => title, "items" => items }` (use
+///   `"type" => type_` for raw identifiers).
+/// * `..parent` (last) adds the entries of `parent` whose keys are not set before it.
 ///
 /// ```
 /// use twig_rs::{context, Environment};
@@ -35,9 +29,8 @@
 /// # Ok::<(), twig_rs::Error>(())
 /// ```
 ///
-/// A type that only implements `Into<Value>` is not accepted any more: implement
-/// [`ToValue`](crate::ToValue) for it, or convert at the call site (`Value::from(x)`; a
-/// [`Value`](crate::Value) is itself a `ToValue`).
+/// A type that only implements `Into<Value>` is not accepted: implement [`ToValue`](crate::ToValue)
+/// or convert at the call site.
 #[macro_export]
 macro_rules! context {
     () => { $crate::Array::new() };

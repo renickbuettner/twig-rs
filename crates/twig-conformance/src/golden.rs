@@ -1,7 +1,5 @@
 //! Reader for the parse golden files written by `tools/php-oracle/gen_parse_golden.py`
-//! and `gen_parse_fixtures_golden.py`, plus helpers to compare dumps.
-//!
-//! Format, one record per case:
+//! and `gen_parse_fixtures_golden.py`.
 //!
 //! ```text
 //! CASE <json string>          template (cases file) or `fixture#template` key (fixtures file)
@@ -19,13 +17,11 @@
 /// The PHP result of one parse.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Outcome {
-    /// The normalised AST dump.
     Dump(String),
     /// `Class: message` of the exception.
     Error(String),
 }
 
-/// One golden record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Record {
     pub case: String,
@@ -159,9 +155,7 @@ pub fn diff_dumps(expected: &str, actual: &str) -> String {
 }
 
 /// Differences between a golden record and the Rust result (empty when identical).
-///
-/// PHP deprecations raised before an exception are not observable from a Rust
-/// error, so they are only compared when PHP produced a dump.
+/// Deprecations are compared only when PHP produced a dump.
 pub fn problems(rec: &Record, outcome: &Outcome, deprecations: &[String]) -> Vec<String> {
     let mut problems = Vec::new();
     match (&rec.outcome, outcome) {

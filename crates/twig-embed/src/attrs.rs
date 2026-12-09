@@ -4,7 +4,6 @@ use crate::error::Error;
 use crate::literal;
 use proc_macro::{Delimiter, Span, TokenTree};
 
-/// One `key` or `key = "value"` entry.
 pub struct Meta {
     pub key: String,
     pub span: Span,
@@ -78,7 +77,6 @@ fn parse_args(tokens: &[TokenTree], out: &mut Vec<Meta>) -> Result<(), Error> {
 }
 
 impl Meta {
-    /// The string value; an error when the entry has none.
     pub fn string(&self) -> Result<&str, Error> {
         self.value.as_deref().ok_or_else(|| {
             Error::new(

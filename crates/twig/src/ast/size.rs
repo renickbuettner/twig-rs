@@ -3,9 +3,8 @@
 use super::{Attr, Node};
 use std::mem::size_of;
 
-/// Estimated heap bytes owned by `node`, excluding the `Node` value itself (the caller counts
-/// the slot that holds it). Walks children and attributes summing struct sizes and string
-/// capacities; resolved callables (`Arc<Filter>` ...) are shared with the registry and cost 0.
+/// Estimated heap bytes owned by `node`, excluding the `Node` value itself.
+/// Shared resolved callables (`Arc<Filter>` ...) cost 0.
 pub(crate) fn heap_bytes(node: &Node) -> usize {
     let mut total = opt_string(node.tag()) + opt_string(node.documentation());
     for (key, child) in node.children() {

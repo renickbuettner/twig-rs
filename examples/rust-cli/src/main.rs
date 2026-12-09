@@ -48,8 +48,7 @@ fn order() -> OrderPage {
 fn environment() -> Result<Environment, Error> {
     // Templates live next to the code, whatever the current directory is.
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("templates");
-    // Options, loader and directories in one chain (autoescape "html" is the default).
-    // `strict_variables` turns a typo such as `{{ custmer.name }}` into an error.
+    // strict_variables turns typos such as `{{ custmer.name }}` into errors; autoescape is "html" by default.
     let mut env = Environment::builder()
         .templates_dir(dir)
         .strict_variables(true)

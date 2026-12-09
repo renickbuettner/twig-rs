@@ -22,12 +22,10 @@ fn offset_z(offset: i64) -> String {
     }
 }
 
-/// `text` with every character escaped for a date format.
 fn escaped(text: &str) -> String {
     text.chars().flat_map(|c| ['\\', c]).collect()
 }
 
-/// An offset without its seconds (`+01:30:15` prints as `+01:30`).
 fn whole_minutes(offset: i64) -> i64 {
     offset - offset % 60
 }

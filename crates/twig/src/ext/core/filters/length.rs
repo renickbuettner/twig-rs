@@ -2,7 +2,6 @@ use super::super::util::text;
 use crate::runtime::{Natives, Params};
 use crate::value::Value;
 
-/// `length`: characters of a string, elements of a countable, else 1.
 pub(super) fn register(n: &mut Natives) {
     n.filter("length", Params::new().req("value"), |c, a| {
         Ok(Value::from(match &a[0] {

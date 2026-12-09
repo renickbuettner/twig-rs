@@ -18,7 +18,6 @@ fn build_environment() -> Result<Environment, twig_rs::Error> {
     Ok(env)
 }
 
-/// Maps a request line to (status line, body).
 fn route(env: &Environment, request_line: &str) -> (&'static str, String) {
     let mut parts = request_line.split_whitespace();
     let (method, target) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""));

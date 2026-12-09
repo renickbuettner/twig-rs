@@ -1,8 +1,6 @@
 //! An insertion-ordered hash map keyed by [`Key`], in safe Rust (the storage of `Array`).
 //!
-//! Entries live in a `Vec` in insertion order and carry their hash. A separate open-addressing
-//! table ([`table`]) maps hashes to entry indexes, so growth and removal never rehash a key.
-//! Lookups accept a borrowed key through [`Equivalent`] without allocating. See `docs/ordmap.md`.
+//! Entries live in a `Vec`; an open-addressing [`table`] maps hashes to indexes. See `docs/ordmap.md`.
 
 mod iter;
 mod table;

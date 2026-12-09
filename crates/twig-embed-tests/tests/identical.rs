@@ -1,8 +1,5 @@
-//! Debug and release produce identical output for examples/complex-layout/templates.
-//!
-//! The templates are rendered through the disk loader, the embedded loader and `templates!`
-//! (disk under `cargo test`, embedded under `cargo test --release`). Running the suite in both
-//! profiles therefore shows that both builds print the same bytes.
+//! examples/complex-layout/templates render to identical bytes via the disk loader, the embedded
+//! loader and `templates!` (disk under `cargo test`, embedded under `--release`).
 
 mod support;
 

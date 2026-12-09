@@ -112,10 +112,8 @@ pub struct Node {
     cache: NodeCache,
 }
 
-/// A lazily computed, typed value attached to a node (the "lowered" form the interpreter
-/// derives from the generic tree on first use, e.g. a resolved callable or an interned key).
-/// It is ignored by `Clone` (the copy starts empty), `PartialEq` and `Debug`, and dropped
-/// by every mutating accessor.
+/// A lazily computed, typed value attached to a node (e.g. a resolved callable).
+/// Ignored by `Clone`, `PartialEq` and `Debug`; dropped by every mutating accessor.
 #[derive(Default)]
 pub struct NodeCache(std::sync::OnceLock<Box<dyn CacheAny>>);
 
@@ -125,8 +123,7 @@ pub trait CacheAny: std::any::Any + crate::sync::MaybeSendSync {}
 impl<T: std::any::Any + crate::sync::MaybeSendSync> CacheAny for T {}
 
 impl NodeCache {
-    /// The cached `T`, computing it with `init` on first use. A node caches one type only;
-    /// asking for another type yields `None` (callers fall back to the uncached path).
+    /// The cached `T`, computing it with `init` on first use; `None` if another type is cached.
     pub fn get_or_init<T: std::any::Any + crate::sync::MaybeSendSync>(
         &self,
         init: impl FnOnce() -> T,
@@ -237,8 +234,6 @@ impl Node {
         self.documentation = documentation;
     }
 
-    // ---- children ----
-
     /// Whether a child named `name` exists.
     pub fn has_node(&self, name: &str) -> bool {
         self.nodes.iter().any(|(k, _)| k == name)
@@ -312,8 +307,6 @@ impl Node {
     pub fn into_children(self) -> Vec<(String, Node)> {
         self.nodes
     }
-
-    // ---- attributes ----
 
     /// Whether the attribute exists.
     pub fn has_attr(&self, name: &str) -> bool {
@@ -390,7 +383,6 @@ mod cache_tests {
         let n = leaf();
         assert_eq!(n.cache().get_or_init(|| 7_u32), Some(&7));
         assert_eq!(n.cache().get_or_init(|| 9_u32), Some(&7));
-        // Another type than the cached one: the caller falls back to the uncached path.
         assert_eq!(n.cache().get_or_init(|| "x".to_owned()), None);
     }
 

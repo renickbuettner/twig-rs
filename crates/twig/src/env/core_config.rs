@@ -1,5 +1,4 @@
-//! Settings of `CoreExtension` (`setDateFormat()`, `setTimezone()`, `setNumberFormat()`) and the
-//! host hooks for time and randomness.
+//! Settings of `CoreExtension` (date/number defaults) and the host hooks for time and randomness.
 
 use super::Environment;
 use crate::sync::MaybeSendSync;

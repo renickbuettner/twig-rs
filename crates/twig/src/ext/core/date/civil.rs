@@ -1,6 +1,5 @@
-//! Proleptic Gregorian calendar arithmetic with PHP's overflow rules (`mktime()`-style
-//! normalisation: month 13 is January of the next year, day 0 is the last day of the previous
-//! month, and so on).
+//! Proleptic Gregorian calendar arithmetic with PHP's `mktime()`-style overflow normalisation
+//! (month 13 is January of the next year, day 0 the last day of the previous month).
 
 /// English month names.
 pub const MONTH_NAMES: [&str; 12] = [

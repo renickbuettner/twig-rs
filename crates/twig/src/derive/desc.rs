@@ -1,14 +1,9 @@
-//! [`TemplateDesc`]: the template text of one derived struct.
-
 use crate::source::Source;
 use std::time::UNIX_EPOCH;
 
-/// Where the template of a `#[derive(Template)]` struct comes from. Built by the derive as a
-/// `static`; the constructors are `const` so that is possible.
-///
-/// * [`embedded`](Self::embedded): the text is compiled in (release builds, `source = "..."`).
-/// * [`reloading`](Self::reloading): the text is read from `path` on every render in a debug
-///   build; the compiled-in copy is the fallback when the file is gone (another machine).
+/// Where the template of a `#[derive(Template)]` struct comes from. Built as a `static`, hence the
+/// `const` constructors. [`reloading`](Self::reloading) reads `path` on every render (debug
+/// builds) and falls back to the compiled-in copy when the file is gone.
 #[derive(Debug)]
 pub struct TemplateDesc {
     name: &'static str,
@@ -76,10 +71,8 @@ impl TemplateDesc {
         Source::from_static(self.code, self.name)
     }
 
-    /// Whether a template compiled at `loaded_at` (seconds since the epoch) is still current.
-    /// Compiled-in text never changes. A file counts as changed when it was modified in or
-    /// after the second it was loaded, so an edit within the same second is never missed (the
-    /// price: one extra reload in that second).
+    /// Whether a template compiled at `loaded_at` (epoch seconds) is still current. A file edited
+    /// in or after that second counts as changed, so same-second edits are never missed.
     pub fn is_fresh(&self, loaded_at: i64) -> bool {
         let Some(path) = self.path else {
             return true;
