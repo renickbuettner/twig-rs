@@ -84,7 +84,7 @@ impl<'e> BlockChain<'e> {
                 ctx.insert(k.clone(), v.clone());
             }
         }
-        self.env.merge_globals(&ctx)
+        self.env.merge_globals_owned(ctx)
     }
 
     /// The names of the blocks, in precedence order of their first definition.

@@ -50,6 +50,26 @@ impl Sandbox {
         self.env.render(name, context)
     }
 
+    /// Streams template output to `writer` under the sandbox policy.
+    pub fn render_to_writer(
+        &self,
+        name: &str,
+        context: impl AsRef<Array>,
+        writer: &mut dyn std::io::Write,
+    ) -> Result<(), Error> {
+        self.env.render_to_writer(name, context, writer)
+    }
+
+    /// Renders template `name` with any `serde::Serialize` map or struct under the sandbox policy.
+    #[cfg(feature = "serde")]
+    pub fn render_serialize<T: serde::Serialize + ?Sized>(
+        &self,
+        name: &str,
+        context: &T,
+    ) -> Result<String, Error> {
+        self.env.render_serialize(name, context)
+    }
+
     /// Renders one block of template `name` under the sandbox policy.
     pub fn render_block(&self, name: &str, block: &str, context: &Array) -> Result<String, Error> {
         self.env.load(name)?.render_block(block, context)

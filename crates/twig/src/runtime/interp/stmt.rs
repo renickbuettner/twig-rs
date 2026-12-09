@@ -7,6 +7,7 @@ use crate::error::Error;
 use crate::runtime::scope::Scope;
 use crate::value::php;
 use crate::value::{Markup, Value};
+use std::io::Write as _;
 use std::sync::Arc;
 
 impl Interp<'_> {
@@ -104,7 +105,18 @@ impl Interp<'_> {
             Value::Null | Value::Bool(false) => Ok(()),
             Value::Int(i) => {
                 use std::fmt::Write;
-                if let Some(buf) = self.out.last_mut() {
+                if self.out.len() == 1 && self.writer.is_some() {
+                    self.scratch.clear();
+                    let _ = write!(self.scratch, "{i}");
+                    let len = self.scratch.len();
+                    self.add_output_bytes(len)?;
+                    if let Some(writer) = &mut self.writer {
+                        writer
+                            .write_all(self.scratch.as_bytes())
+                            .map_err(|e| Error::runtime(format!("Output write failed: {e}")))?;
+                    }
+                    Ok(())
+                } else if let Some(buf) = self.out.last_mut() {
                     let start = buf.len();
                     let _ = write!(buf, "{i}");
                     self.finish_output_write(start)
@@ -117,6 +129,29 @@ impl Interp<'_> {
                 self.echo(&s)
             }
         }
+    }
+
+    fn echo_html(&mut self, plain: &str) -> Result<(), Error> {
+        let mut start = 0;
+        while start < plain.len() {
+            let mut end = (start + 256).min(plain.len());
+            while !plain.is_char_boundary(end) {
+                end -= 1;
+            }
+            self.scratch.clear();
+            crate::escaper::escape_html_into(&plain[start..end], &mut self.scratch);
+            let len = self.scratch.len();
+            self.add_output_bytes(len)?;
+            if let Some(writer) = &mut self.writer {
+                writer
+                    .write_all(self.scratch.as_bytes())
+                    .map_err(|e| Error::runtime(format!("Output write failed: {e}")))?;
+            } else if let Some(buf) = self.out.last_mut() {
+                buf.push_str(&self.scratch);
+            }
+            start = end;
+        }
+        Ok(())
     }
 
     /// `{{ expr }}` where the printed expression is the `escape` filter with constant
@@ -159,7 +194,9 @@ impl Interp<'_> {
             return Ok(());
         }
         if cfg.html {
-            if let Some(buf) = self.out.last_mut() {
+            if self.out.len() == 1 && self.writer.is_some() {
+                self.echo_html(plain)?;
+            } else if let Some(buf) = self.out.last_mut() {
                 let start = buf.len();
                 crate::escaper::escape_html_into(plain, buf);
                 self.finish_output_write(start)?;

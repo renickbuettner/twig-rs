@@ -48,6 +48,30 @@ impl<'e> TemplateRef<'e> {
         Ok(self.render_detailed(context.as_ref())?.output)
     }
 
+    /// Renders with any `serde::Serialize` map or struct as the context.
+    #[cfg(feature = "serde")]
+    pub fn render_serialize<T: serde::Serialize + ?Sized>(
+        &self,
+        context: &T,
+    ) -> Result<String, Error> {
+        let mut interp = Interp::new(self.env);
+        let ctx = self
+            .env
+            .merge_globals_owned(Array::from_serialize(context)?);
+        interp.render(&self.tpl, ctx)
+    }
+
+    /// Streams the rendered template to `writer` without buffering the full output.
+    pub fn render_to_writer(
+        &self,
+        context: impl AsRef<Array>,
+        writer: &mut dyn std::io::Write,
+    ) -> Result<(), Error> {
+        let mut interp = Interp::with_writer(self.env, writer);
+        let ctx = self.env.merge_globals(context.as_ref());
+        interp.render_to_writer(&self.tpl, ctx)
+    }
+
     /// Renders and encodes the output to the environment charset (`options().charset`).
     pub fn render_bytes(&self, context: &Array) -> Result<Vec<u8>, Error> {
         let text = self.render(context)?;
@@ -224,13 +248,31 @@ impl Environment {
 
     pub(crate) fn merge_globals(&self, context: &Array) -> Array {
         // `$context + $globals`: the context keeps its order, missing globals follow.
+        let globals = self.globals();
+        if globals.is_empty() {
+            return context.clone();
+        }
         let mut ctx = context.clone();
-        for (k, v) in self.globals().iter() {
+        for (k, v) in globals.iter() {
             if !ctx.contains_key(k) {
                 ctx.insert(k.clone(), v.clone());
             }
         }
         ctx
+    }
+
+    /// Merges globals into an owned context without cloning it when there are no globals.
+    pub(crate) fn merge_globals_owned(&self, mut context: Array) -> Array {
+        let globals = self.globals();
+        if globals.is_empty() {
+            return context;
+        }
+        for (k, v) in globals.iter() {
+            if !context.contains_key(k) {
+                context.insert(k.clone(), v.clone());
+            }
+        }
+        context
     }
 
     /// The raw code of a template (`source()` function).
@@ -344,8 +386,28 @@ impl Environment {
         self.load(name)?.render_bytes(context)
     }
 
+    /// Renders template `name` with any `serde::Serialize` map or struct as the context.
+    #[cfg(feature = "serde")]
+    pub fn render_serialize<T: serde::Serialize + ?Sized>(
+        &self,
+        name: &str,
+        context: &T,
+    ) -> Result<String, Error> {
+        self.load(name)?.render_serialize(context)
+    }
+
     /// `Environment::render()`.
     pub fn render(&self, name: &str, context: impl AsRef<Array>) -> Result<String, Error> {
         self.load(name)?.render(context)
+    }
+
+    /// Streams template output to `writer` without buffering the full document.
+    pub fn render_to_writer(
+        &self,
+        name: &str,
+        context: impl AsRef<Array>,
+        writer: &mut dyn std::io::Write,
+    ) -> Result<(), Error> {
+        self.load(name)?.render_to_writer(context, writer)
     }
 }

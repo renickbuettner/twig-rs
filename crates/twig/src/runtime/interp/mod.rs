@@ -25,6 +25,7 @@ use crate::env::Environment;
 use crate::error::{Error, ErrorKind};
 use crate::value::{Access, Array, Value};
 use std::collections::HashMap;
+use std::io::Write as _;
 use std::sync::Arc;
 
 /// Maximum nesting of template displays and closure calls.
@@ -35,6 +36,10 @@ pub struct Interp<'e> {
     pub(crate) env: &'e Environment,
     /// The output buffer stack; `out[0]` is the main output.
     pub(crate) out: Vec<String>,
+    /// The top-level streaming sink, absent for string rendering.
+    writer: Option<&'e mut dyn std::io::Write>,
+    /// Reused for small streamed values and escaped chunks.
+    scratch: String,
     /// The line of the statement or call being evaluated (for error locations).
     pub(crate) line: usize,
     pub(crate) deprecations: Vec<Deprecation>,
@@ -57,9 +62,20 @@ pub struct Interp<'e> {
 impl<'e> Interp<'e> {
     /// An interpreter for `env`.
     pub fn new(env: &'e Environment) -> Self {
+        Self::create(env, None)
+    }
+
+    /// An interpreter that streams its top-level output to `writer`.
+    pub(crate) fn with_writer(env: &'e Environment, writer: &'e mut dyn std::io::Write) -> Self {
+        Self::create(env, Some(writer))
+    }
+
+    fn create(env: &'e Environment, writer: Option<&'e mut dyn std::io::Write>) -> Self {
         Interp {
             env,
             out: vec![String::new()],
+            writer,
+            scratch: String::with_capacity(256),
             line: 0,
             deprecations: Vec::new(),
             global_macros: HashMap::new(),
@@ -129,6 +145,13 @@ impl<'e> Interp<'e> {
 
     pub(crate) fn echo(&mut self, s: &str) -> Result<(), Error> {
         self.add_output_bytes(s.len())?;
+        if self.out.len() == 1
+            && let Some(writer) = &mut self.writer
+        {
+            return writer
+                .write_all(s.as_bytes())
+                .map_err(|e| Error::runtime(format!("Output write failed: {e}")));
+        }
         if let Some(buf) = self.out.last_mut() {
             buf.push_str(s);
         }
@@ -279,6 +302,16 @@ impl<'e> Interp<'e> {
         self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
         self.add_output_bytes(0)?;
         Ok(self.take_output())
+    }
+
+    pub(crate) fn render_to_writer(
+        &mut self,
+        tpl: &Arc<Template>,
+        context: Array,
+    ) -> Result<(), Error> {
+        let mut scope = Scope::new(context, tpl.clone());
+        self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
+        self.add_output_bytes(0)
     }
 
     /// Calls a closure value with positional arguments.
