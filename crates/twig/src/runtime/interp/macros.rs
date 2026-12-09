@@ -187,7 +187,15 @@ impl Interp<'_> {
         ctx: &Array,
     ) -> Result<Option<(String, String)>, Error> {
         let mut cur = ns.clone();
+        let mut seen = Vec::new();
         loop {
+            if seen.contains(&cur.id) {
+                return Err(Error::runtime(format!(
+                    "Circular template inheritance detected while resolving macro in \"{}\".",
+                    cur.name()
+                )));
+            }
+            seen.push(cur.id);
             if cur.macro_node(name).is_some() {
                 return Ok(Some((name.to_owned(), cur.name().to_owned())));
             }
@@ -237,7 +245,15 @@ impl Interp<'_> {
         ctx: &Array,
     ) -> Result<Option<(Arc<Template>, String)>, Error> {
         let mut cur = ns.clone();
+        let mut seen = Vec::new();
         loop {
+            if seen.contains(&cur.id) {
+                return Err(Error::runtime(format!(
+                    "Circular template inheritance detected while resolving macro in \"{}\".",
+                    cur.name()
+                )));
+            }
+            seen.push(cur.id);
             if let Some(declared) = self.get_declared(&cur, name)? {
                 return Ok(Some((cur, declared)));
             }
