@@ -2,12 +2,16 @@
 //!
 //! Add [`EncodingExtension`] to an environment to register the `convert_encoding` filter and
 //! provide non-UTF-8 support to `BytesLoader`, `render_bytes()`, and charset-aware escaping.
+#![warn(missing_docs)]
 
 mod codec;
 mod iso2022jp;
 mod natives;
 
-pub use codec::{encode_text, lookup_encoding};
+/// Encodes UTF-8 text with a WHATWG encoding, substituting unrepresentable characters per policy.
+pub use codec::encode_text;
+/// Looks up a WHATWG encoding label after trimming surrounding whitespace.
+pub use codec::lookup_encoding;
 
 use std::sync::Arc;
 use twig_rs::env::{Extension, Filter};

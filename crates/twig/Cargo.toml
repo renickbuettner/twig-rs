@@ -5,6 +5,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/twig-rs"
+include = ["src/**", "tests/**", "benches/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 publish = false
 
 [features]
@@ -25,12 +32,9 @@ embed = ["derive"]
 name = "environment_test"
 required-features = ["unstable-ast"]
 
-[[test]]
-name = "parse_golden"
-required-features = ["unstable-ast"]
 
 [dependencies]
-twig-embed = { path = "../twig-embed", optional = true }
+twig-embed = { version = "0.0.0", path = "../twig-embed", optional = true }
 
 [[bench]]
 name = "engine"

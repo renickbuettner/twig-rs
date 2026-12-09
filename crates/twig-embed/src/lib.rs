@@ -2,6 +2,7 @@
 //! `ToValue` / `Template` derives (feature `derive`, see `docs/derive.md`). Only std's `proc_macro` is used.
 //! `embed_dir!` expands to a sorted `&[(name, code)]` of every `*.twig` file below a crate-relative
 //! directory, each pulled in with `include_str!`. Adding or removing files needs a rebuild trigger, see `docs/embedding.md`.
+#![warn(missing_docs)]
 
 mod attrs;
 mod codegen;

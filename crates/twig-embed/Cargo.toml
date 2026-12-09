@@ -5,6 +5,13 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/twig-embed"
+include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 publish = false
 
 [lib]

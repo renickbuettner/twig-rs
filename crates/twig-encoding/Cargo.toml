@@ -1,11 +1,19 @@
 [package]
 name = "twig-encoding"
+description = "Optional WHATWG charset and convert_encoding extension for twig-rs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 repository.workspace = true
+rust-version.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/twig-encoding"
+include = ["src/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 publish = false
 
 [dependencies]
-twig-rs = { path = "../twig", default-features = false }
+twig-rs = { version = "0.0.0", path = "../twig", default-features = false }
 encoding_rs = "0.8.44"

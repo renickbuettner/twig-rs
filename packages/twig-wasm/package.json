@@ -62,6 +62,7 @@
     "node": ">=20"
   },
   "scripts": {
+    "prepack": "bash ../../tools/wasm-build.sh default minimal full tzdata",
     "build": "bash ../../tools/wasm-build.sh default minimal full tzdata",
     "build:conformance": "bash ../../tools/wasm-build.sh conformance",
     "test": "node --test test/*.test.js",

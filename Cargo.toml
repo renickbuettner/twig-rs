@@ -7,6 +7,10 @@ version = "0.0.0"
 edition = "2024"
 repository = "https://github.com/renickbuettner/twig-rs"
 license = "MIT"
+rust-version = "1.88"
+homepage = "https://github.com/renickbuettner/twig-rs"
+keywords = ["twig", "template", "templates", "html", "templating"]
+categories = ["template-engine", "web-programming"]
 
 # `cargo build -p twig-wasm --profile wasm --target wasm32-unknown-unknown` (tools/wasm-build.sh).
 [profile.wasm]
