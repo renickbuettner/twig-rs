@@ -1,5 +1,5 @@
-//! The `fixtures`-profile cases of `crates/twig/tests/golden/parse.golden`: the parser corpus
-//! that needs the fixture extensions (see `crates/twig/tests/parse_golden.rs` for the rest).
+//! The `fixtures`-profile cases of `tests/golden/parse.golden`: the parser corpus
+//! that needs the fixture extensions (see `parse_golden.rs` for the rest).
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use twig_conformance::fixture_environment;
@@ -9,15 +9,12 @@ use twig_rs::ast::dump::dump;
 
 #[test]
 fn fixture_profile_cases_match_php() {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../twig/tests/golden/parse.golden"
-    );
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/golden/parse.golden");
     let text = std::fs::read_to_string(path).expect("read golden file");
     let records = parse_records(&text).expect("valid golden file");
     let known = load_known(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../twig/tests/golden/parse-known-mismatches.txt"
+        "/tests/golden/parse-known-mismatches.txt"
     ));
     let (mut total, mut ok) = (0usize, 0usize);
     let mut failures = Vec::new();

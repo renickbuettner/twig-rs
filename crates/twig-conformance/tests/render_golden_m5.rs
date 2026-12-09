@@ -7,14 +7,10 @@ mod support;
 use support::golden_cases::{Case, actual, load};
 use twig_rs::ErrorKind;
 
-/// Cases that need a Cargo feature this build leaves out: `convert_encoding` and the ISO-8859-1
-/// charset of `e` (feature `encoding`), and the date filter/function and timezone setup (feature
-/// `date`).
+/// Encoding-specific cases are unavailable to this harness; its `twig-rs` dependency enables
+/// `date`, so date cases can run here.
 fn needs_disabled_feature(c: &Case) -> bool {
-    let encoding =
-        c.tpl.contains("convert_encoding") || c.tpl.contains("t|e('html', 'ISO-8859-1')");
-    let date = c.tpl.contains("date") || c.setup.iter().any(|(k, _)| k.contains("timezone"));
-    encoding || (date && !cfg!(feature = "date"))
+    c.tpl.contains("convert_encoding") || c.tpl.contains("t|e('html', 'ISO-8859-1')")
 }
 
 #[test]

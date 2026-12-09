@@ -1,15 +1,13 @@
 //! Differential test: the Rust parser against AST dumps and errors in checked-in PHP-Twig golden fixtures.
 //!
 //! Only the `default` profile runs here; the `fixtures` profile needs the
-//! fixture extensions and runs in `crates/twig-conformance/tests/parse_cases_fixtures.rs`.
+//! fixture extensions and runs in `parse_cases_fixtures.rs`.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use twig_rs::ast::dump::dump;
 use twig_rs::{Environment, Source};
 
-#[path = "../../twig-conformance/src/golden.rs"]
-mod golden;
-use golden::{Outcome, load_known, parse_records, problems};
+use twig_conformance::golden::{Outcome, load_known, parse_records, problems};
 
 /// Parses with the Rust engine, returning `(outcome, deprecations)`.
 fn rust_parse(env: &Environment, code: &str) -> (Outcome, Vec<String>) {
