@@ -27,6 +27,7 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | Conformance, `pcre-fancy` | `cargo run -q -p twig-conformance --features pcre-fancy --bin conformance` | the alternative `matches` engine | yes |
 | wasm32 check | `cargo check -p twig-rs --target wasm32-unknown-unknown` | core builds for wasm | yes |
 | File size | `cargo xtask check-file-size` | no `crates/**/*.rs` over 500 lines | yes |
+| Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | rustdoc warnings | yes |
 | wasm job | clippy and tests of `twig-wasm` on wasm32, `tools/wasm-build.sh default minimal full conformance tzdata`, `node --test packages/twig-wasm/test/*.test.js` | wasm package | yes (job `wasm`) |
 | wasm size | `cargo xtask wasm-size-check` | size regressions | yes (job `wasm`) |
 | Coverage | `cargo llvm-cov -p twig-rs` | >= 90 % | no |
@@ -35,10 +36,10 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 
 | Crate | Combination | Steps |
 | --- | --- | --- |
-| `twig-rs` | default (`unstable-ast`, `date`, `tzdb-bundled`) | test |
+| `twig-rs` | default (`unstable-ast`, `date`) | test |
 | `twig-rs` | `--all-features` | test, clippy |
 | `twig-rs` | `--no-default-features` | test, clippy |
-| `twig-conformance` | default (compact matcher) and `pcre-fancy` | conformance |
+| `twig-conformance` | default compact matcher | conformance |
 | `twig-wasm` | wasm32: `default`, `minimal`, `full`, `conformance`, `tzdata` builds | clippy, test, Node suites, size budget |
 
-Not covered: macOS, Windows, MSRV, `cargo doc -D warnings`, the examples, the coverage gate. CI ran green once on the rewritten history (run 48345162631, 2026-12-09; it is started by hand) ([gap-analysis.md](gap-analysis.md), section 5).
+Not covered: macOS, Windows, MSRV, the examples and the coverage gate. CI runs `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps`; coverage is manual (`cargo llvm-cov -p twig-rs`). CI ran green once on the rewritten history (run 48345162631, 2026-12-09; it is started by hand) ([gap-analysis.md](gap-analysis.md), section 5).

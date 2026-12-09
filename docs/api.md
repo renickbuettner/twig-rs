@@ -6,7 +6,7 @@ errors, threading and features. Status 0.x, `publish = false`; internals are in 
 | Fact | Value |
 | --- | --- |
 | Crate | `twig-rs`, `crates/twig` |
-| Docs | `#![warn(missing_docs)]`; `cargo doc --workspace --no-deps` is warning-free (CI uses `-D warnings`) |
+| Docs | `#![warn(missing_docs)]`; CI runs `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` |
 | Naming | follows Twig 3.31.1; a PHP counterpart is named in the doc comment |
 
 ## Quick start
@@ -39,7 +39,7 @@ flowchart LR
 | --- | --- | --- |
 | root re-exports | `Environment`, `Module`, `Error`, `ErrorKind`, `Source`, `Value`, `Array`, `Key`, `Markup`, `Object`, `InvalidUtf8`, `Lexer`, `LexerOptions`, `OperatorSet`, `Token*`, `TemplateRef`, `RenderOutput`, `BlockChain`, `ChainEntry`, `Sandbox*`, `SecurityPolicy`, `Deprecation` | the intended entry points |
 | `env` | `Environment` configuration (`EnvironmentOptions`, `Autoescape`, `Limits`, `CoreConfig`, `Clock`, `Rng`), the `Extension` trait, `Filter`/`Function`/`Test` builders and their `CallableOptions`, `ExtensionSet`, `OrderedMap` | stable shape, 0.x |
-| `loader` | `Loader` trait; `ArrayLoader`, `FilesystemLoader` (namespaces, 3.31 name normalisation), `ChainLoader`, `BytesLoader` (feature `encoding`) | stable |
+| `loader` | `Loader` trait; `ArrayLoader`, `FilesystemLoader` (namespaces, 3.31 name normalisation), `ChainLoader` | stable |
 | `value` | `Value`, `Array` (ordered PHP array), `Key`, `Markup`, the host-object trait `Object`, `Access`/`Policy` | stable |
 | `runtime` | `TemplateRef`, `RenderOutput`, `BlockChain`, and the native-callable plumbing `Natives`, `Native`, `NativeFn`, `Params`, `Param`, `Arg`, `Call` used to give filters/functions/tests a Rust body | stable except as noted below |
 | `error` | `Error`, `ErrorKind`, `SecurityDetail`, `levenshtein` | stable |
@@ -47,7 +47,7 @@ flowchart LR
 | `escaper` | `escape_html`, `escape_js`, `escape_css`, `escape_url`, `escape_html_attr`, `EscaperRuntime`, `guess_strategy` | stable |
 | `derive` (feature `derive`) | `DerivedTemplate`, `TemplateDesc`, `TemplateSet`, `render`/`render_to`; the macros are `twig_rs::{ToValue, Template}` | new, may change |
 | `testing` | `check_templates`, `check_derived`: parse every template, report all failures | new, may change |
-| `charset` (feature `encoding`) | decoding/encoding of non-UTF-8 sources and output | stable |
+| `twig-encoding` | separate crate for WHATWG charset conversion, including `convert_encoding`, `BytesLoader`, and `render_bytes` | separate from `twig-rs` features |
 | `ext` | `CoreExtension`, `EscaperExtension`, `SandboxExtension`, `SandboxBridgeExtension`, `DebugExtension`, `StringLoaderExtension`; `ext::core::date` value types for the `date` feature | extensions stable; `ext::core::date` internals follow the host-value use in `twig-conformance` |
 | `lexer`, `token`, `parser` | `Lexer`, `Token`, `TokenStream`, `Parser`, the `parser::tags::TokenParser` trait for custom tags | usable for extensions and tooling; may change before 1.0 |
 | `ast` (feature `unstable-ast`) | `Node`, `NodeKind` (one per PHP node class), `Attr`, node visitors/traverser, `ast::dump` | **unstable**: follows Twig 3.31 node classes |
@@ -101,22 +101,20 @@ One `Error` struct with an `ErrorKind` instead of an exception hierarchy.
 
 ## Feature flags
 
-Default: `unstable-ast`, `date`, `tzdb-bundled`. With `--no-default-features` the core has zero third-party dependencies.
+The default features are `unstable-ast` and `date`. `twig-rs` has zero external third-party dependencies in the default and `--all-features` builds; `derive`/`embed` use the dependency-free workspace proc-macro crate.
 
 | Feature | Default | Effect |
 | --- | --- | --- |
-| `unstable-ast` | yes | makes `twig_rs::ast` public (without it the module is crate-private) |
-| `date` | yes | `date` filter/function, `date_modify`, `DateTime`/`DateInterval` host values (`jiff`) |
-| `tzdb-bundled` | yes | implies `date`; compiles the whole IANA tz database in (about 90 KB gzip in wasm). Without it only `UTC`, offsets and abbreviations resolve until the host calls `ext::core::date::set_tz_provider` |
-| `encoding` | no | `convert_encoding`, charset handling at the render boundary, `BytesLoader` (`encoding_rs`) |
-| `pcre-fancy` | no | `matches` runs on `fancy-regex` (full Unicode tables) instead of the in-house compact matcher. **Not additive**: any crate in the dependency graph that enables it changes `matches` for every user of `twig-rs` in that build |
-| `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([derive.md](derive.md)); dependency-free proc-macro crate `twig-embed`; not for wasm builds |
-| `embed` | no | `templates!`, `embed_templates!`, `template!` (`twig_rs::embed`, [embedding.md](embedding.md)); implies `derive`; not for wasm builds |
+| `unstable-ast` | yes | makes `twig_rs::ast` public; node shape may change before 1.0 |
+| `date` | yes | date filters/functions and date host values; zero-dependency TZif lookup from `/usr/share/zoneinfo` or host-supplied `set_tz_provider` |
+| `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]` and `derive::TemplateSet` ([derive.md](derive.md)); uses dependency-free `twig-embed` |
+| `embed` | no | `templates!`, `embed_templates!`, `template!` ([embedding.md](embedding.md)); implies `derive` |
+
+WHATWG charset conversion for non-UTF-8 sources and `convert_encoding` live in the separate `twig-encoding` crate.
 
 | Topic | Detail |
 | --- | --- |
-| Gated feature off | the metadata stays registered; using the filter or function fails with `filter "date" requires the "date" Cargo feature of twig-rs` (likewise `date_modify`, `date()`, `convert_encoding`/`encoding`) |
-| Opt in | `twig-rs = { version = "...", features = ["encoding"] }` |
+| Opt in | `twig-rs = { version = "...", features = ["derive"] }` or `"embed"` |
 | Opt out of defaults | `default-features = false` |
 | wasm | builds for `wasm32-unknown-unknown` (checked in CI) |
 | Publishing | not published to crates.io or npm |

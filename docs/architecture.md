@@ -14,30 +14,38 @@ flowchart LR
     conf["twig-conformance: fixture runner"]
     embedtests["twig-embed-tests"]
     tzpack["twig-tzpack: tz data pack"]
+    enc["twig-encoding: WHATWG charset conversion"]
+    xtask["xtask: workspace tooling"]
     bench["bench/rust-bench"]
     npm["packages/twig-wasm: npm wrapper"]
-    embed -. "features derive, embed" .-> core
+    core -. "features derive, embed" .-> embed
     core --> wasm
     core --> conf
     core --> embedtests
     core --> bench
-    conf -. "feature conformance" .-> wasm
+    wasm -. "feature conformance" .-> conf
     wasm --> npm
     tzpack -. "tzdata.bin" .-> npm
-```
+    enc -. "charset conversion" .-> core
+    xtask --> core
+    xtask --> conf
+    xtask --> wasm
 
+```
 | Crate | Path | Role | Depends on |
 | --- | --- | --- | --- |
-| `twig-rs` | `crates/twig` | the engine: lexer, parser, AST, interpreter, loaders, extensions | nothing with `--no-default-features`; `jiff` (`date`), `encoding_rs`, `fancy-regex` + `regex-syntax`, `twig-embed` are optional |
-| `twig-embed` | `crates/twig-embed` | proc macros: `#[derive(ToValue)]`, `#[derive(Template)]`, `templates!`, `embed_templates!`, `template!`; std `proc_macro` only (no `syn`/`quote`) | nothing |
-| `twig-wasm` | `crates/twig-wasm` | Rust side of the wasm build (`Engine` class); the npm wrapper `packages/twig-wasm` adds the ESM loader, `TwigError`, `renderAsync` | `twig-rs` without defaults, features `date`, `tzdb`, `encoding`, `conformance` map to core features |
-| `twig-conformance` | `crates/twig-conformance` | runs the upstream `.test` fixtures and golden files, keeps the ratchet in `conformance/status.toml` ([parity.md](parity.md)) | `twig-rs`, `regex`, `serde_json` |
+| `twig-rs` | `crates/twig` | the engine: lexer, parser, AST, interpreter, loaders, extensions | no external third-party dependencies, including with default or all features |
+| `twig-embed` | `crates/twig-embed` | proc macros: `#[derive(ToValue)]`, `#[derive(Template)`, `templates!`, `embed_templates!`, `template!`; std `proc_macro` only (no `syn`/`quote`) | nothing |
+| `twig-wasm` | `crates/twig-wasm` | Rust side of wasm build (`Engine` class); npm wrapper adds ESM loader, `TwigError`, `renderAsync` | wasm bindings and `twig-rs` without defaults |
+| `twig-conformance` | `crates/twig-conformance` | upstream `.test` fixtures and golden files; ratchet in `conformance/status.toml` ([parity.md](parity.md)) | `twig-rs` and test/tool dependencies |
 | `twig-embed-tests` | `crates/twig-embed-tests` | tests for the macros | `twig-rs` with `embed` |
-| `twig-tzpack` | `crates/twig-tzpack` | builds the timezone pack shipped next to the default wasm build | `jiff-tzdb` |
-| `bench/rust-bench` | `bench/rust-bench` | benchmark binary (own workspace) ([benchmarks.md](benchmarks.md)) | `twig-rs`, `rayon`, `serde_json` |
+| `twig-tzpack` | `crates/twig-tzpack` | builds timezone pack shipped next to default wasm build | timezone data tooling |
+| `twig-encoding` | `crates/twig-encoding` | WHATWG charset conversion, including `convert_encoding` | charset implementation dependencies isolated from `twig-rs` |
+| `xtask` | `xtask` | workspace checks and maintenance commands | tooling dependencies only |
+| `bench/rust-bench` | `bench/rust-bench` | benchmark binary (own workspace) ([benchmarks.md](benchmarks.md)) | benchmark-only dependencies |
 
-Zero third-party dependencies for the core: `cargo tree -p twig-rs --no-default-features` lists only
-`twig-rs`. Hashing and the ordered map are in-house ([hashing.md](hashing.md), [ordmap.md](ordmap.md)).
+`twig-rs` has zero external third-party dependencies in both its default and `--all-features` builds. Hashing and the ordered map are in-house ([hashing.md](hashing.md), [ordmap.md](ordmap.md)); optional derives use the dependency-free workspace `twig-embed` proc-macro crate.
+
 
 ## 2. Render pipeline
 
@@ -64,7 +72,7 @@ flowchart LR
 | Lowering | `runtime/interp/lower.rs` | per-node data derived on first visit and cached on the node: constants, interned variable keys, resolved callables |
 | Interpreter | `runtime` (`interp/`) | tree walk; blocks, macros, `include`, `embed`, loops; calls natives with `Params` |
 | Escaper | `escaper` | `escape_html`, `escape_js`, `escape_css`, `escape_url`, `escape_html_attr`, `EscaperRuntime` |
-| Output | `runtime/api.rs` | `render` returns `String`, `render_bytes` returns bytes in the configured charset (feature `encoding`) |
+| Output | `runtime/api.rs` | `render` returns `String`; WHATWG charset conversion and `render_bytes` are provided by the separate `twig-encoding` crate |
 
 There is no PHP code generation: the interpreter walks the AST directly.
 
@@ -117,7 +125,7 @@ flowchart LR
 | `FilesystemLoader` | directories with namespaces, Twig 3.31 name normalisation, climbing out of the roots is a `LoaderError` |
 | `ChainLoader` | first loader that knows the name wins |
 | `EmbeddedLoader` | static `(name, code)` table compiled into the binary (`templates!`, [embedding.md](embedding.md)) |
-| `BytesLoader` | decodes non-UTF-8 templates (feature `encoding`) |
+| `BytesLoader` | available through the separate `twig-encoding` crate for non-UTF-8 templates |
 | custom | implement `loader::Loader`: `source`, `exists`; optional `cache_key`, `is_fresh` ([loaders.md](loaders.md)) |
 
 ## 5. Environment, options, features
@@ -128,7 +136,7 @@ flowchart LR
 | `EnvironmentOptions` | `env` | `Autoescape`, `charset`, `strict_variables`, `auto_reload`, `relative_template_names` ([relative-names.md](relative-names.md)) |
 | `Limits` | `env/limits.rs` | resource limits turn hostile templates into `Syntax`/`Runtime` errors |
 | `Clock`, `Rng` | `env` | injectable time and randomness |
-| Cargo features | `crates/twig/Cargo.toml` | default: `unstable-ast`, `date`, `tzdb-bundled`; opt-in: `encoding`, `pcre-fancy`, `derive`, `embed` ([api.md](api.md#feature-flags)) |
+| Cargo features | `crates/twig/Cargo.toml` | default: `unstable-ast`, `date`; opt-in: `derive`, `embed` (implies `derive`); charset conversion lives in `twig-encoding` ([api.md](api.md#feature-flags)) |
 | `sync::MaybeSendSync` | `sync.rs` | `Send + Sync` except on single-threaded wasm |
 
 ## 6. Extension points
