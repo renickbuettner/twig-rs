@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "description": "Runs the complex-layout benchmark in browsers via Playwright (browsers are not downloaded: executables are taken from the Playwright cache)",
-  "dependencies": { "playwright-core": "1.64.1" }
+  "dependencies": { "playwright-core": "1.65.2" }
 }
