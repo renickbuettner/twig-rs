@@ -74,7 +74,7 @@ cd bench/rust-bench && cargo build --release
 | Sizes | 4, 16, 200, 2000 |
 | Record | usual JSON line plus `size`, `op`, `ops_per_sample`; ns per element = `median_ns / ops_per_sample` |
 | Comparison | copy `src/mapbench.rs` and `src/main.rs` into a checkout of `main` (a worktree at the parent commit works); run both binaries alternately on an idle machine |
-| End to end | existing `bench/run.sh` / `rust-bench bench --mode warm` on complex-layout |
+| End to end | `rust-bench bench --mode warm` on complex-layout |
 | Features | `--features alloc-count` and `--features heap-track` still build (`map` runs under them; allocation counts printed only by the render modes) |
 | Quick noisy run (busy shared machine) | no consistent winner: new faster on push, build, clone, small hits; slower on 2000-key hit/miss and `shift-remove` at 2000. **Not the gate** |
 

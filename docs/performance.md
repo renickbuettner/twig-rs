@@ -7,10 +7,10 @@ faster than PHP opcache. The goal of 2x over opcache is **not reached**; section
 |---|---|
 | Goal | warm render >= 2x faster than PHP Twig with opcache, complex-layout workload, output unchanged (see [benchmarks.md](benchmarks.md)) |
 | Gates for every step | `bench/verify.sh` byte-identity, conformance ratchet, `cargo test --workspace` |
-| Unit | warm medians in ms, `bench/run.sh`, same machine, load average about 2 |
+| Unit | warm medians in ms, benchmark runs on the same machine, load average about 2 |
 | PHP opcache reference (quick-harness runs) | 0.53 / 4.44 / 42.15 |
 
-## 1. Result (full `bench/run.sh`)
+## 1. Result (full benchmark run)
 
 | Stage | small | medium | large |
 |---|---|---|---|

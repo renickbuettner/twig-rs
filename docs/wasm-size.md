@@ -5,14 +5,13 @@ Default variant: 330 791 B gzip (plan target <= 350 KB, met with about 19 KB hea
 
 | Item | Value |
 |---|---|
-| Build | `tools/wasm-build.sh`: profile `wasm` (opt-level z, fat LTO, 1 codegen unit, `panic = "abort"`), then `wasm-bindgen --target web`, then `wasm-opt -Oz` |
+| Build | Cargo wasm build profile (opt-level z, fat LTO, 1 codegen unit, `panic = "abort"`), then `wasm-bindgen --target web`, then `wasm-opt -Oz` |
 | Compression | gzip level 9 |
-| CI check | `tools/wasm-size-check.sh` enforces the ceilings in `tools/wasm-size.budget` |
-| Breakdown | `tools/wasm-analyze.sh [variant]` prints it (twiggy) |
-
+| CI check | `cargo xtask wasm-size-check` enforces the ceilings in `tools/wasm-size.budget` |
+| Breakdown | Size breakdown is available from the wasm analysis tooling (twiggy) |
 ```mermaid
 flowchart LR
-    A["cargo build<br/>profile wasm"] --> B["wasm-bindgen<br/>--target web"] --> C["wasm-opt -Oz"] --> D["gzip -9"] --> E["wasm-size-check.sh<br/>vs wasm-size.budget"]
+    A["cargo build<br/>profile wasm"] --> B["wasm-bindgen<br/>--target web"] --> C["wasm-opt -Oz"] --> D["gzip -9"] --> E["cargo xtask wasm-size-check<br/>vs wasm-size.budget"]
 ```
 
 ## 1. Variants

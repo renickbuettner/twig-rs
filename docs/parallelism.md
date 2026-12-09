@@ -9,7 +9,7 @@ thread 99 to 100 % of the hardware ceiling). Splitting one page over threads is 
 | Machine | Intel i7-14700: 8 P-cores with SMT = cpus 0-15, 12 E-cores = cpus 16-27; Linux; shared (load 1-3 from unrelated processes) |
 | Method | runs strictly serial, pinned with `taskset`, 3 repeats, 4 s window after 1 s warm-up; medians of 3 stable within about 1 % |
 | Correctness | every thread's output hashed against a single-thread golden render: 0 mismatches in all runs |
-| Raw data | `bench/results/parallel*.jsonl`, summary `bench/results/parallel.json` (`bench/parallel.sh`, `bench/aggregate-parallel.py`) |
+| Raw data | `bench/results/parallel*.jsonl`, summary `bench/results/parallel.json` |
 
 ## 1. Decision table
 
@@ -72,7 +72,7 @@ single-thread processes started together (hardware limit without shared state).
 
 ## 3. Why sharing costs 10-21 %
 
-Micro templates (`bench/micro/`, 8 P-core threads, 157 items, `bench/micro.sh`, 3 interleaved runs, medians, renders/s).
+Micro templates (`bench/micro/`, 8 P-core threads, 157 items, 3 interleaved runs, medians, renders/s).
 `shared` = one `Environment` and one context for all threads; `shared + own ctx` = shared environment, context per
 thread; `per thread` = everything per thread. `branch` = `exp/rwlock-cache`.
 
@@ -155,12 +155,6 @@ Context only: 2 repeats, throughput = sum of 1/mean per process, pinning through
 
 ## 8. Reproduce
 
-```
-bench/parallel.sh                      # ~25 min, serial; writes bench/results/parallel.jsonl
-python3 bench/aggregate-parallel.py    # -> bench/results/parallel.json
-bench/micro.sh BIN_A [BIN_B]           # shared-environment contention micro templates
-cd packages/twig-wasm && node bench/workers.mjs --workers 8 --size medium
-python3 bench/matrix.py                # regenerates docs/benchmark-matrix.md
-```
+Use the benchmark tooling to run parallel and micro-template workloads; consult its CLI help for available options. Recorded results are in `bench/results/` and summarized above.
 
 Quiet machine required; adjust `SETS` for other CPU layouts.

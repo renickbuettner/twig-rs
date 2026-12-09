@@ -1,6 +1,6 @@
 # Parity status
 
-Measured against Twig 3.31.1 (PHP 8.5 oracle): 483/483 non-excluded upstream fixtures pass (5 skips, all classified). All numbers are reproduced by `cargo test --workspace` and the conformance runner; no PHP is needed because PHP results are checked-in golden files (`tools/php-oracle/README.md`).
+Measured against Twig 3.31.1 (PHP 8.5 reference): 483/483 non-excluded upstream fixtures pass (5 skips, all classified). All numbers are reproduced by `cargo test --workspace` and the conformance runner; no PHP is needed because PHP results are checked-in golden files.
 
 ## How parity is measured
 
@@ -81,7 +81,7 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Check | Result |
 | --- | --- |
 | Oracle render goldens `conformance/golden/render-m5.golden` (PHP Twig 3.31.1) | 629 cases (escaper strategies, `date`/`date_modify`/`date()`, `random` with seeded MT, `enum`, `convert_encoding`, charset boundary, sweeps for sprintf/format, round modes, json_encode flags, number_format, title/capitalize multilingual, striptags, url_encode, slice/sort, cycle); all match byte for byte. 48 generated cases were dropped because PHP printed a Notice/Warning/Deprecated into the output, which Twig does not model |
-| DATA fallback `conformance/golden/data/*.json` | 24 fixtures whose DATA is PHP code, exported as typed JSON by `tools/php-oracle/data_export.php`, replayed through `phpdata::export` |
+| DATA fallback `conformance/golden/data/*.json` | 24 fixtures whose DATA is PHP code, exported as typed JSON and replayed through `phpdata::export` |
 | Shims `twig-conformance/src/shims/` | Rust stand-ins for `TwigTestFoo`, `IteratorAggregateStub`, `MagicCallStub` (incl. `__call`), `ToStringStub`, `Countable`, `SimpleIterator`, `SimpleXMLElement`, plus the closure/`$`-variable/`__DIR__` DATA cases |
 | Ports | `EscaperRuntimeTest` tables and OWASP range checks (`tests/escaper_tables.rs`). Not portable: `SafeAnalysisTest` (PHP GC/WeakReference) and `NodeVisitor\EscaperTest` (counts compiled PHP runtime classes) |
 | Line coverage of new M5 files | at least 90 % per engine file (`date/convert.rs` 90.8 %); shim files 75-100 % |
@@ -110,7 +110,7 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Check | Result |
 | --- | --- |
 | Conformance after this scope (shared with M5) | 479 pass, 0 fail, 9 skip; the import/macro/embed/guard/sandbox/attribute-callable and `include(..., sandboxed)` skips are removed |
-| Oracle golden `conformance/golden/render-ext.golden` (`tools/php-oracle/gen_ext_golden.py`) | 332 cases (macros, embed, inheritance, sandbox policies/objects/`sandbox` tag/sandboxed include/strict-mode tests, guard, deprecated, types); output, exception class, message and deprecation list match for all |
+| Oracle golden `conformance/golden/render-ext.golden` | 332 cases (macros, embed, inheritance, sandbox policies/objects/`sandbox` tag/sandboxed include/strict-mode tests, guard, deprecated, types); output, exception class, message and deprecation list match for all |
 | Ports | `Sandbox/SandboxTest` and `Extension/SandboxBridgeExtensionTest` (`tests/sandbox.rs`, 22), `BlockChainTest` (`tests/block_chain.rs`, 17), `TemplateTest` getAttribute matrix lax/strict/`is defined` (`tests/get_attribute.rs`, 5), `TwigMacroTest`/`CallMacroTest` (`runtime/macros/tests.rs`, `tests/macros.rs`), `GuardTokenParserTest` (`tests/guard_tag.rs`); template values, `dump`, macro host API, `use` in sandboxes (`tests/tags_runtime.rs`) |
 | Line coverage of new files | at least 91 % per file (`sandbox/*` 92-100 %, `error/security.rs` 100 %, `ext/sandbox*.rs` 100 %, `runtime/block_chain.rs` 100 %, `runtime/render_sandboxed.rs` 100 %, `runtime/macros.rs` 98 %, `runtime/embed.rs` 99 %, `runtime/interp/macros.rs` 96 %, `runtime/interp/sandbox.rs` 100 %, `ext/debug.rs` 94 %) |
 
@@ -133,7 +133,7 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Undefined callable callbacks | return `Option`; cannot throw the `SyntaxError` PHP's `guard` swallows (`None` has the same effect) |
 | `Sandbox::new` | takes the environment by value; configure through `Sandbox::environment_mut()` |
 | `include ... only` with a non-array `variables` | reports the `array_merge()` TypeError wrapped as PHP does, without the eval'd code path and line numbers PHP leaks |
-| Oracle | compiles templates once per process; `tools/php-oracle/ext.php` salts the loader cache key per case so parse-time deprecations show for every case |
+| Oracle | Compiles templates once per process; loader cache keys are salted per case so parse-time deprecations show for every case |
 
 The two `dump` fixtures depend on xdebug being absent; they run now (see below).
 

@@ -197,7 +197,7 @@ With `--no-default-features` the core has zero third-party dependencies.
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
-| `tools/php-oracle` | container script that runs the PHP reference to regenerate golden files |
+| `conformance/golden` | checked-in PHP-Twig golden fixtures used by parity tests |
 | `bench/`, `examples/`, `packages/` | benchmarks, runnable examples, npm packages |
 | `docs/` | index in [docs/README.md](docs/README.md); layout and data flow in [docs/architecture.md](docs/architecture.md) |
 
@@ -209,7 +209,7 @@ cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                       # no PHP needed
 cargo run -q -p twig-conformance --bin conformance
-tools/check-file-size.sh
+cargo xtask check-file-size
 cargo doc --workspace --no-deps
 ```
 

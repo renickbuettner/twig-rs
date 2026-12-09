@@ -61,11 +61,7 @@ Licences (`THIRD_PARTY_NOTICES.md`): Zlib (foldhash), BSD-2-Clause (xxHash), BSL
 
 Run by the coordinator on idle cores, not by the author. Baseline = commit the branch is rebased onto (main
 `b6ebf5c`, `foldhash` + `xxhash-rust`); candidate = branch tip. Both `rust-bench` binaries built with
-`cd bench/rust-bench && cargo build --release` in the respective checkout. Driver `bench/hash-gate.py`:
-
-```sh
-python3 bench/hash-gate.py --base /path/base/rust-bench --cand /path/cand/rust-bench --cpu 2
-```
+Build both `rust-bench` binaries with `cd bench/rust-bench && cargo build --release` in the respective checkout. Run interleaved measurements on a pinned core and compare medians of repeated rounds.
 
 It pins to one core with `taskset`, runs binaries interleaved (base, base again as A/A noise measure, candidate) for 5
 rounds and takes the median of the 5 medians per cell.
@@ -75,7 +71,7 @@ rounds and takes the median of the 5 medians per cell.
 | 1 | Micro cells (`rust-bench map`, ops `hit miss build push iterate clone`, sizes 4, 16, 200, 2000; ns/element = `median_ns / ops_per_sample`) | candidate <= baseline x 1.05, or within the A/A noise of that cell if larger. Integer-key and long-key cells (`int-hit`, `int-miss`, `long-hit` of the prototype) are not in this repo's `map` mode; covered by the probe test |
 | 2 | No cell above | baseline x 1.10, unless the probe statistics for that key family explain it (then the explanation goes into the report) |
 | 3 | End to end (`rust-bench bench --mode warm`, complex-layout, small/medium/large 3000/600/80 iterations, median of 5 interleaved rounds) | candidate <= baseline x 1.03 per size |
-| 4 | Wasm (`tools/wasm-build.sh default minimal`, `tools/wasm-size-check.sh`) | candidate artifacts not larger than baseline (gzip -9 and raw) |
+| 4 | Wasm (`tools/wasm-build.sh default minimal`, `cargo xtask wasm-size-check`) | candidate artifacts not larger than baseline (gzip -9 and raw) |
 
 Not part of the timing gate, already checked: xxh3 bit-exactness (unit tests), probe statistics (unit test), conformance 483/483.
 
@@ -130,7 +126,7 @@ trapped on every template load (`SystemTime::now()` in the template cache, fixed
 clock on wasm32"). The optimiser had removed the render path behind the panic, so those sizes were too small and the
 "smaller" claim is void.
 
-Real sizes after the fix (`tools/wasm-build.sh`, `tools/wasm-size-check.sh`), bytes:
+Real sizes after the fix (`tools/wasm-build.sh`, `cargo xtask wasm-size-check`), bytes:
 
 | Variant | raw now | gzip now | raw before (see [wasm-size.md](wasm-size.md)) | gzip before | gzip delta |
 |---|---|---|---|---|---|

@@ -60,4 +60,3 @@ Start with the path below; each row says what a file is for and who needs it.
 | --- | --- |
 | [../packages/twig-wasm/README.md](../packages/twig-wasm/README.md) | npm package: API, options, limits |
 | [../packages/twig-react/README.md](../packages/twig-react/README.md) | React component and hook |
-| [../tools/php-oracle/README.md](../tools/php-oracle/README.md) | regenerating golden files from PHP |

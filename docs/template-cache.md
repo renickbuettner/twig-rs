@@ -155,7 +155,7 @@ source size**, up to ~120x for expression-dense code.
 
 ## Cost
 
-`bench/micro.sh`-style runs: shared `Environment`, 8 threads on P-cores 0,2,...,14, renders/s, median
+Repeated benchmark runs: shared `Environment`, 8 threads on P-cores 0,2,...,14, renders/s, median
 of 5 x 2.5 s. `TWIG_CACHE_LIMIT_BYTES` in `rust-bench` sets the limit. The `inc` template does one
 cache lookup per article, `loop` and `macro` one per render. `main` is the pre-change binary (two
 interleaved runs); `None` equals it within noise of about +-5 %.
