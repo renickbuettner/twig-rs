@@ -25,6 +25,14 @@ impl Run<'_> {
         let mut start = self.starts[self.position as usize];
         while start.pos < self.cursor {
             if self.position == count - 1 {
+                let text = self.slice(self.cursor, self.end);
+                self.push_token(
+                    TokenType::Text,
+                    TokenValue::Str(normalize_newlines(text)),
+                    None,
+                    None,
+                );
+                self.advance_to(self.end);
                 return Ok(());
             }
             self.position += 1;
