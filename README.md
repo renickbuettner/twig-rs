@@ -6,11 +6,11 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 
 | | |
 | --- | --- |
-| Status | pre-release `0.0.0`, `publish = false`: not on crates.io, no npm package published |
+| Status | `0.1.0` (pre-1.0; ready for crates.io via GitHub Release) |
 | API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
 | Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
 | Speed | 1.4x to 1.5x faster than PHP Twig with opcache on the benchmark layout (below) |
-| Dependencies | none for the core with `--no-default-features` |
+| Dependencies | **0 external third-party dependencies** in default and `--all-features` builds |
 | Targets | native and `wasm32-unknown-unknown` (npm package `twig-wasm`, [packages/twig-wasm](packages/twig-wasm/README.md)) |
 
 All docs: [docs/README.md](docs/README.md). How it works: [docs/architecture.md](docs/architecture.md).
@@ -43,12 +43,12 @@ Reproduce: `cargo run -p twig-conformance --bin conformance -- --report`.
 ## Quick start
 
 ```toml
-# Cargo.toml (path or git dependency; the crate is not published)
-twig-rs = { path = "crates/twig" }
-# opt-in features: encoding, pcre-fancy, derive, embed
-# twig-rs = { path = "crates/twig", features = ["derive"] }
-# zero third-party dependencies:
-# twig-rs = { path = "crates/twig", default-features = false }
+# Cargo.toml
+twig-rs = "0.1"
+# opt-in features: derive, embed (uses dependency-free proc-macro crate twig-embed)
+# twig-rs = { version = "0.1", features = ["derive"] }
+# non-UTF-8 WHATWG charsets & convert_encoding (separate optional crate):
+# twig-encoding = "0.1"
 ```
 
 ```rust
@@ -158,13 +158,12 @@ property allow-lists, and the 3.x deprecations around the always-allowed set.
 
 | Boundary | API | Notes |
 | --- | --- | --- |
-| Inside the engine | UTF-8 `String`s | |
-| Input | `BytesLoader` | decodes GBK, GB18030, Big5, ISO-8859-x and the other `encoding_rs` charsets |
+| Inside the engine | UTF-8 `String`s | built-in, zero dependencies |
+| Input | `BytesLoader` | UTF-8 built-in; full WHATWG charsets (GBK, GB18030, Big5, ISO-8859-x, …) via `twig-encoding` |
 | Output | `Environment::render_bytes` | encodes into the configured `charset` |
-| `convert_encoding` | filter | follows PHP's `iconv()` semantics |
+| `convert_encoding` | filter | provided by `twig-encoding::EncodingExtension` (follows PHP's `iconv()` semantics) |
 
-Feature `encoding` (opt-in): `cargo run -p twig-rs --features encoding --example charsets`.
-
+Run the charset example: `cargo run -p twig-encoding --example charsets`.
 ### Errors
 
 | Item | Detail |
@@ -178,29 +177,27 @@ Feature `encoding` (opt-in): `cargo run -p twig-rs --features encoding --example
 | Feature | Default | What it adds |
 | --- | --- | --- |
 | `unstable-ast` | yes | `twig_rs::ast`: the node tree, visitors, `ast::dump` (shape follows Twig's node classes; may change) |
-| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (`jiff`) |
-| `tzdb-bundled` | yes | implies `date`; the IANA tz database compiled in |
-| `encoding` | no | `BytesLoader`, `render_bytes`, `convert_encoding` (`encoding_rs`); `cargo run -p twig-rs --features encoding --example charsets` |
-| `pcre-fancy` | no | `matches` on `fancy-regex` instead of the in-house compact matcher. Not additive: any crate in the graph enabling it changes `matches` for everyone |
+| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (zero-dep RFC 8536 TZif + POSIX-TZ parser; reads `/usr/share/zoneinfo` on Unix or host-supplied data via `set_tz_provider`) |
 | `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([docs/derive.md](docs/derive.md)); proc-macro crate without dependencies |
 | `embed` | no | `templates!`, `embed_templates!`, `template!` ([docs/embedding.md](docs/embedding.md)); implies `derive` |
 
 Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --target wasm32-unknown-unknown`).
-With `--no-default-features` the core has zero third-party dependencies.
-
+Both default and `--all-features` builds have **zero external third-party dependencies** (`cargo tree -p twig-rs --all-features`).
+Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-encoding`](crates/twig-encoding/README.md) crate.
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
-| `crates/twig` | the engine (`twig-rs`) |
-| `crates/twig-embed` | proc macros for `derive` and `embed` |
+| `crates/twig` | the zero-dependency engine (`twig-rs`) |
+| `crates/twig-embed` | zero-dependency proc macros for `derive` and `embed` |
+| `crates/twig-encoding` | optional WHATWG charset & `convert_encoding` extension (`encoding_rs`) |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
-| `crates/twig-conformance` | fixture runner, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
+| `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
+| `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `conformance/golden` | checked-in PHP-Twig golden fixtures used by parity tests |
 | `bench/`, `examples/`, `packages/` | benchmarks, runnable examples, npm packages |
 | `docs/` | index in [docs/README.md](docs/README.md); layout and data flow in [docs/architecture.md](docs/architecture.md) |
-
 ## Development
 
 ```sh
@@ -210,9 +207,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace                       # no PHP needed
 cargo run -q -p twig-conformance --bin conformance
 cargo xtask check-file-size
-cargo doc --workspace --no-deps
+cargo xtask check-doc-links
+RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
+cargo bench -p twig-rs --bench engine
 ```
-
 [docs/conventions.md](docs/conventions.md): domain modules, files under 500 lines, unit tests with at
 least 90 % line coverage per file, no `unwrap`/`expect`/`panic!` in engine code.
 
@@ -248,6 +246,7 @@ Memory added by one render process on the medium page, over the empty runtime, c
 | [docs/examples.md](docs/examples.md) | Rust, Node, browser and React use cases, copy-pasteable |
 | [docs/gap-analysis.md](docs/gap-analysis.md) | what is still missing to make the library easy to adopt |
 | [docs/memory.md](docs/memory.md), [docs/benchmark-matrix.md](docs/benchmark-matrix.md), [docs/parallelism.md](docs/parallelism.md) | measurements |
+| [SECURITY.md](SECURITY.md) | vulnerability reporting, sandbox threat model, and runtime limits |
 
 ## Licence
 

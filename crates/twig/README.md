@@ -4,15 +4,14 @@ A Rust implementation of the [Twig](https://twig.symfony.com) template language,
 
 **Zero external third-party dependencies** in both the default and `--all-features` builds. The optional `derive` and `embed` features use the workspace's dependency-free proc-macro crate. See the [API guide](https://github.com/renickbuettner/twig-rs/blob/main/docs/api.md) and [architecture](https://github.com/renickbuettner/twig-rs/blob/main/docs/architecture.md).
 
-> Pre-release (`0.0.0`, `publish = false`); not yet on crates.io. The API may change before 1.0.
+> Pre-1.0 (`0.1.0`): the API may still change before 1.0.
 
 ## Quick start
 
 ```toml
 [dependencies]
-twig-rs = "0.0.0" # when published; currently use a path or git dependency
+twig-rs = "0.1"
 ```
-
 ```rust
 use twig_rs::loader::ArrayLoader;
 use twig_rs::{Array, Environment, Value};
@@ -25,7 +24,7 @@ assert_eq!(env.render("hello.twig", &context)?, "Hello Twig!");
 # Ok::<(), twig_rs::Error>(())
 ```
 
-For this checkout, use `twig-rs = { path = "crates/twig" }` instead of the version requirement. Examples for filesystem loaders, custom extensions, and sandboxing are in the [examples guide](https://github.com/renickbuettner/twig-rs/blob/main/docs/examples.md).
+Examples for filesystem loaders, custom extensions, and sandboxing are in the [examples guide](https://github.com/renickbuettner/twig-rs/blob/main/docs/examples.md).
 
 ## Features
 
