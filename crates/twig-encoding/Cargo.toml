@@ -12,8 +12,7 @@ categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-encoding"
 include = ["src/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
-publish = false
 
 [dependencies]
-twig-rs = { version = "0.0.0", path = "../twig", default-features = false }
+twig-rs = { version = "0.1.0", path = "../twig", default-features = false }
 encoding_rs = "0.8.44"

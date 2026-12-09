@@ -12,7 +12,6 @@ categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-rs"
 include = ["src/**", "tests/**", "benches/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
-publish = false
 
 [features]
 default = ["unstable-ast", "date"]
@@ -34,7 +33,7 @@ required-features = ["unstable-ast"]
 
 
 [dependencies]
-twig-embed = { version = "0.0.0", path = "../twig-embed", optional = true }
+twig-embed = { version = "0.1.0", path = "../twig-embed", optional = true }
 
 [[bench]]
 name = "engine"

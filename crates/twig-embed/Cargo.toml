@@ -12,7 +12,6 @@ categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-embed"
 include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
-publish = false
 
 [lib]
 proc-macro = true
