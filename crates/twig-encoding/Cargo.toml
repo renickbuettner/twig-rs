@@ -1,0 +1,11 @@
+[package]
+name = "twig-encoding"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[dependencies]
+twig-rs = { path = "../twig", default-features = false }
+encoding_rs = "0.8.44"

@@ -69,27 +69,17 @@ pub(crate) fn escape_value(
             s => s,
         },
     };
-    #[cfg(feature = "encoding")]
     if matches!(
         strategy.as_str(),
         "js" | "css" | "html_attr" | "html_attr_relaxed"
-    ) && let Some(enc) = crate::ext::core::lookup_encoding(&charset)
-        && enc != encoding_rs::UTF_8
+    ) && let Some(decoded) = crate::charset::decode_for_escape(plain.as_bytes(), &charset)
     {
-        // PHP escapes the *bytes* in the declared charset: decode them as that charset, escape
-        // the characters, and encode the (ASCII) result back.
-        let decoded = enc
-            .decode_without_bom_handling(plain.as_bytes())
-            .0
-            .into_owned();
         let escaped = runtime
             .escape_str(&decoded, &strategy, &charset)
             .map_err(|e| e.at_line(c.line))?;
-        return Ok(Value::from_bytes(&crate::ext::core::encode_text(
-            &escaped,
-            enc,
-            crate::charset::Unmappable::QuestionMark,
-        )));
+        if let Some(encoded) = crate::charset::encode_for_escape(&escaped, &charset) {
+            return Ok(Value::from(encoded));
+        }
     }
     runtime
         .escape_str(&plain, &strategy, &charset)

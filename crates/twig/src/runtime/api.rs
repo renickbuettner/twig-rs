@@ -49,7 +49,6 @@ impl<'e> TemplateRef<'e> {
     }
 
     /// Renders and encodes the output to the environment charset (`options().charset`).
-    #[cfg(feature = "encoding")]
     pub fn render_bytes(&self, context: &Array) -> Result<Vec<u8>, Error> {
         let text = self.render(context)?;
         crate::charset::encode_output(
@@ -341,7 +340,6 @@ impl Environment {
     }
 
     /// `Environment::render()` followed by encoding to the environment charset.
-    #[cfg(feature = "encoding")]
     pub fn render_bytes(&self, name: &str, context: &Array) -> Result<Vec<u8>, Error> {
         self.load(name)?.render_bytes(context)
     }

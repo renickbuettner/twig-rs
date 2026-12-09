@@ -104,6 +104,8 @@ fn build(options: &JsValue) -> Result<(Environment, Arc<JsLoader>), String> {
         // `dump()` only exists in debug mode.
         let _ = env.add_extension(twig_rs::ext::DebugExtension);
     }
+    #[cfg(feature = "encoding")]
+    let _ = env.add_extension(twig_encoding::EncodingExtension::new());
     env.set_limits(read_limits(options)?);
     hooks::install(&mut env, options);
     hooks::install_tzdata(options);

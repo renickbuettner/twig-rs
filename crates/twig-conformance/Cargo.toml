@@ -7,13 +7,8 @@ license.workspace = true
 repository.workspace = true
 publish = false
 
-[features]
-default = []
-# `matches` on fancy-regex; without it the in-house compact matcher runs (as in twig-wasm).
-# Not additive for twig-rs: enabling it changes `matches` for every crate in the build.
-pcre-fancy = ["twig-rs/pcre-fancy"]
-
 [dependencies]
-twig-rs = { path = "../twig", default-features = false, features = ["unstable-ast", "date", "tzdb-bundled", "encoding"] }
+twig-rs = { path = "../twig", default-features = false, features = ["unstable-ast", "date"] }
+twig-encoding = { path = "../twig-encoding" }
 regex = "1"
 serde_json = "1.0.157"

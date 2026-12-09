@@ -1,18 +1,10 @@
-//! Names the Cargo feature behind a callable whose native is missing.
-//!
-//! Core extension metadata is always registered; some natives only exist with their feature.
+//! Names optional extensions behind callables whose native implementation is missing.
 
-/// `(kind, name, feature, enabled)`: callables whose native is gated by a Cargo feature.
-const GATED: [(&str, &str, &str, bool); 4] = [
+/// `(kind, name, feature, enabled)`: callables gated by a built-in Cargo feature.
+const GATED: [(&str, &str, &str, bool); 3] = [
     ("filter", "date", "date", cfg!(feature = "date")),
     ("filter", "date_modify", "date", cfg!(feature = "date")),
     ("function", "date", "date", cfg!(feature = "date")),
-    (
-        "filter",
-        "convert_encoding",
-        "encoding",
-        cfg!(feature = "encoding"),
-    ),
 ];
 
 /// The `NotImplemented` message for a callable without a native.
@@ -23,6 +15,10 @@ pub(super) fn missing_native(kind: &str, name: &str) -> String {
                 "{kind} \"{name}\" requires the \"{feature}\" Cargo feature of twig-rs"
             );
         }
+    }
+    if kind == "filter" && name == "convert_encoding" {
+        return "filter \"convert_encoding\" requires the twig-encoding crate (EncodingExtension)"
+            .to_owned();
     }
     format!("{kind} {name}")
 }
@@ -54,12 +50,11 @@ mod tests {
         assert_eq!(missing_native("function", "date"), want("function", "date"));
     }
 
-    #[cfg(not(feature = "encoding"))]
     #[test]
-    fn convert_encoding_names_the_encoding_feature() {
+    fn convert_encoding_names_its_extension() {
         assert_eq!(
             missing_native("filter", "convert_encoding"),
-            "filter \"convert_encoding\" requires the \"encoding\" Cargo feature of twig-rs"
+            "filter \"convert_encoding\" requires the twig-encoding crate (EncodingExtension)"
         );
     }
 

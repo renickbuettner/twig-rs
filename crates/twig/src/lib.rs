@@ -30,15 +30,13 @@
 //! * `unstable-ast` (default): makes the [`ast`] module public. Its shape follows Twig 3.31
 //!   and may change until 1.0.
 //! * `date` (default): the `date` filter and function, `date_modify` and the
-//!   `DateTime`/`DateInterval` host values (uses `jiff`).
-//! * `tzdb-bundled` (default): implies `date`; compiles the IANA time zone database in
-//!   (otherwise only UTC, offsets and abbreviations resolve unless a provider is set).
-//! * `encoding` (opt-in): `convert_encoding`, charset decoding/encoding at the render
-//!   boundary and `loader::BytesLoader` (uses `encoding_rs`).
-//! * `pcre-fancy` (opt-in): `matches` on `fancy-regex` instead of the in-house matcher;
-//!   not additive (it swaps the engine for every crate in the build).
+//!   `DateTime`/`DateInterval` host values (zero-dependency TZif parser; reads
+//!   `/usr/share/zoneinfo` on Unix or host-supplied data via `ext::core::date::set_tz_provider`).
 //! * `derive` (opt-in): `#[derive(ToValue)]` and `#[derive(Template)]`; `embed` (opt-in,
 //!   implies `derive`): `templates!`, `embed_templates!`, `template!`.
+//!
+//! Full non-UTF-8 charset support (`convert_encoding`, WHATWG charsets) lives in the separate
+//! `twig-encoding` crate.
 //!
 //! The crate compiles for `wasm32-unknown-unknown`; see [`sync::MaybeSendSync`] for the
 //! thread-safety bounds there.
@@ -62,7 +60,6 @@ pub mod ast;
 #[cfg(not(feature = "unstable-ast"))]
 #[allow(unreachable_pub)]
 pub(crate) mod ast;
-#[cfg(feature = "encoding")]
 pub mod charset;
 pub mod deprecation;
 #[cfg(feature = "derive")]

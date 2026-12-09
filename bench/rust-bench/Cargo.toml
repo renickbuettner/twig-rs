@@ -16,8 +16,7 @@ mimalloc = ["dep:mimalloc"]
 
 [dependencies]
 libc = { version = "0.2", optional = true }
-# `encoding` provides `render_bytes`, which the throughput benchmark uses.
-twig-rs = { path = "../../crates/twig", features = ["encoding"] }
+twig-rs = { path = "../../crates/twig" }
 mimalloc = { version = "0.1", optional = true }
 rayon = "1"
 serde_json = { version = "1", features = ["preserve_order"] }

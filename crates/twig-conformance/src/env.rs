@@ -31,6 +31,7 @@ pub fn fixture_environment_with(options: EnvironmentOptions) -> Environment {
     let _ = env.add_extension(TwigTestExtension);
     let _ = env.add_extension(AttributeFixtureExtension::with_attributes());
     let _ = env.add_extension(AttributeFixtureExtension::lazy());
+    let _ = env.add_extension(twig_encoding::EncodingExtension::new());
     // Mirrors `getUndefinedTestCallbacks()`; the throwing variants need a `Result` callback.
     env.register_undefined_test_callback(|name| {
         matches!(name, "divisible" | "same").then(|| Test::new(name))

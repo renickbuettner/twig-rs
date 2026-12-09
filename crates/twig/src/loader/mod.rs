@@ -1,16 +1,15 @@
 //! Template loaders (`Twig\Loader\*`): a [`Loader`] turns a template name into a [`Source`].
-//! Built in: [`ArrayLoader`], [`FilesystemLoader`], [`ChainLoader`], [`EmbeddedLoader`] and
-//! `BytesLoader` (feature `encoding`, decodes non-UTF-8 templates).
+//! Built in: [`ArrayLoader`], [`FilesystemLoader`], [`ChainLoader`], [`EmbeddedLoader`],
+//! and [`BytesLoader`] (which decodes byte templates through the registered charset codec).
 
 mod array;
-#[cfg(feature = "encoding")]
 mod bytes;
 mod chain;
+
 mod embedded;
 mod filesystem;
 
 pub use array::ArrayLoader;
-#[cfg(feature = "encoding")]
 pub use bytes::BytesLoader;
 pub use chain::ChainLoader;
 pub use embedded::{EmbeddedLoader, EmbeddedTemplate};

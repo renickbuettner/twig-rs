@@ -1,0 +1,130 @@
+//! Optional WHATWG charset support for `twig-rs`.
+//!
+//! Add [`EncodingExtension`] to an environment to register the `convert_encoding` filter and
+//! provide non-UTF-8 support to `BytesLoader`, `render_bytes()`, and charset-aware escaping.
+
+mod codec;
+mod iso2022jp;
+mod natives;
+
+pub use codec::{encode_text, lookup_encoding};
+
+use std::sync::Arc;
+use twig_rs::env::{Extension, Filter};
+use twig_rs::runtime::Natives;
+
+/// The extension providing WHATWG charset conversion and the `convert_encoding` filter.
+#[derive(Debug, Clone, Copy)]
+pub struct EncodingExtension;
+
+impl EncodingExtension {
+    /// Installs the charset codec and returns an extension for an environment.
+    pub fn new() -> Self {
+        install_codec();
+        Self
+    }
+}
+
+impl Default for EncodingExtension {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl Extension for EncodingExtension {
+    fn name(&self) -> &str {
+        "Twig\\Extension\\EncodingExtension"
+    }
+
+    fn filters(&self) -> Vec<Filter> {
+        vec![Filter::new("convert_encoding")]
+    }
+
+    fn register_natives(&self, natives: &mut Natives) {
+        install_codec();
+        natives::register(natives);
+    }
+}
+
+/// Installs or replaces the global `encoding_rs` charset codec without adding the extension.
+pub fn install_codec() {
+    twig_rs::charset::set_codec(Arc::new(codec::EncodingCodec));
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use twig_rs::charset::{CharsetCodec, Unmappable};
+    use twig_rs::env::EnvironmentOptions;
+    use twig_rs::loader::{ArrayLoader, BytesLoader};
+    use twig_rs::{Array, Environment, Value};
+
+    fn environment(template: &str) -> Environment {
+        let mut environment = Environment::new();
+        environment.set_loader(ArrayLoader::with_templates([("index.twig", template)]));
+        assert!(environment.add_extension(EncodingExtension::new()).is_ok());
+        environment
+    }
+
+    fn rendered(environment: &Environment) -> String {
+        environment
+            .render("index.twig", Array::new())
+            .unwrap_or_else(|error| error.to_string())
+    }
+
+    #[test]
+    fn convert_encoding_round_trips_and_reports_bad_labels() {
+        let env = environment(
+            "{{ 'ä中'|convert_encoding('GB18030', 'UTF-8')|convert_encoding('UTF-8', 'GB18030') }}|{{ 'abc'|convert_encoding('Big5', 'UTF-8') }}",
+        );
+        assert_eq!(rendered(&env), "ä中|abc");
+
+        let env = environment(
+            "[{{ 'x'|convert_encoding('nope', 'UTF-8') }}][{{ 'x'|convert_encoding('UTF-8', 'nope') }}][{{ '愛'|convert_encoding('ISO-8859-1', 'UTF-8') }}]",
+        );
+        assert_eq!(rendered(&env), "[][][]");
+    }
+
+    #[test]
+    fn byte_loader_and_render_bytes_use_registered_charsets() {
+        let options = EnvironmentOptions {
+            charset: "ISO-8859-1".to_owned(),
+            ..EnvironmentOptions::default()
+        };
+        let mut environment = Environment::with_options(options);
+        assert!(environment.add_extension(EncodingExtension::new()).is_ok());
+        let loader = BytesLoader::new("ISO-8859-1");
+        loader.set_template("index.twig", b"\xE9{{ x }}".to_vec(), None);
+        environment.set_loader(loader);
+        let mut context = Array::new();
+        context.insert_str("x", Value::str("日"));
+        assert_eq!(
+            environment.render_bytes("index.twig", &context).ok(),
+            Some(b"\xE9&#26085;".to_vec())
+        );
+        environment.set_unmappable(Unmappable::QuestionMark);
+        assert_eq!(
+            environment.render_bytes("index.twig", &context).ok(),
+            Some(b"\xE9?".to_vec())
+        );
+    }
+
+    #[test]
+    fn utf16_bom_overrides_the_declared_source_encoding() {
+        install_codec();
+        let codec = codec::EncodingCodec;
+        assert!(codec.is_utf8("utf8") && !codec.is_utf8("GBK"));
+        assert_eq!(
+            codec
+                .decode_source(b"\xFF\xFEa\x00", "GBK", "t")
+                .ok()
+                .as_deref(),
+            Some("a")
+        );
+        assert!(
+            codec
+                .encode_output("a", "UTF-16LE", Unmappable::QuestionMark)
+                .is_err()
+        );
+    }
+}

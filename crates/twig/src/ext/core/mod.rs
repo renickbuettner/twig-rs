@@ -2,8 +2,6 @@
 
 #[cfg(feature = "date")]
 pub mod date;
-#[cfg(feature = "encoding")]
-mod encoding;
 mod enums;
 #[doc(hidden)]
 pub mod filters;
@@ -21,8 +19,6 @@ mod util;
 
 #[cfg(feature = "date")]
 pub(crate) use date::validate_timezone;
-#[cfg(feature = "encoding")]
-pub(crate) use encoding::{encode_with as encode_text, lookup as lookup_encoding};
 pub(crate) use enums::check_enum_calls;
 pub use enums::{EnumCase, EnumDef};
 pub use operators::expression_parsers;
@@ -41,8 +37,6 @@ pub fn register_natives(n: &mut crate::runtime::Natives) {
     tests::register(n);
     random::register(n);
     enums::register(n);
-    #[cfg(feature = "encoding")]
-    encoding::register(n);
     #[cfg(feature = "date")]
     date::register(n);
 }
