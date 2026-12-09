@@ -21,7 +21,7 @@ impl Interp<'_> {
             }
             K::TextNode => {
                 if let Some(Attr::Str(s)) = node.attr("data") {
-                    self.echo(s);
+                    self.echo(s)?;
                 }
                 Ok(())
             }
@@ -101,19 +101,22 @@ impl Interp<'_> {
         match v {
             Value::Str(s) => self.echo(s),
             Value::Markup(m) => self.echo(m.content()),
-            Value::Null | Value::Bool(false) => {}
+            Value::Null | Value::Bool(false) => Ok(()),
             Value::Int(i) => {
                 use std::fmt::Write;
                 if let Some(buf) = self.out.last_mut() {
+                    let start = buf.len();
                     let _ = write!(buf, "{i}");
+                    self.finish_output_write(start)
+                } else {
+                    Ok(())
                 }
             }
             other => {
                 let s = php::to_php_string(&self.access(), other).map_err(Error::from)?;
-                self.echo(&s);
+                self.echo(&s)
             }
         }
-        Ok(())
     }
 
     /// `{{ expr }}` where the printed expression is the `escape` filter with constant
@@ -140,7 +143,7 @@ impl Interp<'_> {
             Value::Str(s) => &**s,
             Value::Markup(m) => {
                 if cfg.auto && m.is_safe_for(&cfg.strategy) {
-                    self.echo(m.content());
+                    self.echo(m.content())?;
                     return Ok(());
                 }
                 m.content()
@@ -157,7 +160,9 @@ impl Interp<'_> {
         }
         if cfg.html {
             if let Some(buf) = self.out.last_mut() {
+                let start = buf.len();
                 crate::escaper::escape_html_into(plain, buf);
+                self.finish_output_write(start)?;
             }
             return Ok(());
         }
@@ -166,7 +171,7 @@ impl Interp<'_> {
             .escaper_runtime()
             .escape_str(plain, &cfg.strategy, &self.env.options().charset)
             .map_err(|e| self.locate(e.at_line(line), scope, line))?;
-        self.echo(&escaped);
+        self.echo(&escaped)?;
         Ok(())
     }
 
