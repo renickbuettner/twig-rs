@@ -1,0 +1,72 @@
+name: Release
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Verify release tag matches Cargo.toml version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          expected="v$(awk -F'"' '/^version = / { print $2; exit }' Cargo.toml)"
+          if [ "$TAG" != "$expected" ]; then
+            echo "Release tag $TAG does not match workspace version $expected in Cargo.toml"
+            exit 1
+          fi
+
+      - name: Quality gates
+        run: |
+          cargo fmt --all -- --check
+          cargo clippy -p twig-embed -p twig-rs -p twig-encoding --all-targets -- -D warnings
+          RUSTDOCFLAGS="-D warnings" cargo doc -p twig-embed -p twig-rs -p twig-encoding --no-deps
+          cargo test -p twig-rs --all-features
+          cargo test -p twig-encoding
+          cargo test --release -p twig-embed-tests
+
+      - name: Publish twig-embed
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: cargo publish -p twig-embed
+
+      - name: Publish twig-rs
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            sleep 20
+            if cargo publish -p twig-rs; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed (waiting for twig-embed index propagation)..."
+          done
+          exit 1
+
+      - name: Publish twig-encoding
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          for attempt in 1 2 3 4 5 6; do
+            sleep 20
+            if cargo publish -p twig-encoding; then
+              exit 0
+            fi
+            echo "Attempt $attempt failed (waiting for twig-rs index propagation)..."
+          done
+          exit 1
