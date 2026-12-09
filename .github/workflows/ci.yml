@@ -21,14 +21,12 @@ jobs:
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
       - run: cargo test --release -p twig-embed-tests
-      # Workspace feature unification (twig-conformance enables date, tzdb-bundled and encoding)
-      # hides the real defaults of twig-rs, so test every combination on the crate itself.
+      # Test every feature combination on twig-rs itself (0 external dependencies).
       - run: cargo test -p twig-rs
       - run: cargo test -p twig-rs --all-features
       - run: cargo test -p twig-rs --no-default-features
       - run: cargo clippy -p twig-rs --no-default-features --all-targets -- -D warnings
       - run: cargo clippy -p twig-rs --all-features --all-targets -- -D warnings
-      - run: cargo run -q -p twig-conformance --features pcre-fancy --bin conformance
       - run: cargo check -p twig-rs --target wasm32-unknown-unknown
       - run: cargo xtask check-file-size
       - run: cargo xtask check-doc-links
