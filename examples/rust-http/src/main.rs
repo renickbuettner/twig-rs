@@ -27,7 +27,10 @@ fn route(env: &Environment, request_line: &str) -> (&'static str, String) {
     }
     let mut ctx = Array::new();
     ctx.insert_str("title", Value::str("Hello from <Twig>"));
-    ctx.insert_str("hits", Value::from(HITS.fetch_add(1, Ordering::Relaxed) as i64 + 1));
+    ctx.insert_str(
+        "hits",
+        Value::from(HITS.fetch_add(1, Ordering::Relaxed) as i64 + 1),
+    );
     match env.render("index.twig", &ctx) {
         Ok(html) => ("200 OK", html),
         Err(e) => {
@@ -69,7 +72,9 @@ fn main() {
         Ok(env) => Arc::new(env),
         Err(e) => return eprintln!("cannot load templates: {e}"),
     };
-    let addr = std::env::args().nth(1).unwrap_or_else(|| "127.0.0.1:8080".to_owned());
+    let addr = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "127.0.0.1:8080".to_owned());
     let listener = match TcpListener::bind(&addr) {
         Ok(l) => l,
         Err(e) => return eprintln!("cannot bind {addr}: {e}"),
@@ -101,7 +106,9 @@ mod tests {
         let listener = TcpListener::bind("127.0.0.1:0").expect("bind");
         let addr = listener.local_addr().expect("addr");
         serve(&listener, Arc::new(build_environment().expect("env")), 4).expect("serve");
-        let clients: Vec<_> = (0..8).map(|_| thread::spawn(move || get(addr, "/"))).collect();
+        let clients: Vec<_> = (0..8)
+            .map(|_| thread::spawn(move || get(addr, "/")))
+            .collect();
         for c in clients {
             let res = c.join().expect("client");
             assert!(res.starts_with("HTTP/1.1 200 OK"), "{res}");
