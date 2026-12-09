@@ -1,5 +1,4 @@
-//! Reader for the parse golden files written by `tools/php-oracle/gen_parse_golden.py`
-//! and `gen_parse_fixtures_golden.py`.
+//! Reader for checked-in PHP-Twig parse golden fixtures.
 //!
 //! ```text
 //! CASE <json string>          template (cases file) or `fixture#template` key (fixtures file)

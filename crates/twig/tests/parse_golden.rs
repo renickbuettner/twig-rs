@@ -1,5 +1,4 @@
-//! Differential test: the Rust parser against the AST dumps and errors recorded
-//! from Twig's PHP parser (regenerate with `tools/php-oracle/gen_parse_golden.py`).
+//! Differential test: the Rust parser against AST dumps and errors in checked-in PHP-Twig golden fixtures.
 //!
 //! Only the `default` profile runs here; the `fixtures` profile needs the
 //! fixture extensions and runs in `crates/twig-conformance/tests/parse_cases_fixtures.rs`.
