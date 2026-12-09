@@ -1,15 +1,15 @@
 # rust-cli
 
-Renders a small order page from templates on disk. It shows `Environment::builder().templates_dir(..)` (a path relative to
-`CARGO_MANIFEST_DIR`, so it works from any directory), a struct that is its own context and
-knows its template (`#[derive(ToValue, Template)]`, feature `derive`; the same page is also
-rendered with the `context!` macro and compared), a test that parses every template
-(`twig_rs::testing::check_templates`), template
-inheritance (`extends` + blocks), a macro (`import`), an `include`, global variables and
-the default HTML autoescaping.
+Renders a small order page from templates on disk. Standalone project (own `[workspace]`): depends
+only on `twig-rs` by path, no other dependency.
 
-The project is standalone (own `[workspace]`), depends only on `twig-rs` by path and adds no other
-dependency.
+| Shows | Detail |
+| --- | --- |
+| `Environment::builder().templates_dir(..)` | path relative to `CARGO_MANIFEST_DIR`, works from any directory |
+| struct as context and template | `#[derive(ToValue, Template)]` (feature `derive`); the same page is also rendered with `context!` and compared |
+| template check | `twig_rs::testing::check_templates` parses every template |
+| inheritance, macro, include | `extends` + blocks, `import`, `include` |
+| globals, autoescape | global variables; default HTML autoescaping |
 
 ## Run
 
@@ -35,8 +35,10 @@ Expected output:
 
 ## Files
 
-* `src/main.rs`: builder, global, `#[derive(Template)]`, `context!`, render, error handling, tests.
-* `templates/base.twig`, `page.twig`, `macros.twig`, `partials/footer.twig`.
+| File | Role |
+| --- | --- |
+| `src/main.rs` | builder, global, `#[derive(Template)]`, `context!`, render, error handling, tests |
+| `templates/base.twig`, `page.twig`, `macros.twig`, `partials/footer.twig` | the template set |
 
 ## Copy-paste notes
 
