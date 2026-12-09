@@ -270,7 +270,7 @@ fn access_consults_the_policy() {
     let sandboxed = Access::with_policy(&deny);
     assert!(sandboxed.is_sandboxed());
     assert!(sandboxed.property(&p, "name").is_err());
-    assert!(sandboxed.property(&p, "absent").is_ok());
+    assert!(sandboxed.property(&p, "absent").is_err());
     assert!(sandboxed.call_method(&p, "getAge", &[]).is_err());
     assert!(sandboxed.call_method(&p, "isActive", &[]).is_ok());
     assert!(sandboxed.object_to_string(&Label("x")).is_err());
