@@ -53,3 +53,7 @@ regex-syntax = { version = "0.8", optional = true }
 
 [dev-dependencies]
 jiff-tzdb = "1"
+
+[[bench]]
+name = "engine"
+harness = false
