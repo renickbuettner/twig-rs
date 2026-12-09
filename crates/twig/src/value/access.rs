@@ -65,6 +65,14 @@ impl<'a> Access<'a> {
         }
     }
 
+    /// `__toString` when supported by `o`, consulting the policy before invoking host code.
+    pub fn try_object_to_string(&self, o: &dyn Object) -> Result<Option<String>, Error> {
+        if let Some(p) = self.policy {
+            p.check_to_string_allowed(o)?;
+        }
+        o.to_php_string().transpose()
+    }
+
     /// `checkPropertyAllowed()`: a no-op without a policy.
     pub fn check_property_allowed(&self, o: &dyn Object, name: &str) -> Result<(), Error> {
         match self.policy {
@@ -83,12 +91,7 @@ impl<'a> Access<'a> {
 
     /// Reads a property after the policy check.
     pub fn property(&self, o: &dyn Object, name: &str) -> Result<Option<Value>, Error> {
-        if !o.has_property(name) {
-            return Ok(None);
-        }
-        if let Some(p) = self.policy {
-            p.check_property_allowed(o, name)?;
-        }
+        self.check_property_allowed(o, name)?;
         Ok(o.property(name))
     }
 
@@ -111,6 +114,12 @@ impl<'a> Access<'a> {
             p.check_method_allowed(o, name)?;
         }
         o.call_method(name, args).transpose()
+    }
+
+    /// Calls an object as a function after checking the `__invoke` method policy.
+    pub fn invoke(&self, o: &dyn Object, args: &[Value]) -> Result<Option<Value>, Error> {
+        self.check_method_allowed(o, "__invoke")?;
+        o.invoke(args).transpose()
     }
 
     /// `ArrayAccess` read; see [`Object::offset`].
