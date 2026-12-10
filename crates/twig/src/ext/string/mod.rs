@@ -3,16 +3,80 @@
 use crate::env::{Extension, Filter};
 use crate::error::Error;
 use crate::runtime::{Natives, Params};
+use crate::sync::MaybeSendSync;
 use crate::value::{Value, php};
+use std::sync::Arc;
 
 mod grapheme;
+mod slug;
 mod unicode;
+use slug::slugify;
 pub use unicode::UnicodeString;
 use unicode::string_object;
 
+/// A host slugger: `(text, separator, locale)` to slug.
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
+type Slugger = Arc<dyn Fn(&str, &str, Option<&str>) -> String + Send + Sync>;
+/// A host slugger: `(text, separator, locale)` to slug.
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+type Slugger = Arc<dyn Fn(&str, &str, Option<&str>) -> String>;
+
 /// The `string` extension, providing `slug` and `u` filters.
-#[derive(Debug, Default, Clone)]
-pub struct StringExtension;
+///
+/// The built-in slugger has no Unicode database behind it: it strips diacritics from Latin
+/// letters, transliterates Cyrillic and Greek from a fixed table that ignores the locale, and
+/// drops other scripts. Upstream uses ICU and differs for those scripts; a host that needs its
+/// exact output supplies its own slugger with [`with_slugger`](Self::with_slugger), which is
+/// the `SluggerInterface` argument of `Twig\Extra\String\StringExtension`.
+#[derive(Clone, Default)]
+pub struct StringExtension {
+    slugger: Option<Slugger>,
+}
+
+impl StringExtension {
+    /// The extension with the built-in slugger.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Replaces the slugger behind the `slug` filter. It is called with the text, the
+    /// separator and the `locale` argument of the filter (`None` when the template gave none).
+    ///
+    /// ```
+    /// use twig_rs::ext::StringExtension;
+    ///
+    /// // Own rules for Russian, the built-in slugger for everything else.
+    /// let extension = StringExtension::new().with_slugger(|text, separator, locale| {
+    ///     if locale == Some("ru") {
+    ///         text.replace('щ', "shch").replace(' ', separator)
+    ///     } else {
+    ///         StringExtension::default_slug(text, separator, locale)
+    ///     }
+    /// });
+    /// # let _ = extension;
+    /// ```
+    pub fn with_slugger(
+        mut self,
+        slugger: impl Fn(&str, &str, Option<&str>) -> String + MaybeSendSync + 'static,
+    ) -> Self {
+        self.slugger = Some(Arc::new(slugger));
+        self
+    }
+
+    /// What the built-in slugger makes of `text`, for a replacement that handles only some
+    /// inputs itself.
+    pub fn default_slug(text: &str, separator: &str, locale: Option<&str>) -> String {
+        slugify(text, separator, locale)
+    }
+}
+
+impl std::fmt::Debug for StringExtension {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("StringExtension")
+            .field("custom_slugger", &self.slugger.is_some())
+            .finish()
+    }
+}
 
 impl Extension for StringExtension {
     fn name(&self) -> &str {
@@ -24,13 +88,14 @@ impl Extension for StringExtension {
     }
 
     fn register_natives(&self, natives: &mut Natives) {
+        let slugger = self.slugger.clone();
         natives.filter(
             "slug",
             Params::new()
                 .req("value")
                 .opt("separator", "-")
                 .opt("locale", Value::Null),
-            |call, args| {
+            move |call, args| {
                 let value = php::to_php_string(&call.interp.environment_access(), &args[0])
                     .map_err(Error::from)?;
                 let separator = php::to_php_string(&call.interp.environment_access(), &args[1])
@@ -42,7 +107,11 @@ impl Extension for StringExtension {
                             .map_err(Error::from)?,
                     ),
                 };
-                Ok(Value::from(slugify(&value, &separator, locale.as_deref())))
+                let locale = locale.as_deref();
+                Ok(Value::from(match &slugger {
+                    Some(slugger) => slugger(&value, &separator, locale),
+                    None => slugify(&value, &separator, locale),
+                }))
             },
         );
         natives.filter("u", Params::new().req("value"), |call, args| {
@@ -51,201 +120,6 @@ impl Extension for StringExtension {
             Ok(string_object(value))
         });
     }
-}
-
-fn slugify(value: &str, separator: &str, locale: Option<&str>) -> String {
-    let german = locale.is_some_and(|locale| {
-        locale
-            .split(['-', '_'])
-            .next()
-            .is_some_and(|language| language.eq_ignore_ascii_case("de"))
-    });
-    let mut result = String::with_capacity(value.len());
-    let mut pending_separator = false;
-    let mut chars = value.chars().peekable();
-    while let Some(ch) = chars.next() {
-        if grapheme::is_extend_char(ch) {
-            continue;
-        }
-        if ch.is_ascii_alphanumeric() {
-            if pending_separator && !result.is_empty() {
-                result.push_str(separator);
-            }
-            result.push(ch);
-            pending_separator = false;
-            continue;
-        }
-        let next = chars.peek().copied();
-        let Some(text) = transliterate(ch, german, next) else {
-            if !result.is_empty() {
-                pending_separator = true;
-            }
-            continue;
-        };
-        if text.is_empty() {
-            continue;
-        }
-        if pending_separator && !result.is_empty() {
-            result.push_str(separator);
-        }
-        if ch.is_uppercase() {
-            if let Some(first) = text.chars().next() {
-                result.extend(first.to_uppercase());
-                result.push_str(&text[first.len_utf8()..]);
-            }
-        } else {
-            result.push_str(text);
-        }
-        pending_separator = false;
-    }
-    result
-}
-
-fn transliterate(ch: char, german: bool, next: Option<char>) -> Option<&'static str> {
-    if german {
-        match ch {
-            'ä' => return Some("ae"),
-            'ö' => return Some("oe"),
-            'ü' => return Some("ue"),
-            'Ä' => {
-                return Some(if next.is_some_and(char::is_lowercase) {
-                    "ae"
-                } else {
-                    "AE"
-                });
-            }
-            'Ö' => {
-                return Some(if next.is_some_and(char::is_lowercase) {
-                    "oe"
-                } else {
-                    "OE"
-                });
-            }
-            'Ü' => {
-                return Some(if next.is_some_and(char::is_lowercase) {
-                    "ue"
-                } else {
-                    "UE"
-                });
-            }
-            'ß' => return Some("ss"),
-            'ẞ' => return Some("SS"),
-            _ => {}
-        }
-    }
-    match ch {
-        'Æ' => return Some("AE"),
-        'Œ' => return Some("OE"),
-        'Þ' => return Some("TH"),
-        'ẞ' => return Some("SS"),
-        'Ǆ' => return Some("DZ"),
-        'ǅ' => return Some("Dz"),
-        'Ǉ' => return Some("LJ"),
-        'ǈ' => return Some("Lj"),
-        'Ǌ' => return Some("NJ"),
-        'ǋ' => return Some("Nj"),
-        _ => {}
-    }
-    let ch = ch.to_lowercase().next().unwrap_or(ch);
-    let transliteration = match ch {
-        'а' => Some("a"),
-        'б' => Some("b"),
-        'в' => Some("v"),
-        'г' => Some("g"),
-        'д' => Some("d"),
-        'е' => Some("e"),
-        'ё' => Some("yo"),
-        'ж' => Some("zh"),
-        'з' => Some("z"),
-        'и' => Some("i"),
-        'й' => Some("i"),
-        'к' => Some("k"),
-        'л' => Some("l"),
-        'м' => Some("m"),
-        'н' => Some("n"),
-        'о' => Some("o"),
-        'п' => Some("p"),
-        'р' => Some("r"),
-        'с' => Some("s"),
-        'т' => Some("t"),
-        'у' => Some("u"),
-        'ф' => Some("f"),
-        'х' => Some("kh"),
-        'ц' => Some("ts"),
-        'ч' => Some("ch"),
-        'ш' => Some("sh"),
-        'щ' => Some("shch"),
-        'ъ' | 'ь' => Some(""),
-        'ы' => Some("y"),
-        'э' => Some("e"),
-        'ю' => Some("yu"),
-        'я' => Some("ya"),
-        'ґ' => Some("g"),
-        'є' => Some("ye"),
-        'і' => Some("i"),
-        'ї' => Some("yi"),
-        'ў' => Some("u"),
-        'α' | 'ά' => Some("a"),
-        'β' => Some("b"),
-        'γ' => Some("g"),
-        'δ' => Some("d"),
-        'ε' | 'έ' => Some("e"),
-        'ζ' => Some("z"),
-        'η' | 'ή' => Some("i"),
-        'θ' => Some("th"),
-        'ι' | 'ί' | 'ϊ' | 'ΐ' => Some("i"),
-        'κ' => Some("k"),
-        'λ' => Some("l"),
-        'μ' => Some("m"),
-        'ν' => Some("n"),
-        'ξ' => Some("x"),
-        'ο' | 'ό' => Some("o"),
-        'π' => Some("p"),
-        'ρ' => Some("r"),
-        'ς' | 'σ' => Some("s"),
-        'τ' => Some("t"),
-        'υ' | 'ύ' | 'ϋ' | 'ΰ' => Some("y"),
-        'φ' => Some("f"),
-        'χ' => Some("ch"),
-        'ψ' => Some("ps"),
-        'ω' | 'ώ' => Some("o"),
-        'ƥ' => Some("p"),
-        _ => None,
-    };
-    transliteration.or_else(|| {
-        const GROUPS: &[(&str, &str)] = &[
-            ("àáâãäåāăąǎǟǡǻȁȃȧạảấầẩẫậắằẳẵặ", "a"),
-            ("æ", "ae"),
-            ("çćĉċč", "c"),
-            ("ďđð", "d"),
-            ("èéêëēĕėęěȅȇẹẻẽếềểễệ", "e"),
-            ("ƒ", "f"),
-            ("ĝğġģ", "g"),
-            ("ĥħ", "h"),
-            ("ìíîïĩīĭįıǐȉȋịỉ", "i"),
-            ("ĵ", "j"),
-            ("ķĸ", "k"),
-            ("ĺļľŀł", "l"),
-            ("ñńņňŉŋ", "n"),
-            ("òóôõöøōŏőơǒǫǭȍȏȫȭȯȱọỏốồổỗộớờởỡợ", "o"),
-            ("œ", "oe"),
-            ("ŕŗř", "r"),
-            ("śŝşšșſ", "s"),
-            ("ß", "ss"),
-            ("ţťŧț", "t"),
-            ("ùúûüũūŭůűųưǔǖǘǚǜȕȗụủứừửữự", "u"),
-            ("ŵ", "w"),
-            ("ýÿŷȳẏỳỵỷỹ", "y"),
-            ("źżž", "z"),
-            ("þ", "th"),
-            ("ǆ", "dz"),
-            ("ǉ", "lj"),
-            ("ǌ", "nj"),
-        ];
-        GROUPS
-            .iter()
-            .find_map(|(letters, ascii)| letters.contains(ch).then_some(*ascii))
-    })
 }
 
 fn split_words(value: &str) -> Vec<String> {
@@ -374,7 +248,7 @@ mod tests {
 
     #[test]
     fn extension_and_slug() {
-        let extension = StringExtension;
+        let extension = StringExtension::new();
         assert_eq!(extension.name(), "string");
         assert_eq!(
             extension
@@ -399,10 +273,41 @@ mod tests {
     }
 
     #[test]
+    fn a_host_slugger_replaces_the_built_in_one() {
+        let extension =
+            StringExtension::new().with_slugger(|text, separator, locale| match locale {
+                Some("ru") => format!("ru{separator}{}", text.chars().count()),
+                _ => StringExtension::default_slug(text, separator, locale),
+            });
+        assert_eq!(
+            format!("{extension:?}"),
+            "StringExtension { custom_slugger: true }"
+        );
+        let mut environment = crate::Environment::new();
+        environment
+            .add_extension(extension)
+            .expect("register string extension");
+        for (template, expected) in [
+            // The host sees the text, the separator and the locale as the template gave them.
+            ("{{ 'Привет мир'|slug('_', 'ru') }}", "ru_10"),
+            // It can hand everything else to the built-in slugger.
+            ("{{ 'Crème brûlée'|slug }}", "Creme-brulee"),
+            ("{{ 'Ärger'|slug('-', 'de') }}", "Aerger"),
+        ] {
+            let rendered = environment
+                .create_template(template)
+                .and_then(|template| template.render(crate::Array::new()))
+                .expect("render");
+            assert_eq!(rendered, expected, "{template}");
+        }
+        assert_eq!(StringExtension::default_slug("a b", "+", None), "a+b");
+    }
+
+    #[test]
     fn slug_and_string_fixtures_render_through_environment() {
         let mut environment = crate::Environment::new();
         environment
-            .add_extension(StringExtension)
+            .add_extension(StringExtension::new())
             .expect("register string extension");
         for (template, expected) in [
             // Upstream `slug.test` and `string.test`.

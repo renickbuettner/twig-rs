@@ -178,9 +178,9 @@ Run the charset example: `cargo run -p twig-encoding --example charsets`.
 - **True `std::io::Write` streaming:** `Environment::render_to_writer`, `TemplateRef::render_to_writer`, and `Sandbox::render_to_writer` stream top-level output directly into any `Write` sink while respecting `max_output_bytes` and preserving `set`/`apply`/macro capture buffers.
 - **`serde::Serialize` support (feature `serde`):** `Value::from_serialize`, `Array::from_serialize`, and `render_serialize` render any `#[derive(Serialize)]` struct without implementing `ToValue`.
 - **Zero-dependency Twig Extras (`twig_rs::ext`):**
-  - `HtmlExtension` — `html_classes(...)` (strings + conditional maps) and `data_uri` (with MIME sniffing and RFC 4648 base64).
+  - `HtmlExtension` — `html_classes(...)` (strings + conditional maps) and `data_uri` (RFC 4648 base64; the media type is guessed from eight built-in signatures, and `HtmlExtension::new().with_mime_guesser(..)` puts a host guesser in front of them).
   - `TranslationExtension` — framework-agnostic `Translator` trait, `MapTranslator`, and `trans` filter (`arguments`, `domain`, `locale`).
-  - `StringExtension` — `slug` filter and chainable `u` (`UnicodeString`: `truncate`, `wordwrap`, `camel`, `snake`, `title`, `trim`, `slice`, `replace`, `startsWith`, `endsWith`, `containsAny`, `length`).
+  - `StringExtension` — `slug` filter and chainable `u` (`UnicodeString`: `truncate`, `wordwrap`, `camel`, `snake`, `title`, `trim`, `slice`, `replace`, `startsWith`, `endsWith`, `containsAny`, `length`). The built-in slugger works without ICU and differs from upstream for non-Latin scripts; `StringExtension::new().with_slugger(..)` replaces it.
   - `ObfuscateExtension` — `obfuscate`, `obfuscate_email`, `obfuscate_link` render addresses and outgoing links as mixed character references, or (mode `Script`) keep the destination out of the markup until `obfuscate_script()` restores it in the browser. A deterrent against simple crawlers, not a security boundary.
   - `UrlSchemes` — the link-destination policy shared by `ObfuscateExtension` and `twig-rs-markdown`: relative URLs plus `http`, `https`, `mailto`, `tel` by default; `UrlSchemes::new().allow("myapp")?` permits an application protocol.
 

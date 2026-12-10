@@ -3,13 +3,66 @@
 use crate::env::{Extension, Filter, Function};
 use crate::error::Error;
 use crate::runtime::{Natives, Params};
+use crate::sync::MaybeSendSync;
 use crate::value::{Array, Key, Value, php};
 use std::borrow::Cow;
 use std::collections::HashSet;
+use std::sync::Arc;
 
-#[derive(Debug, Default, Clone)]
+/// A host media-type guesser: the bytes to a type, or `None` when it does not know.
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
+type MimeGuesser = Arc<dyn Fn(&[u8]) -> Option<String> + Send + Sync>;
+/// A host media-type guesser: the bytes to a type, or `None` when it does not know.
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+type MimeGuesser = Arc<dyn Fn(&[u8]) -> Option<String>>;
+
 /// `Twig\Extension\HtmlExtension`: adds `html_classes()` and the `data_uri` filter.
-pub struct HtmlExtension;
+///
+/// Without a `mime` argument `data_uri` guesses the media type from the first bytes. The
+/// built-in guesser knows PNG, JPEG, GIF, WebP, PDF, SVG and plain text, and answers
+/// `application/octet-stream` for the rest; upstream asks Symfony's `MimeTypes`, which knows
+/// far more. [`with_mime_guesser`](Self::with_mime_guesser) puts a host guesser in front of it.
+#[derive(Clone, Default)]
+pub struct HtmlExtension {
+    mime_guesser: Option<MimeGuesser>,
+}
+
+impl HtmlExtension {
+    /// The extension with the built-in media-type guesser.
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// Asks `guesser` first when `data_uri` has to guess a media type (the `MimeTypes`
+    /// argument of `Twig\Extra\Html\HtmlExtension`). When it answers `None` the built-in
+    /// signatures decide. A `mime` argument in the template still wins over both.
+    ///
+    /// ```
+    /// use twig_rs::ext::HtmlExtension;
+    ///
+    /// let extension = HtmlExtension::new().with_mime_guesser(|bytes| {
+    ///     bytes
+    ///         .starts_with(b"wOF2")
+    ///         .then(|| String::from("font/woff2"))
+    /// });
+    /// # let _ = extension;
+    /// ```
+    pub fn with_mime_guesser(
+        mut self,
+        guesser: impl Fn(&[u8]) -> Option<String> + MaybeSendSync + 'static,
+    ) -> Self {
+        self.mime_guesser = Some(Arc::new(guesser));
+        self
+    }
+}
+
+impl std::fmt::Debug for HtmlExtension {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HtmlExtension")
+            .field("custom_mime_guesser", &self.mime_guesser.is_some())
+            .finish()
+    }
+}
 
 impl Extension for HtmlExtension {
     fn name(&self) -> &str {
@@ -29,15 +82,16 @@ impl Extension for HtmlExtension {
             let classes = html_classes(&args[0]).map_err(|message| call.error(message))?;
             Ok(Value::from(classes))
         });
+        let guesser = self.mime_guesser.clone();
         natives.filter(
             "data_uri",
             Params::new()
                 .req("value")
                 .opt("mime", Value::Null)
                 .opt("parameters", Value::array(Array::new())),
-            |c, args| {
+            move |c, args| {
                 let access = c.interp.environment_access();
-                let uri = data_uri(&access, &args[0], &args[1], &args[2])?;
+                let uri = data_uri(&access, &args[0], &args[1], &args[2], guesser.as_ref())?;
                 Ok(Value::from(uri))
             },
         );
@@ -100,6 +154,7 @@ fn data_uri(
     value: &Value,
     mime: &Value,
     parameters: &Value,
+    guesser: Option<&MimeGuesser>,
 ) -> Result<String, Error> {
     let bytes: Cow<'_, [u8]> = match value {
         Value::Str(s) => Cow::Borrowed(s.as_bytes()),
@@ -110,7 +165,7 @@ fn data_uri(
                 .into_bytes(),
         ),
     };
-    data_uri_from_bytes(access, &bytes, mime, parameters)
+    data_uri_from_bytes(access, &bytes, mime, parameters, guesser)
 }
 
 fn data_uri_from_bytes(
@@ -118,10 +173,13 @@ fn data_uri_from_bytes(
     bytes: &[u8],
     mime: &Value,
     parameters: &Value,
+    guesser: Option<&MimeGuesser>,
 ) -> Result<String, Error> {
     let mime = match mime {
         Value::Str(mime) => mime.to_string(),
-        _ => sniff_mime(bytes).to_owned(),
+        _ => guesser
+            .and_then(|guess| guess(bytes))
+            .unwrap_or_else(|| sniff_mime(bytes).to_owned()),
     };
     let mut uri = String::from("data:");
     uri.push_str(&mime);
@@ -231,7 +289,7 @@ mod tests {
     fn render(source: &str, context: Array) -> Result<String, Error> {
         let mut environment = Environment::new();
         environment
-            .add_extension(HtmlExtension)
+            .add_extension(HtmlExtension::new())
             .map_err(Error::runtime)?;
         environment
             .create_template_named(source, Some("index.twig"))?
@@ -240,9 +298,10 @@ mod tests {
 
     #[test]
     fn registers_html_helpers() {
-        let functions = HtmlExtension.functions();
-        let filters = HtmlExtension.filters();
-        assert_eq!(HtmlExtension.name(), "html");
+        let extension = HtmlExtension::new();
+        let functions = extension.functions();
+        let filters = extension.filters();
+        assert_eq!(extension.name(), "html");
         assert_eq!(functions.len(), 1);
         assert_eq!(functions[0].name(), "html_classes");
         assert!(functions[0].options().is_variadic);
@@ -335,5 +394,41 @@ mod tests {
         for (input, expected) in cases {
             assert_eq!(sniff_mime(input), *expected);
         }
+    }
+
+    #[test]
+    fn a_host_guesser_is_asked_before_the_built_in_signatures() {
+        let mut environment = Environment::new();
+        let extension = HtmlExtension::new().with_mime_guesser(|bytes| {
+            bytes
+                .starts_with(b"wOF2")
+                .then(|| String::from("font/woff2"))
+        });
+        assert_eq!(
+            format!("{extension:?}"),
+            "HtmlExtension { custom_mime_guesser: true }"
+        );
+        environment.add_extension(extension).unwrap();
+        let render = |source: &str| {
+            environment
+                .create_template_named(source, Some("index.twig"))
+                .and_then(|template| template.render(Array::new()))
+                .unwrap()
+        };
+        // The host knows it; the built-in guesser would have said `text/plain`.
+        assert_eq!(
+            render("{{ 'wOF2'|data_uri }}"),
+            "data:font/woff2;base64,d09GMg=="
+        );
+        // The host does not know it: the built-in signatures decide.
+        assert_eq!(
+            render("{{ 'GIF89a'|data_uri }}"),
+            "data:image/gif;base64,R0lGODlh"
+        );
+        // An explicit `mime` argument wins over both.
+        assert_eq!(
+            render("{{ 'wOF2'|data_uri(mime='text/plain') }}"),
+            "data:text/plain,wOF2"
+        );
     }
 }
