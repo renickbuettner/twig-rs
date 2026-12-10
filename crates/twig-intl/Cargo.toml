@@ -1,0 +1,16 @@
+[package]
+name = "twig-intl"
+description = "Optional zero-dependency internationalization (twig/intl-extra) extension for twig-rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+keywords.workspace = true
+categories.workspace = true
+readme = "README.md"
+documentation = "https://docs.rs/twig-intl"
+include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
+
+[dependencies]
+twig-rs = { version = "0.2.0", path = "../twig", default-features = false, features = ["date"] }
