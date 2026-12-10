@@ -49,7 +49,7 @@ fn string(out: &mut String, v: &str, o: i64) {
     out.push('"');
 }
 
-fn encode(out: &mut String, v: &Value, o: i64, depth: usize) {
+fn encode(out: &mut String, v: &Value, o: i64, depth: usize, max_depth: usize) -> bool {
     let nl = |out: &mut String, d: usize| {
         if o & PRETTY != 0 {
             out.push('\n');
@@ -67,17 +67,23 @@ fn encode(out: &mut String, v: &Value, o: i64, depth: usize) {
         Value::Str(x) => string(out, x, o),
         Value::Markup(m) => string(out, m.content(), o),
         Value::Array(a) => {
+            let Some(array_depth) = depth.checked_add(1) else {
+                return false;
+            };
+            if array_depth > max_depth {
+                return false;
+            }
             let as_list = a.is_list() && o & FORCE_OBJECT == 0;
             if a.is_empty() {
                 out.push_str(if as_list { "[]" } else { "{}" });
-                return;
+                return true;
             }
             out.push(if as_list { '[' } else { '{' });
             for (i, (k, val)) in a.iter().enumerate() {
                 if i > 0 {
                     out.push(',');
                 }
-                nl(out, depth + 1);
+                nl(out, array_depth);
                 if !as_list {
                     match k {
                         Key::Int(n) => string(out, &n.to_string(), o),
@@ -85,19 +91,24 @@ fn encode(out: &mut String, v: &Value, o: i64, depth: usize) {
                     }
                     out.push_str(if o & PRETTY != 0 { ": " } else { ":" });
                 }
-                encode(out, val, o, depth + 1);
+                if !encode(out, val, o, array_depth, max_depth) {
+                    return false;
+                }
             }
             nl(out, depth);
             out.push(if as_list { ']' } else { '}' });
         }
         Value::Object(_) => out.push_str("{}"),
     }
+    true
 }
 
-fn nesting(v: &Value) -> usize {
-    match v {
-        Value::Array(a) => 1 + a.values().map(nesting).max().unwrap_or(0),
-        _ => 0,
+fn encode_value(v: &Value, options: i64, max_depth: usize) -> Value {
+    let mut out = String::new();
+    if encode(&mut out, v, options, 0, max_depth) {
+        s(out)
+    } else {
+        Value::Bool(false)
     }
 }
 
@@ -107,13 +118,19 @@ pub(super) fn register(n: &mut Natives) {
         "json_encode",
         Params::new().req("value").opt("flags", 0).opt("depth", 512),
         |_, a| {
-            if nesting(&a[0]) > php::to_int(&a[2]).max(0) as usize {
-                // PHP: "Maximum stack depth exceeded" makes json_encode() return false.
-                return Ok(Value::Bool(false));
-            }
-            let mut out = String::new();
-            encode(&mut out, &a[0], php::to_int(&a[1]), 0);
-            Ok(s(out))
+            let max_depth = php::to_int(&a[2]).max(0) as usize;
+            Ok(encode_value(&a[0], php::to_int(&a[1]), max_depth))
         },
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn returns_false_when_array_depth_exceeds_limit() {
+        let nested = Value::list([Value::list([Value::Int(1)])]);
+        assert_eq!(encode_value(&nested, 0, 1), Value::Bool(false));
+    }
 }

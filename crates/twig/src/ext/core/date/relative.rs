@@ -1,6 +1,6 @@
 //! Relative time units and their application (timelib's `do_adjust_relative`).
 
-use super::civil::{Local, days_in_month};
+use super::civil::{Local, civil_from_days, days_in_month};
 
 /// Which end of the month `first day of` / `last day of` selects.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,11 +46,47 @@ pub struct Relative {
     /// Set by `this/next/last week`: weekday names then resolve inside that week (timelib's
     /// `weekday_behavior` 2).
     pub week_relative: bool,
+    arithmetic_overflow: bool,
+}
+
+fn checked_days_from_civil(year: i64, month: i64) -> Option<i64> {
+    let year = if month <= 2 {
+        year.checked_sub(1)?
+    } else {
+        year
+    };
+    let era = year.div_euclid(400);
+    let year_of_era = year.rem_euclid(400);
+    let month_prime = month.checked_add(9)?.rem_euclid(12);
+    let day_of_year = 153i64.checked_mul(month_prime)?.checked_add(2)? / 5;
+    let day_of_era = year_of_era
+        .checked_mul(365)?
+        .checked_add(year_of_era / 4)?
+        .checked_sub(year_of_era / 100)?
+        .checked_add(day_of_year)?;
+    era.checked_mul(146_097)?
+        .checked_add(day_of_era)?
+        .checked_sub(719_468)
+}
+
+fn normalize_date(year: i64, month: i64, day: i64) -> Option<(i64, i64, i64)> {
+    let month0 = month.checked_sub(1)?;
+    let year = year.checked_add(month0.div_euclid(12))?;
+    let month = month0.rem_euclid(12).checked_add(1)?;
+    let days = checked_days_from_civil(year, month)?
+        .checked_add(day)?
+        .checked_sub(1)?;
+    if days < i64::MIN.div_euclid(86_400) || days > i64::MAX.div_euclid(86_400) {
+        return None;
+    }
+    days.checked_add(719_468)?;
+    Some(civil_from_days(days))
 }
 
 impl Relative {
     /// `ago`: negates every relative field.
     pub fn negate(&mut self) {
+        let mut overflow = false;
         for v in [
             &mut self.year,
             &mut self.month,
@@ -60,8 +96,12 @@ impl Relative {
             &mut self.second,
             &mut self.micro,
         ] {
-            *v = -*v;
+            match v.checked_neg() {
+                Some(n) => *v = n,
+                None => overflow = true,
+            }
         }
+        self.arithmetic_overflow |= overflow;
     }
 
     /// Whether no adjustment is set.
@@ -71,73 +111,114 @@ impl Relative {
 
     /// Adds `amount` of `unit` (a weekday name is handled by the caller).
     pub fn add_unit(&mut self, unit: Unit, amount: i64) {
+        let factor = match unit {
+            Unit::Milli => 1000,
+            Unit::Week => 7,
+            Unit::Fortnight => 14,
+            _ => 1,
+        };
+        let Some(amount) = amount.checked_mul(factor) else {
+            self.arithmetic_overflow = true;
+            return;
+        };
+        let current = match unit {
+            Unit::Micro | Unit::Milli => self.micro,
+            Unit::Second => self.second,
+            Unit::Minute => self.minute,
+            Unit::Hour => self.hour,
+            Unit::Day | Unit::Week | Unit::Fortnight => self.day,
+            Unit::Month => self.month,
+            Unit::Year => self.year,
+        };
+        let Some(sum) = current.checked_add(amount) else {
+            self.arithmetic_overflow = true;
+            return;
+        };
         match unit {
-            Unit::Micro => self.micro += amount,
-            Unit::Milli => self.micro += amount * 1000,
-            Unit::Second => self.second += amount,
-            Unit::Minute => self.minute += amount,
-            Unit::Hour => self.hour += amount,
-            Unit::Day => self.day += amount,
-            Unit::Week => self.day += amount * 7,
-            Unit::Fortnight => self.day += amount * 14,
-            Unit::Month => self.month += amount,
-            Unit::Year => self.year += amount,
+            Unit::Micro | Unit::Milli => self.micro = sum,
+            Unit::Second => self.second = sum,
+            Unit::Minute => self.minute = sum,
+            Unit::Hour => self.hour = sum,
+            Unit::Day | Unit::Week | Unit::Fortnight => self.day = sum,
+            Unit::Month => self.month = sum,
+            Unit::Year => self.year = sum,
         }
     }
 
     /// Applies the calendar part (years, months, days, weekday, `first/last day of`) to a local
     /// time. Hours, minutes, seconds and micros are added to the instant by the caller.
-    pub fn apply_calendar(&self, l: Local) -> Local {
+    pub fn apply_calendar(&self, l: Local) -> Option<Local> {
+        if self.arithmetic_overflow {
+            return None;
+        }
         let (mut y, mut m, mut d) = (l.year, l.month, l.day);
         if let Some(w) = self.weekday {
+            (y, m, d) = normalize_date(y, m, d)?;
             let current = Local::new(y, m, d, 0, 0, 0, 0).weekday();
-            let mut diff = w.weekday - current;
+            let mut diff = w.weekday.checked_sub(current)?;
             if self.week_relative {
                 // Sunday ends the week: shift the target (or the current day) by a week.
                 let mut target = w.weekday;
                 if current == 0 && target != 0 {
-                    target -= 7;
+                    target = target.checked_sub(7)?;
                 }
                 if target == 0 && current != 0 {
                     target = 7;
                 }
-                diff = target - current;
-            } else if (self.day < 0 && diff < 0) || (self.day >= 0 && diff <= -w.behavior) {
-                diff += 7;
+                diff = target.checked_sub(current)?;
+            } else if (self.day < 0 && diff < 0)
+                || (self.day >= 0 && diff <= w.behavior.checked_neg()?)
+            {
+                diff = diff.checked_add(7)?;
             }
-            d += diff;
-            let n = Local::new(y, m, d, 0, 0, 0, 0);
-            (y, m, d) = (n.year, n.month, n.day);
+            d = d.checked_add(diff)?;
+            (y, m, d) = normalize_date(y, m, d)?;
         }
-        y += self.year;
-        m += self.month;
-        d += self.day;
+        y = y.checked_add(self.year)?;
+        m = m.checked_add(self.month)?;
+        d = d.checked_add(self.day)?;
         match self.day_of {
             Some(DayOf::First) => d = 1,
             Some(DayOf::Last) => {
                 // `last day of`: day 0 of the following month, after the month arithmetic.
-                let n = Local::new(y, m, 1, 0, 0, 0, 0);
-                d = days_in_month(n.year, n.month);
-                m = n.month;
-                y = n.year;
+                (y, m, _) = normalize_date(y, m, 1)?;
+                d = days_in_month(y, m);
             }
             None => {}
         }
         if let Some((nth, wanted)) = self.nth_weekday {
             // Day 1 of the (already shifted) month, then the nth `wanted` weekday.
+            (y, m, _) = normalize_date(y, m, 1)?;
             let first = Local::new(y, m, 1, 0, 0, 0, 0);
-            let (y1, m1) = (first.year, first.month);
             if nth > 0 {
-                let diff = (wanted - first.weekday() + 7) % 7;
-                d = 1 + diff + (nth - 1) * 7;
+                let diff = wanted
+                    .checked_sub(first.weekday())?
+                    .checked_add(7)?
+                    .rem_euclid(7);
+                d = 1i64
+                    .checked_add(diff)?
+                    .checked_add(nth.checked_sub(1)?.checked_mul(7)?)?;
             } else {
-                let last = days_in_month(y1, m1);
-                let back = (Local::new(y1, m1, last, 0, 0, 0, 0).weekday() - wanted + 7) % 7;
-                d = last - back;
+                let last = days_in_month(y, m);
+                let last_day = Local::new(y, m, last, 0, 0, 0, 0);
+                let back = last_day
+                    .weekday()
+                    .checked_sub(wanted)?
+                    .checked_add(7)?
+                    .rem_euclid(7);
+                d = last.checked_sub(back)?;
             }
-            (y, m) = (y1, m1);
         }
-        Local::new(y, m, d, l.hour, l.minute, l.second, l.micro)
+        let (year, month, day) = normalize_date(y, m, d)?;
+        Some(Local {
+            year,
+            month,
+            day,
+            hour: l.hour,
+            minute: l.minute,
+            second: l.second,
+            micro: l.micro,
+        })
     }
 }
 
@@ -226,6 +307,10 @@ mod tests {
         Local::new(y, m, d, 10, 20, 30, 0)
     }
 
+    fn apply(r: &Relative, l: Local) -> Local {
+        r.apply_calendar(l).expect("valid calendar adjustment")
+    }
+
     fn ymd(l: Local) -> (i64, i64, i64) {
         (l.year, l.month, l.day)
     }
@@ -234,12 +319,12 @@ mod tests {
     fn month_arithmetic_overflows_like_php() {
         let mut r = Relative::default();
         r.add_unit(Unit::Month, 1);
-        assert_eq!(ymd(r.apply_calendar(at(2010, 1, 31))), (2010, 3, 3));
+        assert_eq!(ymd(apply(&r, at(2010, 1, 31))), (2010, 3, 3));
         let mut r = Relative::default();
         r.add_unit(Unit::Year, -1);
         r.add_unit(Unit::Week, 1);
-        assert_eq!(ymd(r.apply_calendar(at(2012, 2, 29))), (2011, 3, 8));
-        assert_eq!(r.apply_calendar(at(2012, 2, 29)).hour, 10);
+        assert_eq!(ymd(apply(&r, at(2012, 2, 29))), (2011, 3, 8));
+        assert_eq!(apply(&r, at(2012, 2, 29)).hour, 10);
     }
 
     #[test]
@@ -250,7 +335,7 @@ mod tests {
                 day: days,
                 ..Relative::default()
             };
-            ymd(r.apply_calendar(at(2010, 10, 4)))
+            ymd(apply(&r, at(2010, 10, 4)))
         };
         assert_eq!(target(1, 1, 0), (2010, 10, 4)); // `monday`
         assert_eq!(target(1, 0, 0), (2010, 10, 11)); // `next monday`
@@ -267,15 +352,29 @@ mod tests {
             ..Relative::default()
         };
         r.add_unit(Unit::Month, 1);
-        assert_eq!(ymd(r.apply_calendar(at(2010, 1, 31))), (2010, 2, 1));
+        assert_eq!(ymd(apply(&r, at(2010, 1, 31))), (2010, 2, 1));
         let mut r = Relative {
             day_of: Some(DayOf::Last),
             ..Relative::default()
         };
-        assert_eq!(ymd(r.apply_calendar(at(2010, 2, 5))), (2010, 2, 28));
+        assert_eq!(ymd(apply(&r, at(2010, 2, 5))), (2010, 2, 28));
         r.add_unit(Unit::Month, 1);
-        assert_eq!(ymd(r.apply_calendar(at(2010, 1, 31))), (2010, 2, 28));
-        assert_eq!(ymd(r.apply_calendar(at(2010, 12, 15))), (2011, 1, 31));
+        assert_eq!(ymd(apply(&r, at(2010, 1, 31))), (2010, 2, 28));
+        assert_eq!(ymd(apply(&r, at(2010, 12, 15))), (2011, 1, 31));
+    }
+
+    #[test]
+    fn overflowed_units_are_rejected() {
+        let mut r = Relative::default();
+        r.add_unit(Unit::Week, i64::MAX);
+        assert!(r.apply_calendar(at(2010, 1, 1)).is_none());
+
+        let mut r = Relative {
+            day: i64::MIN,
+            ..Default::default()
+        };
+        r.negate();
+        assert!(r.apply_calendar(at(2010, 1, 1)).is_none());
     }
 
     #[test]

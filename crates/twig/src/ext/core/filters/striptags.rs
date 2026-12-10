@@ -1,4 +1,5 @@
 use super::super::util::{s, text};
+use crate::error::ErrorKind;
 use crate::runtime::{Natives, Params};
 use crate::value::Value;
 
@@ -14,10 +15,20 @@ pub(super) fn register(n: &mut Natives) {
             let t = text(c, &a[0])?;
             let allowed = match &a[1] {
                 Value::Null => String::new(),
-                Value::Array(arr) => arr
-                    .values()
-                    .map(|v| format!("<{}>", text(c, v).unwrap_or_default().to_lowercase()))
-                    .collect(),
+                Value::Array(arr) => {
+                    let mut allowed = String::new();
+                    for value in arr.values() {
+                        let tag = match text(c, value) {
+                            Ok(tag) => tag,
+                            Err(e) if e.kind() == ErrorKind::Security => return Err(e),
+                            Err(_) => String::new(),
+                        };
+                        allowed.push('<');
+                        allowed.push_str(&tag.to_lowercase());
+                        allowed.push('>');
+                    }
+                    allowed
+                }
                 other => text(c, other)?.to_lowercase(),
             };
             Ok(s(strip_tags(&t, &allowed)))

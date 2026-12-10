@@ -7,7 +7,7 @@ pub(super) fn register(n: &mut Natives) {
         "default",
         Params::new().req("value").opt("default", ""),
         |c, a| {
-            if super::super::tests::is_empty(c, &a[0]) {
+            if super::super::tests::is_empty(c, &a[0])? {
                 Ok(a[1].clone())
             } else {
                 Ok(a[0].clone())

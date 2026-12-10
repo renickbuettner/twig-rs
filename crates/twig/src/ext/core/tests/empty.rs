@@ -1,29 +1,35 @@
+use crate::error::{Error, ErrorKind};
 use crate::runtime::{Call, Natives, Params};
 use crate::value::Value;
 
-pub(crate) fn is_empty(c: &Call<'_, '_>, v: &Value) -> bool {
+pub(crate) fn is_empty(c: &Call<'_, '_>, v: &Value) -> Result<bool, Error> {
     match v {
-        Value::Null => true,
-        Value::Bool(b) => !b,
-        Value::Str(s) => s.is_empty(),
-        Value::Array(a) => a.is_empty(),
-        Value::Markup(m) => m.is_empty(),
+        Value::Null => Ok(true),
+        Value::Bool(b) => Ok(!b),
+        Value::Str(s) => Ok(s.is_empty()),
+        Value::Array(a) => Ok(a.is_empty()),
+        Value::Markup(m) => Ok(m.is_empty()),
         Value::Object(o) => {
             let acc = c.interp.environment_access();
             if let Some(n) = acc.count(&**o) {
-                return n == 0;
+                return Ok(n == 0);
             }
             if let Some(p) = acc.iterate(&**o) {
-                return p.is_empty();
+                return Ok(p.is_empty());
             }
-            matches!(acc.object_to_string(&**o), Ok(s) if s.is_empty())
+            match acc.try_object_to_string(&**o) {
+                Ok(Some(s)) => Ok(s.is_empty()),
+                Ok(None) => Ok(false),
+                Err(e) if e.kind() == ErrorKind::Security => Err(e),
+                Err(_) => Ok(false),
+            }
         }
-        _ => false,
+        _ => Ok(false),
     }
 }
 
 pub(super) fn register(n: &mut Natives) {
     n.test("empty", Params::new().req("value"), |c, a| {
-        Ok(Value::Bool(is_empty(c, &a[0])))
+        Ok(Value::Bool(is_empty(c, &a[0])?))
     });
 }

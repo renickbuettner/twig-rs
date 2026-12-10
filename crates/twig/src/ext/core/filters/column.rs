@@ -1,19 +1,24 @@
 use super::super::util::{pairs, text};
+use crate::error::{Error, ErrorKind};
 use crate::runtime::{Call, Natives, Params};
 use crate::value::{Array, Key, Value};
 
-fn field(c: &Call<'_, '_>, row: &Value, name: &Value) -> Option<Value> {
+fn field(c: &Call<'_, '_>, row: &Value, name: &Value) -> Result<Option<Value>, Error> {
     match row {
-        Value::Array(a) => Key::from_value(name).and_then(|k| a.get(&k).cloned()),
+        Value::Array(a) => Ok(Key::from_value(name).and_then(|k| a.get(&k).cloned())),
         Value::Object(o) => {
-            let n = text(c, name).ok()?;
-            c.interp
-                .environment_access()
-                .property(&**o, &n)
-                .ok()
-                .flatten()
+            let n = match text(c, name) {
+                Ok(n) => n,
+                Err(e) if e.kind() == ErrorKind::Security => return Err(e),
+                Err(_) => return Ok(None),
+            };
+            match c.interp.environment_access().property(&**o, &n) {
+                Ok(value) => Ok(value),
+                Err(e) if e.kind() == ErrorKind::Security => Err(e),
+                Err(_) => Ok(None),
+            }
         }
-        _ => None,
+        _ => Ok(None),
     }
 }
 
@@ -33,17 +38,18 @@ pub(super) fn register(n: &mut Natives) {
             };
             let mut out = Array::new();
             for (_, row) in rows {
-                let Some(v) = (if a[1].is_null() {
+                let selected = if a[1].is_null() {
                     Some(row.clone())
                 } else {
-                    field(c, &row, &a[1])
-                }) else {
+                    field(c, &row, &a[1])?
+                };
+                let Some(v) = selected else {
                     continue;
                 };
                 let key = if a[2].is_null() {
                     None
                 } else {
-                    field(c, &row, &a[2]).and_then(|k| Key::from_value(&k))
+                    field(c, &row, &a[2])?.and_then(|k| Key::from_value(&k))
                 };
                 match key {
                     Some(k) => out.insert(k, v),

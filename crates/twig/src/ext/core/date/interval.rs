@@ -50,11 +50,12 @@ impl IntervalValue {
                         (false, 'Y') => out.years = n,
                         (false, 'M') => out.months = n,
                         (false, 'W') => {
-                            out.days += n * 7;
+                            let days = n.checked_mul(7).ok_or_else(bad)?;
+                            out.days = out.days.checked_add(days).ok_or_else(bad)?;
                             weeks_or_days = true;
                         }
                         (false, 'D') => {
-                            out.days += n;
+                            out.days = out.days.checked_add(n).ok_or_else(bad)?;
                             weeks_or_days = true;
                         }
                         (true, 'H') => out.hours = n,
@@ -181,6 +182,13 @@ mod tests {
                 )),
                 "{bad}"
             );
+        }
+    }
+
+    #[test]
+    fn rejects_week_scaling_and_day_accumulation_overflow() {
+        for spec in ["P9223372036854775807W", "P1317624576693539401W1D"] {
+            assert!(IntervalValue::from_spec(spec).is_err(), "{spec}");
         }
     }
 

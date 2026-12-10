@@ -30,16 +30,55 @@ fn failure(class: &str, method: &str, input: &str, e: &super::parse::ParseError)
     )
 }
 
+fn arithmetic_failure(class: &str, method: &str) -> String {
+    let prefix = if method == "__construct" {
+        String::new()
+    } else {
+        format!("{class}::{method}(): ")
+    };
+    format!("{prefix}Date/time arithmetic overflow")
+}
+
+fn checked_local_seconds(local: &Local) -> Option<i64> {
+    local
+        .days()
+        .checked_mul(86_400)?
+        .checked_add(local.hour.checked_mul(3_600)?)?
+        .checked_add(local.minute.checked_mul(60)?)?
+        .checked_add(local.second)
+}
+
+fn checked_local_to_timestamp(local: &Local, zone: &Zone) -> Option<i64> {
+    let naive = checked_local_seconds(local)?;
+    naive.checked_sub(zone.info_at(naive).offset)?;
+    let timestamp = zone.local_to_timestamp(local);
+    timestamp.checked_add(zone.info_at(timestamp).offset)?;
+    Some(timestamp)
+}
+
 impl DateTimeValue {
     /// A `DateTime` (or `DateTimeImmutable`) at a Unix timestamp plus microseconds.
     pub fn new(ts: i64, micro: i64, zone: Zone, immutable: bool) -> Self {
-        let ts = ts + micro.div_euclid(MICROS);
+        let carry = micro.div_euclid(MICROS);
+        let ts = match ts.checked_add(carry) {
+            Some(ts) => ts,
+            None if carry < 0 => i64::MIN,
+            None => i64::MAX,
+        };
         Self {
             ts,
             micro: micro.rem_euclid(MICROS),
             zone,
             immutable,
         }
+    }
+    fn try_new(ts: i64, micro: i64, zone: Zone, immutable: bool) -> Option<Self> {
+        Some(Self {
+            ts: ts.checked_add(micro.div_euclid(MICROS))?,
+            micro: micro.rem_euclid(MICROS),
+            zone,
+            immutable,
+        })
     }
 
     /// The PHP class name.
@@ -73,7 +112,12 @@ impl DateTimeValue {
 
     /// The civil (wall-clock) fields in the zone.
     pub fn local(&self) -> Local {
-        Local::from_utc_seconds(self.ts + self.zone.info_at(self.ts).offset, self.micro)
+        let offset = self.zone.info_at(self.ts).offset;
+        let seconds =
+            self.ts
+                .checked_add(offset)
+                .unwrap_or(if offset < 0 { i64::MIN } else { i64::MAX });
+        Local::from_utc_seconds(seconds, self.micro)
     }
 
     /// Formats like PHP `date()`.
@@ -102,8 +146,9 @@ impl DateTimeValue {
             "DateTime"
         };
         let parsed = parse(input).map_err(|e| failure(class, "__construct", input, &e))?;
-        let base = Self::new(now.0, now.1, zone.clone(), immutable);
-        Ok(base.resolve(&parsed, true))
+        let base = Self::try_new(now.0, now.1, zone.clone(), immutable)
+            .ok_or_else(|| arithmetic_failure(class, "__construct"))?;
+        base.resolve(&parsed, true, "__construct")
     }
 
     /// `$date->modify($modifier)` on a copy.
@@ -115,11 +160,11 @@ impl DateTimeValue {
                 self.class()
             ));
         }
-        Ok(self.resolve(&parsed, false))
+        self.resolve(&parsed, false, "modify")
     }
 
     /// Applies a parsed string to `self` as the base time (timelib's `fill_holes` + update).
-    fn resolve(&self, p: &Parsed, constructor: bool) -> Self {
+    fn resolve(&self, p: &Parsed, constructor: bool, method: &str) -> Result<Self, String> {
         let mut zone = self.zone.clone();
         let (mut ts, mut micro) = (self.ts, self.micro);
         if let Some((secs, us)) = p.timestamp {
@@ -128,7 +173,10 @@ impl DateTimeValue {
         if constructor && let Some(z) = &p.zone {
             zone = z.clone();
         }
-        let base = Local::from_utc_seconds(ts + zone.info_at(ts).offset, micro);
+        let base_seconds = ts
+            .checked_add(zone.info_at(ts).offset)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        let base = Local::from_utc_seconds(base_seconds, micro);
         let (mut h, mut mi, mut s, mut us) = (base.hour, base.minute, base.second, base.micro);
         match p.time {
             Some((ph, pmi, ps, pus)) => (h, mi, s, us) = (ph, pmi, ps, pus),
@@ -144,11 +192,33 @@ impl DateTimeValue {
             s,
             us,
         );
-        let local = p.rel.apply_calendar(local);
-        let ts = zone.local_to_timestamp(&local);
-        let micro = local.micro + p.rel.micro;
-        let secs = p.rel.hour * 3600 + p.rel.minute * 60 + p.rel.second;
-        Self::new(ts + secs, micro, zone, self.immutable)
+        let local = p
+            .rel
+            .apply_calendar(local)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        let ts = checked_local_to_timestamp(&local, &zone)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        let micro = local
+            .micro
+            .checked_add(p.rel.micro)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        let secs = p
+            .rel
+            .hour
+            .checked_mul(3_600)
+            .and_then(|hours| {
+                p.rel
+                    .minute
+                    .checked_mul(60)
+                    .and_then(|minutes| hours.checked_add(minutes))
+            })
+            .and_then(|secs| secs.checked_add(p.rel.second))
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        let ts = ts
+            .checked_add(secs)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))?;
+        Self::try_new(ts, micro, zone, self.immutable)
+            .ok_or_else(|| arithmetic_failure(self.class(), method))
     }
 }
 
@@ -334,6 +404,26 @@ mod tests {
             )
         );
         assert!(d.modified("@5").is_err());
+    }
+
+    #[test]
+    fn arithmetic_overflow_is_a_clean_error() {
+        let offset_error =
+            DateTimeValue::from_input("now", &Zone::from_offset(1), (i64::MAX, 0), false)
+                .expect_err("zone offset overflows");
+        assert!(offset_error.contains("arithmetic overflow"));
+
+        let base = utc("2010-10-04 13:45:00.25");
+        assert!(
+            base.modified("+9223372036854775807 microseconds")
+                .expect_err("microsecond addition overflows")
+                .contains("arithmetic overflow")
+        );
+        assert!(
+            base.modified("+9223372036854775807 weeks")
+                .expect_err("relative week scaling overflows")
+                .contains("arithmetic overflow")
+        );
     }
 
     impl DateTimeValue {

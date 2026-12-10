@@ -204,10 +204,15 @@ impl Compiler {
                 other => vec![other],
             };
             self.alternation(&branches, |s, b| {
-                let len = b.fixed_len().ok_or_else(|| {
+                let len = b
+                    .fixed_len()
+                    .map_err(|_| Fail::Invalid("Regular expression is too large.".into()))?;
+                let len = len.ok_or_else(|| {
                     Fail::Invalid("lookbehind assertion is not fixed length".into())
                 })?;
-                s.emit(Inst::Back(len as u32))?;
+                let len = u32::try_from(len)
+                    .map_err(|_| Fail::Invalid("Regular expression is too large.".into()))?;
+                s.emit(Inst::Back(len))?;
                 s.node(b)?;
                 s.emit(Inst::AtPos(origin))?;
                 Ok(())
@@ -271,5 +276,24 @@ impl Compiler {
             }
         }
         Ok(())
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rejects_overflowing_lookbehind_length() {
+        let parsed = super::super::parser::parse(
+            "(?<=(?:(?:(?:(?:a{65535}){65535}){65535}){65535}){65535})b",
+            "",
+        )
+        .expect("pattern parses");
+        let error = compile(&parsed.node, parsed.groups)
+            .err()
+            .expect("oversized lookbehind is rejected");
+        assert!(
+            matches!(error, Fail::Invalid(message) if message == "Regular expression is too large.")
+        );
     }
 }

@@ -92,22 +92,44 @@ impl Node {
     }
 
     /// The exact length in characters, when it is the same for every match.
-    pub(super) fn fixed_len(&self) -> Option<usize> {
+    pub(super) fn fixed_len(&self) -> Result<Option<usize>, ()> {
         match self {
-            Node::Char(..) | Node::Any(_) | Node::Class(_) => Some(1),
-            Node::Empty | Node::Assert(_) | Node::Look { .. } => Some(0),
-            Node::Fail => Some(0),
-            Node::Backref(..) => None,
-            Node::Cat(v) => v.iter().try_fold(0usize, |n, x| Some(n + x.fixed_len()?)),
-            Node::Alt(v) => {
-                let first = v.first()?.fixed_len()?;
-                v.iter()
-                    .all(|x| x.fixed_len() == Some(first))
-                    .then_some(first)
+            Node::Char(..) | Node::Any(_) | Node::Class(_) => Ok(Some(1)),
+            Node::Empty | Node::Assert(_) | Node::Look { .. } | Node::Fail => Ok(Some(0)),
+            Node::Backref(..) => Ok(None),
+            Node::Cat(v) => {
+                let mut len = 0usize;
+                for node in v {
+                    let Some(node_len) = node.fixed_len()? else {
+                        return Ok(None);
+                    };
+                    len = len.checked_add(node_len).ok_or(())?;
+                }
+                Ok(Some(len))
             }
-            Node::Group(n, _) | Node::Atomic(n) => n.fixed_len(),
+            Node::Alt(v) => {
+                let Some(first) = v.first() else {
+                    return Ok(None);
+                };
+                let Some(first_len) = first.fixed_len()? else {
+                    return Ok(None);
+                };
+                for node in v.iter().skip(1) {
+                    if node.fixed_len()? != Some(first_len) {
+                        return Ok(None);
+                    }
+                }
+                Ok(Some(first_len))
+            }
+            Node::Group(node, _) | Node::Atomic(node) => node.fixed_len(),
             Node::Repeat { node, min, max, .. } => {
-                (Some(*min) == *max).then(|| node.fixed_len().map(|l| l * *min as usize))?
+                if Some(*min) != *max {
+                    return Ok(None);
+                }
+                let Some(len) = node.fixed_len()? else {
+                    return Ok(None);
+                };
+                Ok(Some(len.checked_mul(*min as usize).ok_or(())?))
             }
         }
     }

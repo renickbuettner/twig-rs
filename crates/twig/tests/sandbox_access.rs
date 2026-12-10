@@ -108,7 +108,7 @@ fn property_getters_are_authorized_before_access_and_called_once() {
             policy,
             Autoescape::Off,
         )
-        .is_ok()
+        .is_err()
     );
     assert_eq!(counts.properties.load(Ordering::SeqCst), 0);
 
