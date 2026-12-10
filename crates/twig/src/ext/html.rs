@@ -5,6 +5,7 @@ use crate::error::Error;
 use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value, php};
 use std::borrow::Cow;
+use std::collections::HashSet;
 
 #[derive(Debug, Default, Clone)]
 /// `Twig\Extension\HtmlExtension`: adds `html_classes()` and the `data_uri` filter.
@@ -24,10 +25,9 @@ impl Extension for HtmlExtension {
     }
 
     fn register_natives(&self, natives: &mut Natives) {
-        natives.function("html_classes", Params::new().variadic(), |c, args| {
-            let access = c.interp.environment_access();
-            let classes = html_classes(&access, &args)?;
-            Ok(Value::from(classes.join(" ")))
+        natives.function("html_classes", Params::new().variadic(), |call, args| {
+            let classes = html_classes(&args[0]).map_err(|message| call.error(message))?;
+            Ok(Value::from(classes))
         });
         natives.filter(
             "data_uri",
@@ -44,38 +44,55 @@ impl Extension for HtmlExtension {
     }
 }
 
-fn html_classes(access: &crate::value::Access<'_>, args: &[Value]) -> Result<Vec<String>, Error> {
-    let mut classes = Vec::new();
-    for arg in args {
+fn html_classes(args: &Value) -> Result<String, String> {
+    let Value::Array(args) = args else {
+        return Ok(String::new());
+    };
+    let mut output = String::new();
+    let mut seen = HashSet::new();
+    for (argument_index, arg) in args.iter() {
+        // Only the error paths need the argument position as text.
+        let index = || match argument_index {
+            Key::Int(index) => index.to_string(),
+            Key::Str(index) => index.to_string(),
+        };
         match arg {
+            Value::Str(class) => push_class(&mut output, &mut seen, class),
+            Value::Markup(markup) => push_class(&mut output, &mut seen, markup.content()),
             Value::Array(map) => {
-                for (key, value) in map.iter() {
-                    let candidate = match key {
-                        Key::Int(_) => {
-                            Some(php::to_php_string(access, value).map_err(Error::from)?)
-                        }
-                        Key::Str(name) if php::truthy(value) => Some(name.to_string()),
-                        Key::Str(_) => None,
+                for (key, condition) in map.iter() {
+                    let Key::Str(class) = key else {
+                        let Key::Int(key) = key else { continue };
+                        return Err(format!(
+                            "The \"html_classes\" function argument {} (key {key}) should be a string, got \"int\".",
+                            index()
+                        ));
                     };
-                    if let Some(candidate) = candidate {
-                        push_class(&mut classes, &candidate);
+                    if php::truthy(condition) {
+                        push_class(&mut output, &mut seen, class);
                     }
                 }
             }
-            value => {
-                let candidate = php::to_php_string(access, value).map_err(Error::from)?;
-                push_class(&mut classes, &candidate);
+            arg => {
+                return Err(format!(
+                    "The \"html_classes\" function argument {} should be either a string or an array, got \"{}\".",
+                    index(),
+                    arg.type_name()
+                ));
             }
         }
     }
-    Ok(classes)
+    Ok(output)
 }
 
-fn push_class(classes: &mut Vec<String>, candidate: &str) {
-    let class = candidate.trim();
-    if !class.is_empty() && !classes.iter().any(|existing| existing == class) {
-        classes.push(class.to_owned());
+fn push_class<'a>(output: &mut String, seen: &mut HashSet<&'a str>, candidate: &'a str) {
+    if candidate.is_empty() || !seen.insert(candidate) {
+        return;
     }
+    if !output.is_empty() {
+        output.push(' ');
+    }
+    output.push_str(candidate);
 }
 
 fn data_uri(
@@ -116,12 +133,31 @@ fn data_uri_from_bytes(
                 Key::Str(name) => uri.push_str(name),
             }
             uri.push('=');
-            uri.push_str(&php::to_php_string(access, value).map_err(Error::from)?);
+            let value = php::to_php_string(access, value).map_err(Error::from)?;
+            raw_url_encode(value.as_bytes(), &mut uri);
         }
     }
-    uri.push_str(";base64,");
-    encode_base64(bytes, &mut uri);
+    if mime.starts_with("text/") {
+        uri.push(',');
+        raw_url_encode(bytes, &mut uri);
+    } else {
+        uri.push_str(";base64,");
+        encode_base64(bytes, &mut uri);
+    }
     Ok(uri)
+}
+
+fn raw_url_encode(bytes: &[u8], output: &mut String) {
+    const HEX: &[u8; 16] = b"0123456789ABCDEF";
+    for &byte in bytes {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_' | b'.' | b'~') {
+            output.push(char::from(byte));
+        } else {
+            output.push('%');
+            output.push(char::from(HEX[usize::from(byte >> 4)]));
+            output.push(char::from(HEX[usize::from(byte & 0x0f)]));
+        }
+    }
 }
 
 fn sniff_mime(bytes: &[u8]) -> &'static str {
@@ -131,15 +167,34 @@ fn sniff_mime(bytes: &[u8]) -> &'static str {
         "image/jpeg"
     } else if bytes.starts_with(b"GIF87a") || bytes.starts_with(b"GIF89a") {
         "image/gif"
-    } else if bytes.get(8..12) == Some(&b"WEBP"[..]) && bytes.starts_with(b"RIFF") {
+    } else if bytes.starts_with(b"RIFF") && bytes.get(8..12) == Some(&b"WEBP"[..]) {
         "image/webp"
     } else if bytes.starts_with(b"%PDF-") {
         "application/pdf"
-    } else if bytes.trim_ascii_start().starts_with(b"<svg") {
+    } else if is_svg(bytes) {
         "image/svg+xml"
+    } else if is_plain_text(bytes) {
+        "text/plain"
     } else {
         "application/octet-stream"
     }
+}
+
+fn is_svg(bytes: &[u8]) -> bool {
+    let trimmed = bytes.trim_ascii_start();
+    let Some(rest) = trimmed.strip_prefix(b"<svg") else {
+        return false;
+    };
+    rest.first()
+        .is_some_and(|byte| byte.is_ascii_whitespace() || matches!(byte, b'>' | b'/'))
+}
+
+fn is_plain_text(bytes: &[u8]) -> bool {
+    !bytes.is_empty()
+        && std::str::from_utf8(bytes).is_ok()
+        && bytes
+            .iter()
+            .all(|byte| !byte.is_ascii_control() || matches!(byte, b'\t' | b'\n' | b'\r' | 0x0c))
 }
 
 fn encode_base64(bytes: &[u8], output: &mut String) {
@@ -171,9 +226,16 @@ fn encode_base64(bytes: &[u8], output: &mut String) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::Environment;
 
-    fn access() -> crate::value::Access<'static> {
-        crate::value::Access::open()
+    fn render(source: &str, context: Array) -> Result<String, Error> {
+        let mut environment = Environment::new();
+        environment
+            .add_extension(HtmlExtension)
+            .map_err(Error::runtime)?;
+        environment
+            .create_template_named(source, Some("index.twig"))?
+            .render(context)
     }
 
     #[test]
@@ -189,85 +251,89 @@ mod tests {
     }
 
     #[test]
-    fn html_classes_merges_strings_and_conditional_maps() {
-        let mut map = Array::new();
-        map.insert_str("enabled", Value::Bool(true));
-        map.insert_str("disabled", Value::Bool(false));
-        map.insert(Key::Int(0), Value::str(" numbered "));
-        let result = html_classes(
-            &access(),
-            &[Value::str(" alpha "), Value::array(map), Value::str("beta")],
-        );
-        assert_eq!(
-            result.map(|classes| classes.join(" ")).unwrap_or_default(),
-            "alpha enabled numbered beta"
-        );
+    fn upstream_fixtures_render_through_environment() {
+        let html_classes = "{{ html_classes('a', {'b': true, 'c': false}, 'd', false ? 'e', true ? 'f', '0') }}\n{% set class_a = 'a' %}\n{%- set class_b -%}\nb\n{%- endset -%}\n{{ html_classes(class_a) }}\n{{ html_classes(class_b) }}\n{{ html_classes({ (class_a): true }) }}\n{{ html_classes({ (class_b): true }) }}";
+        let data_uri = [
+            "{{ 'foobar#'|data_uri(parameters={charset: \"utf-8\", foo: \"$bar\"}) }}",
+            "{{ '<b>foobar</b>'|data_uri(mime=\"text/html\", parameters={charset: \"ascii\"}) }}",
+        ];
+        let cases: [(&str, Result<&str, &str>); 5] = [
+            (html_classes, Ok("a b d f 0\na\nb\na\nb")),
+            (
+                data_uri[0],
+                Ok("data:text/plain;charset=utf-8;foo=%24bar,foobar%23"),
+            ),
+            (
+                data_uri[1],
+                Ok("data:text/html;charset=ascii,%3Cb%3Efoobar%3C%2Fb%3E"),
+            ),
+            (
+                "{{ html_classes(['foo']) }}",
+                Err(
+                    "The \"html_classes\" function argument 0 (key 0) should be a string, got \"int\"",
+                ),
+            ),
+            (
+                "{{ html_classes(true) }}",
+                Err(
+                    "The \"html_classes\" function argument 0 should be either a string or an array, got \"bool\"",
+                ),
+            ),
+        ];
+        for (template, expected) in cases {
+            match (render(template, Array::new()), expected) {
+                (Ok(actual), Ok(expected)) => assert_eq!(actual, expected),
+                (Err(actual), Err(expected)) => assert!(
+                    actual.to_string().contains(expected),
+                    "expected error {expected:?}; got {actual}"
+                ),
+                (actual, expected) => {
+                    panic!("unexpected render result: {actual:?}; expected {expected:?}")
+                }
+            }
+        }
     }
 
     #[test]
-    fn html_classes_deduplicates_and_ignores_empty_and_falsy_values() {
-        let mut map = Array::new();
-        map.insert_str(" repeated ", Value::Bool(true));
-        map.insert_str("nope", Value::Int(0));
-        map.insert_str("zero-string", Value::str("0"));
-        map.insert(Key::Int(4), Value::str(" repeated "));
-        map.insert(Key::Int(5), Value::str("  "));
-        let result = html_classes(
-            &access(),
-            &[
-                Value::str(" repeated "),
-                Value::Null,
-                Value::Bool(false),
-                Value::str(""),
-                Value::array(map),
-            ],
-        );
-        assert_eq!(
-            result.map(|classes| classes.join(" ")).unwrap_or_default(),
-            "repeated"
-        );
+    fn html_classes_preserves_strings_and_deduplicates_in_order() {
+        let output = render(
+            "{{ html_classes(' foo ', {'bar': true}, ' foo ', {'bar': true}) }}",
+            Array::new(),
+        )
+        .unwrap();
+        assert_eq!(output, " foo  bar");
     }
 
     #[test]
-    fn data_uri_encodes_plain_text_and_empty_input() {
-        let access = access();
-        let uri = data_uri(&access, &Value::str("text"), &Value::Null, &Value::Null);
+    fn data_uri_encodes_parameters_and_text_payloads() {
+        let output = render(
+            "{{ 'x'|data_uri(mime='application/octet-stream', parameters={'charset': 'utf-8;base64,INJECT'}) }}",
+            Array::new(),
+        )
+        .unwrap();
         assert_eq!(
-            uri.unwrap_or_default(),
-            "data:application/octet-stream;base64,dGV4dA=="
+            output,
+            "data:application/octet-stream;charset=utf-8%3Bbase64%2CINJECT;base64,eA=="
         );
-        let empty = data_uri(&access, &Value::str(""), &Value::Null, &Value::Null);
-        assert_eq!(
-            empty.unwrap_or_default(),
-            "data:application/octet-stream;base64,"
-        );
+        assert_eq!(sniff_mime(b"plain text"), "text/plain");
+        assert_eq!(sniff_mime(b"<svg width='1'>"), "image/svg+xml");
+        assert_eq!(sniff_mime(b"<svg-not-svg>"), "text/plain");
+        assert_eq!(sniff_mime(b"<svg"), "text/plain");
     }
 
     #[test]
-    fn data_uri_uses_explicit_mime_and_parameters() {
-        let access = access();
-        let mut parameters = Array::new();
-        parameters.insert_str("charset", Value::str("utf-8"));
-        parameters.insert_str("version", Value::Int(1));
-        let uri = data_uri(
-            &access,
-            &Value::str("text"),
-            &Value::str("text/plain"),
-            &Value::array(parameters),
-        );
-        assert_eq!(
-            uri.unwrap_or_default(),
-            "data:text/plain;charset=utf-8;version=1;base64,dGV4dA=="
-        );
-    }
-
-    #[test]
-    fn data_uri_sniffs_png_magic_bytes() {
-        let access = access();
-        let uri = data_uri_from_bytes(&access, b"\x89PNG\r\n\x1a\n", &Value::Null, &Value::Null);
-        assert_eq!(
-            uri.unwrap_or_default(),
-            "data:image/png;base64,iVBORw0KGgo="
-        );
+    fn mime_sniffer_recognizes_supported_signatures() {
+        let cases: &[(&[u8], &str)] = &[
+            (b"\x89PNG\r\n\x1a\n", "image/png"),
+            (b"\xff\xd8\xff", "image/jpeg"),
+            (b"GIF89a", "image/gif"),
+            (b"RIFF1234WEBP", "image/webp"),
+            (b"%PDF-1.7", "application/pdf"),
+            (b"text", "text/plain"),
+            (b"\0\xff", "application/octet-stream"),
+        ];
+        for (input, expected) in cases {
+            assert_eq!(sniff_mime(input), *expected);
+        }
     }
 }
