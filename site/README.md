@@ -14,6 +14,7 @@ python3 -m http.server -d site/dist 8000
 | `templates/pages/*.twig` | one file per page, written to `dist/<name>.html` per language |
 | `content/<code>.json` | all text of the site in one language |
 | `examples/<tag>/main.twig` | the example shown for a tag, plus any templates it extends or includes |
+| `extensions/<name>/main.twig` | the example shown for an optional extension on `extensions.html`; rendered with every optional extension registered (`register_extensions` in `crates/xtask/src/site/mod.rs`) |
 | `assets/` | `site.css` (design tokens, light and dark), `site.js` (theme, menus, TOC), favicon |
 
 - Every example is **rendered at build time**: the output next to the code is real, and an

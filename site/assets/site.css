@@ -309,6 +309,7 @@ main:focus { outline: none; }
   background: var(--surface);
 }
 .chip--tag:hover { border-color: var(--accent); background: var(--accent-soft); }
+.chip--mono { font-family: var(--font-mono); }
 
 /* ---------- Code ---------- */
 :where(.code) { margin: 0; }
@@ -507,6 +508,7 @@ main:focus { outline: none; }
   background: var(--surface); box-shadow: var(--shadow);
 }
 .tag-card > * + * { margin-block-start: var(--space-s); }
+.ext-callables > * + * { margin-block-start: var(--space-2xs); }
 .tag-card__head { display: flex; align-items: center; gap: var(--space-xs); flex-wrap: wrap; }
 .tag-card__title code { font-size: var(--step-1); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 40%, transparent); padding: 0.1em 0.45em; }
 .tag-card > p:not(.tag-card__more) { color: var(--text-muted); }

@@ -3,7 +3,7 @@
   "common": {
     "skip": "本文へスキップ",
     "nav_label": "メイン",
-    "nav": { "index": "概要", "why": "Twig を選ぶ理由", "adopters": "Twig の採用例", "tags": "タグリファレンス" },
+    "nav": { "index": "概要", "why": "Twig を選ぶ理由", "adopters": "Twig の採用例", "tags": "タグリファレンス", "extensions": "拡張機能" },
     "github": "GitHub の twig-rs",
     "theme": "ダークテーマ",
     "menu": "メニュー",
@@ -64,14 +64,16 @@
         { "name": "Intl", "text": "クレート `twig-intl`：CLDR 48 に基づく数値、通貨、日付、表示名を 33 言語で提供します。言語ごとに cargo feature が 1 つあります。" },
         { "name": "Markdown", "text": "クレート `twig-rs-markdown`：CommonMark と GFM 向けの `markdown_to_html`。デフォルトで安全です。" },
         { "name": "HTML と翻訳", "text": "`html_classes`、`data_uri`、そして独自のトランスレーターを使う `trans` フィルター。" }
-      ]
+      ],
+      "more": "すべての拡張機能（設定と例つき）"
     },
     "explore": {
       "eyebrow": "さらに見る",
       "title": "次に読むページ",
       "why": "継承、自動エスケープ、サンドボックス、マクロ。Twig が優れたテンプレート言語である理由を紹介します。",
       "adopters": "Symfony、Shopware、Drupal、Craft CMS などが PHP の Twig を基盤にしています。",
-      "tags": "twig-rs が対応するすべてのコアタグを、短い例とレンダリング結果つきで紹介します。"
+      "tags": "twig-rs が対応するすべてのコアタグを、短い例とレンダリング結果つきで紹介します。",
+      "extensions": "String、HTML、Intl、Markdown など。各オプション拡張機能が追加するものと登録方法。"
     }
   },
   "why": {
@@ -192,6 +194,50 @@
       "guard": "フィルター、関数、テストが利用できない場合に、フォールバックをレンダリングします。",
       "types": "ツール向けに、期待する変数の型を宣言します。何も出力しません。",
       "sandbox": "インクルードしたテンプレートを、ホストのセキュリティポリシーのもとでレンダリングします。"
+    }
+  },
+  "extensions": {
+    "title": "オプションの拡張機能",
+    "description": "twig-rs のオプション拡張機能：それぞれが追加するもの、登録方法、twig-rs がレンダリングした例。",
+    "eyebrow": "コアの先へ",
+    "lead": "拡張機能：{extensions}。デフォルトではどれも登録されていません。必要なものを Environment に追加してください。以下の例はすべて、このページのビルド時に twig-rs {version} がレンダリングしたものです。",
+    "index_label": "すべての拡張機能",
+    "toc": "このページの内容",
+    "provides": "フィルターと関数",
+    "setup": "セットアップ",
+    "api": "API ドキュメント：",
+    "groups": {
+      "bundled": { "title": "twig-rs に同梱", "intro": "`twig-rs` クレートの一部です。追加の依存はありませんが、追加するまで登録されません。" },
+      "crates": { "title": "別クレート", "intro": "それぞれ独立したクレートなので、使わないビルドにはデータも依存も入りません。" }
+    },
+    "names": {
+      "string": "String",
+      "html": "HTML",
+      "translation": "翻訳",
+      "obfuscate": "難読化",
+      "string_loader": "文字列ローダー",
+      "debug": "デバッグ",
+      "intl": "Intl",
+      "markdown": "Markdown",
+      "encoding": "エンコーディング"
+    },
+    "summary": {
+      "string": "`slug` は Symfony の AsciiSlugger と同じように URL スラッグを作り、ラテン、キリル、ギリシャ、ジョージア、アルメニア、ヘブライ、アラビアの各文字に対応します。`u` は文字列をラップし、`truncate`、`camel`、`snake`、`wordwrap` などの Unicode 対応メソッドを提供します。",
+      "html": "`html_classes` はクラス名と条件から class 属性を組み立てます。`data_uri` はコンテンツをデータ URI に変換し、一般的なメディアタイプを推定します。",
+      "translation": "`trans` フィルターは独自のトランスレーターに問い合わせます。`Translator` トレイトを実装するか、メモリ上の `MapTranslator` から始めてください。",
+      "obfuscate": "メールアドレスや外部リンクを文字参照の混在形式で書き出すか、`obfuscate_script()` がブラウザで復元するまでマークアップに含めません。単純なクローラーへの抑止策であり、セキュリティ境界ではありません。",
+      "string_loader": "`template_from_string` はレンダリング時に文字列からテンプレートをコンパイルします。データベースや CMS に保存されたコンテンツ向けです。",
+      "debug": "`dump` はテンプレート開発中に変数、またはコンテキスト全体を出力します。",
+      "intl": "数値、通貨、日付、そして国・言語・通貨・ロケール・タイムゾーンの名前を、33 言語の CLDR 48 データで扱います。ICU ライブラリは不要で、言語ごとの cargo feature でビルドを小さく保てます。",
+      "markdown": "`markdown_to_html` は GitHub の表、取り消し線、タスクリストを含む CommonMark をレンダリングします。デフォルトで生の HTML はエスケープされ、リンク先も検査されます。",
+      "encoding": "WHATWG のすべての文字コード（Windows-1252、ISO-8859-x、GBK、Big5、Shift_JIS など）で、従来の文字コードのテンプレートと出力を扱えます。`convert_encoding` フィルターも提供します。"
+    },
+    "notes": {
+      "translation": "メッセージはセットアップの `MapTranslator` から来ます。メッセージのないキーはそのまま出力されます。",
+      "obfuscate": "ブラウザには通常どおりアドレスが表示されます。ソースには文字参照しか含まれません。",
+      "debug": "`debug: true` がない場合、PHP 版 Twig と同じく `dump` は何も出力しません。",
+      "intl": "例ではデフォルトロケールに `de-DE` を使っています。`locale` と `timezone` 引数で上書きできます。",
+      "encoding": "エンジン内部ではテンプレートを UTF-8 で扱います。`BytesLoader` がテンプレートファイルをデコードし、`render_bytes` が出力をエンコードします。"
     }
   }
 }

@@ -1,0 +1,5 @@
+<p>{{ 1234567.891|format_number }}</p>
+<p>{{ 0.256|format_number(style='percent') }}</p>
+<p>{{ 9.99|format_currency('EUR', locale='fr') }}</p>
+<p>{{ '2026-03-14 15:09'|format_datetime('long', 'short', timezone='UTC') }}</p>
+<p>{{ 'JP'|country_name }} · {{ 'JP'|country_name('ja') }}</p>

@@ -3,7 +3,7 @@
   "common": {
     "skip": "Saltar al contenido",
     "nav_label": "Principal",
-    "nav": { "index": "Resumen", "why": "Por qué Twig", "adopters": "Quién usa Twig", "tags": "Referencia de etiquetas" },
+    "nav": { "index": "Resumen", "why": "Por qué Twig", "adopters": "Quién usa Twig", "tags": "Referencia de etiquetas", "extensions": "Extensiones" },
     "github": "twig-rs en GitHub",
     "theme": "Tema oscuro",
     "menu": "Menú",
@@ -64,14 +64,16 @@
         { "name": "Intl", "text": "Crate `twig-intl`: números, monedas, fechas y nombres localizados de CLDR 48 en 33 idiomas, con una feature de cargo por idioma." },
         { "name": "Markdown", "text": "Crate `twig-rs-markdown`: `markdown_to_html` para CommonMark y GFM, seguro por defecto." },
         { "name": "HTML y traducción", "text": "`html_classes`, `data_uri` y un filtro `trans` sobre tu propio traductor." }
-      ]
+      ],
+      "more": "Todas las extensiones, con configuración y ejemplos"
     },
     "explore": {
       "eyebrow": "Explorar",
       "title": "Por dónde seguir",
       "why": "Herencia, escapado automático, sandbox y macros: lo que hace de Twig un buen lenguaje de plantillas.",
       "adopters": "Symfony, Shopware, Drupal, Craft CMS y otros se apoyan en Twig en PHP.",
-      "tags": "Todas las etiquetas del núcleo que admite twig-rs, con un ejemplo breve y la salida que genera."
+      "tags": "Todas las etiquetas del núcleo que admite twig-rs, con un ejemplo breve y la salida que genera.",
+      "extensions": "String, HTML, Intl, Markdown y más: qué añade cada extensión opcional y cómo registrarla."
     }
   },
   "why": {
@@ -192,6 +194,50 @@
       "guard": "Renderiza una alternativa cuando un filtro, una función o un test no está disponible.",
       "types": "Declara los tipos esperados de las variables para las herramientas; no renderiza nada.",
       "sandbox": "Renderiza las plantillas incluidas bajo la política de seguridad del anfitrión."
+    }
+  },
+  "extensions": {
+    "title": "Extensiones opcionales",
+    "description": "Las extensiones opcionales de twig-rs: qué añade cada una, cómo registrarla y ejemplos renderizados por twig-rs.",
+    "eyebrow": "Más allá del núcleo",
+    "lead": "Extensiones: {extensions}. Ninguna se registra por defecto: añade al Environment las que necesites. Cada ejemplo de esta página lo renderizó twig-rs {version} al construir la página.",
+    "index_label": "Todas las extensiones",
+    "toc": "En esta página",
+    "provides": "Filtros y funciones",
+    "setup": "Configuración",
+    "api": "Documentación de la API:",
+    "groups": {
+      "bundled": { "title": "Incluidas en twig-rs", "intro": "Forman parte del crate `twig-rs`. Sin dependencias adicionales, pero no se registran hasta que las añades." },
+      "crates": { "title": "Crates separados", "intro": "Un crate cada una, para que sus datos y dependencias no entren en builds que no las usan." }
+    },
+    "names": {
+      "string": "String",
+      "html": "HTML",
+      "translation": "Traducción",
+      "obfuscate": "Ofuscación",
+      "string_loader": "Cargador de cadenas",
+      "debug": "Depuración",
+      "intl": "Intl",
+      "markdown": "Markdown",
+      "encoding": "Codificación"
+    },
+    "summary": {
+      "string": "`slug` genera slugs de URL como el AsciiSlugger de Symfony, para texto latino, cirílico, griego, georgiano, armenio, hebreo y árabe. `u` envuelve una cadena para usar métodos Unicode como `truncate`, `camel`, `snake` y `wordwrap`.",
+      "html": "`html_classes` construye un atributo class a partir de nombres y condiciones. `data_uri` convierte un contenido en una URI de datos y detecta los tipos de medio habituales.",
+      "translation": "El filtro `trans` consulta a tu propio traductor: implementa el trait `Translator` o empieza con el `MapTranslator` en memoria.",
+      "obfuscate": "Escribe direcciones de correo y enlaces salientes como referencias de caracteres mezcladas, o los deja fuera del marcado hasta que `obfuscate_script()` los restaura en el navegador. Disuade a rastreadores simples; no es una barrera de seguridad.",
+      "string_loader": "`template_from_string` compila una plantilla a partir de una cadena durante el renderizado, para contenido guardado en una base de datos o un CMS.",
+      "debug": "`dump` muestra variables, o todo el contexto, mientras desarrollas una plantilla.",
+      "intl": "Números, monedas, fechas y nombres de países, idiomas, monedas, locales y zonas horarias, con datos de CLDR 48 para 33 idiomas. Sin biblioteca ICU: una feature de cargo por idioma mantiene el build pequeño.",
+      "markdown": "`markdown_to_html` renderiza CommonMark con tablas, tachado y listas de tareas de GitHub. Por defecto, el HTML sin procesar se escapa y se comprueban los destinos de los enlaces.",
+      "encoding": "Todos los charsets de WHATWG (Windows-1252, ISO-8859-x, GBK, Big5, Shift_JIS y más) para plantillas y salida en un charset heredado, y el filtro `convert_encoding`."
+    },
+    "notes": {
+      "translation": "Los mensajes vienen del `MapTranslator` de la configuración. Una clave sin mensaje se imprime sin cambios.",
+      "obfuscate": "El navegador muestra la dirección como siempre; el código fuente solo contiene referencias de caracteres.",
+      "debug": "Sin `debug: true`, `dump` no imprime nada, igual que Twig para PHP.",
+      "intl": "Los ejemplos usan `de-DE` como locale por defecto; los argumentos `locale` y `timezone` lo sustituyen.",
+      "encoding": "Dentro del motor, las plantillas se procesan en UTF-8. `BytesLoader` decodifica los archivos de plantilla y `render_bytes` codifica la salida."
     }
   }
 }

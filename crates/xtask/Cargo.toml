@@ -7,3 +7,7 @@ publish = false
 
 [dependencies]
 twig-rs = { path = "../twig" }
+# The extensions page renders its examples with the optional crates registered.
+twig-intl = { path = "../twig-intl", default-features = false, features = ["datetime", "lang-de", "lang-fr", "lang-ja"] }
+twig-rs-markdown = { path = "../twig-markdown" }
+twig-encoding = { path = "../twig-encoding" }

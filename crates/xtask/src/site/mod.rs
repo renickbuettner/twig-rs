@@ -5,6 +5,9 @@
 //!   extends or includes. Each example is rendered at build time, so the output shown next to the
 //!   code is real. A directory with `policy.txt` (`tags: ...` and `filters: ...` lines) renders
 //!   under a strict `Sandbox` with that allow-list; a refusal is shown as the output.
+//! - `site/extensions/<name>/` holds the examples of the extensions page, laid out the same way.
+//!   They render with every optional extension registered ([`register_extensions`]); the tag
+//!   examples keep a bare environment, so `guard` still shows its fallback.
 //! - `site/assets/` is copied to `<out>/assets/`.
 
 mod highlight;
@@ -39,7 +42,8 @@ pub fn build(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         ));
     }
 
-    let examples = render_examples(&site.join("examples"))?;
+    let examples = render_examples(&site.join("examples"), |_| Ok(()))?;
+    let extension_examples = render_examples(&site.join("extensions"), register_extensions)?;
     // Strict: a misspelt variable or a tag without an example fails the build.
     let mut env = Environment::with_options(EnvironmentOptions {
         strict_variables: true,
@@ -52,6 +56,7 @@ pub fn build(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     env.set_loader(loader);
     env.add_global("site", site_globals(&root)?);
     env.add_global("examples", Value::array(examples));
+    env.add_global("extension_examples", Value::array(extension_examples));
 
     if out.exists() {
         fs::remove_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
@@ -245,8 +250,32 @@ fn site_globals(root: &Path) -> Result<Value, String> {
     Ok(Value::array(site))
 }
 
-/// Renders every `examples/<name>/main.twig` and returns `{name: {files, output, ...}}`.
-fn render_examples(dir: &Path) -> Result<Array, String> {
+/// The environment setup of a group of examples.
+type Setup = fn(&mut Environment) -> Result<(), String>;
+
+/// Every optional extension, configured as the snippets on the extensions page show it.
+fn register_extensions(env: &mut Environment) -> Result<(), String> {
+    use twig_rs::ext::{
+        DebugExtension, HtmlExtension, MapTranslator, ObfuscateExtension, StringExtension,
+        StringLoaderExtension, TranslationExtension,
+    };
+    let translator = MapTranslator::new()
+        .with_message("cart.items", "%count% items in your cart")
+        .with_message("greeting", "Hello %name%!");
+    env.add_extension(StringExtension::new())?;
+    env.add_extension(HtmlExtension::new())?;
+    env.add_extension(TranslationExtension::new(translator))?;
+    env.add_extension(ObfuscateExtension::new())?;
+    env.add_extension(DebugExtension)?;
+    env.add_extension(StringLoaderExtension)?;
+    env.add_extension(twig_intl::IntlExtension::new().with_default_locale("de-DE"))?;
+    env.add_extension(twig_rs_markdown::MarkdownExtension::new())?;
+    env.add_extension(twig_encoding::EncodingExtension::new())?;
+    Ok(())
+}
+
+/// Renders every `<dir>/<name>/main.twig` and returns `{name: {files, output, ...}}`.
+fn render_examples(dir: &Path, setup: Setup) -> Result<Array, String> {
     let mut all = Array::new();
     for example in sorted_entries(dir)? {
         if !example.is_dir() {
@@ -279,7 +308,7 @@ fn render_examples(dir: &Path) -> Result<Array, String> {
             }
         } else {
             (
-                render_one(&example).map_err(|e| format!("example {name}: {e}"))?,
+                render_one(&example, setup).map_err(|e| format!("example {name}: {e}"))?,
                 false,
             )
         };
@@ -300,8 +329,9 @@ fn render_examples(dir: &Path) -> Result<Array, String> {
     Ok(all)
 }
 
-fn render_one(dir: &Path) -> Result<String, String> {
+fn render_one(dir: &Path, setup: Setup) -> Result<String, String> {
     let mut env = Environment::new();
+    setup(&mut env)?;
     let loader = FilesystemLoader::empty(None);
     loader
         .add_path(dir, "__main__")

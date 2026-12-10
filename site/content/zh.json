@@ -3,7 +3,7 @@
   "common": {
     "skip": "跳到正文",
     "nav_label": "主导航",
-    "nav": { "index": "概览", "why": "为什么选 Twig", "adopters": "谁在用 Twig", "tags": "标签参考" },
+    "nav": { "index": "概览", "why": "为什么选 Twig", "adopters": "谁在用 Twig", "tags": "标签参考", "extensions": "扩展" },
     "github": "GitHub 上的 twig-rs",
     "theme": "深色主题",
     "menu": "菜单",
@@ -64,14 +64,16 @@
         { "name": "Intl", "text": "crate `twig-intl`：基于 CLDR 48 的数字、货币、日期和显示名称，覆盖 33 种语言，每种语言对应一个 cargo feature。" },
         { "name": "Markdown", "text": "crate `twig-rs-markdown`：`markdown_to_html` 支持 CommonMark 和 GFM，默认安全。" },
         { "name": "HTML 与翻译", "text": "`html_classes`、`data_uri`，以及基于你自己的翻译器的 `trans` 过滤器。" }
-      ]
+      ],
+      "more": "全部扩展，附配置与示例"
     },
     "explore": {
       "eyebrow": "继续探索",
       "title": "接下来看什么",
       "why": "继承、自动转义、沙箱和宏：Twig 为什么是一门好用的模板语言。",
       "adopters": "Symfony、Shopware、Drupal、Craft CMS 等都在 PHP 中基于 Twig 构建。",
-      "tags": "twig-rs 支持的全部核心标签，各附一个简短示例及其渲染结果。"
+      "tags": "twig-rs 支持的全部核心标签，各附一个简短示例及其渲染结果。",
+      "extensions": "String、HTML、Intl、Markdown 等：每个可选扩展添加了什么，以及如何注册。"
     }
   },
   "why": {
@@ -192,6 +194,50 @@
       "guard": "当某个过滤器、函数或测试不可用时，渲染备用内容。",
       "types": "声明变量的预期类型，供工具使用；不渲染任何内容。",
       "sandbox": "在宿主安全策略下渲染被包含的模板。"
+    }
+  },
+  "extensions": {
+    "title": "可选扩展",
+    "description": "twig-rs 的可选扩展：各自添加了什么、如何注册，以及由 twig-rs 渲染的示例。",
+    "eyebrow": "核心之外",
+    "lead": "扩展：{extensions} 个。默认不注册任何扩展：把需要的添加到 Environment 即可。下面每个示例都由 twig-rs {version} 在构建本页时渲染。",
+    "index_label": "全部扩展",
+    "toc": "本页目录",
+    "provides": "过滤器与函数",
+    "setup": "配置",
+    "api": "API 文档：",
+    "groups": {
+      "bundled": { "title": "随 twig-rs 提供", "intro": "属于 `twig-rs` crate。无额外依赖，但需要添加后才会注册。" },
+      "crates": { "title": "独立 crate", "intro": "每个扩展一个 crate，不用它们的构建不会带上其数据和依赖。" }
+    },
+    "names": {
+      "string": "String",
+      "html": "HTML",
+      "translation": "翻译",
+      "obfuscate": "混淆",
+      "string_loader": "字符串加载器",
+      "debug": "调试",
+      "intl": "Intl",
+      "markdown": "Markdown",
+      "encoding": "编码"
+    },
+    "summary": {
+      "string": "`slug` 按 Symfony AsciiSlugger 的方式生成 URL slug，支持拉丁、西里尔、希腊、格鲁吉亚、亚美尼亚、希伯来和阿拉伯文字。`u` 包装字符串，提供 `truncate`、`camel`、`snake`、`wordwrap` 等支持 Unicode 的方法。",
+      "html": "`html_classes` 根据类名和条件生成 class 属性。`data_uri` 把内容转换为 data URI，并推断常见的媒体类型。",
+      "translation": "`trans` 过滤器调用你自己的翻译器：实现 `Translator` trait，或从内存中的 `MapTranslator` 开始。",
+      "obfuscate": "把电子邮件地址和外部链接写成混合的字符引用，或在 `obfuscate_script()` 于浏览器中还原之前不放进标记。用于阻挡简单爬虫，并非安全边界。",
+      "string_loader": "`template_from_string` 在渲染时把字符串编译为模板，适用于存放在数据库或 CMS 中的内容。",
+      "debug": "`dump` 在开发模板时输出变量或整个上下文。",
+      "intl": "数字、货币、日期，以及国家、语言、货币、区域设置和时区的名称，基于 33 种语言的 CLDR 48 数据。无需 ICU 库：每种语言一个 cargo feature，让构建保持精简。",
+      "markdown": "`markdown_to_html` 渲染 CommonMark，支持 GitHub 的表格、删除线和任务列表。默认转义原始 HTML 并检查链接目标。",
+      "encoding": "支持全部 WHATWG 字符集（Windows-1252、ISO-8859-x、GBK、Big5、Shift_JIS 等），用于旧字符集的模板和输出，并提供 `convert_encoding` 过滤器。"
+    },
+    "notes": {
+      "translation": "消息来自配置中的 `MapTranslator`。没有消息的键会原样输出。",
+      "obfuscate": "浏览器照常显示地址；源代码中只有字符引用。",
+      "debug": "未设置 `debug: true` 时，`dump` 不输出任何内容，与 PHP 版 Twig 相同。",
+      "intl": "示例以 `de-DE` 作为默认区域设置；`locale` 和 `timezone` 参数可覆盖它。",
+      "encoding": "引擎内部以 UTF-8 处理模板。`BytesLoader` 解码模板文件，`render_bytes` 编码输出。"
     }
   }
 }

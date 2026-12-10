@@ -576,7 +576,10 @@ dependencies = [
 name = "xtask"
 version = "0.2.0"
 dependencies = [
+ "twig-encoding",
+ "twig-intl",
  "twig-rs",
+ "twig-rs-markdown",
 ]
 
 [[package]]

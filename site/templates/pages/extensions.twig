@@ -1,0 +1,173 @@
+{% extends 'layouts/base.twig' %}
+{% import 'partials/ui.twig' as ui %}
+{% import 'partials/icons.twig' as icon %}
+
+{% set m = t.extensions %}
+{% set title = m.title %}
+{% set description = m.description %}
+
+{# Group titles, intros and summaries come from the catalogue under the same keys. #}
+{% set groups = {
+  bundled: ['string', 'html', 'translation', 'obfuscate', 'string_loader', 'debug'],
+  crates: ['intl', 'markdown', 'encoding'],
+} %}
+
+{#
+  Per extension: the Rust type, the crate that ships it, its filters and functions as Twig
+  documentation paths (`upstream: false` when Twig has no page for them), and the setup.
+  `site/extensions/<id>/main.twig` is the rendered example; `debug` and `encoding` have none
+  (`dump` prints nothing outside debug mode, `convert_encoding` returns non-UTF-8 bytes).
+  The setups match `register_extensions` in `crates/xtask/src/site/mod.rs`.
+#}
+{% set docs_rs = 'https://docs.rs/twig-rs/latest/twig_rs/ext/struct.' %}
+{% set extensions = {
+  string: {
+    type: 'StringExtension', crate: 'twig-rs', upstream: true,
+    api: docs_rs ~ 'StringExtension.html',
+    callables: ['filters/slug', 'filters/u'],
+    rust: "use twig_rs::ext::StringExtension;\n\nenv.add_extension(StringExtension::new())?;",
+  },
+  html: {
+    type: 'HtmlExtension', crate: 'twig-rs', upstream: true,
+    api: docs_rs ~ 'HtmlExtension.html',
+    callables: ['functions/html_classes', 'filters/data_uri'],
+    rust: "use twig_rs::ext::HtmlExtension;\n\nenv.add_extension(HtmlExtension::new())?;",
+  },
+  translation: {
+    type: 'TranslationExtension', crate: 'twig-rs', upstream: false,
+    api: docs_rs ~ 'TranslationExtension.html',
+    callables: ['filters/trans'],
+    rust: "use twig_rs::ext::{MapTranslator, TranslationExtension};\n\nlet translator = MapTranslator::new()\n    .with_message(\"cart.items\", \"%count% items in your cart\")\n    .with_message(\"greeting\", \"Hello %name%!\");\nenv.add_extension(TranslationExtension::new(translator))?;",
+  },
+  obfuscate: {
+    type: 'ObfuscateExtension', crate: 'twig-rs', upstream: false,
+    api: docs_rs ~ 'ObfuscateExtension.html',
+    callables: ['filters/obfuscate', 'filters/obfuscate_email', 'filters/obfuscate_link', 'functions/obfuscate_script'],
+    rust: "use twig_rs::ext::ObfuscateExtension;\n\nenv.add_extension(ObfuscateExtension::new())?;",
+  },
+  string_loader: {
+    type: 'StringLoaderExtension', crate: 'twig-rs', upstream: true,
+    api: docs_rs ~ 'StringLoaderExtension.html',
+    callables: ['functions/template_from_string'],
+    rust: "use twig_rs::ext::StringLoaderExtension;\n\nenv.add_extension(StringLoaderExtension)?;",
+  },
+  debug: {
+    type: 'DebugExtension', crate: 'twig-rs', upstream: true,
+    api: docs_rs ~ 'DebugExtension.html',
+    callables: ['functions/dump'],
+    rust: "use twig_rs::env::EnvironmentOptions;\nuse twig_rs::ext::DebugExtension;\nuse twig_rs::Environment;\n\nlet mut env = Environment::with_options(EnvironmentOptions {\n    debug: true,\n    ..EnvironmentOptions::default()\n});\nenv.add_extension(DebugExtension)?;",
+  },
+  intl: {
+    type: 'IntlExtension', crate: 'twig-intl', upstream: true,
+    api: 'https://docs.rs/twig-intl',
+    callables: ['filters/format_number', 'filters/format_currency', 'filters/format_datetime', 'filters/format_date', 'filters/format_time', 'filters/country_name', 'filters/language_name', 'filters/currency_name', 'filters/currency_symbol', 'filters/locale_name', 'filters/timezone_name', 'functions/country_timezones'],
+    cargo: 'twig-intl = "' ~ site.version_minor ~ '"',
+    rust: "use twig_intl::IntlExtension;\n\nenv.add_extension(IntlExtension::new().with_default_locale(\"de-DE\"))?;",
+  },
+  markdown: {
+    type: 'MarkdownExtension', crate: 'twig-rs-markdown', upstream: true,
+    api: 'https://docs.rs/twig-rs-markdown',
+    callables: ['filters/markdown_to_html'],
+    cargo: 'twig-rs-markdown = "' ~ site.version_minor ~ '"',
+    rust: "use twig_rs_markdown::MarkdownExtension;\n\nenv.add_extension(MarkdownExtension::new())?;",
+  },
+  encoding: {
+    type: 'EncodingExtension', crate: 'twig-encoding', upstream: true,
+    api: 'https://docs.rs/twig-encoding',
+    callables: ['filters/convert_encoding'],
+    cargo: 'twig-encoding = "' ~ site.version_minor ~ '"',
+    rust: "use twig_encoding::{codec, EncodingExtension};\nuse twig_rs::loader::BytesLoader;\n\nenv.add_extension(EncodingExtension::new())?;\nenv.set_loader(BytesLoader::new(\"windows-1252\").with_codec(codec()));\nlet bytes = env.render_bytes(\"page.twig\", &context)?;",
+  },
+} %}
+
+{% block content %}
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow">{{ m.eyebrow }}</p>
+      <h1>{{ m.title }}</h1>
+      <p class="lead">
+        {{ m.lead|replace({
+          '{extensions}': extensions|length,
+          '{version}': site.version,
+        }) }}
+      </p>
+      <nav class="tag-index" aria-label="{{ m.index_label }}">
+        {% for id, names in groups %}
+          <div class="tag-index__group">
+            <h2 class="tag-index__title">{{ m.groups[id].title }}</h2>
+            <ul class="cluster cluster--tight" role="list">
+              {% for name in names %}
+                <li><a class="chip chip--tag" href="#ext-{{ name }}">{{ m.names[name] }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </nav>
+    </div>
+  </section>
+
+  <div class="container docs-layout">
+    <nav class="toc" aria-label="{{ m.toc }}">
+      <p class="toc__title">{{ m.toc }}</p>
+      <ol class="toc__list" role="list">
+        {% for id, names in groups %}
+          <li>
+            <a href="#{{ id }}">{{ m.groups[id].title }}</a>
+            <ol role="list">
+              {% for name in names %}<li><a href="#ext-{{ name }}">{{ m.names[name] }}</a></li>{% endfor %}
+            </ol>
+          </li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    <div class="docs-content">
+      {% for id, names in groups %}
+        <section class="tag-group" aria-labelledby="{{ id }}">
+          <header class="tag-group__head">
+            <h2 id="{{ id }}">{{ m.groups[id].title }}</h2>
+            <p class="muted">{{ ui.rich(m.groups[id].intro) }}</p>
+          </header>
+          {% for name in names %}
+            {% set ext = extensions[name] %}
+            <article class="tag-card" id="ext-{{ name }}" aria-labelledby="ext-{{ name }}-title">
+              <header class="tag-card__head">
+                <h3 class="tag-card__title" id="ext-{{ name }}-title">{{ m.names[name] }}</h3>
+                <span class="chip chip--muted chip--mono">{{ ext.crate }}</span>
+              </header>
+              <p>{{ ui.rich(m.summary[name]) }}</p>
+              <div class="ext-callables">
+                <p class="pane-label">{{ m.provides }}</p>
+                <ul class="cluster cluster--tight" role="list">
+                  {% for path in ext.callables %}
+                    {% set callable = path|split('/')|last ~ (path starts with 'functions/' ? '()') %}
+                    <li>
+                      {% if ext.upstream %}
+                        <a class="chip chip--tag" href="{{ site.twig_docs }}/{{ path }}.html">{{ callable }}</a>
+                      {% else %}
+                        <span class="chip chip--muted chip--mono">{{ callable }}</span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% if ext.cargo is defined %}
+                {{ ui.code(ext.cargo|e, m.names[name] ~ ': Cargo.toml', 'Cargo.toml', 'compact') }}
+              {% endif %}
+              {{ ui.code(ext.rust|e, m.names[name] ~ ': ' ~ m.setup, m.setup ~ ' · Rust') }}
+              {% if extension_examples[name] is defined %}
+                {{ ui.example(extension_examples[name], m.names[name] ~ ' · ' ~ t.common.example, t.common) }}
+              {% endif %}
+              {% if m.notes[name] is defined %}
+                <p class="muted small">{{ ui.rich(m.notes[name]) }}</p>
+              {% endif %}
+              <p class="tag-card__more">
+                <a href="{{ ext.api }}">{{ m.api }} <code>{{ ext.type }}</code>{{ icon.external() }}</a>
+              </p>
+            </article>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

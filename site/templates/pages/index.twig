@@ -95,6 +95,7 @@ assert_eq!(env.render("hello.twig", &context)?, "<h1>Hello Fabien!</h1>");{% end
           </li>
         {% endfor %}
       </ul>
+      <p><a class="button button--secondary" href="extensions.html">{{ m.extensions.more }} {{ icon.arrow() }}</a></p>
     </div>
   </section>
 
@@ -102,7 +103,7 @@ assert_eq!(env.render("hello.twig", &context)?, "<h1>Hello Fabien!</h1>");{% end
     <div class="container stack-lg">
       {{ ui.section_head(m.explore.eyebrow, m.explore.title, null, 'explore') }}
       <ul class="card-grid" role="list">
-        {% for name, symbol in { why: icon.layers(), adopters: icon.globe(), tags: icon.pen() } %}
+        {% for name, symbol in { why: icon.layers(), adopters: icon.globe(), tags: icon.pen(), extensions: icon.puzzle() } %}
           <li class="card card--link">
             <span class="card__icon">{{ symbol }}</span>
             <h3><a href="{{ name }}.html">{{ t.common.nav[name] }}</a></h3>

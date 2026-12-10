@@ -1,0 +1,3 @@
+{% set active = true %}
+<button class="{{ html_classes('button', {'button--active': active, 'button--busy': false}) }}">Save</button>
+<a href="{{ 'Hello, Twig!'|data_uri(mime='text/plain') }}">hello.txt</a>

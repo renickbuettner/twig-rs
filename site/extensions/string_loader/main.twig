@@ -1,0 +1,2 @@
+{% set source = 'Hello {{ name|upper }}!' %}
+<p>{{ include(template_from_string(source), {name: 'Ada'}) }}</p>

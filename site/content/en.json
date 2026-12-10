@@ -3,7 +3,7 @@
   "common": {
     "skip": "Skip to content",
     "nav_label": "Main",
-    "nav": { "index": "Overview", "why": "Why Twig", "adopters": "Who uses Twig", "tags": "Tag reference" },
+    "nav": { "index": "Overview", "why": "Why Twig", "adopters": "Who uses Twig", "tags": "Tag reference", "extensions": "Extensions" },
     "github": "twig-rs on GitHub",
     "theme": "Dark theme",
     "menu": "Menu",
@@ -64,14 +64,16 @@
         { "name": "Intl", "text": "Crate `twig-intl`: numbers, currencies, dates and display names from CLDR 48 in 33 languages, one cargo feature per language." },
         { "name": "Markdown", "text": "Crate `twig-rs-markdown`: `markdown_to_html` for CommonMark and GFM, safe by default." },
         { "name": "HTML and translation", "text": "`html_classes`, `data_uri`, and a `trans` filter over your own translator." }
-      ]
+      ],
+      "more": "All extensions with setup and examples"
     },
     "explore": {
       "eyebrow": "Explore",
       "title": "Where to next",
       "why": "Inheritance, auto-escaping, sandboxing and macros: what makes Twig a good template language.",
       "adopters": "Symfony, Shopware, Drupal, Craft CMS and more build on Twig in PHP.",
-      "tags": "Every core tag twig-rs supports, with a short example and the output it renders."
+      "tags": "Every core tag twig-rs supports, with a short example and the output it renders.",
+      "extensions": "String, HTML, Intl, Markdown and more: what each optional extension adds and how to register it."
     }
   },
   "why": {
@@ -192,6 +194,50 @@
       "guard": "Render a fallback when a filter, function or test is not available.",
       "types": "Declare the expected variable types for tooling; renders nothing.",
       "sandbox": "Render included templates under the host security policy."
+    }
+  },
+  "extensions": {
+    "title": "Optional extensions",
+    "description": "The optional extensions of twig-rs: what each one adds, how to register it, and examples rendered by twig-rs.",
+    "eyebrow": "Beyond core",
+    "lead": "Extensions: {extensions}. None is registered by default: add the ones you need to the Environment. Each example below was rendered by twig-rs {version} while this page was built.",
+    "index_label": "All extensions",
+    "toc": "On this page",
+    "provides": "Filters and functions",
+    "setup": "Setup",
+    "api": "API documentation:",
+    "groups": {
+      "bundled": { "title": "Bundled with twig-rs", "intro": "Part of the `twig-rs` crate. No extra dependency, but not registered until you add them." },
+      "crates": { "title": "Separate crates", "intro": "One crate each, so their data and dependencies stay out of builds that do not use them." }
+    },
+    "names": {
+      "string": "String",
+      "html": "HTML",
+      "translation": "Translation",
+      "obfuscate": "Obfuscate",
+      "string_loader": "String loader",
+      "debug": "Debug",
+      "intl": "Intl",
+      "markdown": "Markdown",
+      "encoding": "Encoding"
+    },
+    "summary": {
+      "string": "`slug` writes URL slugs the way Symfony’s AsciiSlugger does, for Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text. `u` wraps a string for Unicode-aware methods such as `truncate`, `camel`, `snake` and `wordwrap`.",
+      "html": "`html_classes` builds a class attribute from names and conditions. `data_uri` turns content into a data URI and guesses common media types.",
+      "translation": "The `trans` filter asks a translator of your own: implement the `Translator` trait, or start with the in-memory `MapTranslator`.",
+      "obfuscate": "Writes e-mail addresses and outgoing links as mixed character references, or keeps them out of the markup until `obfuscate_script()` restores them in the browser. A deterrent against simple crawlers, not a security boundary.",
+      "string_loader": "`template_from_string` compiles a template from a string at render time, for content stored in a database or CMS.",
+      "debug": "`dump` prints variables, or the whole context, while you develop a template.",
+      "intl": "Numbers, currencies, dates and the names of countries, languages, currencies, locales and time zones, from CLDR 48 data for 33 languages. No ICU library: one cargo feature per language keeps the build small.",
+      "markdown": "`markdown_to_html` renders CommonMark with GitHub tables, strikethrough and task lists. Raw HTML is escaped and link destinations are checked by default.",
+      "encoding": "All WHATWG charsets (Windows-1252, ISO-8859-x, GBK, Big5, Shift_JIS and more) for templates and output in a legacy charset, and the `convert_encoding` filter."
+    },
+    "notes": {
+      "translation": "The messages come from the `MapTranslator` in the setup. A key without a message is printed unchanged.",
+      "obfuscate": "The browser shows the address as usual; the source holds only character references.",
+      "debug": "Without `debug: true`, `dump` prints nothing, as in Twig for PHP.",
+      "intl": "The examples use `de-DE` as the default locale; `locale` and `timezone` arguments override it.",
+      "encoding": "Templates work in UTF-8 inside the engine. `BytesLoader` decodes template files and `render_bytes` encodes the output."
     }
   }
 }
