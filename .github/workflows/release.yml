@@ -36,6 +36,7 @@ jobs:
           cargo test -p twig-encoding
           cargo test -p twig-rs-markdown
           cargo test -p twig-intl
+          cargo test -p twig-intl --no-default-features
           cargo test --release -p twig-embed-tests
 
       - name: Publish twig-embed

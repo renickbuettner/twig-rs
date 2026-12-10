@@ -11,15 +11,22 @@ use twig_intl::IntlExtension;
 env.add_extension(IntlExtension::new().with_default_locale("de-DE"))?;
 ```
 
-## Selecting languages
+## Features
 
-Default `all-languages` enables all 32 non-English datasets; English is always compiled as fallback. Disable defaults and choose `lang-*` features to reduce locale data:
+| Feature | Default | Effect |
+| --- | --- | --- |
+| `all-languages` | yes | all 32 non-English datasets; English is always compiled as the fallback |
+| `lang-de`, `lang-ru`, ... | via `all-languages` | one dataset each; `no` selects Norwegian Bokmål (`lang-nb`) |
+| `datetime` | yes | `format_datetime`, `format_date` and `format_time`; turns on the `date` feature of `twig-rs` (date parsing and time zones) |
+
+Disable the defaults and name what you need. Leaving out `datetime` drops the date code of `twig-rs` from the build; the three date filters then fail with `filter "format_date" requires the "datetime" Cargo feature of twig-intl`, while numbers, currencies, display names and `timezone_name` keep working.
 
 ```toml
-twig-intl = { version = "0.2.0", default-features = false, features = ["lang-de", "lang-ru"] }
+# German and Russian, with the date filters
+twig-intl = { version = "0.2.0", default-features = false, features = ["datetime", "lang-de", "lang-ru"] }
+# numbers and names only
+twig-intl = { version = "0.2.0", default-features = false, features = ["lang-de"] }
 ```
-
-`all-languages` can also be enabled explicitly. `no` selects Norwegian Bokmål (`lang-nb`).
 
 ## Locales
 

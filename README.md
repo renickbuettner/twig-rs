@@ -207,7 +207,7 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig-embed` | zero-dependency proc macros for `derive` and `embed` |
 | `crates/twig-encoding` | optional WHATWG charset & `convert_encoding` extension (`encoding_rs`) |
 | `crates/twig-markdown` | optional CommonMark / GFM `markdown_to_html` extension (`pulldown-cmark`, safe-by-default) |
-| `crates/twig-intl` | optional zero-dependency subset of `twig/intl-extra`: number, currency and date formatting plus country/language/currency/locale/timezone names for 33 languages (Europe, US, Chinese, Russian, Japanese) generated from CLDR 48, one cargo feature per language (`lang-de`, ...; all enabled by default); limits in its README |
+| `crates/twig-intl` | optional zero-dependency subset of `twig/intl-extra`: number, currency and date formatting plus country/language/currency/locale/timezone names for 33 languages (Europe, US, Chinese, Russian, Japanese) generated from CLDR 48, one cargo feature per language (`lang-de`, ...; all enabled by default) and `datetime` for the date filters (default; without it the crate does not need the `date` feature of `twig-rs`); limits in its README |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |

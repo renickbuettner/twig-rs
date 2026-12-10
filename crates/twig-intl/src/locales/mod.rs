@@ -167,6 +167,8 @@ pub(super) struct NumberData {
     pub(super) currency_symbols: &'static CurrencySymbols,
 }
 
+// The generated tables always carry every field; most are read only by the date filters.
+#[cfg_attr(not(feature = "datetime"), allow(dead_code))]
 #[derive(Clone, Copy)]
 pub(super) struct DateData {
     pub(super) months_format_wide: MonthNames,
@@ -185,6 +187,8 @@ pub(super) struct DateData {
     pub(super) datetime_patterns: [&'static str; 4],
 }
 
+// The GMT offset patterns are read only by the date filters.
+#[cfg_attr(not(feature = "datetime"), allow(dead_code))]
 #[derive(Clone, Copy)]
 pub(super) struct NamesData {
     pub(super) regions: &'static RegionNames,

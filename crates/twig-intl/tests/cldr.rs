@@ -15,6 +15,14 @@ fn render(locale: &str, template: &str) -> String {
     env.render("test.twig", Array::new()).unwrap()
 }
 
+/// Whether `template` can run in this build: the date filters need the `datetime` feature.
+fn filter_compiled(template: &str) -> bool {
+    cfg!(feature = "datetime")
+        || !["format_datetime", "format_date", "format_time"]
+            .iter()
+            .any(|filter| template.contains(filter))
+}
+
 fn language_compiled(locale: &str) -> bool {
     let language = locale.split(['-', '_']).next().unwrap_or(locale);
     twig_intl::locale::compiled_languages().any(|compiled| compiled == language)
@@ -23,6 +31,7 @@ fn language_compiled(locale: &str) -> bool {
 #[test]
 fn matches_every_generated_cldr_oracle_row() {
     let mut groups = BTreeMap::<&str, Vec<(&str, &str)>>::new();
+    let mut skipped_rows = 0;
     for line in include_str!("cldr.tsv")
         .lines()
         .filter(|line| !line.starts_with('#'))
@@ -31,11 +40,14 @@ fn matches_every_generated_cldr_oracle_row() {
         let locale = fields.next().unwrap();
         let template = fields.next().unwrap();
         let expected = fields.next().unwrap_or("");
-        groups.entry(locale).or_default().push((template, expected));
+        if filter_compiled(template) {
+            groups.entry(locale).or_default().push((template, expected));
+        } else {
+            skipped_rows += 1;
+        }
     }
 
     let mut mismatches = Vec::new();
-    let mut skipped_rows = 0;
     for (locale, rows) in groups {
         if !language_compiled(locale) {
             skipped_rows += rows.len();
@@ -72,7 +84,7 @@ fn matches_every_generated_cldr_oracle_row() {
         "CLDR oracle mismatches:\n{}",
         mismatches.join("\n")
     );
-    println!("Skipped {skipped_rows} CLDR rows for compiled-out languages");
+    println!("Skipped {skipped_rows} CLDR rows for compiled-out languages and filters");
 }
 
 #[test]
@@ -93,7 +105,7 @@ fn matches_supported_upstream_fixture_cases() {
                 && (template.contains(&format!("'{language}'"))
                     || template.contains(&format!("'{language}_")))
         });
-        if !missing_language {
+        if !missing_language && filter_compiled(template) {
             rows.push((source, locale, template, expected));
         }
     }

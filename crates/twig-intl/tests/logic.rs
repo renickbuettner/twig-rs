@@ -1,7 +1,9 @@
+#[cfg(feature = "datetime")]
 use std::sync::Arc;
 use twig_intl::locale::Locale;
 use twig_intl::{IntlExtension, number};
 use twig_rs::env::Autoescape;
+#[cfg(feature = "datetime")]
 use twig_rs::ext::core::date::{DateTimeValue, Zone};
 use twig_rs::loader::ArrayLoader;
 use twig_rs::value::Value;
@@ -221,6 +223,7 @@ fn applies_all_number_rounding_modes() {
     }
 }
 
+#[cfg(feature = "datetime")]
 #[test]
 fn implements_pattern_widths_quoting_and_localized_zones() {
     let pattern = "y yy yyyy M MM MMM MMMM LLLL d dd E EEE EEEE c cc ccc cccc H HH h hh K KK k kk m mm s ss a B z zzzz Z ZZZZ ZZZZZ";
@@ -245,6 +248,7 @@ fn implements_pattern_widths_quoting_and_localized_zones() {
     }
 }
 
+#[cfg(feature = "datetime")]
 #[test]
 fn honors_timezone_tristate_and_parses_strings_before_conversion() {
     let source_zone = Zone::parse("America/New_York").unwrap();
@@ -387,11 +391,42 @@ fn rejects_unsupported_values_styles_attributes_calendars_and_patterns() {
             "The timezone must be null, false, or a time zone name",
         ),
     ] {
+        // The date filters only validate their arguments when they are compiled in.
+        let dated = template.contains("|format_date") || template.contains("|format_time");
+        if dated && !cfg!(feature = "datetime") {
+            continue;
+        }
         let actual = render_error(template);
         assert!(actual.contains(expected), "{template}: {actual}");
     }
 }
 
+#[cfg(not(feature = "datetime"))]
+#[test]
+fn date_filters_name_the_missing_feature() {
+    for (name, template) in [
+        ("format_datetime", "{{ '2024-01-01'|format_datetime }}"),
+        ("format_date", "{{ '2024-01-01'|format_date('short') }}"),
+        (
+            "format_time",
+            "{{ '2024-01-01'|format_time('short', '', 'UTC', 'gregorian', 'de') }}",
+        ),
+    ] {
+        assert!(
+            render_error(template).contains(&format!(
+                "filter \"{name}\" requires the \"datetime\" Cargo feature of twig-intl"
+            )),
+            "{template}"
+        );
+    }
+    // The names that do not need dates keep working.
+    assert_eq!(
+        render("en", "{{ 'Europe/Paris'|timezone_name }}"),
+        "Central European Time (Paris)"
+    );
+}
+
+#[cfg(feature = "datetime")]
 #[test]
 fn covers_standalone_months_weekday_numbering_and_fixed_zone_names() {
     for (enabled, locale, template, expected) in [
@@ -420,6 +455,7 @@ fn covers_standalone_months_weekday_numbering_and_fixed_zone_names() {
     }
 }
 
+#[cfg(feature = "datetime")]
 #[test]
 fn uses_php_default_zone_for_naive_strings_and_the_environment_clock() {
     let template = "{{ '2024-01-04 01:00:00'|format_time('short', 'HH:mm') }}";

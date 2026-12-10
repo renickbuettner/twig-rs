@@ -5,14 +5,17 @@
     deny(clippy::unwrap_used, clippy::expect_used, clippy::panic)
 )]
 
+#[cfg(feature = "datetime")]
 pub mod datetime;
+#[cfg(feature = "datetime")]
+mod datetime_filters;
 pub mod locale;
 mod locales;
 pub mod names;
 pub mod number;
 
 use twig_rs::env::{Extension, Filter, Function};
-use twig_rs::runtime::{Call, Natives, Params};
+use twig_rs::runtime::{Natives, Params};
 use twig_rs::value::Value;
 
 /// Registers localized number, date, and display-name operations.
@@ -115,115 +118,10 @@ impl Extension for IntlExtension {
             },
         );
 
-        let default_locale = self.default_locale.clone();
-        natives.filter(
-            "format_datetime",
-            Params::new()
-                .req("date")
-                .opt("dateFormat", "medium")
-                .opt("timeFormat", "medium")
-                .opt("pattern", "")
-                .opt("timezone", Value::Null)
-                .opt("calendar", "gregorian")
-                .opt("locale", Value::Null),
-            move |call, args| {
-                let locale = locale_arg(&args[6], &default_locale);
-                let timezone = timezone_arg(&args[4]).map_err(|message| call.error(message))?;
-                let calendar = calendar_arg(&args[5]).map_err(|message| call.error(message))?;
-                let configured_timezone = default_timezone(call);
-                let input_timezone = source_timezone(call);
-                let now = date_now(call);
-                let context = datetime::FormatContext {
-                    timezone,
-                    calendar,
-                    locale: Some(locale),
-                    default_timezone: configured_timezone,
-                    input_timezone,
-                    now,
-                };
-                datetime::format_datetime(
-                    &args[0],
-                    text(&args[1], "medium"),
-                    text(&args[2], "medium"),
-                    text(&args[3], ""),
-                    context,
-                )
-                .map(Value::from)
-                .map_err(|message| call.error(message))
-            },
-        );
-
-        let default_locale = self.default_locale.clone();
-        natives.filter(
-            "format_date",
-            Params::new()
-                .req("date")
-                .opt("dateFormat", "medium")
-                .opt("pattern", "")
-                .opt("timezone", Value::Null)
-                .opt("calendar", "gregorian")
-                .opt("locale", Value::Null),
-            move |call, args| {
-                let locale = locale_arg(&args[5], &default_locale);
-                let timezone = timezone_arg(&args[3]).map_err(|message| call.error(message))?;
-                let calendar = calendar_arg(&args[4]).map_err(|message| call.error(message))?;
-                let configured_timezone = default_timezone(call);
-                let input_timezone = source_timezone(call);
-                let now = date_now(call);
-                let context = datetime::FormatContext {
-                    timezone,
-                    calendar,
-                    locale: Some(locale),
-                    default_timezone: configured_timezone,
-                    input_timezone,
-                    now,
-                };
-                datetime::format_date(
-                    &args[0],
-                    text(&args[1], "medium"),
-                    text(&args[2], ""),
-                    context,
-                )
-                .map(Value::from)
-                .map_err(|message| call.error(message))
-            },
-        );
-
-        let default_locale = self.default_locale.clone();
-        natives.filter(
-            "format_time",
-            Params::new()
-                .req("date")
-                .opt("timeFormat", "medium")
-                .opt("pattern", "")
-                .opt("timezone", Value::Null)
-                .opt("calendar", "gregorian")
-                .opt("locale", Value::Null),
-            move |call, args| {
-                let locale = locale_arg(&args[5], &default_locale);
-                let timezone = timezone_arg(&args[3]).map_err(|message| call.error(message))?;
-                let calendar = calendar_arg(&args[4]).map_err(|message| call.error(message))?;
-                let configured_timezone = default_timezone(call);
-                let input_timezone = source_timezone(call);
-                let now = date_now(call);
-                let context = datetime::FormatContext {
-                    timezone,
-                    calendar,
-                    locale: Some(locale),
-                    default_timezone: configured_timezone,
-                    input_timezone,
-                    now,
-                };
-                datetime::format_time(
-                    &args[0],
-                    text(&args[1], "medium"),
-                    text(&args[2], ""),
-                    context,
-                )
-                .map(Value::from)
-                .map_err(|message| call.error(message))
-            },
-        );
+        #[cfg(feature = "datetime")]
+        datetime_filters::register(natives, &self.default_locale);
+        #[cfg(not(feature = "datetime"))]
+        register_datetime_hints(natives);
 
         macro_rules! localized_filter {
             ($name:literal, $function:path) => {{
@@ -271,38 +169,32 @@ fn locale_arg<'a>(value: &'a Value, default: &'a str) -> &'a str {
     }
 }
 
-fn timezone_arg(value: &Value) -> Result<datetime::Timezone<'_>, String> {
-    match value {
-        Value::Null => Ok(datetime::Timezone::Default),
-        Value::Bool(false) => Ok(datetime::Timezone::Keep),
-        Value::Str(name) => Ok(datetime::Timezone::Named(name)),
-        Value::Markup(name) => Ok(datetime::Timezone::Named(name.content())),
-        _ => Err("The timezone must be null, false, or a time zone name.".to_owned()),
+/// The parameters of `format_datetime`, `format_date` and `format_time`: the same list whether
+/// the filter is compiled in or only declared.
+fn date_filter_params(name: &str) -> Params {
+    let mut params = Params::new().req("date");
+    if name != "format_time" {
+        params = params.opt("dateFormat", "medium");
     }
-}
-
-fn calendar_arg(value: &Value) -> Result<&str, String> {
-    match value {
-        Value::Null => Ok("gregorian"),
-        Value::Str(value) => Ok(value),
-        Value::Markup(value) => Ok(value.content()),
-        _ => Err("The calendar must be a string or null.".to_owned()),
+    if name != "format_date" {
+        params = params.opt("timeFormat", "medium");
     }
+    params
+        .opt("pattern", "")
+        .opt("timezone", Value::Null)
+        .opt("calendar", "gregorian")
+        .opt("locale", Value::Null)
 }
 
-fn default_timezone<'a>(call: &'a Call<'_, '_>) -> &'a str {
-    let config = call.interp.environment().core_config();
-    config
-        .timezone
-        .as_deref()
-        .unwrap_or(&config.default_timezone)
-}
-
-fn source_timezone<'a>(call: &'a Call<'_, '_>) -> &'a str {
-    &call.interp.environment().core_config().default_timezone
-}
-
-fn date_now(call: &Call<'_, '_>) -> (i64, i64) {
-    let clock = &call.interp.environment().core_config().clock;
-    clock()
+/// Without the `datetime` feature the date filters stay declared, so a template that uses one
+/// is told which feature it needs instead of meeting an unknown filter.
+#[cfg(not(feature = "datetime"))]
+fn register_datetime_hints(natives: &mut Natives) {
+    for name in ["format_datetime", "format_date", "format_time"] {
+        natives.filter(name, date_filter_params(name), move |call, _| {
+            Err(call.error(format!(
+                "filter \"{name}\" requires the \"datetime\" Cargo feature of twig-intl"
+            )))
+        });
+    }
 }

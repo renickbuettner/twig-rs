@@ -14,7 +14,11 @@ documentation = "https://docs.rs/twig-intl"
 include = ["src/**", "gen/**", "tests/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 
 [features]
-default = ["all-languages"]
+default = ["all-languages", "datetime"]
+# `format_datetime`, `format_date` and `format_time`, which need the `date` feature of twig-rs
+# (date parsing and time zones). Without it the three filters stay declared and say so when used;
+# numbers, names and the `Locale` API are unaffected.
+datetime = ["twig-rs/date"]
 all-languages = [
     "lang-es", "lang-de", "lang-fr", "lang-it", "lang-pt", "lang-nl", "lang-pl", "lang-sv",
     "lang-da", "lang-nb", "lang-fi", "lang-is", "lang-cs", "lang-sk", "lang-hu", "lang-ro",
@@ -55,4 +59,4 @@ lang-zh = []
 lang-ja = []
 
 [dependencies]
-twig-rs = { version = "0.2.0", path = "../twig", default-features = false, features = ["date"] }
+twig-rs = { version = "0.2.0", path = "../twig", default-features = false }

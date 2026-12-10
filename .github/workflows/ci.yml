@@ -29,6 +29,10 @@ jobs:
       - run: cargo clippy -p twig-rs --no-default-features --all-targets -- -D warnings
       - run: cargo clippy -p twig-rs --all-features --all-targets -- -D warnings
       - run: cargo check -p twig-rs --target wasm32-unknown-unknown
+      # twig-intl without its defaults: no language but English, no date filters, twig-rs without `date`.
+      - run: cargo test -p twig-intl --no-default-features
+      - run: cargo test -p twig-intl --no-default-features --features datetime,lang-de
+      - run: cargo clippy -p twig-intl --no-default-features --all-targets -- -D warnings
       - run: cargo xtask check-file-size
       - run: cargo xtask check-doc-links
       - run: cargo run -q -p twig-conformance --bin conformance
