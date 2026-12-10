@@ -209,6 +209,128 @@ function random(file, count, seed) {
 }
 random("random", 1500, 20261210);
 
+// scripts.tsv: Georgian, Armenian, Hebrew and Arabic, which came after the files above. Marks
+// count as letters here: they take part in the pairs and the contexts.
+const SCRIPTS = {
+  ka: {
+    id: "Georgian-Latin/BGN", script: "Georgian-Latin", frame: ["ა", "ნ"],
+    alphabet: "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ",
+    blocks: [[0x10a0, 0x10ff], [0x1c90, 0x1cbf], [0x2d00, 0x2d2f]],
+    sentences: ["საქართველო, თბილისი და ქუთაისი", "ყველა ადამიანი იბადება თავისუფალი და თანასწორი თავისი ღირსებითა და უფლებებით", "ჭეშმარიტება ძვირფასია; წყალი ჯანმრთელობაა!"],
+  },
+  hy: {
+    id: "Armenian-Latin/BGN", script: "Armenian-Latin", frame: ["ա", "ն"],
+    alphabet: "աբգդեզէըթժիլխծկհձղճմյնշոչպջռսվտրցւփքօֆև",
+    blocks: [[0x530, 0x58f], [0xfb13, 0xfb17]],
+    sentences: ["Հայաստանի Հանրապետություն, Երևան", "Բոլոր մարդիկ ծնվում են ազատ ու հավասար իրենց արժանապատվությամբ և իրավունքներով", "ԵՐԵՎԱՆ ԵՒ ԳՅՈՒՄՐԻ", "Եվրոպա, եղբայր, Ոսկան ու որդի, ով է՞, այո՝ ոչ։ Ու ու ՈՒ Ու", "Եւ աեւ Եի եի աԵվ ևս տերև և"],
+  },
+  he: {
+    id: "Hebrew-Latin/BGN", script: "Hebrew-Latin", frame: ["א", "נ"],
+    alphabet: "אבגדהוזחטיךכלםמןנסעףפץצקרשת\u05b0\u05b1\u05b2\u05b3\u05b4\u05b5\u05b6\u05b7\u05b8\u05b9\u05bb\u05bc\u05c1\u05c2\u05bf",
+    blocks: [[0x590, 0x5ff], [0xfb1d, 0xfb4f]],
+    sentences: ["שלום עולם, ירושלים ותל אביב", "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", "דג סקרן שט בים מאוכזב ולפתע מצא חברה", "ראש־העין, צה״ל, ג׳ירפה, ץ ך ם ן ף", "שָׁלוֹם שׂ שׁ בּ כּ פּ וּ וֹ"],
+  },
+  ar: {
+    id: "Arabic-Latin/BGN", script: "Arabic-Latin", frame: ["ا", "ن"],
+    alphabet: "ءآأؤإئابةتثجحخدذرزسشصضطظعغفقكلمنهوىي\u064b\u064c\u064d\u064e\u064f\u0650\u0651\u0652\u0670ـ",
+    blocks: [[0x600, 0x6ff], [0x750, 0x77f], [0x8a0, 0x8ff], [0xfb50, 0xfdff], [0xfe70, 0xfeff]],
+    sentences: ["مرحبا بالعالم، القاهرة والرياض", "يولد جميع الناس أحراراً متساوين في الكرامة والحقوق", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "اللغة العربيّة؛ هل هذا صحيح؟ ١٢٣٤٥٦٧٨٩٠", "الشمس والقمر، مدرسة، مكة المكرمة، عبد الله", "ﻻ ﷲ ﷺ لا إله"],
+  },
+  fa: {
+    id: "Persian-Latin/BGN", script: "Arabic-Latin", frame: ["ا", "ن"],
+    alphabet: "ءآابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهیكيئؤة\u064e\u064f\u0650\u0651\u0652\u200c",
+    blocks: [[0x600, 0x6ff], [0xfb50, 0xfbff]],
+    sentences: ["سلام دنیا، تهران و اصفهان", "همهٔ افراد بشر آزاد به دنیا می‌آیند و حیثیت و حقوقشان با هم برابر است", "خواهر، خویش، خانه‌ها، ۱۲۳۴۵۶۷۸۹۰", "پژوهش گچ چای کتاب‌خانه"],
+  },
+  ps: {
+    id: "Pashto-Latin/BGN", script: "Arabic-Latin", frame: ["ا", "ن"],
+    alphabet: "ءآابپتټثجچځڅحخدډذرړزژږسشښصضطظعغفقکګلمنڼوهیېۍئكيگ\u064e\u064f\u0650\u0651\u0652\u0654",
+    blocks: [[0x600, 0x6ff]],
+    sentences: ["پښتو ژبه، کابل او کندهار", "ټول انسانان ازاد زیږېدلي او په حیثیت او حقونو کې سره برابر دي", "ښوونځی، څلور، ځمکه، ډوډۍ، ړوند، ږیره، ڼ"],
+  },
+};
+const SCRIPT_MIXED = ["Hello שלום مرحبا გამარჯობა Բարև Мир 2026", "aא", "abא", "אa", "ا1", "ა-b", "Բ.գ", "שלום, world & عالم @ დილა", "x‎א‏y", "אבג دهو", "Тбилиси თბილისი Ереван Երևան"];
+
+function contexts(entry, emit) {
+  const [v, c] = entry.frame;
+  for (const l of Array.from(entry.alphabet)) {
+    for (const form of [l, l + c + v, v + l + c + v, c + l + c + v, c + v + l, `${l} ${l}${l}`, `${c}${l} ${v}${l}`]) {
+      emit(form);
+      emit(cap(form));
+      emit(form.toUpperCase());
+    }
+  }
+}
+function scriptPairs(entry, emit) {
+  const all = Array.from(entry.alphabet);
+  for (const first of all) {
+    const row = all.map((second) => entry.frame[1] + first + second);
+    emit(row.join(" "));
+    emit(all.map((second) => first + second).join(" "));
+    emit(row.map((each) => each.toUpperCase()).join(" "));
+  }
+}
+function scriptRandom(file, count, seed) {
+  let state = seed;
+  const next = (n) => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return Math.floor((state / 2 ** 32) * n);
+  };
+  const pool = (ranges) => ranges.flatMap(([lo, hi]) => [...block(lo, hi)]);
+  const pools = [
+    Array.from("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"),
+    Array.from("0123456789 -_.,;:!?'\"()@&/،؛؟־׳״՝՞։՚٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹ـ\u200c\u200d\u200e\u200f"),
+    pool([[0x300, 0x345], [0x591, 0x5c7], [0x610, 0x61a], [0x64b, 0x65f], [0x670, 0x670], [0x6d6, 0x6ed]]),
+    pool([[0x410, 0x44f], [0x391, 0x3c9], [0xc0, 0x17f]]),
+    ...Object.values(SCRIPTS).flatMap((entry) => [Array.from(entry.alphabet), Array.from(entry.alphabet), pool(entry.blocks)]),
+  ];
+  const locales = [...Object.keys(SCRIPTS), ...Object.keys(SCRIPTS), ...LOCALE_SPELLINGS, "he_IL", "ar-EG", "fa_IR", "ps_AF", "hy_AM", "ka_GE"];
+  const ids = [...Object.values(SCRIPTS).flatMap((entry) => [entry.id, entry.script]), "Any-Latin", "Any-Latin"];
+  for (let i = 0; i < count; i++) {
+    let text = "";
+    const length = 1 + next(14);
+    let current = pools[next(pools.length)];
+    for (let j = 0; j < length; j++) {
+      if (next(4) === 0) current = pools[next(pools.length)];
+      text += current[next(current.length)];
+    }
+    slug(file, locales[next(locales.length)], text, SEPARATORS[next(4) === 0 ? next(SEPARATORS.length) : 0]);
+    slug(file, "", text);
+    icu(file, ids[next(ids.length)], text);
+  }
+}
+
+for (const [locale, entry] of Object.entries(SCRIPTS)) {
+  const ids = [entry.id, entry.script, "Any-Latin"];
+  for (const s of entry.sentences) {
+    for (const l of ["", locale]) slug("scripts", l, s);
+    slug("scripts", locale, s.normalize("NFD"));
+    for (const id of ids) {
+      icu("scripts", id, s);
+      icu("scripts", id, s.normalize("NFD"));
+    }
+  }
+  contexts(entry, (text) => slug("scripts", locale, text));
+  const all = Array.from(entry.alphabet);
+  for (const first of all) {
+    const row = all.map((second) => first + second).join(" ");
+    slug("scripts", "", row);
+    icu("scripts", entry.id, row);
+    icu("scripts", entry.script, row);
+  }
+  for (const [lo, hi] of entry.blocks) {
+    for (const ch of block(lo, hi)) {
+      slug("scripts", locale, `x${ch}y ${ch}`);
+      icu("scripts", entry.script, `${entry.frame[0]}${ch}${entry.frame[1]}`);
+    }
+  }
+}
+for (const s of SCRIPT_MIXED) {
+  for (const l of ["", ...Object.keys(SCRIPTS), "ru", "en", "de"]) slug("scripts", l, s);
+  for (const id of ["Any-Latin", ...Object.values(SCRIPTS).map((entry) => entry.script)]) icu("scripts", id, s);
+}
+scriptRandom("scripts", 1500, 20261211);
+
 // ---- the wide sweep: every assigned code point of the BMP and the SMP, to see what is missing.
 if (wide) {
   files.clear();
@@ -222,6 +344,25 @@ if (wide) {
         icu("pairs", each, text.normalize("NFD"));
       }
     });
+  }
+  scriptRandom("random-wide-scripts", 150000, 11);
+  for (const [locale, entry] of Object.entries(SCRIPTS)) {
+    scriptPairs(entry, (text) => {
+      for (const l of ["", locale]) slug(`pairs-${locale}`, l, text);
+      for (const id of [entry.id, entry.script, "Any-Latin"]) {
+        icu(`pairs-${locale}`, id, text);
+        icu(`pairs-${locale}`, id, text.normalize("NFD"));
+      }
+    });
+    const all = Array.from(entry.alphabet);
+    for (const a of all) {
+      for (const b of all) {
+        const row = all.map((c) => a + b + c).join(" ");
+        slug(`triples-${locale}`, locale, row);
+        slug(`triples-${locale}`, "", row);
+        icu(`triples-${locale}`, entry.id, row);
+      }
+    }
   }
   for (const ch of block(0x80, 0x1ffff)) slug("all-code-points", "", `x${ch}y ${ch}`);
   for (const [locale, id] of Object.entries(IDS)) {

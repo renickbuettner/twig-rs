@@ -1,5 +1,5 @@
 //! The built-in slugger behind the `slug` filter: Symfony's `AsciiSlugger`, step by step, for
-//! Latin, Cyrillic and Greek text.
+//! Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text.
 //!
 //! `AsciiSlugger::slug` turns the text into ASCII with `UnicodeString::ascii` and then puts
 //! the separator between the runs of letters and digits. `ascii` works through a list of
@@ -9,8 +9,11 @@
 //! file keeps that loop as it is, because the context rules of the transliterators depend on
 //! it. The transliterators themselves are ICU's rule files, run by [`translit`].
 //!
-//! Scripts other than Latin, Cyrillic and Greek have no rules here and become separators,
-//! where upstream transliterates them.
+//! Other scripts (Han, Hangul, kana, Thai, the Indic scripts and more) have no rules here
+//! and become separators, where upstream transliterates them.
+//!
+//! Upstream removes marks and finds lowercase letters with `preg`, whose PCRE2 knows an older
+//! Unicode than ICU does; the two sets here follow PCRE2.
 
 use super::translit::{self, Data};
 
@@ -85,10 +88,14 @@ fn transliterator(locale: &str) -> Option<Step> {
         "tk" => Step::Icu("Turkmen-Latin/BGN"),
         "uk" => Step::Icu("Ukrainian-Latin/BGN"),
         "uz" => Step::Icu("Uzbek-Latin/BGN"),
+        "ar" => Step::Icu("Arabic-Latin/BGN"),
+        "fa" => Step::Icu("Persian-Latin/BGN"),
+        "he" => Step::Icu("Hebrew-Latin/BGN"),
+        "hy" => Step::Icu("Armenian-Latin/BGN"),
+        "ka" => Step::Icu("Georgian-Latin/BGN"),
+        "ps" => Step::Icu("Pashto-Latin/BGN"),
         "de" => Step::German,
-        "am" | "ar" | "bn" | "fa" | "he" | "hy" | "ka" | "ko" | "or" | "ps" | "th" | "zh" => {
-            Step::Nothing
-        }
+        "am" | "bn" | "ko" | "or" | "th" | "zh" => Step::Nothing,
         _ => return None,
     })
 }

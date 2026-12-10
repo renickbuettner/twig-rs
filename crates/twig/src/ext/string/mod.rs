@@ -27,12 +27,13 @@ type Slugger = Arc<dyn Fn(&str, &str, Option<&str>) -> String>;
 /// The `string` extension, providing `slug` and `u` filters.
 ///
 /// The built-in slugger follows Symfony's `AsciiSlugger`, which upstream uses, for Latin,
-/// Cyrillic and Greek text: the same steps in the same order, with ICU's transliteration
-/// rules for those scripts and the locales that select them (`ru`, `uk`, `be`, `bg`, `sr`,
-/// `mk`, `kk`, `ky`, `mn`, `az`, `tk`, `uz`, `el`, plus `de` and `en`). It is checked against
-/// PHP with intl (ICU 76.1) and glibc `iconv`. Other scripts, such as Han, Hangul, Arabic or
-/// Hebrew, have no rules here and separate words, where upstream transliterates them; a host
-/// that needs those supplies its own slugger with [`with_slugger`](Self::with_slugger), which
+/// Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text: the same steps in the same
+/// order, with ICU's transliteration rules for those scripts and the locales that select them
+/// (`ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `mn`, `az`, `tk`, `uz`, `el`, `ka`, `hy`,
+/// `he`, `ar`, `fa`, `ps`, plus `de` and `en`). It is checked against PHP with intl (ICU 76.1)
+/// and glibc `iconv`. Other scripts, such as Han, Hangul, kana or Thai, have no rules here
+/// and separate words, where upstream transliterates them; a host that needs those supplies
+/// its own slugger with [`with_slugger`](Self::with_slugger), which
 /// is the `SluggerInterface` argument of `Twig\Extra\String\StringExtension`.
 #[derive(Clone, Default)]
 pub struct StringExtension {
@@ -367,6 +368,26 @@ mod tests {
             (
                 "{{ 'fish & chips @ home'|slug('-', 'en') }}",
                 "fish-and-chips-at-home",
+            ),
+            (
+                "{{ 'საქართველო, თბილისი და ქუთაისი'|slug }}",
+                "sakartvelo-tbilisi-da-kutaisi",
+            ),
+            (
+                "{{ 'Հայաստանի Հանրապետություն, Երևան'|slug('-', 'hy') }}",
+                "Hayastani-Hanrapetut-yun-Yerevan",
+            ),
+            (
+                "{{ 'שלום עולם, ירושלים ותל אביב'|slug('-', 'he') }}",
+                "slwm-wlm-yrwslym-wtl-vyv",
+            ),
+            (
+                "{{ 'مرحبا بالعالم، القاهرة والرياض'|slug }}",
+                "mrhba-bal-alm-alqahrt-walryad",
+            ),
+            (
+                "{{ 'سلام دنیا، تهران و اصفهان'|slug('-', 'fa') }}",
+                "slam-dnya-thran-v-sfhan",
             ),
         ] {
             let rendered = environment

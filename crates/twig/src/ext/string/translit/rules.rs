@@ -8,7 +8,7 @@
 //! text ([`WORK_PER_CHARACTER`]). Real text uses about two per character, the most expensive
 //! single letter measured 42. When the budget is spent the rest of the text stays as it is.
 
-use super::normalize::{nfc, nfd};
+use super::normalize::{nfc, nfd, nfkd};
 use super::{Data, Script};
 
 /// Set tests a call may spend per character of its text, on top of [`WORK_FLOOR`].
@@ -28,6 +28,7 @@ pub(in crate::ext::string) struct Transform {
 pub(super) enum Pass {
     Rules(Vec<Rule>),
     Decompose,
+    DecomposeCompatibility,
     Compose,
 }
 
@@ -394,6 +395,11 @@ pub(in crate::ext::string) fn transliterate(
                     text.replace(at, new_limit, &normalized);
                     at + normalized.len()
                 }
+                Pass::DecomposeCompatibility => {
+                    let normalized = nfkd(data, &text.copy(at, new_limit));
+                    text.replace(at, new_limit, &normalized);
+                    at + normalized.len()
+                }
                 Pass::Compose => {
                     let normalized = nfc(data, &text.copy(at, new_limit));
                     text.replace(at, new_limit, &normalized);
@@ -435,12 +441,7 @@ pub(in crate::ext::string) fn any_latin(data: &Data, text: &mut Text) {
             }
             limit += 1;
         }
-        let transform = match run_script {
-            Some(Script::Cyrillic) => data.transform("Cyrillic-Latin"),
-            Some(Script::Greek) => data.transform("Greek-Latin"),
-            _ => None,
-        };
-        if let Some(transform) = transform {
+        if let Some(transform) = run_script.and_then(|script| data.script_transform(script)) {
             let new_limit = transliterate(data, transform, text, start, limit);
             text_limit = text_limit + new_limit - limit;
             limit = new_limit;

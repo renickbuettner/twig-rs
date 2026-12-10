@@ -74,7 +74,7 @@ dependencies; the data is covered by the Unicode licence below.
 | Data | Where | Used for |
 | --- | --- | --- |
 | Unicode Character Database 17.0 (grapheme cluster properties) | `crates/twig/src/ext/string/grapheme_data.rs` | `UnicodeString` length, `slice`, `truncate`, `wordwrap` |
-| Unicode Character Database 16.0 (decompositions, combining classes, general categories, scripts) and ICU 78.1 transliteration rules for Cyrillic and Greek (from CLDR; © Unicode, Inc.) | `crates/twig/src/ext/string/translit/data.bin`, rule sources in `crates/twig/gen/slug/icu/` | the built-in slugger of `StringExtension` |
+| Unicode Character Database 16.0 (decompositions, combining classes, general categories, scripts) and Unicode Character Database 15.0 (two general categories) and ICU 78.1 transliteration rules for Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic (from CLDR; © Unicode, Inc.) | `crates/twig/src/ext/string/translit/data.bin`, rule sources in `crates/twig/gen/slug/icu/` | the built-in slugger of `StringExtension` |
 | Unicode CLDR 48 (locale data: number and date patterns, month, weekday, region, language, currency and zone names) | `crates/twig-intl/src/locales/` | `twig-intl` formatting and display names |
 
 ```

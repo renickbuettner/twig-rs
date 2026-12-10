@@ -1,5 +1,6 @@
 // Generates crates/twig/src/ext/string/translit/data.bin, the tables behind the built-in
-// slugger: ICU's transliteration rules for Cyrillic and Greek, Unicode normalization data,
+// slugger: ICU's transliteration rules for Cyrillic, Greek, Georgian, Armenian, Hebrew and
+// Arabic, Unicode normalization data,
 // Symfony's Latin table and the answers of glibc's iconv for what is left over.
 //
 //   node crates/twig/gen/slug/translit.mjs
@@ -8,7 +9,8 @@
 //   icu/*.txt       rule files from ICU 78.1 (icu4c/source/data/translit), checked in
 //   symfony.json    AbstractUnicodeString::TRANSLIT of symfony/string 8.2.1, checked in
 //   iconv.tsv       code point and iconv //TRANSLIT answer, from oracle.sh, checked in
-//   cache/*.txt     Unicode Character Database 16.0.0, downloaded on first run
+//   cache/*.txt     Unicode Character Database 16.0.0 and UnicodeData.txt of 15.0.0,
+//                   downloaded on first run
 //
 // A rule or a set this script does not understand stops it; nothing is skipped silently.
 
@@ -18,6 +20,9 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const UCD = "16.0.0";
+// Symfony removes marks and looks for lowercase letters with preg, not with ICU, and PCRE2
+// 10.44 in PHP 8.4 carries Unicode 15.0: marks that came later stay in the text.
+const PCRE_UCD = "15.0.0";
 const MAX = 0x10ffff;
 const OUT = join(here, "../../src/ext/string/translit/data.bin");
 
@@ -38,16 +43,37 @@ const TRANSFORMS = [
   ["Azerbaijani-Latin/BGN", "az_Cyrl_az_BGN"],
   ["Turkmen-Latin/BGN", "tk_Cyrl_tk_BGN"],
   ["Uzbek-Latin/BGN", "uz_Cyrl_uz_BGN"],
+  ["Georgian-Latin", "Geor_Latn"],
+  ["Georgian-Latin/BGN", "ka_ka_Latn_BGN"],
+  // ICU has Armenian only as the reverse of Latin-Armenian.
+  ["Armenian-Latin", "Latn_Armn", "reverse"],
+  ["Armenian-Latin/BGN", "hy_hy_Latn_BGN"],
+  ["Hebrew-Latin", "Hebr_Latn"],
+  ["Hebrew-Latin/BGN", "he_he_Latn_BGN"],
+  ["Arabic-Latin", "Arab_Latn"],
+  ["Arabic-Latin/BGN", "ar_ar_Latn_BGN"],
+  ["Persian-Latin/BGN", "fa_fa_Latn_BGN"],
+  ["Pashto-Latin/BGN", "ps_ps_Latn_BGN"],
+];
+
+// The scripts Any-Latin has a transliterator for here, by Unicode script name.
+const SCRIPTS = [
+  ["cyrillic", "Cyrillic-Latin"],
+  ["greek", "Greek-Latin"],
+  ["georgian", "Georgian-Latin"],
+  ["armenian", "Armenian-Latin"],
+  ["hebrew", "Hebrew-Latin"],
+  ["arabic", "Arabic-Latin"],
 ];
 
 // ---------------------------------------------------------------- Unicode data
 
-async function ucd(name) {
+async function ucd(name, version = UCD) {
   const dir = join(here, "cache");
-  const file = join(dir, name);
+  const file = join(dir, version === UCD ? name : name.replace(".txt", `-${version}.txt`));
   if (!existsSync(file)) {
     mkdirSync(dir, { recursive: true });
-    const url = `https://www.unicode.org/Public/${UCD}/ucd/${name}`;
+    const url = `https://www.unicode.org/Public/${version}/ucd/${name}`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`${url}: ${response.status}`);
     writeFileSync(file, await response.text());
@@ -95,6 +121,7 @@ const difference = (a, b) => intersect(a, complement(b));
 const gc = new Map(); // "Lu" -> ranges
 const scripts = new Map(); // "latin" -> ranges
 const binary = new Map(); // "uppercase" -> ranges
+const blocks = new Map(); // "arabic" -> ranges
 const ccc = []; // [cp, class]
 const canonical = new Map(); // cp -> [cps], one level
 const compat = new Map(); // cp -> [cps], one level, compatibility only
@@ -143,11 +170,23 @@ async function loadUnicode() {
   };
   await table("Scripts.txt", scripts, true);
   await table("DerivedCoreProperties.txt", binary, true);
+  await table("Blocks.txt", blocks, true);
   const normalization = new Map();
   await table("DerivedNormalizationProps.txt", normalization, false);
   for (const [lo, hi] of normalization.get("Full_Composition_Exclusion")) {
     for (let cp = lo; cp <= hi; cp++) excluded.add(cp);
   }
+}
+
+// A general category as PCRE2 sees it. No ranges are involved: both categories list every
+// code point on its own line.
+async function pcreCategory(category) {
+  const found = [];
+  for (const line of await ucd("UnicodeData.txt", PCRE_UCD)) {
+    const f = line.split(";");
+    if (f[2] === category) found.push([parseInt(f[0], 16), parseInt(f[0], 16)]);
+  }
+  return normalizeRanges(found);
 }
 
 const loose = (name) => name.toLowerCase().replace(/[\s_-]/g, "");
@@ -164,13 +203,20 @@ function property(name) {
     name = name.slice(1);
   }
   let [key, value] = name.split("=").map(loose);
+  let ranges;
+  if (key === "ccc" && /^[0-9]+$/.test(value ?? "")) {
+    // Unassigned code points have class 0.
+    const marked = normalizeRanges(ccc.filter(([, cls]) => value === "0" || cls === Number(value)).map(([cp]) => [cp, cp]));
+    ranges = value === "0" ? complement(marked) : marked;
+    return negated ? complement(ranges) : ranges;
+  }
+  if (key === "block" && blocks.has(value)) return negated ? complement(blocks.get(value)) : blocks.get(value);
   if (value !== undefined) {
     if (key !== "script" && key !== "sc" && key !== "gc" && key !== "generalcategory") {
       throw new Error(`property ${name}`);
     }
     key = value;
   }
-  let ranges;
   const short = [...gc.keys()].find((k) => k.toLowerCase() === key);
   if (short) ranges = gc.get(short);
   else if (GC_LONG[key]) ranges = gc.get(GC_LONG[key]);
@@ -273,6 +319,7 @@ class Parser {
       this.i++;
     }
     let acc = [];
+    const strings = [];
     let last = 0; // 0 nothing, 1 a character, 2 a set
     let lastChar = 0;
     let op = "";
@@ -298,6 +345,8 @@ class Parser {
         if (op) this.fail("operator between a character and a set");
         addChar(lastChar);
       }
+      if (ranges.strings && op) this.fail("operator on a set with strings");
+      if (ranges.strings) strings.push(...ranges.strings);
       if (op === "-") acc = difference(acc, ranges);
       else if (op === "&") acc = intersect(acc, ranges);
       else acc = union(acc, ranges);
@@ -327,7 +376,9 @@ class Parser {
         const value = this.vars.get(name);
         if (!value) this.fail(`undefined variable $${name}`);
         if (value.length === 1 && value[0].t === "set") takeSet(sets[value[0].id]);
-        else if (value.every((e) => e.t === "lit")) for (const e of value) takeChar(e.c);
+        else if (value.length === 1 && value[0].t === "alt") {
+          takeSet(Object.assign([...sets[value[0].id]], { strings: value[0].strings }));
+        } else if (value.every((e) => e.t === "lit")) for (const e of value) takeChar(e.c);
         else this.fail(`variable $${name} inside a set`);
       } else if (c === "-") {
         this.i++;
@@ -337,7 +388,17 @@ class Parser {
         this.i++;
         if (op || last !== 2) this.fail("misplaced &");
         op = "&";
-      } else if (c === "{" || c === "^") {
+      } else if (c === "{") {
+        // A string: it matches as a whole, before any single character of the set.
+        if (op) this.fail("operator before a string");
+        if (last === 1) addChar(lastChar);
+        last = 2;
+        const end = this.s.indexOf("}", this.i);
+        const text = this.s.slice(this.i + 1, end).filter((ch) => !isSpace(ch));
+        if (end < 0 || text.length < 2 || text.includes("\\")) this.fail("string in a set");
+        strings.push(text.join(""));
+        this.i = end + 1;
+      } else if (c === "^") {
         this.fail(`set syntax ${c}`);
       } else {
         this.i++;
@@ -346,6 +407,8 @@ class Parser {
     }
     if (op) this.fail("dangling operator");
     if (last === 1) addChar(lastChar);
+    if (strings.length && negated) this.fail("negated set with strings");
+    if (strings.length) return Object.assign(acc, { strings: [...new Set(strings)] });
     return negated ? complement(acc) : acc;
   }
 
@@ -365,7 +428,9 @@ class Parser {
       }
       if (half.anchorEnd) this.fail("text after the end anchor");
       if (this.resemblesSet()) {
-        buf.push({ t: "set", id: internSet(this.parseSet()) });
+        const ranges = this.parseSet();
+        if (ranges.strings) buf.push({ t: "alt", id: internSet([...ranges]), strings: ranges.strings });
+        else buf.push({ t: "set", id: internSet(ranges) });
         continue;
       }
       this.i++;
@@ -467,8 +532,10 @@ class Parser {
     return half;
   }
 
-  // One transform: a filter and passes of rules or normalizations.
-  parse() {
+  // One transform: a filter and passes of rules or normalizations. In reverse the passes run
+  // last to first, each `::` line with the id in its parentheses, and rules right to left.
+  parse(reverse = false) {
+    this.reverse = reverse;
     const passes = [];
     let rules = [];
     let filter = null;
@@ -483,57 +550,73 @@ class Parser {
         this.i += 2;
         this.skipSpace();
         if (this.peek() === "[") {
+          if (reverse) this.fail("filter in a reverse transform");
           if (filter !== null || passes.length || rules.length) this.fail("filter after rules");
-          filter = internSet(this.parseSet());
+          const ranges = this.parseSet();
+          if (ranges.strings) this.fail("filter with strings");
+          filter = internSet(ranges);
           this.skipSpace();
         } else {
           let id = "";
           while (this.peek() !== ";" && this.peek() !== "(") id += this.s[this.i++];
-          id = id.trim().toLowerCase();
           if (this.peek() === "(") {
             // The reverse form; it may hold a set with any character in it.
             this.i++;
             this.skipSpace();
-            if (this.peek() === "[") this.parseSet();
-            while (this.peek() !== ")") this.i++;
+            if (this.peek() === "[" && reverse) this.fail("filter in a reverse transform");
+            let other = "";
+            for (let depth = 0; depth > 0 || this.peek() !== ")"; ) {
+              if (this.peek() === undefined) this.fail("unterminated (");
+              if (this.peek() === "\\") other += this.s[this.i++];
+              else if (this.peek() === "[") depth++;
+              else if (this.peek() === "]") depth--;
+              other += this.s[this.i++];
+            }
             this.i++;
             this.skipSpace();
-          }
-          if (id === "nfd" || id === "nfc") {
+            if (reverse) id = other;
+          } else if (reverse) this.fail("no reverse id");
+          id = id.trim().toLowerCase();
+          if (id === "nfd" || id === "nfc" || id === "nfkd") {
             flush();
             passes.push({ kind: id });
           } else if (id === "null") flush();
+          else if (id === "lower" && !reverse) this.fail("::lower");
           else if (id !== "") this.fail(`unsupported ::${id}`);
         }
         if (this.peek() !== ";") this.fail("expected ; after ::");
         this.i++;
         continue;
       }
-      const rule = this.parseRule();
-      if (rule) rules.push(rule);
+      rules.push(...this.parseRule());
     }
     flush();
+    if (reverse) passes.reverse();
     return { filter, passes };
   }
 
   parseRule() {
     const state = { segments: 0, undefined: null };
-    const left = this.parseHalf(state);
+    let left = this.parseHalf(state);
     let op = this.s[this.i++];
     if (op === "<" && this.peek() === ">") {
       this.i++;
       op = "↔";
     }
     op = { ">": "→", "<": "←" }[op] ?? op;
-    const right = this.parseHalf(state);
+    let right = this.parseHalf(state);
     if (this.s[this.i++] !== ";") this.fail("expected ;");
     if (op === "=") {
       if (!state.undefined || left.buf.length) this.fail("bad variable definition");
       this.vars.set(state.undefined, right.buf);
-      return null;
+      return [];
     }
     if (state.undefined) this.fail(`undefined variable $${state.undefined}`);
-    if (op === "←") return null;
+    if (this.reverse) {
+      [left, right] = [right, left];
+      op = { "→": "←", "←": "→" }[op] ?? op;
+    }
+    if (op === "←") return [];
     if (op !== "→" && op !== "↔") this.fail(`operator ${op}`);
     let out = right.buf;
     let cursor = right.cursor;
@@ -553,7 +636,7 @@ class Parser {
     for (const e of out) if (e.t !== "lit" && e.t !== "ref") this.fail(`output element ${e.t}`);
     const refs = (items) => items.some((e) => e.t === "ref" || (e.t === "grp" && refs(e.items)));
     if (refs(left.buf)) this.fail("segment reference on the input side");
-    return {
+    const rule = {
       ante: left.buf.slice(0, ante),
       key: left.buf.slice(ante, post),
       post: left.buf.slice(post),
@@ -562,6 +645,42 @@ class Parser {
       anchorStart: left.anchorStart,
       anchorEnd: left.anchorEnd,
     };
+    return this.alternatives(rule);
+  }
+
+  // A set with strings in it matches the longest of its strings, else one of its characters,
+  // and does not try another once one matched. Where no two of them can match at the same
+  // place, that is the same as one rule for each, which is what this writes. Anything else
+  // stops the generator.
+  alternatives(rule) {
+    for (const part of ["ante", "key", "post"]) {
+      const at = rule[part].findIndex((e) => e.t === "alt");
+      if (at < 0) {
+        const nested = (items) => items.some((e) => e.t === "alt" || (e.t === "grp" && nested(e.items)));
+        if (nested(rule[part])) this.fail("set with strings inside a group");
+        continue;
+      }
+      const alt = rule[part][at];
+      const backward = part === "ante";
+      const edge = (s) => (backward ? s.at(-1) : s[0]);
+      const single = sets[alt.id];
+      const texts = alt.strings.map((s) => Array.from(s));
+      for (const a of texts) {
+        const cp = edge(a).codePointAt(0);
+        if (single.some(([lo, hi]) => lo <= cp && cp <= hi)) this.fail(`string ${a.join("")} overlaps a character of its set`);
+        for (const b of texts) {
+          if (a === b || a.length > b.length) continue;
+          const same = backward ? b.slice(-a.length) : b.slice(0, a.length);
+          if (same.join("") === a.join("")) this.fail(`strings ${a.join("")} and ${b.join("")} overlap`);
+        }
+      }
+      const choices = texts.map((text) => text.map(lit));
+      if (single.length) choices.push([{ t: "set", id: alt.id }]);
+      return choices.flatMap((choice) =>
+        this.alternatives({ ...rule, [part]: [...rule[part].slice(0, at), ...choice, ...rule[part].slice(at + 1)] }),
+      );
+    }
+    return [rule];
   }
 }
 
@@ -632,25 +751,33 @@ function fullDecomposition(cp, withCompat) {
 
 await loadUnicode();
 
-const transforms = TRANSFORMS.map(([name, file]) => {
+const transforms = TRANSFORMS.map(([name, file, direction]) => {
   const parser = new Parser(readFileSync(join(here, "icu", `${file}.txt`), "utf8"), file);
-  return { name, ...parser.parse() };
+  return { name, ...parser.parse(direction === "reverse") };
 });
 
 const named = {
-  mn: internSet(gc.get("Mn")),
-  ll: internSet(gc.get("Ll")),
+  mn: internSet(await pcreCategory("Mn")),
+  ll: internSet(await pcreCategory("Ll")),
   latin: internSet(scripts.get("latin")),
-  cyrillic: internSet(scripts.get("cyrillic")),
-  greek: internSet(scripts.get("greek")),
   shared: internSet(union(scripts.get("common"), scripts.get("inherited"))),
 };
+const scriptSets = SCRIPTS.map(([script, name]) => {
+  const index = TRANSFORMS.findIndex(([each]) => each === name);
+  if (index < 0) throw new Error(`no transform ${name}`);
+  return [internSet(scripts.get(script)), index];
+});
 
 const w = new Writer();
-for (const byte of Buffer.from("TWSL1")) w.bytes.push(byte);
+for (const byte of Buffer.from("TWSL2")) w.bytes.push(byte);
 w.v(sets.length);
 for (const ranges of sets) w.ranges(ranges);
-for (const key of ["mn", "ll", "latin", "cyrillic", "greek", "shared"]) w.v(named[key]);
+for (const key of ["mn", "ll", "latin", "shared"]) w.v(named[key]);
+w.v(SCRIPTS.length);
+for (const [set, index] of scriptSets) {
+  w.v(set);
+  w.v(index);
+}
 
 w.v(transforms.length);
 let ruleCount = 0;
@@ -661,6 +788,7 @@ for (const t of transforms) {
   for (const pass of t.passes) {
     if (pass.kind === "nfd") w.v(1);
     else if (pass.kind === "nfc") w.v(2);
+    else if (pass.kind === "nfkd") w.v(3);
     else {
       w.v(0);
       w.v(pass.rules.length);

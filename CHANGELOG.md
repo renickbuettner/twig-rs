@@ -48,12 +48,13 @@ Core (`twig-rs`):
     semantics.
   - `StringExtension`: `slug` and the chainable `u` filter (`UnicodeString`, counting extended
     grapheme clusters from Unicode 17 tables). The built-in slugger follows Symfony's
-    `AsciiSlugger` for Latin, Cyrillic and Greek text: the same steps, ICU's transliteration
-    rules for those scripts compiled in as data (no ICU library), and the locales that select
-    them (`ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `mn`, `az`, `tk`, `uz`, `el`, plus
-    `de` and `en`). Checked against PHP 8.4 with ICU 76.1 and glibc iconv
+    `AsciiSlugger` for Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text: the
+    same steps, ICU's transliteration rules for those scripts compiled in as data (no ICU
+    library), and the locales that select them (`ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`,
+    `ky`, `mn`, `az`, `tk`, `uz`, `el`, `ka`, `hy`, `he`, `ar`, `fa`, `ps`, plus `de` and
+    `en`). Checked against PHP 8.4 with ICU 76.1 and glibc iconv
     (`crates/twig/tests/data/slug`, `crates/twig/gen/slug`). Other scripts (Han, Hangul,
-    Arabic, Hebrew and more) are not transliterated and separate words. `with_slugger`
+    kana, Thai, Indic scripts and more) are not transliterated and separate words. `with_slugger`
     replaces the slugger; `default_slug` is the built-in one.
   - `ObfuscateExtension`: `obfuscate`, `obfuscate_email` and `obfuscate_link` as mixed character
     references, or (mode `Script`) with the destination in a data attribute until
