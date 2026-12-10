@@ -51,8 +51,8 @@ team or SensioLabs.
 
 ## Rust dependencies
 
-The core crate (`twig-rs`) in its default build (as well as with `derive`/`embed`) and its
-proc-macro crate (`twig-embed`) have **zero external third-party dependencies**.
+The core crate (`twig-rs`) in its default build (as well as with `derive`/`embed`), its
+proc-macro crate (`twig-embed`), and `twig-intl` have **zero external third-party dependencies**.
 
 Optional features and workspace crates use the following third-party crates (transitive
 dependencies carry their own notices; `cargo tree` and `cargo metadata` list them):

@@ -205,6 +205,7 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig-embed` | zero-dependency proc macros for `derive` and `embed` |
 | `crates/twig-encoding` | optional WHATWG charset & `convert_encoding` extension (`encoding_rs`) |
 | `crates/twig-markdown` | optional CommonMark / GFM `markdown_to_html` extension (`pulldown-cmark`, safe-by-default) |
+| `crates/twig-intl` | optional zero-dependency `twig/intl-extra` extension (`format_number`, `format_currency`, `format_datetime`, country/language/currency/locale/timezone names) |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |
