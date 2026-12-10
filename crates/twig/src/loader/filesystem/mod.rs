@@ -41,8 +41,11 @@ struct State {
     paths: Vec<(String, Vec<String>)>,
     cache: HashMap<String, String>,
     error_cache: HashMap<String, String>,
-    /// `(mtime in nanoseconds, size)` of each file when it was last read (`is_fresh`).
-    stamps: HashMap<String, (u128, u64)>,
+    /// Per template name: the file it was last read from and that file's
+    /// `(mtime in nanoseconds, size)` at the time (`is_fresh`).
+    stamps: HashMap<String, (String, (u128, u64))>,
+    /// Lookups neither read nor fill `cache` and `error_cache` (`set_lookup_cache(false)`).
+    uncached: bool,
 }
 
 impl State {
@@ -130,6 +133,30 @@ impl FilesystemLoader {
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         f(&mut guard)
+    }
+
+    /// Forgets the found paths and the failed lookups, so every name is searched for again.
+    ///
+    /// These caches do not expire: without this call a template that was missing once stays
+    /// missing, and one that was found keeps its path, while the loader lives. With
+    /// `auto_reload` the environment calls it for you.
+    pub fn clear_cache(&self) {
+        self.with_state(State::invalidate);
+    }
+
+    /// Turns the lookup caches on (the default) or off. Off, every lookup searches the
+    /// directories, so files that appear, vanish or move are seen at once, for one `stat` per
+    /// directory searched.
+    pub fn set_lookup_cache(&self, enabled: bool) {
+        self.with_state(|s| {
+            s.uncached = !enabled;
+            s.invalidate();
+        });
+    }
+
+    /// Whether lookups are cached (see [`set_lookup_cache`](Self::set_lookup_cache)).
+    pub fn lookup_cache(&self) -> bool {
+        self.with_state(|s| !s.uncached)
     }
 
     /// The directories of `namespace`, in lookup order.
@@ -225,10 +252,11 @@ impl Loader for FilesystemLoader {
         // stat before reading: a change in between only causes a spurious reload
         let stamp = stamp(&path);
         let code = Self::read(&path, name)?;
+        let name = names::normalize(name);
         if let Some(stamp) = stamp {
-            self.with_state(|s| s.stamps.insert(path.clone(), stamp));
+            self.with_state(|s| s.stamps.insert(name.clone(), (path.clone(), stamp)));
         }
-        Ok(Source::with_path(code, names::normalize(name), path))
+        Ok(Source::with_path(code, name, path))
     }
 
     fn exists(&self, name: &str) -> bool {
@@ -246,18 +274,27 @@ impl Loader for FilesystemLoader {
             .map_or(path.clone(), str::to_owned))
     }
 
-    /// One `stat`: the template is fresh when its modification time and size are those seen
-    /// when it was read; for a file never read through this loader, when it was not modified
-    /// before `time`.
+    /// One `stat`: the template is fresh when the name still resolves to the file it was read
+    /// from and that file's modification time and size are those seen then; for a name never
+    /// read through this loader, when its file was not modified before `time`.
     fn is_fresh(&self, name: &str, time: i64) -> Result<bool, Error> {
         let path = self.template_path(name)?;
         let Some(current) = stamp(&path) else {
             return Ok(false);
         };
-        Ok(match self.with_state(|s| s.stamps.get(&path).copied()) {
-            Some(seen) => seen == current,
-            None => i64::try_from(current.0 / 1_000_000_000).is_ok_and(|secs| secs < time),
-        })
+        let name = names::normalize(name);
+        let unchanged = self.with_state(|s| {
+            s.stamps
+                .get(&name)
+                .map(|(seen_path, seen)| *seen_path == path && *seen == current)
+        });
+        Ok(unchanged.unwrap_or_else(|| {
+            i64::try_from(current.0 / 1_000_000_000).is_ok_and(|secs| secs < time)
+        }))
+    }
+
+    fn clear_cache(&self) {
+        FilesystemLoader::clear_cache(self);
     }
 
     fn class_name(&self) -> String {

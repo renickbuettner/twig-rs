@@ -47,7 +47,11 @@ impl FilesystemLoader {
             if Path::new(&candidate).is_file() {
                 let found = std::fs::canonicalize(&candidate)
                     .map_or(candidate, |p| p.to_string_lossy().into_owned());
-                self.with_state(|s| s.cache.insert(name, found.clone()));
+                self.with_state(|s| {
+                    if !s.uncached {
+                        s.cache.insert(name, found.clone());
+                    }
+                });
                 return Ok(Some(found));
             }
         }
@@ -63,6 +67,9 @@ impl FilesystemLoader {
     /// refusing names that become hot later.
     fn cache_error(&self, name: &str, message: &str) {
         self.with_state(|s| {
+            if s.uncached {
+                return;
+            }
             if s.error_cache.len() >= MAX_CACHE_ENTRIES && !s.error_cache.contains_key(name) {
                 s.error_cache.clear();
             }

@@ -16,6 +16,18 @@ pub(crate) fn now_secs() -> i64 {
 }
 
 impl Environment {
+    /// With `auto_reload`, makes the loader forget its lookup caches (`Loader::clear_cache`), so
+    /// templates that appeared, vanished or moved since the last lookup are seen. Called when a
+    /// render starts and when a template is loaded or tested by name from outside a render;
+    /// inside one render the loader's caches are used as they are.
+    pub(crate) fn refresh_loader(&self) {
+        if self.options().auto_reload
+            && let Some(loader) = &self.loader
+        {
+            loader.clear_cache();
+        }
+    }
+
     /// Whether the cached `name` loaded at `time` is still current (one `Loader::is_fresh` call).
     /// A loader error counts as stale so the reload reports the real error.
     pub(crate) fn reload_is_fresh(&self, name: &str, time: i64) -> bool {

@@ -67,6 +67,62 @@ fn deleted_file_reports_the_loader_error() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+#[test]
+fn a_template_that_appears_later_is_found() {
+    let dir = temp_dir("late");
+    fs::write(
+        dir.join("a.twig"),
+        "A{% include 'late.twig' ignore missing %}{% include ['x.twig', 'y.twig'] ignore missing %}",
+    )
+    .expect("w");
+    let env = env(&dir, true);
+    assert!(render(&env, "late.twig").contains("Unable to find template"));
+    assert!(!env.template_exists("late.twig"));
+    assert_eq!(render(&env, "a.twig"), "A");
+    fs::write(dir.join("late.twig"), "late").expect("w");
+    fs::write(dir.join("y.twig"), "y").expect("w");
+    assert!(env.template_exists("late.twig"));
+    assert_eq!(render(&env, "late.twig"), "late");
+    assert_eq!(render(&env, "a.twig"), "Alatey");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_in_an_earlier_directory_takes_over() {
+    let dir = temp_dir("order");
+    fs::create_dir_all(dir.join("theme")).expect("mkdir");
+    fs::create_dir_all(dir.join("base")).expect("mkdir");
+    fs::write(dir.join("base/a.twig"), "base").expect("w");
+    let mut env = Environment::with_options(EnvironmentOptions {
+        auto_reload: true,
+        ..EnvironmentOptions::default()
+    });
+    env.set_loader(
+        FilesystemLoader::new([dir.join("theme"), dir.join("base")], None).expect("dirs"),
+    );
+    assert_eq!(render(&env, "a.twig"), "base");
+    fs::write(dir.join("theme/a.twig"), "theme").expect("w");
+    assert_eq!(render(&env, "a.twig"), "theme");
+    fs::remove_file(dir.join("theme/a.twig")).expect("rm");
+    assert_eq!(render(&env, "a.twig"), "base");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn option_off_keeps_the_lookups_until_the_loader_is_cleared() {
+    let dir = temp_dir("lookups-off");
+    let loader = Arc::new(FilesystemLoader::from_dir(&dir).expect("dir"));
+    let mut env = Environment::new();
+    env.set_loader(loader.clone());
+    assert!(render(&env, "late.twig").contains("Unable to find template"));
+    fs::write(dir.join("late.twig"), "late").expect("w");
+    assert!(render(&env, "late.twig").contains("Unable to find template"));
+    assert!(!env.template_exists("late.twig"));
+    loader.clear_cache();
+    assert_eq!(render(&env, "late.twig"), "late");
+    let _ = fs::remove_dir_all(&dir);
+}
+
 /// Counts `is_fresh` calls: at most one per template per render.
 struct Counting {
     fresh_calls: Arc<AtomicUsize>,

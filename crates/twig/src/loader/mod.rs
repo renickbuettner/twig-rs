@@ -40,6 +40,16 @@ pub trait Loader: MaybeSendSync {
         self.source(name).map(|_| true)
     }
 
+    /// Forgets what the loader remembered about earlier lookups (paths it found, lookups that
+    /// failed, existence answers), so the next lookup looks again. The default does nothing,
+    /// which is right for a loader without such a memory.
+    ///
+    /// The lookup caches of [`FilesystemLoader`] and [`ChainLoader`] do not expire on their
+    /// own: a template that was missing once stays missing while the loader lives. With
+    /// `auto_reload` the environment calls this when a render starts and when a template is
+    /// loaded or tested by name; without it, call it after adding, removing or moving templates.
+    fn clear_cache(&self) {}
+
     /// The PHP class name this loader corresponds to, used in [`ChainLoader`] error messages.
     fn class_name(&self) -> String {
         "Twig\\Loader\\LoaderInterface".to_owned()
@@ -61,6 +71,10 @@ impl<L: Loader + ?Sized> Loader for Arc<L> {
 
     fn is_fresh(&self, name: &str, time: i64) -> Result<bool, Error> {
         (**self).is_fresh(name, time)
+    }
+
+    fn clear_cache(&self) {
+        (**self).clear_cache();
     }
 
     fn class_name(&self) -> String {

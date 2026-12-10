@@ -286,14 +286,24 @@ impl Environment {
         }
     }
 
-    /// Whether the loader has a template `name`.
+    /// Whether the loader has a template `name`. With `auto_reload` the loader looks again
+    /// instead of answering from its lookup cache.
     pub fn template_exists(&self, name: &str) -> bool {
+        self.refresh_loader();
+        self.loader_has(name)
+    }
+
+    /// [`template_exists`](Self::template_exists) for lookups inside a render, which use the
+    /// loader's caches as they are.
+    pub(crate) fn loader_has(&self, name: &str) -> bool {
         self.loader.as_ref().is_some_and(|l| l.exists(name))
     }
 
     /// Loads (parses) a template through the loader, with an in-memory cache.
-    /// With `auto_reload` a cache hit first asks the loader whether the template changed.
+    /// With `auto_reload` a cache hit first asks the loader whether the template changed, and
+    /// the loader looks the name up again instead of answering from its lookup cache.
     pub fn load_template(&self, name: &str) -> Result<Arc<Template>, Error> {
+        self.refresh_loader();
         self.load_template_checked(name, self.options().auto_reload)
     }
 

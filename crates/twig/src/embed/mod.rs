@@ -72,6 +72,12 @@ impl Loader for TemplateDir {
         self.inner()?.is_fresh(name, time)
     }
 
+    fn clear_cache(&self) {
+        if let Ok(loader) = self.inner() {
+            loader.clear_cache();
+        }
+    }
+
     fn class_name(&self) -> String {
         match self {
             Self::Disk(l) => l.class_name(),

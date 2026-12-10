@@ -78,7 +78,7 @@ options at once.
 | `optimizations` | `-1` (all) | Bit set of enabled optimizations | not measured |
 | `template_cache_limit` | `None` (unlimited) | Byte budget of the template cache | [template-cache.md](template-cache.md#cost) |
 | `relative_template_names` | `false` | Resolve `./x`, `../x` against the requesting template | not measured; see [relative-names.md](relative-names.md) |
-| `auto_reload` | `false` | Re-parse a cached template when the loader says it changed | One `is_fresh` (for `FilesystemLoader` one `stat`) per template per render; with the option off, one extra bool test |
+| `auto_reload` | `false` | Re-parse a cached template when the loader says it changed, and let the loader look names up again | One `is_fresh` (for `FilesystemLoader` one `stat`) per template per render plus one directory search per name per render; with the option off, one extra bool test |
 
 ## Configure first, then share
 
@@ -98,11 +98,47 @@ Configure, then wrap it in an `Arc` (or a `OnceLock`) and share it. After that i
 | Aspect | Behaviour |
 |---|---|
 | Cost | One `is_fresh` per template per render. `Interp` remembers which names it already checked, so a partial included 100 times costs one call. The top-level template is checked once per `render`/`load`. Option off: cache path untouched (one extra bool test) |
-| `FilesystemLoader::is_fresh` | Compares mtime (nanoseconds) and size with the values seen when it last read the file, so a same-second rewrite is detected. For a file it never read it falls back to "not modified before `time`" (PHP's rule) |
-| Deleted file | The loader error is reported on the next render |
+| `FilesystemLoader::is_fresh` | Fresh when the name still resolves to the file it was read from and that file's mtime (nanoseconds) and size are the ones seen then, so a same-second rewrite is detected, and so is a file that appeared in a directory searched earlier. For a name it never read it falls back to "not modified before `time`" (PHP's rule) |
+| Lookup caches | Cleared when a render starts and when a template is loaded or tested by name (`load`, `load_template`, `template_exists`); see [Lookup caches](#lookup-caches) |
+| New file | Found on the next render, also when an earlier render already failed to find it |
+| Deleted file | The loader error (`Unable to find template`) is reported on the next render |
 | Parent or include changed | Seen when that template is next loaded (each is checked on its own); a child's change is seen directly |
 | Custom loaders | The default `Loader::is_fresh` returns `true`; override it to opt in. The trait is otherwise unchanged (default methods only) |
 | Conformance | `TWIG_CONFORMANCE_AUTO_RELOAD=1` reruns the suite with it on: 483/483 |
+
+## Lookup caches
+
+`FilesystemLoader` remembers which file a name resolved to and which names it could not find;
+`ChainLoader` remembers which names exist. Twig for PHP has the same caches, where they end with
+the request. Here they live as long as the loader, which for a server is as long as the process.
+
+| Situation, `auto_reload` off | What the loader answers |
+|---|---|
+| A template is created after a lookup for it failed | still "not found" |
+| A template is deleted after it was found | `exists` stays `true`; reading it fails |
+| A file appears in a directory that is searched earlier | the old file keeps winning |
+| `add_path`, `prepend_path`, `set_paths`, `ChainLoader::add_loader` | clear the caches themselves |
+
+Ways out, from least to most effort for the host:
+
+| Way | Effect | Cost |
+|---|---|---|
+| `auto_reload` | The environment calls `Loader::clear_cache` when a render starts and before `load`, `load_template` and `template_exists`. Within one render the caches are used, so a render sees one consistent set of files, as a PHP request does | one directory search per name per render |
+| `loader.clear_cache()` | One-off, after templates were deployed, removed or moved. `ChainLoader::clear_cache` also clears the loaders in the chain | none until called |
+| `loader.set_lookup_cache(false)` | The loader stops remembering; every lookup searches the directories. On a `ChainLoader` this covers the chain's own memory only, the loaders in it keep their setting | one `stat` per directory searched, per lookup |
+
+Both caches hold at most 4 096 names and start over when full.
+
+```rust
+let loader = Arc::new(FilesystemLoader::from_dir("templates")?);
+env.set_loader(loader.clone());
+// ... later, after new templates were written to disk:
+loader.clear_cache();
+```
+
+A custom loader with a memory of its own overrides `Loader::clear_cache` (default: does nothing) to
+take part in `auto_reload`. The environment's compiled-template cache is separate and described in
+[template-cache.md](template-cache.md).
 
 ## `context!` and `render`
 

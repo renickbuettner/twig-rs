@@ -32,7 +32,7 @@ impl Interp<'_> {
             }
             let name = php::to_php_string(&acc, v).map_err(Error::from)?;
             let resolved = self.resolve_for(&name, scope, line)?.into_owned();
-            if count != 1 && !self.env.template_exists(&resolved) {
+            if count != 1 && !self.env.loader_has(&resolved) {
                 tried.push(resolved);
                 continue;
             }

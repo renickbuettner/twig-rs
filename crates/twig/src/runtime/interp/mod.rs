@@ -76,6 +76,8 @@ impl<'e> Interp<'e> {
     }
 
     fn create(env: &'e Environment, writer: Option<&'e mut dyn std::io::Write>) -> Self {
+        // A render is to the loader's lookup caches what a request is in PHP.
+        env.refresh_loader();
         Interp {
             env,
             out: vec![String::new()],

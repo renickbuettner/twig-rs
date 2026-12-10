@@ -2,6 +2,7 @@ use super::Loader;
 use crate::error::Error;
 use crate::source::Source;
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
 const MAX_CACHE_ENTRIES: usize = 4_096;
@@ -12,6 +13,8 @@ const MAX_CACHE_ENTRIES: usize = 4_096;
 pub struct ChainLoader {
     loaders: RwLock<Vec<Arc<dyn Loader>>>,
     exists_cache: Mutex<HashMap<String, bool>>,
+    /// `exists` neither reads nor fills `exists_cache` (`set_lookup_cache(false)`).
+    uncached: AtomicBool,
 }
 
 impl ChainLoader {
@@ -39,6 +42,33 @@ impl ChainLoader {
         if let Ok(mut l) = self.loaders.write() {
             l.push(loader);
         }
+        self.forget();
+    }
+
+    /// Forgets which names exist and clears the caches of the loaders in the chain.
+    ///
+    /// The answers do not expire: without this call a name that no loader had stays unknown
+    /// while the chain lives. With `auto_reload` the environment calls it for you.
+    pub fn clear_cache(&self) {
+        self.forget();
+        for loader in self.loaders() {
+            loader.clear_cache();
+        }
+    }
+
+    /// Turns the chain's own memory of which names exist on (the default) or off. The loaders
+    /// in the chain keep their own setting.
+    pub fn set_lookup_cache(&self, enabled: bool) {
+        self.uncached.store(!enabled, Ordering::Relaxed);
+        self.forget();
+    }
+
+    /// Whether `exists` answers are cached (see [`set_lookup_cache`](Self::set_lookup_cache)).
+    pub fn lookup_cache(&self) -> bool {
+        !self.uncached.load(Ordering::Relaxed)
+    }
+
+    fn forget(&self) {
         if let Ok(mut c) = self.exists_cache.lock() {
             c.clear();
         }
@@ -75,6 +105,9 @@ impl Loader for ChainLoader {
     }
 
     fn exists(&self, name: &str) -> bool {
+        if !self.lookup_cache() {
+            return self.loaders().iter().any(|l| l.exists(name));
+        }
         if let Some(known) = self
             .exists_cache
             .lock()
@@ -120,6 +153,10 @@ impl Loader for ChainLoader {
             }
         }
         Err(Self::not_defined(name, &exceptions))
+    }
+
+    fn clear_cache(&self) {
+        ChainLoader::clear_cache(self);
     }
 
     fn class_name(&self) -> String {
@@ -265,5 +302,55 @@ mod tests {
         let before = calls.load(Ordering::SeqCst);
         assert!(!c.exists("hot") && !c.exists("hot"));
         assert_eq!(calls.load(Ordering::SeqCst), before + 1);
+    }
+
+    /// A loader that counts `clear_cache()` calls and has no templates.
+    struct Cleared(Arc<AtomicUsize>);
+
+    impl Loader for Cleared {
+        fn source(&self, _: &str) -> Result<Source, Error> {
+            Err(Error::loader("none"))
+        }
+        fn exists(&self, _: &str) -> bool {
+            false
+        }
+        fn clear_cache(&self) {
+            self.0.fetch_add(1, Ordering::SeqCst);
+        }
+    }
+
+    #[test]
+    fn clear_cache_asks_again_and_reaches_the_loaders() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let cleared = Arc::new(AtomicUsize::new(0));
+        let c = ChainLoader::new();
+        c.add_loader(Probe(calls.clone(), false));
+        c.add_loader(Cleared(cleared.clone()));
+        assert!(!c.exists("foo") && !c.exists("foo"));
+        assert_eq!(calls.load(Ordering::SeqCst), 1);
+        c.clear_cache();
+        assert_eq!(cleared.load(Ordering::SeqCst), 1);
+        assert!(!c.exists("foo"));
+        assert_eq!(calls.load(Ordering::SeqCst), 2);
+        // Through the trait, as the environment calls it.
+        let shared: Arc<dyn Loader> = Arc::new(c);
+        shared.clear_cache();
+        assert_eq!(cleared.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn without_the_lookup_cache_every_exists_asks_the_loaders() {
+        let calls = Arc::new(AtomicUsize::new(0));
+        let c = ChainLoader::new();
+        c.add_loader(Probe(calls.clone(), false));
+        assert!(c.lookup_cache());
+        c.set_lookup_cache(false);
+        assert!(!c.lookup_cache());
+        assert!(!c.exists("foo") && !c.exists("foo") && !c.exists("foo"));
+        assert_eq!(calls.load(Ordering::SeqCst), 3);
+        assert!(c.exists_cache.lock().expect("cache lock").is_empty());
+        c.set_lookup_cache(true);
+        assert!(!c.exists("foo") && !c.exists("foo"));
+        assert_eq!(calls.load(Ordering::SeqCst), 4);
     }
 }

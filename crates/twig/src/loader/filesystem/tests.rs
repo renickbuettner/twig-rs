@@ -410,3 +410,52 @@ fn environment_renders_blocks_through_namespaces() {
         Some("block from theme 2")
     );
 }
+
+#[test]
+fn lookups_stay_cached_until_the_cache_is_cleared() {
+    let t = Tree::new("clear");
+    let l = FilesystemLoader::new([t.p("normal")], None).expect("dir");
+    let late = format!("{}/late.html", t.p("normal"));
+
+    // A miss is remembered: creating the file does not make it appear.
+    assert!(!l.exists("late.html") && l.source("late.html").is_err());
+    fs::write(&late, "late\n").expect("write");
+    assert!(!l.exists("late.html") && l.source("late.html").is_err());
+    l.clear_cache();
+    assert!(l.exists("late.html"));
+    assert_eq!(code(&l, "late.html"), "late\n");
+
+    // A hit is remembered as well: the deleted file still "exists" until the cache is cleared.
+    fs::remove_file(&late).expect("remove");
+    assert!(l.exists("late.html"));
+    l.clear_cache();
+    assert!(!l.exists("late.html"));
+    assert!(err(l.source("late.html")).contains("Unable to find template \"late.html\""));
+}
+
+#[test]
+fn without_the_lookup_cache_changes_are_seen_at_once() {
+    let t = Tree::new("uncached");
+    let l = FilesystemLoader::new([t.p("normal_bis"), t.p("normal")], None).expect("dir");
+    assert!(l.lookup_cache());
+    assert!(!l.exists("late.html"));
+    l.set_lookup_cache(false);
+    assert!(!l.lookup_cache());
+
+    let late = format!("{}/late.html", t.p("normal"));
+    fs::write(&late, "late\n").expect("write");
+    assert_eq!(code(&l, "late.html"), "late\n");
+    // A file in a directory that is searched earlier takes over.
+    fs::write(format!("{}/late.html", t.p("normal_bis")), "earlier\n").expect("write");
+    assert_eq!(code(&l, "late.html"), "earlier\n");
+    fs::remove_file(format!("{}/late.html", t.p("normal_bis"))).expect("remove");
+    fs::remove_file(&late).expect("remove");
+    assert!(!l.exists("late.html") && l.source("late.html").is_err());
+    l.with_state(|s| assert!(s.cache.is_empty() && s.error_cache.is_empty()));
+
+    // Back on, lookups are remembered again.
+    l.set_lookup_cache(true);
+    assert!(!l.exists("late.html"));
+    fs::write(&late, "late\n").expect("write");
+    assert!(!l.exists("late.html"));
+}
