@@ -99,40 +99,52 @@ impl BinOp {
 
 /// `CoreExtension::inFilter()`.
 pub fn in_filter(acc: &Access<'_>, value: &Value, container: &Value) -> Result<bool, PhpError> {
-    let value = match value {
-        Value::Markup(m) => Value::str(m.content()),
-        v => v.clone(),
+    let haystack = match container {
+        Value::Str(s) => Some(s.as_ref()),
+        Value::Markup(m) => Some(m.content()),
+        _ => None,
     };
-    let container = match container {
-        Value::Markup(m) => Value::str(m.content()),
-        v => v.clone(),
-    };
-    if let Value::Str(hay) = &container {
-        return Ok(match &value {
-            Value::Str(_) | Value::Int(_) | Value::Float(_) => {
-                let needle = to_php_string(acc, &value)?;
-                needle.is_empty() || hay.contains(&needle)
+    if let Some(haystack) = haystack {
+        return Ok(match value {
+            Value::Str(needle) => needle.is_empty() || haystack.contains(needle.as_ref()),
+            Value::Markup(needle) => {
+                needle.content().is_empty() || haystack.contains(needle.content())
+            }
+            Value::Int(_) | Value::Float(_) => {
+                let needle = to_php_string(acc, value)?;
+                needle.is_empty() || haystack.contains(&needle)
             }
             _ => false,
         });
     }
-    let items: Vec<Value> = match &container {
-        Value::Array(a) => a.values().cloned().collect(),
-        Value::Object(o) => match acc.iterate(&**o) {
-            Some(pairs) => pairs.into_iter().map(|(_, v)| v).collect(),
-            None => return Ok(false),
-        },
-        _ => return Ok(false),
-    };
-    for item in &items {
+
+    let contains = |item: &Value| -> Result<bool, PhpError> {
         let hit = if matches!(value, Value::Object(_)) {
-            strict_eq(&value, item)
+            strict_eq(value, item)
         } else {
-            compare_in(acc, &value, item)?
+            compare_in(acc, value, item)?
         };
-        if hit {
-            return Ok(true);
+        Ok(hit)
+    };
+    match container {
+        Value::Array(a) => {
+            for item in a.values() {
+                if contains(item)? {
+                    return Ok(true);
+                }
+            }
         }
+        Value::Object(o) => {
+            let Some(pairs) = acc.iterate(&**o) else {
+                return Ok(false);
+            };
+            for (_, item) in pairs {
+                if contains(&item)? {
+                    return Ok(true);
+                }
+            }
+        }
+        _ => return Ok(false),
     }
     Ok(false)
 }

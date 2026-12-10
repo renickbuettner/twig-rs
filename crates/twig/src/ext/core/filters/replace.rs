@@ -18,12 +18,29 @@ pub(super) fn register(n: &mut Natives) {
             }
         }
         map.sort_by_key(|(k, _)| std::cmp::Reverse(k.len()));
+        let buckets = if map.len() >= 4 {
+            let mut buckets: [Vec<usize>; 256] = std::array::from_fn(|_| Vec::new());
+            for (index, (key, _)) in map.iter().enumerate() {
+                buckets[key.as_bytes()[0] as usize].push(index);
+            }
+            Some(buckets)
+        } else {
+            None
+        };
         let input = text(c, &a[0])?;
         let mut out = String::with_capacity(input.len());
         let mut i = 0;
         while i < input.len() {
             let rest = &input[i..];
-            if let Some((k, v)) = map.iter().find(|(k, _)| rest.starts_with(k.as_str())) {
+            let replacement = if let Some(buckets) = &buckets {
+                buckets[input.as_bytes()[i] as usize]
+                    .iter()
+                    .map(|&index| &map[index])
+                    .find(|(key, _)| rest.starts_with(key.as_str()))
+            } else {
+                map.iter().find(|(key, _)| rest.starts_with(key.as_str()))
+            };
+            if let Some((k, v)) = replacement {
                 out.push_str(v);
                 i += k.len();
             } else if let Some(ch) = rest.chars().next() {
