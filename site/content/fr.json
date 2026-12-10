@@ -37,7 +37,7 @@
       "fixtures": "fixtures amont de Twig 3.31.1 réussies, 0 échec, 5 ignorées et classées",
       "speed": "plus rapide que Twig PHP avec opcache dans les benchmarks du projet",
       "dependencies": "dépendance tierce externe par défaut",
-      "targets": "cibles : natif et `wasm32` (paquet npm `twig-wasm`, compilé depuis le dépôt)",
+      "targets": "cibles : natif et `wasm32` (paquet npm `twig-wasm`)",
       "note": "Les chiffres et la façon de les reproduire :",
       "note_link": "README"
     },

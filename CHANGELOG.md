@@ -3,12 +3,10 @@
 Notable changes per release. Until 1.0, minor versions may break the API. Parity target: Twig 3.31.1.
 Details are in the commit history and in `docs/`.
 
-| Version | Date | crates.io |
-|---|---|---|
-| 0.2.0 | 2026-12-10 | `twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl` |
-| 0.1.0 | 2026-12-09 | `twig-rs`, `twig-embed`, `twig-encoding` |
-
-The npm package `twig-wasm` has not been published.
+| Version | Date | crates.io | npm |
+|---|---|---|---|
+| 0.2.0 | 2026-12-10 | `twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl` | `twig-wasm`, `twig-react` |
+| 0.1.0 | 2026-12-09 | `twig-rs`, `twig-embed`, `twig-encoding` | |
 
 ## 0.2.0 (2026-12-10)
 

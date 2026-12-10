@@ -12,7 +12,7 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 | Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
 | Speed | 1.4x–1.5x faster than PHP Twig (opcache); faster than `minijinja`/`tera` on inheritance + loops (below) |
 | Dependencies | **0 external third-party dependencies** by default (optional `serde` feature opt-in) |
-| Targets | native and `wasm32-unknown-unknown` (npm package `twig-wasm`, [packages/twig-wasm](packages/twig-wasm/README.md)) |
+| Targets | native and `wasm32-unknown-unknown` (npm: [`twig-wasm`](https://www.npmjs.com/package/twig-wasm), [`twig-react`](https://www.npmjs.com/package/twig-react); [packages/twig-wasm](packages/twig-wasm/README.md)) |
 
 All docs: [docs/README.md](docs/README.md). How it works: [docs/architecture.md](docs/architecture.md).
 

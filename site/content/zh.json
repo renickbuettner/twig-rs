@@ -37,7 +37,7 @@
       "fixtures": "上游 Twig 3.31.1 测试用例通过，0 个失败，5 个跳过均已归类",
       "speed": "快于启用 opcache 的 PHP 版 Twig（项目基准测试）",
       "dependencies": "默认构建的外部第三方依赖",
-      "targets": "目标平台：原生与 `wasm32`（npm 包 `twig-wasm`，由本仓库构建）",
+      "targets": "目标平台：原生与 `wasm32`（npm 包 `twig-wasm`）",
       "note": "数据及复现方法：",
       "note_link": "README"
     },

@@ -288,4 +288,4 @@ time: [derive.md](derive.md). Underneath: the by-reference trait `ToValue` and t
 | Symlinks | Followed; a symlink cycle would recurse until the OS stops it |
 | Missing-template errors | Differ in detail between modes (`FilesystemLoader` adds `(looked into: ...)`) |
 | Namespaces (`@admin/...`) | A `FilesystemLoader` feature; the embedded table has plain names only |
-| Publishing | `embed` and `twig-embed` stay `publish = false` like the rest of the workspace |
+| Publishing | `twig-embed` is published with `twig-rs` |

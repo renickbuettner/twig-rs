@@ -37,7 +37,7 @@
       "fixtures": "本家 Twig 3.31.1 のフィクスチャに合格。失敗 0 件、分類済みスキップ 5 件",
       "speed": "opcache 有効の PHP 版 Twig より高速（プロジェクトのベンチマーク）",
       "dependencies": "デフォルト構成での外部サードパーティ依存",
-      "targets": "ターゲット：ネイティブと `wasm32`（npm パッケージ `twig-wasm`、リポジトリからビルド）",
+      "targets": "ターゲット：ネイティブと `wasm32`（npm パッケージ `twig-wasm`）",
       "note": "数値と再現方法：",
       "note_link": "README"
     },

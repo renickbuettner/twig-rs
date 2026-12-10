@@ -37,7 +37,7 @@
       "fixtures": "upstream Twig 3.31.1 fixtures pass, 0 failing, 5 classified skips",
       "speed": "faster than PHP Twig with opcache in the project benchmarks",
       "dependencies": "external third-party dependencies by default",
-      "targets": "targets: native and `wasm32` (npm package `twig-wasm`, built from the repository)",
+      "targets": "targets: native and `wasm32` (npm package `twig-wasm`)",
       "note": "Numbers and how to reproduce them:",
       "note_link": "README"
     },
