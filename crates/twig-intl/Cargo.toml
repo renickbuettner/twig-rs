@@ -1,6 +1,6 @@
 [package]
 name = "twig-intl"
-description = "Optional zero-dependency internationalization (twig/intl-extra) extension for twig-rs"
+description = "Optional zero-dependency internationalization extension for twig-rs: a subset of twig/intl-extra with CLDR data for 33 languages"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -11,6 +11,47 @@ categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-intl"
 include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
+
+[features]
+default = ["all-languages"]
+all-languages = [
+    "lang-es", "lang-de", "lang-fr", "lang-it", "lang-pt", "lang-nl", "lang-pl", "lang-sv",
+    "lang-da", "lang-nb", "lang-fi", "lang-is", "lang-cs", "lang-sk", "lang-hu", "lang-ro",
+    "lang-bg", "lang-el", "lang-hr", "lang-sl", "lang-sr", "lang-uk", "lang-lt", "lang-lv",
+    "lang-et", "lang-ga", "lang-mt", "lang-ca", "lang-tr", "lang-ru", "lang-zh", "lang-ja",
+]
+lang-es = []
+lang-de = []
+lang-fr = []
+lang-it = []
+lang-pt = []
+lang-nl = []
+lang-pl = []
+lang-sv = []
+lang-da = []
+lang-nb = []
+lang-fi = []
+lang-is = []
+lang-cs = []
+lang-sk = []
+lang-hu = []
+lang-ro = []
+lang-bg = []
+lang-el = []
+lang-hr = []
+lang-sl = []
+lang-sr = []
+lang-uk = []
+lang-lt = []
+lang-lv = []
+lang-et = []
+lang-ga = []
+lang-mt = []
+lang-ca = []
+lang-tr = []
+lang-ru = []
+lang-zh = []
+lang-ja = []
 
 [dependencies]
 twig-rs = { version = "0.2.0", path = "../twig", default-features = false, features = ["date"] }

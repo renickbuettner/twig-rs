@@ -1,0 +1,56 @@
+# Generated from upstream Twig intl-extra fixtures; unsupported filters, styles and arguments omitted.
+country_name.test:4	en	{{ 'UNKNOWN'|country_name }}	UNKNOWN
+country_name.test:5	en	{{ null|country_name }}	
+country_name.test:6	en	{{ 'FR'|country_name }}	France
+country_name.test:7	en	{{ 'US'|country_name }}	United States
+country_name.test:8	en	{{ 'US'|country_name('fr') }}	États-Unis
+country_name.test:9	en	{{ 'CH'|country_name('fr_CA') }}	Suisse
+country_timezones.test:4	en	{{ country_timezones('UNKNOWN')|length }}	0
+country_timezones.test:5	en	{{ country_timezones('FR')|join(', ') }}	Europe/Paris
+country_timezones.test:6	en	{{ country_timezones('US')[0:2]|join(', ') }}	America/Adak, America/Anchorage
+currency_name.test:4	en	{{ 'UNKNOWN'|currency_name }}	UNKNOWN
+currency_name.test:5	en	{{ null|currency_name }}	
+currency_name.test:6	en	{{ 'EUR'|currency_name }}	Euro
+currency_name.test:7	en	{{ 'JPY'|currency_name }}	Japanese Yen
+currency_name.test:8	en	{{ 'EUR'|currency_name('fr') }}	euro
+currency_name.test:9	en	{{ 'JPY'|currency_name('fr_FR') }}	yen japonais
+currency_symbol.test:4	en	{{ 'UNKNOWN'|currency_symbol }}	UNKNOWN
+currency_symbol.test:5	en	{{ null|currency_symbol }}	
+currency_symbol.test:6	en	{{ 'EUR'|currency_symbol }}	€
+currency_symbol.test:7	en	{{ 'JPY'|currency_symbol }}	¥
+format_currency.test:4	en	{{ '1000000'|format_currency('EUR') }}	€1,000,000.00
+format_currency.test:5	en	{{ '1000000'|format_currency('EUR', locale='de') }}	1.000.000,00 €
+format_currency.test:6	en	{{ '1000000'|format_currency('EUR', {fraction_digit: 2}) }}	€1,000,000.00
+format_currency.test:7	en	{{ '12.345'|format_currency('EUR', {rounding_mode: 'floor'}) }}	€12.34
+format_currency.test:8	en	{{ '125000'|format_currency('YEN') }}	YEN 125,000.00
+format_date_ICU72.test:6	en	{{ '2019-08-07 23:39:12'|format_datetime() }}	Aug 7, 2019, 11:39:12 PM
+format_date_ICU72.test:7	en	{{ '2019-08-07 23:39:12'|format_datetime(locale='fr') }}	7 août 2019, 23:39:12
+format_date_ICU72.test:8	en	{{ '2019-08-07 23:39:12'|format_datetime('none', 'short', locale='fr') }}	23:39
+format_date_ICU72.test:9	en	{{ '2019-08-07 23:39:12'|format_datetime('short', 'none', locale='fr') }}	07/08/2019
+format_date_ICU72.test:10	en	{{ '2019-08-07 23:39:12'|format_datetime('full', 'full', locale='fr') }}	mercredi 7 août 2019 à 23:39:12 temps universel coordonné
+format_date_ICU72.test:11	en	{{ '2019-08-07 23:39:12'|format_datetime(pattern="hh 'oclock' a, zzzz") }}	11 oclock PM, Coordinated Universal Time
+format_date_ICU72.test:13	en	{{ '2019-08-07 23:39:12'|format_date }}	Aug 7, 2019
+format_date_ICU72.test:14	en	{{ '2019-08-07 23:39:12'|format_date(locale='fr') }}	7 août 2019
+format_date_ICU72.test:15	en	{{ '2019-08-07 23:39:12'|format_time }}	11:39:12 PM
+format_number.test:4	en	{{ '12.345'|format_number }}	12.345
+format_number.test:5	en	{{ '12.345'|format_number(locale='fr') }}	12,345
+format_number.test:6	en	{{ '12.345'|format_number(style='percent') }}	1,234%
+language_name.test:4	en	{{ 'UNKNOWN'|language_name }}	UNKNOWN
+language_name.test:5	en	{{ null|language_name }}	
+language_name.test:6	en	{{ 'de'|language_name }}	German
+language_name.test:7	en	{{ 'fr'|language_name }}	French
+language_name.test:8	en	{{ 'de'|language_name('fr') }}	allemand
+language_name.test:9	en	{{ 'fr'|language_name('fr_FR') }}	français
+language_name.test:10	en	{{ 'fr_CA'|language_name('fr_FR') }}	français canadien
+locale_name.test:4	en	{{ 'UNKNOWN'|locale_name }}	UNKNOWN
+locale_name.test:5	en	{{ null|locale_name }}	
+locale_name.test:6	en	{{ 'de'|locale_name }}	German
+locale_name.test:7	en	{{ 'fr'|locale_name }}	French
+locale_name.test:8	en	{{ 'de'|locale_name('fr') }}	allemand
+locale_name.test:9	en	{{ 'fr'|locale_name('fr_FR') }}	français
+locale_name.test:10	en	{{ 'fr_CA'|locale_name('fr_FR') }}	français (Canada)
+timezone_name.test:4	en	{{ 'UNKNOWN'|timezone_name }}	UNKNOWN
+timezone_name.test:5	en	{{ null|timezone_name }}	
+timezone_name.test:6	en	{{ 'Europe/Paris'|timezone_name }}	Central European Time (Paris)
+timezone_name.test:7	en	{{ 'America/Los_Angeles'|timezone_name }}	Pacific Time (Los Angeles)
+timezone_name.test:8	en	{{ 'America/Los_Angeles'|timezone_name('fr') }}	heure du Pacifique nord-américain (Los Angeles)

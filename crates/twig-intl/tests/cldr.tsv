@@ -1,0 +1,1161 @@
+# Generated from ICU 78.3 (CLDR 48.0); do not edit. Oracle exclusion: en-US time and date-time day-period rows use a different space in Node ICU.
+en-US	{{ 1234567.89|format_number }}	1,234,567.89
+en-US	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+en-US	{{ 1234|format_number }}	1,234
+en-US	{{ '-12345.6'|format_number }}	-12,345.6
+en-US	{{ 0.254|format_number({}, 'percent') }}	25%
+en-US	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+en-US	{{ 1234.56|format_currency('USD') }}	$1,234.56
+en-US	{{ 1234.56|format_currency('JPY') }}	¥1,235
+en-US	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	1/4/06
+en-US	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	Jan 4, 2006
+en-US	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	January 4, 2006
+en-US	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Wednesday, January 4, 2006
+en-US	{{ 'DE'|country_name }}	Germany
+en-US	{{ 'de'|language_name }}	German
+en-US	{{ 'EUR'|currency_name }}	Euro
+en-US	{{ 'en-US'|locale_name }}	English (United States)
+en-GB	{{ 1234567.89|format_number }}	1,234,567.89
+en-GB	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+en-GB	{{ 1234|format_number }}	1,234
+en-GB	{{ '-12345.6'|format_number }}	-12,345.6
+en-GB	{{ 0.254|format_number({}, 'percent') }}	25%
+en-GB	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+en-GB	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+en-GB	{{ 1234.56|format_currency('JPY') }}	JP¥1,235
+en-GB	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/2006
+en-GB	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 Jan 2006
+en-GB	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 January 2006
+en-GB	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Wednesday, 4 January 2006
+en-GB	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+en-GB	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+en-GB	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+en-GB	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Coordinated Universal Time
+en-GB	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 Jan 2006, 01:05:07
+en-GB	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Wednesday, 4 January 2006 at 01:05:07 Coordinated Universal Time
+en-GB	{{ 'DE'|country_name }}	Germany
+en-GB	{{ 'de'|language_name }}	German
+en-GB	{{ 'EUR'|currency_name }}	Euro
+en-GB	{{ 'en-US'|locale_name }}	English (United States)
+es-ES	{{ 1234567.89|format_number }}	1.234.567,89
+es-ES	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+es-ES	{{ 1234|format_number }}	1234
+es-ES	{{ '-12345.6'|format_number }}	-12.345,6
+es-ES	{{ 0.254|format_number({}, 'percent') }}	25 %
+es-ES	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+es-ES	{{ 1234.56|format_currency('USD') }}	1234,56 US$
+es-ES	{{ 1234.56|format_currency('JPY') }}	1235 JPY
+es-ES	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/06
+es-ES	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 ene 2006
+es-ES	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de enero de 2006
+es-ES	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	miércoles, 4 de enero de 2006
+es-ES	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+es-ES	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+es-ES	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+es-ES	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 (tiempo universal coordinado)
+es-ES	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 ene 2006, 1:05:07
+es-ES	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	miércoles, 4 de enero de 2006, 1:05:07 (tiempo universal coordinado)
+es-ES	{{ 'DE'|country_name }}	Alemania
+es-ES	{{ 'de'|language_name }}	alemán
+es-ES	{{ 'EUR'|currency_name }}	euro
+es-ES	{{ 'en-US'|locale_name }}	inglés (Estados Unidos)
+es-MX	{{ 1234567.89|format_number }}	1,234,567.89
+es-MX	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+es-MX	{{ 1234|format_number }}	1,234
+es-MX	{{ '-12345.6'|format_number }}	-12,345.6
+es-MX	{{ 0.254|format_number({}, 'percent') }}	25%
+es-MX	{{ 1234.56|format_currency('EUR') }}	EUR 1,234.56
+es-MX	{{ 1234.56|format_currency('USD') }}	USD 1,234.56
+es-MX	{{ 1234.56|format_currency('JPY') }}	JPY 1,235
+es-MX	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/06
+es-MX	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 ene 2006
+es-MX	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de enero de 2006
+es-MX	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	miércoles, 4 de enero de 2006
+es-MX	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05 a.m.
+es-MX	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07 a.m.
+es-MX	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 a.m. UTC
+es-MX	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 a.m. hora universal coordinada
+es-MX	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 ene 2006, 1:05:07 a.m.
+es-MX	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	miércoles, 4 de enero de 2006, 1:05:07 a.m. hora universal coordinada
+es-MX	{{ 'DE'|country_name }}	Alemania
+es-MX	{{ 'de'|language_name }}	alemán
+es-MX	{{ 'EUR'|currency_name }}	euro
+es-MX	{{ 'en-US'|locale_name }}	inglés (Estados Unidos)
+es-US	{{ 1234567.89|format_number }}	1,234,567.89
+es-US	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+es-US	{{ 1234|format_number }}	1,234
+es-US	{{ '-12345.6'|format_number }}	-12,345.6
+es-US	{{ 0.254|format_number({}, 'percent') }}	25%
+es-US	{{ 1234.56|format_currency('EUR') }}	EUR 1,234.56
+es-US	{{ 1234.56|format_currency('USD') }}	$1,234.56
+es-US	{{ 1234.56|format_currency('JPY') }}	¥1,235
+es-US	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/2006
+es-US	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 ene 2006
+es-US	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de enero de 2006
+es-US	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	miércoles, 4 de enero de 2006
+es-US	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05 a.m.
+es-US	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07 a.m.
+es-US	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 a.m. UTC
+es-US	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 a.m. hora universal coordinada
+es-US	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 ene 2006, 1:05:07 a.m.
+es-US	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	miércoles, 4 de enero de 2006, 1:05:07 a.m. hora universal coordinada
+es-US	{{ 'DE'|country_name }}	Alemania
+es-US	{{ 'de'|language_name }}	alemán
+es-US	{{ 'EUR'|currency_name }}	euro
+es-US	{{ 'en-US'|locale_name }}	inglés (Estados Unidos)
+de-DE	{{ 1234567.89|format_number }}	1.234.567,89
+de-DE	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+de-DE	{{ 1234|format_number }}	1.234
+de-DE	{{ '-12345.6'|format_number }}	-12.345,6
+de-DE	{{ 0.254|format_number({}, 'percent') }}	25 %
+de-DE	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+de-DE	{{ 1234.56|format_currency('USD') }}	1.234,56 $
+de-DE	{{ 1234.56|format_currency('JPY') }}	1.235 ¥
+de-DE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+de-DE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	04.01.2006
+de-DE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. Januar 2006
+de-DE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Mittwoch, 4. Januar 2006
+de-DE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+de-DE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+de-DE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+de-DE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Koordinierte Weltzeit
+de-DE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	04.01.2006, 01:05:07
+de-DE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Mittwoch, 4. Januar 2006 um 01:05:07 Koordinierte Weltzeit
+de-DE	{{ 'DE'|country_name }}	Deutschland
+de-DE	{{ 'de'|language_name }}	Deutsch
+de-DE	{{ 'EUR'|currency_name }}	Euro
+de-DE	{{ 'en-US'|locale_name }}	Englisch (Vereinigte Staaten)
+de-AT	{{ 1234567.89|format_number }}	1 234 567,89
+de-AT	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+de-AT	{{ 1234|format_number }}	1 234
+de-AT	{{ '-12345.6'|format_number }}	-12 345,6
+de-AT	{{ 0.254|format_number({}, 'percent') }}	25 %
+de-AT	{{ 1234.56|format_currency('EUR') }}	€ 1.234,56
+de-AT	{{ 1234.56|format_currency('USD') }}	$ 1.234,56
+de-AT	{{ 1234.56|format_currency('JPY') }}	¥ 1.235
+de-AT	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+de-AT	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	04.01.2006
+de-AT	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. Jänner 2006
+de-AT	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Mittwoch, 4. Jänner 2006
+de-AT	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+de-AT	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+de-AT	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+de-AT	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Koordinierte Weltzeit
+de-AT	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	04.01.2006, 01:05:07
+de-AT	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Mittwoch, 4. Jänner 2006 um 01:05:07 Koordinierte Weltzeit
+de-AT	{{ 'DE'|country_name }}	Deutschland
+de-AT	{{ 'de'|language_name }}	Deutsch
+de-AT	{{ 'EUR'|currency_name }}	Euro
+de-AT	{{ 'en-US'|locale_name }}	Englisch (Vereinigte Staaten)
+de-CH	{{ 1234567.89|format_number }}	1'234'567.89
+de-CH	{{ 9007199254740993|format_number }}	9'007'199'254'740'993
+de-CH	{{ 1234|format_number }}	1'234
+de-CH	{{ '-12345.6'|format_number }}	-12'345.6
+de-CH	{{ 0.254|format_number({}, 'percent') }}	25%
+de-CH	{{ 1234.56|format_currency('EUR') }}	EUR 1'234.56
+de-CH	{{ 1234.56|format_currency('USD') }}	$ 1'234.56
+de-CH	{{ 1234.56|format_currency('JPY') }}	¥ 1'235
+de-CH	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+de-CH	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	04.01.2006
+de-CH	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. Januar 2006
+de-CH	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Mittwoch, 4. Januar 2006
+de-CH	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+de-CH	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+de-CH	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+de-CH	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Koordinierte Weltzeit
+de-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	04.01.2006, 01:05:07
+de-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Mittwoch, 4. Januar 2006 um 01:05:07 Koordinierte Weltzeit
+de-CH	{{ 'DE'|country_name }}	Deutschland
+de-CH	{{ 'de'|language_name }}	Deutsch
+de-CH	{{ 'EUR'|currency_name }}	Euro
+de-CH	{{ 'en-US'|locale_name }}	Englisch (Vereinigte Staaten)
+fr-FR	{{ 1234567.89|format_number }}	1 234 567,89
+fr-FR	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+fr-FR	{{ 1234|format_number }}	1 234
+fr-FR	{{ '-12345.6'|format_number }}	-12 345,6
+fr-FR	{{ 0.254|format_number({}, 'percent') }}	25 %
+fr-FR	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+fr-FR	{{ 1234.56|format_currency('USD') }}	1 234,56 $US
+fr-FR	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/2006
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 janv. 2006
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 janvier 2006
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercredi 4 janvier 2006
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 temps universel coordonné
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 janv. 2006, 01:05:07
+fr-FR	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercredi 4 janvier 2006 à 01:05:07 temps universel coordonné
+fr-FR	{{ 'DE'|country_name }}	Allemagne
+fr-FR	{{ 'de'|language_name }}	allemand
+fr-FR	{{ 'EUR'|currency_name }}	euro
+fr-FR	{{ 'en-US'|locale_name }}	anglais (États-Unis)
+fr-CA	{{ 1234567.89|format_number }}	1 234 567,89
+fr-CA	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+fr-CA	{{ 1234|format_number }}	1 234
+fr-CA	{{ '-12345.6'|format_number }}	-12 345,6
+fr-CA	{{ 0.254|format_number({}, 'percent') }}	25 %
+fr-CA	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+fr-CA	{{ 1234.56|format_currency('USD') }}	1 234,56 $ US
+fr-CA	{{ 1234.56|format_currency('JPY') }}	1 235 ¥
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006-01-04
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 janv. 2006
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 janvier 2006
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercredi 4 janvier 2006
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01 h 05
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01 h 05 min 07 s
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01 h 05 min 07 s UTC
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01 h 05 min 07 s temps universel coordonné
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 janv. 2006, 01 h 05 min 07 s
+fr-CA	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercredi 4 janvier 2006 à 01 h 05 min 07 s temps universel coordonné
+fr-CA	{{ 'DE'|country_name }}	Allemagne
+fr-CA	{{ 'de'|language_name }}	allemand
+fr-CA	{{ 'EUR'|currency_name }}	euro
+fr-CA	{{ 'en-US'|locale_name }}	anglais (États-Unis)
+fr-CH	{{ 1234567.89|format_number }}	1'234'567,89
+fr-CH	{{ 9007199254740993|format_number }}	9'007'199'254'740'993
+fr-CH	{{ 1234|format_number }}	1'234
+fr-CH	{{ '-12345.6'|format_number }}	-12'345,6
+fr-CH	{{ 0.254|format_number({}, 'percent') }}	25%
+fr-CH	{{ 1234.56|format_currency('EUR') }}	1'234.56 €
+fr-CH	{{ 1234.56|format_currency('USD') }}	1'234.56 $US
+fr-CH	{{ 1234.56|format_currency('JPY') }}	1'235 JPY
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 janv. 2006
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 janvier 2006
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercredi, 4 janvier 2006
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01.05:07 h temps universel coordonné
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 janv. 2006, 01:05:07
+fr-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercredi, 4 janvier 2006 à 01.05:07 h temps universel coordonné
+fr-CH	{{ 'DE'|country_name }}	Allemagne
+fr-CH	{{ 'de'|language_name }}	allemand
+fr-CH	{{ 'EUR'|currency_name }}	euro
+fr-CH	{{ 'en-US'|locale_name }}	anglais (États-Unis)
+fr-BE	{{ 1234567.89|format_number }}	1 234 567,89
+fr-BE	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+fr-BE	{{ 1234|format_number }}	1 234
+fr-BE	{{ '-12345.6'|format_number }}	-12 345,6
+fr-BE	{{ 0.254|format_number({}, 'percent') }}	25 %
+fr-BE	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+fr-BE	{{ 1234.56|format_currency('USD') }}	1 234,56 $US
+fr-BE	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/01/06
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 janv. 2006
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 janvier 2006
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercredi 4 janvier 2006
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1 h 05 min 07 s temps universel coordonné
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 janv. 2006, 01:05:07
+fr-BE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercredi 4 janvier 2006 à 1 h 05 min 07 s temps universel coordonné
+fr-BE	{{ 'DE'|country_name }}	Allemagne
+fr-BE	{{ 'de'|language_name }}	allemand
+fr-BE	{{ 'EUR'|currency_name }}	euro
+fr-BE	{{ 'en-US'|locale_name }}	anglais (États-Unis)
+it-IT	{{ 1234567.89|format_number }}	1.234.567,89
+it-IT	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+it-IT	{{ 1234|format_number }}	1234
+it-IT	{{ '-12345.6'|format_number }}	-12.345,6
+it-IT	{{ 0.254|format_number({}, 'percent') }}	25%
+it-IT	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+it-IT	{{ 1234.56|format_currency('USD') }}	1234,56 USD
+it-IT	{{ 1234.56|format_currency('JPY') }}	1235 JPY
+it-IT	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/06
+it-IT	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 gen 2006
+it-IT	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 gennaio 2006
+it-IT	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercoledì 4 gennaio 2006
+it-IT	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+it-IT	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+it-IT	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+it-IT	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Tempo coordinato universale
+it-IT	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 gen 2006, 01:05:07
+it-IT	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercoledì 4 gennaio 2006 alle ore 01:05:07 Tempo coordinato universale
+it-IT	{{ 'DE'|country_name }}	Germania
+it-IT	{{ 'de'|language_name }}	tedesco
+it-IT	{{ 'EUR'|currency_name }}	euro
+it-IT	{{ 'en-US'|locale_name }}	inglese (Stati Uniti)
+it-CH	{{ 1234567.89|format_number }}	1'234'567.89
+it-CH	{{ 9007199254740993|format_number }}	9'007'199'254'740'993
+it-CH	{{ 1234|format_number }}	1234
+it-CH	{{ '-12345.6'|format_number }}	-12'345.6
+it-CH	{{ 0.254|format_number({}, 'percent') }}	25%
+it-CH	{{ 1234.56|format_currency('EUR') }}	€ 1234.56
+it-CH	{{ 1234.56|format_currency('USD') }}	USD 1234.56
+it-CH	{{ 1234.56|format_currency('JPY') }}	JPY 1235
+it-CH	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+it-CH	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 gen 2006
+it-CH	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 gennaio 2006
+it-CH	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	mercoledì, 4 gennaio 2006
+it-CH	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+it-CH	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+it-CH	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+it-CH	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Tempo coordinato universale
+it-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 gen 2006, 01:05:07
+it-CH	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	mercoledì, 4 gennaio 2006 alle ore 01:05:07 Tempo coordinato universale
+it-CH	{{ 'DE'|country_name }}	Germania
+it-CH	{{ 'de'|language_name }}	tedesco
+it-CH	{{ 'EUR'|currency_name }}	euro
+it-CH	{{ 'en-US'|locale_name }}	inglese (Stati Uniti)
+pt-BR	{{ 1234567.89|format_number }}	1.234.567,89
+pt-BR	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+pt-BR	{{ 1234|format_number }}	1.234
+pt-BR	{{ '-12345.6'|format_number }}	-12.345,6
+pt-BR	{{ 0.254|format_number({}, 'percent') }}	25%
+pt-BR	{{ 1234.56|format_currency('EUR') }}	€ 1.234,56
+pt-BR	{{ 1234.56|format_currency('USD') }}	US$ 1.234,56
+pt-BR	{{ 1234.56|format_currency('JPY') }}	JP¥ 1.235
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/2006
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 de jan. de 2006
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de janeiro de 2006
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	quarta-feira, 4 de janeiro de 2006
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Horário Universal Coordenado
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 de jan. de 2006, 01:05:07
+pt-BR	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	quarta-feira, 4 de janeiro de 2006 às 01:05:07 Horário Universal Coordenado
+pt-BR	{{ 'DE'|country_name }}	Alemanha
+pt-BR	{{ 'de'|language_name }}	alemão
+pt-BR	{{ 'EUR'|currency_name }}	Euro
+pt-BR	{{ 'en-US'|locale_name }}	inglês (Estados Unidos)
+pt-PT	{{ 1234567.89|format_number }}	1 234 567,89
+pt-PT	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+pt-PT	{{ 1234|format_number }}	1234
+pt-PT	{{ '-12345.6'|format_number }}	-12 345,6
+pt-PT	{{ 0.254|format_number({}, 'percent') }}	25%
+pt-PT	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+pt-PT	{{ 1234.56|format_currency('USD') }}	1234,56 US$
+pt-PT	{{ 1234.56|format_currency('JPY') }}	1235 JP¥
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/06
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	04/01/2006
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de janeiro de 2006
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	quarta-feira, 4 de janeiro de 2006
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Hora Coordenada Universal
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	04/01/2006, 01:05:07
+pt-PT	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	quarta-feira, 4 de janeiro de 2006 às 01:05:07 Hora Coordenada Universal
+pt-PT	{{ 'DE'|country_name }}	Alemanha
+pt-PT	{{ 'de'|language_name }}	alemão
+pt-PT	{{ 'EUR'|currency_name }}	euro
+pt-PT	{{ 'en-US'|locale_name }}	inglês (Estados Unidos)
+nl-NL	{{ 1234567.89|format_number }}	1.234.567,89
+nl-NL	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+nl-NL	{{ 1234|format_number }}	1.234
+nl-NL	{{ '-12345.6'|format_number }}	-12.345,6
+nl-NL	{{ 0.254|format_number({}, 'percent') }}	25%
+nl-NL	{{ 1234.56|format_currency('EUR') }}	€ 1.234,56
+nl-NL	{{ 1234.56|format_currency('USD') }}	US$ 1.234,56
+nl-NL	{{ 1234.56|format_currency('JPY') }}	JP¥ 1.235
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04-01-2006
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 jan 2006
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 januari 2006
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	woensdag 4 januari 2006
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 gecoördineerde wereldtijd
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 jan 2006, 01:05:07
+nl-NL	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	woensdag 4 januari 2006 om 01:05:07 gecoördineerde wereldtijd
+nl-NL	{{ 'DE'|country_name }}	Duitsland
+nl-NL	{{ 'de'|language_name }}	Duits
+nl-NL	{{ 'EUR'|currency_name }}	Euro
+nl-NL	{{ 'en-US'|locale_name }}	Engels (Verenigde Staten)
+nl-BE	{{ 1234567.89|format_number }}	1.234.567,89
+nl-BE	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+nl-BE	{{ 1234|format_number }}	1.234
+nl-BE	{{ '-12345.6'|format_number }}	-12.345,6
+nl-BE	{{ 0.254|format_number({}, 'percent') }}	25%
+nl-BE	{{ 1234.56|format_currency('EUR') }}	€ 1.234,56
+nl-BE	{{ 1234.56|format_currency('USD') }}	US$ 1.234,56
+nl-BE	{{ 1234.56|format_currency('JPY') }}	JP¥ 1.235
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/01/2006
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 jan 2006
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 januari 2006
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	woensdag 4 januari 2006
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 gecoördineerde wereldtijd
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 jan 2006, 01:05:07
+nl-BE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	woensdag 4 januari 2006 om 01:05:07 gecoördineerde wereldtijd
+nl-BE	{{ 'DE'|country_name }}	Duitsland
+nl-BE	{{ 'de'|language_name }}	Duits
+nl-BE	{{ 'EUR'|currency_name }}	Euro
+nl-BE	{{ 'en-US'|locale_name }}	Engels (Verenigde Staten)
+pl-PL	{{ 1234567.89|format_number }}	1 234 567,89
+pl-PL	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+pl-PL	{{ 1234|format_number }}	1234
+pl-PL	{{ '-12345.6'|format_number }}	-12 345,6
+pl-PL	{{ 0.254|format_number({}, 'percent') }}	25%
+pl-PL	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+pl-PL	{{ 1234.56|format_currency('USD') }}	1234,56 USD
+pl-PL	{{ 1234.56|format_currency('JPY') }}	1235 JPY
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4.01.2006
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 sty 2006
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 stycznia 2006
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	środa, 4 stycznia 2006
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 uniwersalny czas koordynowany
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 sty 2006, 01:05:07
+pl-PL	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	środa, 4 stycznia 2006 01:05:07 uniwersalny czas koordynowany
+pl-PL	{{ 'DE'|country_name }}	Niemcy
+pl-PL	{{ 'de'|language_name }}	niemiecki
+pl-PL	{{ 'EUR'|currency_name }}	euro
+pl-PL	{{ 'en-US'|locale_name }}	angielski (Stany Zjednoczone)
+sv-SE	{{ 1234567.89|format_number }}	1 234 567,89
+sv-SE	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+sv-SE	{{ 1234|format_number }}	1 234
+sv-SE	{{ '-12345.6'|format_number }}	−12 345,6
+sv-SE	{{ 0.254|format_number({}, 'percent') }}	25 %
+sv-SE	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+sv-SE	{{ 1234.56|format_currency('USD') }}	1 234,56 US$
+sv-SE	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006-01-04
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 jan. 2006
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 januari 2006
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	onsdag 4 januari 2006
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 koordinerad universell tid
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 jan. 2006 01:05:07
+sv-SE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	onsdag 4 januari 2006 kl. 01:05:07 koordinerad universell tid
+sv-SE	{{ 'DE'|country_name }}	Tyskland
+sv-SE	{{ 'de'|language_name }}	tyska
+sv-SE	{{ 'EUR'|currency_name }}	euro
+sv-SE	{{ 'en-US'|locale_name }}	engelska (USA)
+da-DK	{{ 1234567.89|format_number }}	1.234.567,89
+da-DK	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+da-DK	{{ 1234|format_number }}	1.234
+da-DK	{{ '-12345.6'|format_number }}	-12.345,6
+da-DK	{{ 0.254|format_number({}, 'percent') }}	25 %
+da-DK	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+da-DK	{{ 1234.56|format_currency('USD') }}	1.234,56 US$
+da-DK	{{ 1234.56|format_currency('JPY') }}	1.235 JP¥
+da-DK	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.2006
+da-DK	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. jan. 2006
+da-DK	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. januar 2006
+da-DK	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	onsdag den 4. januar 2006
+da-DK	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01.05
+da-DK	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01.05.07
+da-DK	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01.05.07 UTC
+da-DK	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01.05.07 Koordineret universaltid
+da-DK	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. jan. 2006, 01.05.07
+da-DK	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	onsdag den 4. januar 2006 kl. 01.05.07 Koordineret universaltid
+da-DK	{{ 'DE'|country_name }}	Tyskland
+da-DK	{{ 'de'|language_name }}	tysk
+da-DK	{{ 'EUR'|currency_name }}	euro
+da-DK	{{ 'en-US'|locale_name }}	engelsk (USA)
+nb-NO	{{ 1234567.89|format_number }}	1 234 567,89
+nb-NO	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+nb-NO	{{ 1234|format_number }}	1 234
+nb-NO	{{ '-12345.6'|format_number }}	−12 345,6
+nb-NO	{{ 0.254|format_number({}, 'percent') }}	25 %
+nb-NO	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+nb-NO	{{ 1234.56|format_currency('USD') }}	1 234,56 USD
+nb-NO	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.2006
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. jan. 2006
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. januar 2006
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	onsdag 4. januar 2006
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 koordinert universaltid
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. jan. 2006, 01:05:07
+nb-NO	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	onsdag 4. januar 2006 kl. 01:05:07 koordinert universaltid
+nb-NO	{{ 'DE'|country_name }}	Tyskland
+nb-NO	{{ 'de'|language_name }}	tysk
+nb-NO	{{ 'EUR'|currency_name }}	euro
+nb-NO	{{ 'en-US'|locale_name }}	engelsk (USA)
+fi-FI	{{ 1234567.89|format_number }}	1 234 567,89
+fi-FI	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+fi-FI	{{ 1234|format_number }}	1 234
+fi-FI	{{ '-12345.6'|format_number }}	−12 345,6
+fi-FI	{{ 0.254|format_number({}, 'percent') }}	25 %
+fi-FI	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+fi-FI	{{ 1234.56|format_currency('USD') }}	1 234,56 $
+fi-FI	{{ 1234.56|format_currency('JPY') }}	1 235 ¥
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4.1.2006
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4.1.2006
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. tammikuuta 2006
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	keskiviikko 4. tammikuuta 2006
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1.05
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1.05.07
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1.05.07 UTC
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1.05.07 UTC-yleisaika
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4.1.2006 klo 1.05.07
+fi-FI	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	keskiviikko 4. tammikuuta 2006 klo 1.05.07 UTC-yleisaika
+fi-FI	{{ 'DE'|country_name }}	Saksa
+fi-FI	{{ 'de'|language_name }}	saksa
+fi-FI	{{ 'EUR'|currency_name }}	euro
+fi-FI	{{ 'en-US'|locale_name }}	englanti (Yhdysvallat)
+is-IS	{{ 1234567.89|format_number }}	1.234.567,89
+is-IS	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+is-IS	{{ 1234|format_number }}	1.234
+is-IS	{{ '-12345.6'|format_number }}	-12.345,6
+is-IS	{{ 0.254|format_number({}, 'percent') }}	25%
+is-IS	{{ 1234.56|format_currency('EUR') }}	1.234,56 EUR
+is-IS	{{ 1234.56|format_currency('USD') }}	1.234,56 USD
+is-IS	{{ 1234.56|format_currency('JPY') }}	1.235 JP¥
+is-IS	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4.1.2006
+is-IS	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. jan. 2006
+is-IS	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. janúar 2006
+is-IS	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	miðvikudagur, 4. janúar 2006
+is-IS	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+is-IS	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+is-IS	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+is-IS	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Samræmdur alþjóðlegur tími
+is-IS	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. jan. 2006, 01:05:07
+is-IS	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	miðvikudagur, 4. janúar 2006 kl. 01:05:07 Samræmdur alþjóðlegur tími
+is-IS	{{ 'DE'|country_name }}	Þýskaland
+is-IS	{{ 'de'|language_name }}	þýska
+is-IS	{{ 'EUR'|currency_name }}	evra
+is-IS	{{ 'en-US'|locale_name }}	enska (Bandaríkin)
+cs-CZ	{{ 1234567.89|format_number }}	1 234 567,89
+cs-CZ	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+cs-CZ	{{ 1234|format_number }}	1 234
+cs-CZ	{{ '-12345.6'|format_number }}	-12 345,6
+cs-CZ	{{ 0.254|format_number({}, 'percent') }}	25 %
+cs-CZ	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+cs-CZ	{{ 1234.56|format_currency('USD') }}	1 234,56 US$
+cs-CZ	{{ 1234.56|format_currency('JPY') }}	1 235 JP¥
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. 1. 2006
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. ledna 2006
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	středa 4. ledna 2006
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07, koordinovaný světový čas
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. 1. 2006 1:05:07
+cs-CZ	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	středa 4. ledna 2006 v 1:05:07, koordinovaný světový čas
+cs-CZ	{{ 'DE'|country_name }}	Německo
+cs-CZ	{{ 'de'|language_name }}	němčina
+cs-CZ	{{ 'EUR'|currency_name }}	euro
+cs-CZ	{{ 'en-US'|locale_name }}	angličtina (Spojené státy)
+sk-SK	{{ 1234567.89|format_number }}	1 234 567,89
+sk-SK	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+sk-SK	{{ 1234|format_number }}	1 234
+sk-SK	{{ '-12345.6'|format_number }}	-12 345,6
+sk-SK	{{ 0.254|format_number({}, 'percent') }}	25 %
+sk-SK	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+sk-SK	{{ 1234.56|format_currency('USD') }}	1 234,56 USD
+sk-SK	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4. 1. 2006
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. 1. 2006
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. januára 2006
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	streda 4. januára 2006
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 koordinovaný svetový čas
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. 1. 2006, 1:05:07
+sk-SK	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	streda 4. januára 2006 o 1:05:07 koordinovaný svetový čas
+sk-SK	{{ 'DE'|country_name }}	Nemecko
+sk-SK	{{ 'de'|language_name }}	nemčina
+sk-SK	{{ 'EUR'|currency_name }}	euro
+sk-SK	{{ 'en-US'|locale_name }}	angličtina (Spojené štáty)
+hu-HU	{{ 1234567.89|format_number }}	1 234 567,89
+hu-HU	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+hu-HU	{{ 1234|format_number }}	1234
+hu-HU	{{ '-12345.6'|format_number }}	-12 345,6
+hu-HU	{{ 0.254|format_number({}, 'percent') }}	25%
+hu-HU	{{ 1234.56|format_currency('EUR') }}	1234,56 EUR
+hu-HU	{{ 1234.56|format_currency('USD') }}	1234,56 USD
+hu-HU	{{ 1234.56|format_currency('JPY') }}	1235 ¥
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006. 01. 04.
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006. jan. 4.
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006. január 4.
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006. január 4., szerda
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 koordinált világidő
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006. jan. 4. 1:05:07
+hu-HU	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006. január 4., szerda 1:05:07 koordinált világidő
+hu-HU	{{ 'DE'|country_name }}	Németország
+hu-HU	{{ 'de'|language_name }}	német
+hu-HU	{{ 'EUR'|currency_name }}	euró
+hu-HU	{{ 'en-US'|locale_name }}	angol (Egyesült Államok)
+ro-RO	{{ 1234567.89|format_number }}	1.234.567,89
+ro-RO	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+ro-RO	{{ 1234|format_number }}	1.234
+ro-RO	{{ '-12345.6'|format_number }}	-12.345,6
+ro-RO	{{ 0.254|format_number({}, 'percent') }}	25 %
+ro-RO	{{ 1234.56|format_currency('EUR') }}	1.234,56 EUR
+ro-RO	{{ 1234.56|format_currency('USD') }}	1.234,56 USD
+ro-RO	{{ 1234.56|format_currency('JPY') }}	1.235 JPY
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.2006
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 ian. 2006
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 ianuarie 2006
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	miercuri, 4 ianuarie 2006
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Timpul universal coordonat
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 ian. 2006, 01:05:07
+ro-RO	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	miercuri, 4 ianuarie 2006 la 01:05:07 Timpul universal coordonat
+ro-RO	{{ 'DE'|country_name }}	Germania
+ro-RO	{{ 'de'|language_name }}	germană
+ro-RO	{{ 'EUR'|currency_name }}	euro
+ro-RO	{{ 'en-US'|locale_name }}	engleză (Statele Unite ale Americii)
+bg-BG	{{ 1234567.89|format_number }}	1 234 567,89
+bg-BG	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+bg-BG	{{ 1234|format_number }}	1234
+bg-BG	{{ '-12345.6'|format_number }}	-12 345,6
+bg-BG	{{ 0.254|format_number({}, 'percent') }}	25%
+bg-BG	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+bg-BG	{{ 1234.56|format_currency('USD') }}	1234,56 щ.д.
+bg-BG	{{ 1234.56|format_currency('JPY') }}	1235 JPY
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4.01.06 г.
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4.01.2006 г.
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 януари 2006 г.
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	сряда, 4 януари 2006 г.
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 ч. UTC
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 ч. Координирано универсално време
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4.01.2006 г., 1:05:07
+bg-BG	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	сряда, 4 януари 2006 г. в 1:05:07 ч. Координирано универсално време
+bg-BG	{{ 'DE'|country_name }}	Германия
+bg-BG	{{ 'de'|language_name }}	немски
+bg-BG	{{ 'EUR'|currency_name }}	Евро
+bg-BG	{{ 'en-US'|locale_name }}	английски (Съединени щати)
+el-GR	{{ 1234567.89|format_number }}	1.234.567,89
+el-GR	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+el-GR	{{ 1234|format_number }}	1.234
+el-GR	{{ '-12345.6'|format_number }}	-12.345,6
+el-GR	{{ 0.254|format_number({}, 'percent') }}	25%
+el-GR	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+el-GR	{{ 1234.56|format_currency('USD') }}	1.234,56 $
+el-GR	{{ 1234.56|format_currency('JPY') }}	1.235 JP¥
+el-GR	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/06
+el-GR	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 Ιαν 2006
+el-GR	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 Ιανουαρίου 2006
+el-GR	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Τετάρτη 4 Ιανουαρίου 2006
+el-GR	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05 π.μ.
+el-GR	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07 π.μ.
+el-GR	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 π.μ. UTC
+el-GR	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 π.μ. Συντονισμένη Παγκόσμια Ώρα
+el-GR	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 Ιαν 2006, 1:05:07 π.μ.
+el-GR	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Τετάρτη 4 Ιανουαρίου 2006 στις 1:05:07 π.μ. Συντονισμένη Παγκόσμια Ώρα
+el-GR	{{ 'DE'|country_name }}	Γερμανία
+el-GR	{{ 'de'|language_name }}	Γερμανικά
+el-GR	{{ 'EUR'|currency_name }}	Ευρώ
+el-GR	{{ 'en-US'|locale_name }}	Αγγλικά (Ηνωμένες Πολιτείες)
+hr-HR	{{ 1234567.89|format_number }}	1.234.567,89
+hr-HR	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+hr-HR	{{ 1234|format_number }}	1.234
+hr-HR	{{ '-12345.6'|format_number }}	−12.345,6
+hr-HR	{{ 0.254|format_number({}, 'percent') }}	25 %
+hr-HR	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+hr-HR	{{ 1234.56|format_currency('USD') }}	1.234,56 USD
+hr-HR	{{ 1234.56|format_currency('JPY') }}	1.235 JPY
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04. 01. 2006.
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. sij 2006.
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. siječnja 2006.
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	srijeda, 4. siječnja 2006.
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 (koordinirano svjetsko vrijeme)
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. sij 2006. 01:05:07
+hr-HR	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	srijeda, 4. siječnja 2006. u 01:05:07 (koordinirano svjetsko vrijeme)
+hr-HR	{{ 'DE'|country_name }}	Njemačka
+hr-HR	{{ 'de'|language_name }}	njemački
+hr-HR	{{ 'EUR'|currency_name }}	euro
+hr-HR	{{ 'en-US'|locale_name }}	engleski (Sjedinjene Američke Države)
+sl-SI	{{ 1234567.89|format_number }}	1.234.567,89
+sl-SI	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+sl-SI	{{ 1234|format_number }}	1234
+sl-SI	{{ '-12345.6'|format_number }}	−12.345,6
+sl-SI	{{ 0.254|format_number({}, 'percent') }}	25 %
+sl-SI	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+sl-SI	{{ 1234.56|format_currency('USD') }}	1234,56 $
+sl-SI	{{ 1234.56|format_currency('JPY') }}	1235 ¥
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4. 1. 2006
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. jan. 2006
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. januar 2006
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	sreda, 4. januar 2006
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 univerzalni koordinirani čas
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. jan. 2006, 01:05:07
+sl-SI	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	sreda, 4. januar 2006 ob 01:05:07 univerzalni koordinirani čas
+sl-SI	{{ 'DE'|country_name }}	Nemčija
+sl-SI	{{ 'de'|language_name }}	nemščina
+sl-SI	{{ 'EUR'|currency_name }}	evro
+sl-SI	{{ 'en-US'|locale_name }}	angleščina (Združene države Amerike)
+sr-Cyrl-RS	{{ 1234567.89|format_number }}	1.234.567,89
+sr-Cyrl-RS	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+sr-Cyrl-RS	{{ 1234|format_number }}	1.234
+sr-Cyrl-RS	{{ '-12345.6'|format_number }}	-12.345,6
+sr-Cyrl-RS	{{ 0.254|format_number({}, 'percent') }}	25%
+sr-Cyrl-RS	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+sr-Cyrl-RS	{{ 1234.56|format_currency('USD') }}	1.234,56 US$
+sr-Cyrl-RS	{{ 1234.56|format_currency('JPY') }}	1.235 ¥
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4. 1. 2006.
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. 1. 2006.
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. јануар 2006.
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	среда, 4. јануар 2006.
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Координисано универзално време
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. 1. 2006. 01:05:07
+sr-Cyrl-RS	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	среда, 4. јануар 2006. 01:05:07 Координисано универзално време
+sr-Cyrl-RS	{{ 'DE'|country_name }}	Немачка
+sr-Cyrl-RS	{{ 'de'|language_name }}	немачки
+sr-Cyrl-RS	{{ 'EUR'|currency_name }}	евро
+sr-Cyrl-RS	{{ 'en-US'|locale_name }}	енглески (Сједињене Државе)
+sr-Latn	{{ 1234567.89|format_number }}	1.234.567,89
+sr-Latn	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+sr-Latn	{{ 1234|format_number }}	1.234
+sr-Latn	{{ '-12345.6'|format_number }}	-12.345,6
+sr-Latn	{{ 0.254|format_number({}, 'percent') }}	25%
+sr-Latn	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+sr-Latn	{{ 1234.56|format_currency('USD') }}	1.234,56 US$
+sr-Latn	{{ 1234.56|format_currency('JPY') }}	1.235 ¥
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4. 1. 2006.
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. 1. 2006.
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. januar 2006.
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	sreda, 4. januar 2006.
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Koordinisano univerzalno vreme
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. 1. 2006. 01:05:07
+sr-Latn	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	sreda, 4. januar 2006. 01:05:07 Koordinisano univerzalno vreme
+sr-Latn	{{ 'DE'|country_name }}	Nemačka
+sr-Latn	{{ 'de'|language_name }}	nemački
+sr-Latn	{{ 'EUR'|currency_name }}	evro
+sr-Latn	{{ 'en-US'|locale_name }}	engleski (Sjedinjene Države)
+uk-UA	{{ 1234567.89|format_number }}	1 234 567,89
+uk-UA	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+uk-UA	{{ 1234|format_number }}	1 234
+uk-UA	{{ '-12345.6'|format_number }}	-12 345,6
+uk-UA	{{ 0.254|format_number({}, 'percent') }}	25%
+uk-UA	{{ 1234.56|format_currency('EUR') }}	1 234,56 EUR
+uk-UA	{{ 1234.56|format_currency('USD') }}	1 234,56 USD
+uk-UA	{{ 1234.56|format_currency('JPY') }}	1 235 ¥
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 січ. 2006 р.
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 січня 2006 р.
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	середа, 4 січня 2006 р.
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 за всесвітнім координованим часом
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 січ. 2006 р., 01:05:07
+uk-UA	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	середа, 4 січня 2006 р. о 01:05:07 за всесвітнім координованим часом
+uk-UA	{{ 'DE'|country_name }}	Німеччина
+uk-UA	{{ 'de'|language_name }}	німецька
+uk-UA	{{ 'EUR'|currency_name }}	євро
+uk-UA	{{ 'en-US'|locale_name }}	англійська (Сполучені Штати)
+lt-LT	{{ 1234567.89|format_number }}	1 234 567,89
+lt-LT	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+lt-LT	{{ 1234|format_number }}	1 234
+lt-LT	{{ '-12345.6'|format_number }}	−12 345,6
+lt-LT	{{ 0.254|format_number({}, 'percent') }}	25 %
+lt-LT	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+lt-LT	{{ 1234.56|format_currency('USD') }}	1 234,56 USD
+lt-LT	{{ 1234.56|format_currency('JPY') }}	1 235 JPY
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006-01-04
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006-01-04
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006 m. sausio 4 d.
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006 m. sausio 4 d., trečiadienis
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 pasaulio suderintasis laikas
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006-01-04 01:05:07
+lt-LT	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006 m. sausio 4 d., trečiadienis 01:05:07 pasaulio suderintasis laikas
+lt-LT	{{ 'DE'|country_name }}	Vokietija
+lt-LT	{{ 'de'|language_name }}	vokiečių
+lt-LT	{{ 'EUR'|currency_name }}	Euras
+lt-LT	{{ 'en-US'|locale_name }}	anglų (Jungtinės Valstijos)
+lv-LV	{{ 1234567.89|format_number }}	1 234 567,89
+lv-LV	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+lv-LV	{{ 1234|format_number }}	1234
+lv-LV	{{ '-12345.6'|format_number }}	-12 345,6
+lv-LV	{{ 0.254|format_number({}, 'percent') }}	25%
+lv-LV	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+lv-LV	{{ 1234.56|format_currency('USD') }}	1234,56 $
+lv-LV	{{ 1234.56|format_currency('JPY') }}	1235 ¥
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006. gada 4. janv.
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006. gada 4. janvāris
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	trešdiena, 2006. gada 4. janvāris
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Universālais koordinētais laiks
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006. gada 4. janv. 01:05:07
+lv-LV	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	trešdiena, 2006. gada 4. janvāris 01:05:07 Universālais koordinētais laiks
+lv-LV	{{ 'DE'|country_name }}	Vācija
+lv-LV	{{ 'de'|language_name }}	vācu
+lv-LV	{{ 'EUR'|currency_name }}	eiro
+lv-LV	{{ 'en-US'|locale_name }}	angļu (Amerikas Savienotās Valstis)
+et-EE	{{ 1234567.89|format_number }}	1 234 567,89
+et-EE	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+et-EE	{{ 1234|format_number }}	1234
+et-EE	{{ '-12345.6'|format_number }}	−12 345,6
+et-EE	{{ 0.254|format_number({}, 'percent') }}	25%
+et-EE	{{ 1234.56|format_currency('EUR') }}	1234,56 €
+et-EE	{{ 1234.56|format_currency('USD') }}	1234,56 $
+et-EE	{{ 1234.56|format_currency('JPY') }}	1235 ¥
+et-EE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.06
+et-EE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4. jaan 2006
+et-EE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4. jaanuar 2006
+et-EE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	kolmapäev, 4. jaanuar 2006
+et-EE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+et-EE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+et-EE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+et-EE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Koordineeritud maailmaaeg
+et-EE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4. jaan 2006, 01:05:07
+et-EE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	kolmapäev, 4. jaanuar 2006, kell 01:05:07 Koordineeritud maailmaaeg
+et-EE	{{ 'DE'|country_name }}	Saksamaa
+et-EE	{{ 'de'|language_name }}	saksa
+et-EE	{{ 'EUR'|currency_name }}	euro
+et-EE	{{ 'en-US'|locale_name }}	inglise (Ameerika Ühendriigid)
+ga-IE	{{ 1234567.89|format_number }}	1,234,567.89
+ga-IE	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+ga-IE	{{ 1234|format_number }}	1,234
+ga-IE	{{ '-12345.6'|format_number }}	-12,345.6
+ga-IE	{{ 0.254|format_number({}, 'percent') }}	25%
+ga-IE	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+ga-IE	{{ 1234.56|format_currency('USD') }}	$1,234.56
+ga-IE	{{ 1234.56|format_currency('JPY') }}	¥1,235
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/06
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 Ean 2006
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 Eanáir 2006
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	Dé Céadaoin 4 Eanáir 2006
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Am Uilíoch Lárnach
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 Ean 2006, 01:05:07
+ga-IE	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	Dé Céadaoin 4 Eanáir 2006 ag 01:05:07 Am Uilíoch Lárnach
+ga-IE	{{ 'DE'|country_name }}	an Ghearmáin
+ga-IE	{{ 'de'|language_name }}	Gearmáinis
+ga-IE	{{ 'EUR'|currency_name }}	Euro
+ga-IE	{{ 'en-US'|locale_name }}	Béarla (Stáit Aontaithe Mheiriceá)
+mt-MT	{{ 1234567.89|format_number }}	1,234,567.89
+mt-MT	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+mt-MT	{{ 1234|format_number }}	1,234
+mt-MT	{{ '-12345.6'|format_number }}	-12,345.6
+mt-MT	{{ 0.254|format_number({}, 'percent') }}	25%
+mt-MT	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+mt-MT	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+mt-MT	{{ 1234.56|format_currency('JPY') }}	JP¥1,235
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04/01/2006
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	04 Jan 2006
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 ta’ Jannar 2006
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	L-Erbgħa, 4 ta’ Jannar 2006
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 GMT+00:00
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	04 Jan 2006 01:05:07
+mt-MT	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	L-Erbgħa, 4 ta’ Jannar 2006 01:05:07 GMT+00:00
+mt-MT	{{ 'DE'|country_name }}	il-Ġermanja
+mt-MT	{{ 'de'|language_name }}	Ġermaniż
+mt-MT	{{ 'EUR'|currency_name }}	ewro
+mt-MT	{{ 'en-US'|locale_name }}	Ingliż (l-Istati Uniti)
+ca-ES	{{ 1234567.89|format_number }}	1.234.567,89
+ca-ES	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+ca-ES	{{ 1234|format_number }}	1.234
+ca-ES	{{ '-12345.6'|format_number }}	-12.345,6
+ca-ES	{{ 0.254|format_number({}, 'percent') }}	25 %
+ca-ES	{{ 1234.56|format_currency('EUR') }}	1.234,56 €
+ca-ES	{{ 1234.56|format_currency('USD') }}	1.234,56 USD
+ca-ES	{{ 1234.56|format_currency('JPY') }}	1.235 ¥
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/06
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 de gen. 2006
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 de gener del 2006
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	dimecres, 4 de gener del 2006
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1:05:07 (Temps universal coordinat)
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 de gen. 2006, 1:05:07
+ca-ES	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	dimecres, 4 de gener del 2006, a les 1:05:07 (Temps universal coordinat)
+ca-ES	{{ 'DE'|country_name }}	Alemanya
+ca-ES	{{ 'de'|language_name }}	alemany
+ca-ES	{{ 'EUR'|currency_name }}	euro
+ca-ES	{{ 'en-US'|locale_name }}	anglès (Estats Units)
+tr-TR	{{ 1234567.89|format_number }}	1.234.567,89
+tr-TR	{{ 9007199254740993|format_number }}	9.007.199.254.740.993
+tr-TR	{{ 1234|format_number }}	1.234
+tr-TR	{{ '-12345.6'|format_number }}	-12.345,6
+tr-TR	{{ 0.254|format_number({}, 'percent') }}	%25
+tr-TR	{{ 1234.56|format_currency('EUR') }}	€1.234,56
+tr-TR	{{ 1234.56|format_currency('USD') }}	$1.234,56
+tr-TR	{{ 1234.56|format_currency('JPY') }}	¥1.235
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4.01.2006
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 Oca 2006
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 Ocak 2006
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	4 Ocak 2006 Çarşamba
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Eş Güdümlü Evrensel Zaman
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 Oca 2006 01:05:07
+tr-TR	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	4 Ocak 2006 Çarşamba 01:05:07 Eş Güdümlü Evrensel Zaman
+tr-TR	{{ 'DE'|country_name }}	Almanya
+tr-TR	{{ 'de'|language_name }}	Almanca
+tr-TR	{{ 'EUR'|currency_name }}	Euro
+tr-TR	{{ 'en-US'|locale_name }}	İngilizce (Amerika Birleşik Devletleri)
+ru-RU	{{ 1234567.89|format_number }}	1 234 567,89
+ru-RU	{{ 9007199254740993|format_number }}	9 007 199 254 740 993
+ru-RU	{{ 1234|format_number }}	1 234
+ru-RU	{{ '-12345.6'|format_number }}	-12 345,6
+ru-RU	{{ 0.254|format_number({}, 'percent') }}	25 %
+ru-RU	{{ 1234.56|format_currency('EUR') }}	1 234,56 €
+ru-RU	{{ 1234.56|format_currency('USD') }}	1 234,56 $
+ru-RU	{{ 1234.56|format_currency('JPY') }}	1 235 ¥
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	04.01.2006
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	4 янв. 2006 г.
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	4 января 2006 г.
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	среда, 4 января 2006 г.
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	01:05:07 UTC
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	01:05:07 Всемирное координированное время
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	4 янв. 2006 г., 01:05:07
+ru-RU	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	среда, 4 января 2006 г. в 01:05:07 Всемирное координированное время
+ru-RU	{{ 'DE'|country_name }}	Германия
+ru-RU	{{ 'de'|language_name }}	немецкий
+ru-RU	{{ 'EUR'|currency_name }}	евро
+ru-RU	{{ 'en-US'|locale_name }}	английский (Соединенные Штаты)
+zh-Hans-CN	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hans-CN	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hans-CN	{{ 1234|format_number }}	1,234
+zh-Hans-CN	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hans-CN	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hans-CN	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hans-CN	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hans-CN	{{ 1234.56|format_currency('JPY') }}	JP¥1,235
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/1/4
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	UTC 01:05:07
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	协调世界时 01:05:07
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 01:05:07
+zh-Hans-CN	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 协调世界时 01:05:07
+zh-Hans-CN	{{ 'DE'|country_name }}	德国
+zh-Hans-CN	{{ 'de'|language_name }}	德语
+zh-Hans-CN	{{ 'EUR'|currency_name }}	欧元
+zh-Hans-CN	{{ 'en-US'|locale_name }}	英语（美国）
+zh-Hans	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hans	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hans	{{ 1234|format_number }}	1,234
+zh-Hans	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hans	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hans	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hans	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hans	{{ 1234.56|format_currency('JPY') }}	JP¥1,235
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/1/4
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	01:05
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	01:05:07
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	UTC 01:05:07
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	协调世界时 01:05:07
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 01:05:07
+zh-Hans	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 协调世界时 01:05:07
+zh-Hans	{{ 'DE'|country_name }}	德国
+zh-Hans	{{ 'de'|language_name }}	德语
+zh-Hans	{{ 'EUR'|currency_name }}	欧元
+zh-Hans	{{ 'en-US'|locale_name }}	英语（美国）
+zh-Hant	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hant	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hant	{{ 1234|format_number }}	1,234
+zh-Hant	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hant	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hant	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hant	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hant	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/1/4
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日 星期三
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	凌晨1:05
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	凌晨1:05:07
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	凌晨1:05:07 [UTC]
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	凌晨1:05:07 [世界標準時間]
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 凌晨1:05:07
+zh-Hant	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日 星期三 凌晨1:05:07 [世界標準時間]
+zh-Hant	{{ 'DE'|country_name }}	德國
+zh-Hant	{{ 'de'|language_name }}	德文
+zh-Hant	{{ 'EUR'|currency_name }}	歐元
+zh-Hant	{{ 'en-US'|locale_name }}	英文（美國）
+zh-TW	{{ 1234567.89|format_number }}	1,234,567.89
+zh-TW	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-TW	{{ 1234|format_number }}	1,234
+zh-TW	{{ '-12345.6'|format_number }}	-12,345.6
+zh-TW	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-TW	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-TW	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-TW	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/1/4
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日 星期三
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	凌晨1:05
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	凌晨1:05:07
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	凌晨1:05:07 [UTC]
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	凌晨1:05:07 [世界標準時間]
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 凌晨1:05:07
+zh-TW	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日 星期三 凌晨1:05:07 [世界標準時間]
+zh-TW	{{ 'DE'|country_name }}	德國
+zh-TW	{{ 'de'|language_name }}	德文
+zh-TW	{{ 'EUR'|currency_name }}	歐元
+zh-TW	{{ 'en-US'|locale_name }}	英文（美國）
+zh-Hant-TW	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hant-TW	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hant-TW	{{ 1234|format_number }}	1,234
+zh-Hant-TW	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hant-TW	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hant-TW	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hant-TW	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hant-TW	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/1/4
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日 星期三
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	凌晨1:05
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	凌晨1:05:07
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	凌晨1:05:07 [UTC]
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	凌晨1:05:07 [世界標準時間]
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 凌晨1:05:07
+zh-Hant-TW	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日 星期三 凌晨1:05:07 [世界標準時間]
+zh-Hant-TW	{{ 'DE'|country_name }}	德國
+zh-Hant-TW	{{ 'de'|language_name }}	德文
+zh-Hant-TW	{{ 'EUR'|currency_name }}	歐元
+zh-Hant-TW	{{ 'en-US'|locale_name }}	英文（美國）
+zh-HK	{{ 1234567.89|format_number }}	1,234,567.89
+zh-HK	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-HK	{{ 1234|format_number }}	1,234
+zh-HK	{{ '-12345.6'|format_number }}	-12,345.6
+zh-HK	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-HK	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-HK	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-HK	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/2006
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	上午1:05
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	上午1:05:07
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	上午1:05:07 [UTC]
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	上午1:05:07 [世界標準時間]
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 上午1:05:07
+zh-HK	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 上午1:05:07 [世界標準時間]
+zh-HK	{{ 'DE'|country_name }}	德國
+zh-HK	{{ 'de'|language_name }}	德文
+zh-HK	{{ 'EUR'|currency_name }}	歐元
+zh-HK	{{ 'en-US'|locale_name }}	英文（美國）
+zh-Hant-HK	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hant-HK	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hant-HK	{{ 1234|format_number }}	1,234
+zh-Hant-HK	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hant-HK	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hant-HK	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hant-HK	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hant-HK	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/2006
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	上午1:05
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	上午1:05:07
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	上午1:05:07 [UTC]
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	上午1:05:07 [世界標準時間]
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 上午1:05:07
+zh-Hant-HK	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 上午1:05:07 [世界標準時間]
+zh-Hant-HK	{{ 'DE'|country_name }}	德國
+zh-Hant-HK	{{ 'de'|language_name }}	德文
+zh-Hant-HK	{{ 'EUR'|currency_name }}	歐元
+zh-Hant-HK	{{ 'en-US'|locale_name }}	英文（美國）
+zh-MO	{{ 1234567.89|format_number }}	1,234,567.89
+zh-MO	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-MO	{{ 1234|format_number }}	1,234
+zh-MO	{{ '-12345.6'|format_number }}	-12,345.6
+zh-MO	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-MO	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-MO	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-MO	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/2006
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	上午1:05
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	上午1:05:07
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	上午1:05:07 [UTC]
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	上午1:05:07 [世界標準時間]
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 上午1:05:07
+zh-MO	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 上午1:05:07 [世界標準時間]
+zh-MO	{{ 'DE'|country_name }}	德國
+zh-MO	{{ 'de'|language_name }}	德文
+zh-MO	{{ 'EUR'|currency_name }}	歐元
+zh-MO	{{ 'en-US'|locale_name }}	英文（美國）
+zh-Hant-MO	{{ 1234567.89|format_number }}	1,234,567.89
+zh-Hant-MO	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+zh-Hant-MO	{{ 1234|format_number }}	1,234
+zh-Hant-MO	{{ '-12345.6'|format_number }}	-12,345.6
+zh-Hant-MO	{{ 0.254|format_number({}, 'percent') }}	25%
+zh-Hant-MO	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+zh-Hant-MO	{{ 1234.56|format_currency('USD') }}	US$1,234.56
+zh-Hant-MO	{{ 1234.56|format_currency('JPY') }}	¥1,235
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	4/1/2006
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006年1月4日
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日星期三
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	上午1:05
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	上午1:05:07
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	上午1:05:07 [UTC]
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	上午1:05:07 [世界標準時間]
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006年1月4日 上午1:05:07
+zh-Hant-MO	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日星期三 上午1:05:07 [世界標準時間]
+zh-Hant-MO	{{ 'DE'|country_name }}	德國
+zh-Hant-MO	{{ 'de'|language_name }}	德文
+zh-Hant-MO	{{ 'EUR'|currency_name }}	歐元
+zh-Hant-MO	{{ 'en-US'|locale_name }}	英文（美國）
+ja-JP	{{ 1234567.89|format_number }}	1,234,567.89
+ja-JP	{{ 9007199254740993|format_number }}	9,007,199,254,740,993
+ja-JP	{{ 1234|format_number }}	1,234
+ja-JP	{{ '-12345.6'|format_number }}	-12,345.6
+ja-JP	{{ 0.254|format_number({}, 'percent') }}	25%
+ja-JP	{{ 1234.56|format_currency('EUR') }}	€1,234.56
+ja-JP	{{ 1234.56|format_currency('USD') }}	$1,234.56
+ja-JP	{{ 1234.56|format_currency('JPY') }}	￥1,235
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_date('short', '', 'UTC') }}	2006/01/04
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_date('medium', '', 'UTC') }}	2006/01/04
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_date('long', '', 'UTC') }}	2006年1月4日
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_date('full', '', 'UTC') }}	2006年1月4日水曜日
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_time('short', '', 'UTC') }}	1:05
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_time('medium', '', 'UTC') }}	1:05:07
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_time('long', '', 'UTC') }}	1:05:07 UTC
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_time('full', '', 'UTC') }}	1時05分07秒 協定世界時
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_datetime('medium', 'medium', '', 'UTC') }}	2006/01/04 1:05:07
+ja-JP	{{ '2006-01-04T01:05:07Z'|format_datetime('full', 'full', '', 'UTC') }}	2006年1月4日水曜日 1時05分07秒 協定世界時
+ja-JP	{{ 'DE'|country_name }}	ドイツ
+ja-JP	{{ 'de'|language_name }}	ドイツ語
+ja-JP	{{ 'EUR'|currency_name }}	ユーロ
+ja-JP	{{ 'en-US'|locale_name }}	英語 (アメリカ合衆国)

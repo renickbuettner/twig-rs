@@ -1,8 +1,6 @@
 # twig-intl
 
-`twig-intl` is an optional zero-external-dependency internationalization extension for
-[`twig-rs`](https://github.com/renickbuettner/twig-rs). It provides localized number,
-currency, date, and common name formatting inspired by `twig/intl-extra`.
+`twig-intl` is the optional, zero-external-dependency internationalization extension for [`twig-rs`](https://github.com/renickbuettner/twig-rs). Generated locale data comes from ICU 78.3 / CLDR 48.0.
 
 ```toml
 twig-intl = { version = "0.2.0" }
@@ -10,14 +8,40 @@ twig-intl = { version = "0.2.0" }
 
 ```rust
 use twig_intl::IntlExtension;
-
 env.add_extension(IntlExtension::new().with_default_locale("de-DE"))?;
 ```
 
-The extension registers the `format_number`, `format_currency`, `format_datetime`,
-`format_date`, `format_time`, `country_name`, `language_name`, `currency_name`,
-`currency_symbol`, `locale_name`, and `timezone_name` filters, plus the
-`country_timezones` function. Locale names accept BCP 47 tags and common POSIX forms such as
-`de_DE`; unknown localized names fall back to English.
+## Selecting languages
 
-See the [repository](https://github.com/renickbuettner/twig-rs) for source and license details.
+Default `all-languages` enables all 32 non-English datasets; English is always compiled as fallback. Disable defaults and choose `lang-*` features to reduce locale data:
+
+```toml
+twig-intl = { version = "0.2.0", default-features = false, features = ["lang-de", "lang-ru"] }
+```
+
+`all-languages` can also be enabled explicitly. `no` selects Norwegian Bokmål (`lang-nb`).
+
+## Locales
+
+Supported languages: English, Spanish, German, French, Italian, Portuguese, Dutch, Polish, Swedish, Danish, Norwegian Bokmål (`nb`), Finnish, Icelandic, Czech, Slovak, Hungarian, Romanian, Bulgarian, Greek, Croatian, Slovenian, Serbian, Ukrainian, Lithuanian, Latvian, Estonian, Irish, Maltese, Catalan, Turkish, Russian, Chinese and Japanese.
+Primary tags: `en-US`, `es-ES`, `de-DE`, `fr-FR`, `it-IT`, `pt-BR`, `nl-NL`, `pl-PL`, `sv-SE`, `da-DK`, `nb-NO`, `fi-FI`, `is-IS`, `cs-CZ`, `sk-SK`, `hu-HU`, `ro-RO`, `bg-BG`, `el-GR`, `hr-HR`, `sl-SI`, `sr-Cyrl-RS`, `uk-UA`, `lt-LT`, `lv-LV`, `et-EE`, `ga-IE`, `mt-MT`, `ca-ES`, `tr-TR`, `ru-RU`, `zh-Hans-CN`, `ja-JP`.
+Regional variants: `en-US` (default), `en-GB`; `es-ES` (default), `es-MX`, `es-US`; `de-DE` (default), `de-AT`, `de-CH`; `fr-FR` (default), `fr-CA`, `fr-CH`, `fr-BE`; `it-IT` (default), `it-CH`; `pt-BR` (default), `pt-PT`; `nl-NL` (default), `nl-BE`; `sr-Latn`; and `zh-Hans`, `zh-Hant`, `zh-TW`, `zh-Hant-TW`, `zh-HK`, `zh-Hant-HK`, `zh-MO`, `zh-Hant-MO`. Chinese defaults to Simplified (`zh-Hans-CN`); Serbian to Cyrillic.
+Locale tags accept `-` or `_`, optional script subtags, and common POSIX suffixes.
+
+## Regenerating data
+
+Run `node crates/twig-intl/gen/locales.mjs` with Node.js built with full ICU. The script uses Node's built-in `Intl` APIs and regenerates the locale Rust tables and oracle fixtures.
+
+## Scope and differences from PHP `intl`
+
+The extension implements `format_number`, `format_currency`, `format_datetime`, `format_date`, `format_time`, `country_name`, `language_name`, `currency_name`, `currency_symbol`, `locale_name`, `timezone_name` and `country_timezones`.
+It does not implement `format_percent_number`, `format_spellout_number`, `format_duration_number`, `format_list`, `collate`, `country_names`, `language_names`, `currency_names`, `locale_names`, `timezone_names` or `script_names` filters/functions.
+
+Number styles `decimal`, `currency`, `percent` and `scientific` are supported. Spellout, ordinal and duration styles are rejected; unsupported attributes (padding, significant digits, multiplier and rounding increment) are reported rather than ignored.
+`rounding_mode` supports ceiling, floor, down, up, half-even, half-down and half-up. Fraction precision is bounded to 100 digits. Dates use the Gregorian calendar only; relative date styles are unsupported.
+
+Zone labels use CLDR long-generic names plus the IANA location component; short pattern `z` uses the zone database abbreviation. Fixed offsets use locale-specific GMT forms.
+Daylight/standard-specific long names, localized city labels and all aliases are not guaranteed. `locale_name` formats language and region, not script names. Date conversion uses `twig-rs` timezone data and may differ from PHP `intl` when its timezone database or ICU/CLDR version differs.
+The six en-US time/date-time oracle rows are excluded: Node ICU uses ASCII before AM/PM, whereas upstream Twig uses U+202F; generated patterns follow the fixture bytes.
+
+Source and license: [twig-rs repository](https://github.com/renickbuettner/twig-rs).
