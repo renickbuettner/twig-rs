@@ -1,7 +1,20 @@
 use super::convert::{convert_date, object_value};
 use super::interval::IntervalValue;
-use crate::runtime::{Natives, Params};
+use crate::error::Error;
+use crate::runtime::{Call, Natives, Params};
 use crate::value::Value;
+use std::borrow::Cow;
+
+fn date_format<'a>(
+    c: &Call<'_, '_>,
+    value: &Value,
+    default: &'a str,
+) -> Result<Cow<'a, str>, Error> {
+    match value {
+        Value::Null => Ok(Cow::Borrowed(default)),
+        value => super::super::util::text(c, value).map(Cow::Owned),
+    }
+}
 
 pub(in crate::ext::core) fn register(n: &mut Natives) {
     n.filter(
@@ -12,19 +25,16 @@ pub(in crate::ext::core) fn register(n: &mut Natives) {
             .opt("timezone", Value::Null),
         |c, a| {
             let cfg = c.interp.environment().core_config();
-            let (date_format, interval_format) =
-                (cfg.date_format.clone(), cfg.interval_format.clone());
-            let format = |default: String| match &a[1] {
-                Value::Null => Ok(default),
-                v => super::super::util::text(c, v),
-            };
             if let Value::Object(o) = &a[0]
                 && let Some(i) = o.as_any().downcast_ref::<IntervalValue>()
             {
-                return Ok(Value::from(i.format(&format(interval_format)?)));
+                let format = date_format(c, &a[1], &cfg.interval_format)?;
+                return Ok(Value::from(i.format(format.as_ref())));
             }
-            let f = format(date_format)?;
-            Ok(Value::from(convert_date(c, &a[0], &a[2])?.format(&f)))
+            let format = date_format(c, &a[1], &cfg.date_format)?;
+            Ok(Value::from(
+                convert_date(c, &a[0], &a[2])?.format(format.as_ref()),
+            ))
         },
     );
     n.filter(

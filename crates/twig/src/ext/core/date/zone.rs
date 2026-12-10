@@ -80,15 +80,33 @@ pub fn format_offset(seconds: i64, colon: bool) -> String {
 /// `[+-]H[H][:][MM[:SS]]` as seconds.
 fn parse_offset(s: &str) -> Option<i64> {
     let (sign, rest) = match s.as_bytes().first()? {
-        b'+' => (1, &s[1..]),
-        b'-' => (-1, &s[1..]),
+        b'+' => ('+', &s[1..]),
+        b'-' => ('-', &s[1..]),
         _ => return None,
     };
-    let digits: String = rest.chars().filter(|c| *c != ':').collect();
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) || digits.len() > 6 {
+    parse_offset_parts(sign, rest)
+}
+
+/// Parses the offset digits after a sign without constructing an intermediate string.
+pub(super) fn parse_offset_parts(sign: char, rest: &str) -> Option<i64> {
+    let sign = match sign {
+        '+' => 1,
+        '-' => -1,
+        _ => return None,
+    };
+    let mut digits = 0;
+    for c in rest.chars() {
+        if c != ':' {
+            if !c.is_ascii_digit() {
+                return None;
+            }
+            digits += 1;
+        }
+    }
+    if digits == 0 || digits > 6 {
         return None;
     }
-    let (h, m, sec) = match (rest.contains(':'), digits.len()) {
+    let (h, m, sec) = match (rest.contains(':'), digits) {
         (true, _) => {
             let mut parts = rest.split(':');
             let h = parts.next()?.parse::<i64>().ok()?;
@@ -99,18 +117,17 @@ fn parse_offset(s: &str) -> Option<i64> {
             }
             (h, m, s)
         }
-        (false, 1 | 2) => (digits.parse().ok()?, 0, 0),
+        (false, 1 | 2) => (rest.parse().ok()?, 0, 0),
         (false, 3 | 4) => {
-            let n: i64 = digits.parse().ok()?;
-            let cut = digits.len() - 2;
-            (digits[..cut].parse().ok()?, n % 100, 0)
+            let cut = digits - 2;
+            (rest[..cut].parse().ok()?, rest[cut..].parse().ok()?, 0)
         }
         (false, _) => {
-            let cut = digits.len() - 4;
+            let cut = digits - 4;
             (
-                digits[..cut].parse().ok()?,
-                digits[cut..cut + 2].parse().ok()?,
-                digits[cut + 2..].parse().ok()?,
+                rest[..cut].parse().ok()?,
+                rest[cut..cut + 2].parse().ok()?,
+                rest[cut + 2..].parse().ok()?,
             )
         }
     };
@@ -139,11 +156,13 @@ impl Zone {
         if let Some(secs) = parse_offset(name) {
             return Ok(Zone::from_offset(secs));
         }
-        let lower = name.to_ascii_lowercase();
-        if lower == "utc" {
+        if name.eq_ignore_ascii_case("utc") {
             return Ok(Zone::utc());
         }
-        if let Some((abbr, secs, dst)) = ABBREVIATIONS.iter().find(|(a, _, _)| *a == lower) {
+        if let Some((abbr, secs, dst)) = ABBREVIATIONS
+            .iter()
+            .find(|(abbreviation, _, _)| abbreviation.eq_ignore_ascii_case(name))
+        {
             return Ok(Zone {
                 name: abbr.to_ascii_uppercase(),
                 kind: Kind::Abbreviation(*secs, *dst),

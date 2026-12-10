@@ -6,6 +6,7 @@ use super::zone_value::ZoneValue;
 use crate::error::Error;
 use crate::runtime::Call;
 use crate::value::{Value, php};
+use std::borrow::Cow;
 use std::sync::Arc;
 
 pub(super) fn php_error(c: &Call<'_, '_>, message: &str) -> Error {
@@ -82,15 +83,19 @@ pub(super) fn convert_date(
                 "DateTime::__construct(): Argument #1 ($datetime) must be of type string, array given",
             ));
         }
-        other => php::to_php_string(&c.interp.environment_access(), other).map_err(Error::from)?,
+        Value::Str(s) => Cow::Borrowed(s.as_ref()),
+        other => Cow::Owned(
+            php::to_php_string(&c.interp.environment_access(), other).map_err(Error::from)?,
+        ),
     };
-    if text == "now" {
+    if text.as_ref() == "now" {
         return make("now", &fallback()?);
     }
-    let parsed = if digits(&text) || text.strip_prefix('-').is_some_and(digits) {
+    let text = text.as_ref();
+    let parsed = if digits(text) || text.strip_prefix('-').is_some_and(digits) {
         make(&format!("@{text}"), &Zone::utc())?
     } else {
-        make(&text, &php_default_zone(c)?)?
+        make(text, &php_default_zone(c)?)?
     };
     Ok(match zone {
         Some(z) => parsed.with_zone(z),

@@ -2,23 +2,23 @@
 
 use super::ParseError;
 
-pub(super) struct Scanner {
-    pub(super) chars: Vec<char>,
+pub(super) struct Scanner<'a> {
+    pub(super) input: &'a str,
     pub(super) pos: usize,
 }
 
-impl Scanner {
+impl<'a> Scanner<'a> {
     pub(super) fn peek(&self) -> Option<char> {
-        self.chars.get(self.pos).copied()
+        self.input.get(self.pos..)?.chars().next()
     }
 
     pub(super) fn at(&self, offset: usize) -> Option<char> {
-        self.chars.get(self.pos + offset).copied()
+        self.input.get(self.pos..)?.chars().nth(offset)
     }
 
     pub(super) fn skip_space(&mut self) {
-        while self.peek().is_some_and(|c| c.is_whitespace() || c == ',') {
-            self.pos += 1;
+        while let Some(c) = self.peek().filter(|c| c.is_whitespace() || *c == ',') {
+            self.pos += c.len_utf8();
         }
     }
 
@@ -27,11 +27,11 @@ impl Scanner {
         while self.peek().is_some_and(|c| c.is_ascii_digit()) {
             self.pos += 1;
         }
-        let text: String = self.chars[start..self.pos].iter().collect();
-        text.parse().ok().map(|n| (n, self.pos - start))
+        let len = self.pos - start;
+        self.input[start..self.pos].parse().ok().map(|n| (n, len))
     }
 
-    pub(super) fn word(&mut self) -> String {
+    pub(super) fn word(&mut self) -> &'a str {
         let start = self.pos;
         while self.peek().is_some_and(|c| {
             c.is_alphabetic()
@@ -40,27 +40,34 @@ impl Scanner {
                 || (c == '-' && self.pos > start && self.at(1).is_some_and(|n| n.is_alphabetic()))
                 || c == 'µ'
         }) {
-            self.pos += 1;
+            if let Some(c) = self.peek() {
+                self.pos += c.len_utf8();
+            }
         }
-        self.chars[start..self.pos]
-            .iter()
-            .collect::<String>()
-            .to_lowercase()
+        &self.input[start..self.pos]
     }
 
     pub(super) fn eat(&mut self, c: char) -> bool {
         if self.peek() == Some(c) {
-            self.pos += 1;
+            self.pos += c.len_utf8();
             true
         } else {
             false
         }
     }
 
+    pub(super) fn slice(&self, start: usize, end: usize) -> &'a str {
+        &self.input[start..end]
+    }
+
     pub(super) fn error(&self, at: usize) -> ParseError {
-        let ch = self.chars.get(at).copied().unwrap_or('\0');
+        let ch = self
+            .input
+            .get(at..)
+            .and_then(|s| s.chars().next())
+            .unwrap_or('\0');
         ParseError {
-            position: at,
+            position: self.input[..at].chars().count(),
             ch,
             message: if ch.is_alphabetic() {
                 "The timezone could not be found in the database"

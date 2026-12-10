@@ -2,6 +2,7 @@
 
 use super::civil::{DAY_NAMES, Local, MONTH_NAMES, days_in_month, is_leap};
 use super::zone::{Zone, format_offset};
+use std::fmt::Write as _;
 
 fn suffix(day: i64) -> &'static str {
     match (day % 10, day % 100) {
@@ -38,44 +39,70 @@ pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
     let mut chars = fmt.chars();
     while let Some(ch) = chars.next() {
         match ch {
-            'd' => out.push_str(&format!("{:02}", l.day)),
+            'd' => {
+                let _ = write!(out, "{:02}", l.day);
+            }
             'D' => out.push_str(&DAY_NAMES[l.weekday() as usize][..3]),
-            'j' => out.push_str(&l.day.to_string()),
+            'j' => {
+                let _ = write!(out, "{}", l.day);
+            }
             'l' => out.push_str(DAY_NAMES[l.weekday() as usize]),
-            'N' => out.push_str(&(if l.weekday() == 0 { 7 } else { l.weekday() }).to_string()),
+            'N' => {
+                let _ = write!(out, "{}", if l.weekday() == 0 { 7 } else { l.weekday() });
+            }
             'S' => out.push_str(suffix(l.day)),
-            'w' => out.push_str(&l.weekday().to_string()),
-            'z' => out.push_str(&l.day_of_year().to_string()),
-            'W' => out.push_str(&format!("{:02}", l.iso_week().1)),
+            'w' => {
+                let _ = write!(out, "{}", l.weekday());
+            }
+            'z' => {
+                let _ = write!(out, "{}", l.day_of_year());
+            }
+            'W' => {
+                let _ = write!(out, "{:02}", l.iso_week().1);
+            }
             'F' => out.push_str(MONTH_NAMES[(l.month - 1) as usize]),
-            'm' => out.push_str(&format!("{:02}", l.month)),
+            'm' => {
+                let _ = write!(out, "{:02}", l.month);
+            }
             'M' => out.push_str(&MONTH_NAMES[(l.month - 1) as usize][..3]),
-            'n' => out.push_str(&l.month.to_string()),
-            't' => out.push_str(&days_in_month(l.year, l.month).to_string()),
+            'n' => {
+                let _ = write!(out, "{}", l.month);
+            }
+            't' => {
+                let _ = write!(out, "{}", days_in_month(l.year, l.month));
+            }
             'L' => out.push(if is_leap(l.year) { '1' } else { '0' }),
-            'o' => out.push_str(&l.iso_week().0.to_string()),
+            'o' => {
+                let _ = write!(out, "{}", l.iso_week().0);
+            }
             'Y' => {
                 if l.year < 0 {
-                    out.push_str(&format!("-{:04}", -l.year));
+                    let _ = write!(out, "-{:04}", -l.year);
                 } else {
-                    out.push_str(&format!("{:04}", l.year));
+                    let _ = write!(out, "{:04}", l.year);
                 }
             }
-            'y' => out.push_str(&format!("{:02}", l.year % 100)),
-            'X' => out.push_str(&format!(
-                "{}{:04}",
-                if l.year < 0 { '-' } else { '+' },
-                l.year.abs()
-            )),
+            'y' => {
+                let _ = write!(out, "{:02}", l.year % 100);
+            }
+            'X' => {
+                let _ = write!(
+                    out,
+                    "{}{:04}",
+                    if l.year < 0 { '-' } else { '+' },
+                    l.year.abs()
+                );
+            }
             'x' => {
                 if l.year < 0 || l.year > 9999 {
-                    out.push_str(&format!(
+                    let _ = write!(
+                        out,
                         "{}{:04}",
                         if l.year < 0 { '-' } else { '+' },
                         l.year.abs()
-                    ));
+                    );
                 } else {
-                    out.push_str(&format!("{:04}", l.year));
+                    let _ = write!(out, "{:04}", l.year);
                 }
             }
             'a' => out.push_str(if l.hour < 12 { "am" } else { "pm" }),
@@ -85,26 +112,45 @@ pub fn format_date(fmt: &str, ts: i64, micro: i64, zone: &Zone) -> String {
                 if x < 0 {
                     x += 864_000;
                 }
-                out.push_str(&format!("{:03}", (x / 864) % 1000));
+                let _ = write!(out, "{:03}", (x / 864) % 1000);
             }
-            'g' => out.push_str(&(if l.hour % 12 == 0 { 12 } else { l.hour % 12 }).to_string()),
-            'G' => out.push_str(&l.hour.to_string()),
-            'h' => out.push_str(&format!(
-                "{:02}",
-                if l.hour % 12 == 0 { 12 } else { l.hour % 12 }
-            )),
-            'H' => out.push_str(&format!("{:02}", l.hour)),
-            'i' => out.push_str(&format!("{:02}", l.minute)),
-            's' => out.push_str(&format!("{:02}", l.second)),
-            'u' => out.push_str(&format!("{:06}", l.micro)),
-            'v' => out.push_str(&format!("{:03}", l.micro / 1000)),
+            'g' => {
+                let _ = write!(out, "{}", if l.hour % 12 == 0 { 12 } else { l.hour % 12 });
+            }
+            'G' => {
+                let _ = write!(out, "{}", l.hour);
+            }
+            'h' => {
+                let _ = write!(
+                    out,
+                    "{:02}",
+                    if l.hour % 12 == 0 { 12 } else { l.hour % 12 }
+                );
+            }
+            'H' => {
+                let _ = write!(out, "{:02}", l.hour);
+            }
+            'i' => {
+                let _ = write!(out, "{:02}", l.minute);
+            }
+            's' => {
+                let _ = write!(out, "{:02}", l.second);
+            }
+            'u' => {
+                let _ = write!(out, "{:06}", l.micro);
+            }
+            'v' => {
+                let _ = write!(out, "{:03}", l.micro / 1000);
+            }
             'e' => out.push_str(zone.name()),
             'I' => out.push(if info.dst { '1' } else { '0' }),
             'O' => out.push_str(&format_offset(whole_minutes(info.offset), false)),
             'P' => out.push_str(&format_offset(whole_minutes(info.offset), true)),
             'p' => out.push_str(&offset_z(info.offset)),
             'T' => out.push_str(&info.abbreviation),
-            'Z' => out.push_str(&info.offset.to_string()),
+            'Z' => {
+                let _ = write!(out, "{}", info.offset);
+            }
             // `c` and `r` print the year as `%04d`: the sign counts towards the width.
             'c' => out.push_str(&format_date(
                 &format!("{}-m-d\\TH:i:sP", escaped(&format!("{:04}", l.year))),

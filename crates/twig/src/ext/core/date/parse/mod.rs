@@ -58,10 +58,7 @@ fn two_digit_year(y: i64, len: usize) -> i64 {
 
 /// Parses `input`; the empty string means `now`.
 pub fn parse(input: &str) -> Result<Parsed, ParseError> {
-    let mut s = Scanner {
-        chars: input.chars().collect(),
-        pos: 0,
-    };
+    let mut s = Scanner { input, pos: 0 };
     let mut p = Parsed::default();
     loop {
         s.skip_space();
@@ -109,6 +106,12 @@ fn fraction(s: &mut Scanner) -> i64 {
     0
 }
 
+fn is_meridian(word: &str) -> bool {
+    ["am", "a.m.", "pm", "p.m."]
+        .iter()
+        .any(|expected| word.eq_ignore_ascii_case(expected))
+}
+
 /// `H:MM[:SS[.frac]] [am|pm]` after the hour digits were consumed.
 fn clock(s: &mut Scanner, p: &mut Parsed, hour: i64, start: usize) -> Result<(), ParseError> {
     let (mut minute, mut second, mut micro) = (0, 0, 0);
@@ -125,17 +128,16 @@ fn clock(s: &mut Scanner, p: &mut Parsed, hour: i64, start: usize) -> Result<(),
     let save = s.pos;
     s.skip_space();
     let meridian = s.word();
-    match meridian.as_str() {
-        "am" | "a.m." | "pm" | "p.m." => {
-            if !(1..=12).contains(&hour) {
-                return s.fail(start);
-            }
-            hour %= 12;
-            if meridian.starts_with('p') {
-                hour += 12;
-            }
+    if is_meridian(meridian) {
+        if !(1..=12).contains(&hour) {
+            return s.fail(start);
         }
-        _ => s.pos = save,
+        hour %= 12;
+        if meridian.starts_with('p') || meridian.starts_with('P') {
+            hour += 12;
+        }
+    } else {
+        s.pos = save;
     }
     if hour > 24 || minute > 59 || second > 60 {
         return s.fail(start);
@@ -147,7 +149,10 @@ fn clock(s: &mut Scanner, p: &mut Parsed, hour: i64, start: usize) -> Result<(),
 fn ordinal_suffix(s: &mut Scanner) {
     let save = s.pos;
     let w = s.word();
-    if !matches!(w.as_str(), "st" | "nd" | "rd" | "th") {
+    if !["st", "nd", "rd", "th"]
+        .iter()
+        .any(|expected| w.eq_ignore_ascii_case(expected))
+    {
         s.pos = save;
     }
 }
@@ -217,15 +222,15 @@ fn numeric(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
             let after = s.pos;
             s.skip_space();
             let w = s.word();
-            if let Some(month) = month_of(&w) {
+            if let Some(month) = month_of(w) {
                 p.day = Some(n);
                 p.month = Some(month);
                 s.eat('.');
                 year_after(s, p);
-            } else if matches!(w.as_str(), "am" | "pm" | "a.m." | "p.m.") {
+            } else if is_meridian(w) {
                 s.pos = after;
                 clock(s, p, n, start)?;
-            } else if let Some(unit) = unit_of(&w) {
+            } else if let Some(unit) = unit_of(w) {
                 p.rel.add_unit(unit, n);
             } else {
                 return s.fail(start);
@@ -289,13 +294,13 @@ fn signed(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
         s.pos += 1;
     }
     let digits_at = s.pos;
-    let Some((n, len)) = s.digits() else {
+    let Some((n, _)) = s.digits() else {
         return s.fail(start);
     };
     let after = s.pos;
     s.skip_space();
     let w = s.word();
-    if let Some(unit) = unit_of(&w) {
+    if let Some(unit) = unit_of(w) {
         p.rel.add_unit(unit, sign * n);
         return Ok(());
     }
@@ -304,87 +309,101 @@ fn signed(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
     if p.zone.is_some() {
         return s.fail(start);
     }
-    let text: String = s.chars[start..digits_at].iter().collect();
-    let sign_char = if text.ends_with('-') { '-' } else { '+' };
-    let mut tail = String::new();
+    let sign_char = if s.slice(start, digits_at).ends_with('-') {
+        '-'
+    } else {
+        '+'
+    };
     s.pos = digits_at;
     while s.peek().is_some_and(|c| c.is_ascii_digit() || c == ':') {
-        tail.push(s.chars[s.pos]);
         s.pos += 1;
     }
-    let _ = len;
-    match Zone::parse(&format!("{sign_char}{tail}")) {
-        Ok(z) => {
-            p.zone = Some(z);
+    let tail = s.slice(digits_at, s.pos);
+    match super::zone::parse_offset_parts(sign_char, tail) {
+        Some(offset) => {
+            p.zone = Some(Zone::from_offset(offset));
             Ok(())
         }
-        Err(_) => s.fail(start),
+        None => s.fail(start),
     }
 }
 
 fn word(s: &mut Scanner, p: &mut Parsed) -> Result<(), ParseError> {
     let start = s.pos;
     let w = s.word();
-    match w.as_str() {
-        "now" => {}
-        "t" if s.peek().is_some_and(|c| c.is_ascii_digit()) => {}
-        "today" | "midnight" => p.time = Some((0, 0, 0, 0)),
-        "noon" => p.time = Some((12, 0, 0, 0)),
-        "tomorrow" | "yesterday" => {
-            p.time = Some((0, 0, 0, 0));
-            p.rel.day += if w == "tomorrow" { 1 } else { -1 };
-        }
-        "ago" => p.rel.negate(),
-        "next" | "last" | "previous" | "this" => return relative_text(s, p, &w, start),
-        "first" if lookahead(s, &["day", "of"]) => p.rel.day_of = Some(DayOf::First),
-        "first" | "second" | "third" | "fourth" | "fifth" if nth_weekday_of(s, p, &w) => {}
-        _ => {
-            if let Some(month) = month_of(&w) {
-                p.month = Some(month);
-                s.eat('.');
-                let save = s.pos;
-                s.skip_space();
-                if s.peek().is_some_and(|c| c.is_ascii_digit()) {
-                    let at = s.pos;
-                    match s.digits() {
-                        Some((d, 1 | 2)) if s.peek() != Some(':') => {
-                            p.day = Some(d);
-                            ordinal_suffix(s);
-                            s.skip_space();
-                            year_after(s, p);
-                            return Ok(());
-                        }
-                        Some((y, 4)) => {
-                            p.year = Some(y);
-                            p.day = Some(1);
-                            return Ok(());
-                        }
-                        _ => s.pos = at,
-                    }
+    if w.eq_ignore_ascii_case("now")
+        || (w.eq_ignore_ascii_case("t") && s.peek().is_some_and(|c| c.is_ascii_digit()))
+    {
+        return Ok(());
+    }
+    if w.eq_ignore_ascii_case("today") || w.eq_ignore_ascii_case("midnight") {
+        p.time = Some((0, 0, 0, 0));
+    } else if w.eq_ignore_ascii_case("noon") {
+        p.time = Some((12, 0, 0, 0));
+    } else if w.eq_ignore_ascii_case("tomorrow") || w.eq_ignore_ascii_case("yesterday") {
+        p.time = Some((0, 0, 0, 0));
+        p.rel.day += if w.eq_ignore_ascii_case("tomorrow") {
+            1
+        } else {
+            -1
+        };
+    } else if w.eq_ignore_ascii_case("ago") {
+        p.rel.negate();
+    } else if ["next", "last", "previous", "this"]
+        .iter()
+        .any(|expected| w.eq_ignore_ascii_case(expected))
+    {
+        return relative_text(s, p, w, start);
+    } else if w.eq_ignore_ascii_case("first") && lookahead(s, &["day", "of"]) {
+        p.rel.day_of = Some(DayOf::First);
+    } else if ["first", "second", "third", "fourth", "fifth"]
+        .iter()
+        .any(|expected| w.eq_ignore_ascii_case(expected))
+        && nth_weekday_of(s, p, w)
+    {
+    } else if let Some(month) = month_of(w) {
+        p.month = Some(month);
+        s.eat('.');
+        let save = s.pos;
+        s.skip_space();
+        if s.peek().is_some_and(|c| c.is_ascii_digit()) {
+            let at = s.pos;
+            match s.digits() {
+                Some((d, 1 | 2)) if s.peek() != Some(':') => {
+                    p.day = Some(d);
+                    ordinal_suffix(s);
+                    s.skip_space();
+                    year_after(s, p);
+                    return Ok(());
                 }
-                s.pos = save;
-            } else if let Some(wd) = weekday_of(&w) {
-                p.rel.weekday = Some(WeekdayRel {
-                    weekday: wd,
-                    behavior: 1,
-                });
-                p.time = Some((0, 0, 0, 0));
-            } else if p.zone.is_none() {
-                s.pos = start;
-                let name = s.word();
-                s.pos = start + name.chars().count();
-                let original: String = s.chars[start..s.pos].iter().collect();
-                return match Zone::parse(&original) {
-                    Ok(z) => {
-                        p.zone = Some(z);
-                        Ok(())
-                    }
-                    Err(_) => s.fail(start),
-                };
-            } else {
-                return s.fail(start);
+                Some((y, 4)) => {
+                    p.year = Some(y);
+                    p.day = Some(1);
+                    return Ok(());
+                }
+                _ => s.pos = at,
             }
         }
+        s.pos = save;
+    } else if let Some(wd) = weekday_of(w) {
+        p.rel.weekday = Some(WeekdayRel {
+            weekday: wd,
+            behavior: 1,
+        });
+        p.time = Some((0, 0, 0, 0));
+    } else if p.zone.is_none() {
+        s.pos = start;
+        s.word();
+        let original = s.slice(start, s.pos);
+        return match Zone::parse(original) {
+            Ok(z) => {
+                p.zone = Some(z);
+                Ok(())
+            }
+            Err(_) => s.fail(start),
+        };
+    } else {
+        return s.fail(start);
     }
     Ok(())
 }
@@ -393,7 +412,7 @@ fn lookahead(s: &mut Scanner, words: &[&str]) -> bool {
     let save = s.pos;
     for expected in words {
         s.skip_space();
-        if s.word() != *expected {
+        if !s.word().eq_ignore_ascii_case(expected) {
             s.pos = save;
             return false;
         }
@@ -407,22 +426,23 @@ fn relative_text(
     text: &str,
     start: usize,
 ) -> Result<(), ParseError> {
-    if text == "last" && lookahead(s, &["day", "of"]) {
+    if text.eq_ignore_ascii_case("last") && lookahead(s, &["day", "of"]) {
         p.rel.day_of = Some(DayOf::Last);
         return Ok(());
     }
-    if text == "last" && nth_weekday_of(s, p, "last") {
+    if text.eq_ignore_ascii_case("last") && nth_weekday_of(s, p, "last") {
         return Ok(());
     }
-    let (amount, behavior) = match text {
-        "next" => (1, 0),
-        "this" => (0, 1),
-        _ => (-1, 0),
+    let (amount, behavior) = if text.eq_ignore_ascii_case("next") {
+        (1, 0)
+    } else if text.eq_ignore_ascii_case("this") {
+        (0, 1)
+    } else {
+        (-1, 0)
     };
     s.skip_space();
-    let at = s.pos;
     let w = s.word();
-    if let Some(wd) = weekday_of(&w) {
+    if let Some(wd) = weekday_of(w) {
         p.rel.day += (if amount > 0 { amount - 1 } else { amount }) * 7;
         p.rel.weekday = Some(WeekdayRel {
             weekday: wd,
@@ -431,7 +451,7 @@ fn relative_text(
         p.time = Some((0, 0, 0, 0));
         return Ok(());
     }
-    match unit_of(&w) {
+    match unit_of(w) {
         Some(unit) => {
             p.rel.add_unit(unit, amount);
             if unit == super::relative::Unit::Week {
@@ -439,10 +459,7 @@ fn relative_text(
             }
             Ok(())
         }
-        None => {
-            let _ = at;
-            s.fail(start)
-        }
+        None => s.fail(start),
     }
 }
 
@@ -450,7 +467,7 @@ fn relative_text(
 fn nth_weekday_of(s: &mut Scanner, p: &mut Parsed, ordinal: &str) -> bool {
     let save = s.pos;
     s.skip_space();
-    let Some(weekday) = weekday_of(&s.word()) else {
+    let Some(weekday) = weekday_of(s.word()) else {
         s.pos = save;
         return false;
     };
@@ -458,13 +475,18 @@ fn nth_weekday_of(s: &mut Scanner, p: &mut Parsed, ordinal: &str) -> bool {
         s.pos = save;
         return false;
     }
-    let nth = match ordinal {
-        "first" => 1,
-        "second" => 2,
-        "third" => 3,
-        "fourth" => 4,
-        "fifth" => 5,
-        _ => -1,
+    let nth = if ordinal.eq_ignore_ascii_case("first") {
+        1
+    } else if ordinal.eq_ignore_ascii_case("second") {
+        2
+    } else if ordinal.eq_ignore_ascii_case("third") {
+        3
+    } else if ordinal.eq_ignore_ascii_case("fourth") {
+        4
+    } else if ordinal.eq_ignore_ascii_case("fifth") {
+        5
+    } else {
+        -1
     };
     p.rel.nth_weekday = Some((nth, weekday));
     p.time = Some((0, 0, 0, 0));

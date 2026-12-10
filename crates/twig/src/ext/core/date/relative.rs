@@ -247,55 +247,108 @@ pub enum Unit {
     Year,
 }
 
+/// Tests tokens against the parser's ASCII-insensitive vocabulary without allocating.
+fn matches_word(word: &str, candidates: &[&str]) -> bool {
+    candidates
+        .iter()
+        .any(|candidate| word.eq_ignore_ascii_case(candidate))
+}
+
 /// Looks up a unit word (`days`, `min`, `fortnight`, ...).
 pub fn unit_of(word: &str) -> Option<Unit> {
-    Some(match word {
-        "usec" | "usecs" | "microsecond" | "microseconds" | "µs" | "µsec" | "µsecs" => {
+    Some(
+        if matches_word(
+            word,
+            &[
+                "usec",
+                "usecs",
+                "microsecond",
+                "microseconds",
+                "µs",
+                "µsec",
+                "µsecs",
+            ],
+        ) {
             Unit::Micro
-        }
-        "msec" | "msecs" | "millisecond" | "milliseconds" | "ms" => Unit::Milli,
-        "sec" | "secs" | "second" | "seconds" => Unit::Second,
-        "min" | "mins" | "minute" | "minutes" => Unit::Minute,
-        "hour" | "hours" => Unit::Hour,
-        "day" | "days" => Unit::Day,
-        "week" | "weeks" => Unit::Week,
-        "fortnight" | "fortnights" | "forthnight" | "forthnights" => Unit::Fortnight,
-        "month" | "months" => Unit::Month,
-        "year" | "years" => Unit::Year,
-        _ => return None,
-    })
+        } else if matches_word(
+            word,
+            &["msec", "msecs", "millisecond", "milliseconds", "ms"],
+        ) {
+            Unit::Milli
+        } else if matches_word(word, &["sec", "secs", "second", "seconds"]) {
+            Unit::Second
+        } else if matches_word(word, &["min", "mins", "minute", "minutes"]) {
+            Unit::Minute
+        } else if matches_word(word, &["hour", "hours"]) {
+            Unit::Hour
+        } else if matches_word(word, &["day", "days"]) {
+            Unit::Day
+        } else if matches_word(word, &["week", "weeks"]) {
+            Unit::Week
+        } else if matches_word(
+            word,
+            &["fortnight", "fortnights", "forthnight", "forthnights"],
+        ) {
+            Unit::Fortnight
+        } else if matches_word(word, &["month", "months"]) {
+            Unit::Month
+        } else if matches_word(word, &["year", "years"]) {
+            Unit::Year
+        } else {
+            return None;
+        },
+    )
 }
 
 /// A weekday name (`mon`, `tuesday`, ...) as `0..=6` with Sunday = 0.
 pub fn weekday_of(word: &str) -> Option<i64> {
-    Some(match word {
-        "sun" | "sunday" => 0,
-        "mon" | "monday" => 1,
-        "tue" | "tues" | "tuesday" => 2,
-        "wed" | "wednesday" => 3,
-        "thu" | "thur" | "thurs" | "thursday" => 4,
-        "fri" | "friday" => 5,
-        "sat" | "saturday" => 6,
-        _ => return None,
+    Some(if matches_word(word, &["sun", "sunday"]) {
+        0
+    } else if matches_word(word, &["mon", "monday"]) {
+        1
+    } else if matches_word(word, &["tue", "tues", "tuesday"]) {
+        2
+    } else if matches_word(word, &["wed", "wednesday"]) {
+        3
+    } else if matches_word(word, &["thu", "thur", "thurs", "thursday"]) {
+        4
+    } else if matches_word(word, &["fri", "friday"]) {
+        5
+    } else if matches_word(word, &["sat", "saturday"]) {
+        6
+    } else {
+        return None;
     })
 }
 
 /// A month name (`jan`, `september`, ...) as `1..=12`.
 pub fn month_of(word: &str) -> Option<i64> {
-    Some(match word {
-        "jan" | "january" => 1,
-        "feb" | "february" => 2,
-        "mar" | "march" => 3,
-        "apr" | "april" => 4,
-        "may" => 5,
-        "jun" | "june" => 6,
-        "jul" | "july" => 7,
-        "aug" | "august" => 8,
-        "sep" | "sept" | "september" => 9,
-        "oct" | "october" => 10,
-        "nov" | "november" => 11,
-        "dec" | "december" => 12,
-        _ => return None,
+    Some(if matches_word(word, &["jan", "january"]) {
+        1
+    } else if matches_word(word, &["feb", "february"]) {
+        2
+    } else if matches_word(word, &["mar", "march"]) {
+        3
+    } else if matches_word(word, &["apr", "april"]) {
+        4
+    } else if matches_word(word, &["may"]) {
+        5
+    } else if matches_word(word, &["jun", "june"]) {
+        6
+    } else if matches_word(word, &["jul", "july"]) {
+        7
+    } else if matches_word(word, &["aug", "august"]) {
+        8
+    } else if matches_word(word, &["sep", "sept", "september"]) {
+        9
+    } else if matches_word(word, &["oct", "october"]) {
+        10
+    } else if matches_word(word, &["nov", "november"]) {
+        11
+    } else if matches_word(word, &["dec", "december"]) {
+        12
+    } else {
+        return None;
     })
 }
 
