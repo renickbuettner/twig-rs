@@ -1,11 +1,11 @@
 use super::*;
 
 fn m(p: &str, s: &str) -> bool {
-    matches(p, s).unwrap_or(false)
+    matches(p, s, DEFAULT_BACKTRACK_LIMIT).unwrap_or(false)
 }
 
 fn err(p: &str, s: &str) -> String {
-    matches(p, s)
+    matches(p, s, DEFAULT_BACKTRACK_LIMIT)
         .err()
         .map(|e| e.raw_message().to_owned())
         .unwrap_or_default()
@@ -31,8 +31,8 @@ fn flags_classes_and_escapes() {
     assert!(m("/[\\]]/", "]"));
     assert!(m("(a)", "a") && m("[a]", "a") && m("<a>", "a"));
     assert!(m("/é/u", "é") && m("/a/D", "a") && m("/a/U", "a") && m("/a/S", "a") && m("/a/A", "a"));
-    assert!(matches("/(?:a)(?i)b/", "aB").is_ok());
-    assert!(matches("/a\\", "a").is_err());
+    assert!(matches("/(?:a)(?i)b/", "aB", DEFAULT_BACKTRACK_LIMIT).is_ok());
+    assert!(matches("/a\\", "a", DEFAULT_BACKTRACK_LIMIT).is_err());
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn unsupported_verbs_are_not_implemented() {
         "/(*CRLF)a/",
         "/(*LIMIT_MATCH=x)a/",
     ] {
-        let e = matches(p, "a").err();
+        let e = matches(p, "a", DEFAULT_BACKTRACK_LIMIT).err();
         assert!(
             e.is_some_and(|e| e.kind() == crate::error::ErrorKind::NotImplemented
                 || e.raw_message().contains("not valid")),
@@ -97,4 +97,25 @@ fn default_backtrack_limit_applies_to_catastrophic_patterns() {
 fn utf8_flag_detection() {
     assert!(has_utf8_flag("/a/u") && !has_utf8_flag("/a/i") && !has_utf8_flag(""));
     assert!(has_utf8_flag("(a)u"));
+}
+#[test]
+fn host_and_inline_limits_can_only_reduce_the_budget() {
+    let pattern = "/^(a+)+$/";
+    let subject = "aX";
+    assert!(matches(pattern, subject, DEFAULT_BACKTRACK_LIMIT).is_ok());
+    assert!(
+        matches(pattern, subject, 1)
+            .err()
+            .is_some_and(|e| e.raw_message().contains("Backtrack limit exhausted"))
+    );
+    assert!(
+        matches("/(*LIMIT_MATCH=1000000)^(a+)+$/", subject, 1)
+            .err()
+            .is_some_and(|e| e.raw_message().contains("Backtrack limit exhausted"))
+    );
+    assert!(
+        matches("/(*LIMIT_MATCH=1)^(a+)+$/", subject, 10_000)
+            .err()
+            .is_some_and(|e| e.raw_message().contains("Backtrack limit exhausted"))
+    );
 }

@@ -139,9 +139,13 @@ impl Interp<'_> {
                     ));
                     return Err(self.locate(e, scope, node.line()));
                 }
-                return crate::runtime::pcre::matches(&p, &sub)
-                    .map(|b| Value::Int(i64::from(b)))
-                    .map_err(|e| self.locate(e, scope, node.line()));
+                return crate::runtime::pcre::matches(
+                    &p,
+                    &sub,
+                    self.env.limits().max_regex_backtracks,
+                )
+                .map(|b| Value::Int(i64::from(b)))
+                .map_err(|e| self.locate(e, scope, node.line()));
             }
             K::HasSomeBinary | K::HasEveryBinary => {
                 let subject = self.eval(l, scope)?;

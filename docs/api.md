@@ -90,7 +90,7 @@ One `Error` struct with an `ErrorKind` instead of an exception hierarchy.
 | PHP class | `ErrorKind::php_class()` gives the class name the upstream fixtures compare against |
 | `NotImplemented` | never raised by PHP Twig: marks a feature this engine lacks (see [parity.md](parity.md)) |
 | No panics | `unwrap`/`expect`/`panic` are denied by clippy outside tests |
-| Limits | `env::Limits` turns hostile templates into `Syntax`/`Runtime` errors |
+| Limits | `env::Limits` turns hostile templates into `Syntax`/`Runtime` errors; `max_regex_backtracks` bounds `matches` (default 1,000,000) |
 
 ## Thread safety
 

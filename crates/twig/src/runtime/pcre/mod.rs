@@ -44,9 +44,9 @@ fn closing_delimiter(open: char) -> char {
 
 /// `preg_match($pattern, $subject)` as a boolean.
 ///
-/// A leading `(*LIMIT_MATCH=n)` lowers the budget; engines count steps differently from PCRE,
-/// so only the existence of a limit error is faithful.
-pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
+/// A host-supplied ceiling bounds backtracking; a leading `(*LIMIT_MATCH=n)` may lower it.
+/// Engines count steps differently from PCRE, so only the existence of a limit error is faithful.
+pub(crate) fn matches(pattern: &str, subject: &str, backtrack_limit: usize) -> Result<bool, Error> {
     let mut chars = pattern.chars();
     let Some(open) = chars
         .next()
@@ -79,7 +79,12 @@ pub(crate) fn matches(pattern: &str, subject: &str) -> Result<bool, Error> {
         pattern,
         body,
         flags: &prefix,
-        match_limit: options.match_limit,
+        match_limit: Some(
+            options
+                .match_limit
+                .unwrap_or(backtrack_limit)
+                .min(backtrack_limit),
+        ),
         subject,
     };
     compact::run(&request)

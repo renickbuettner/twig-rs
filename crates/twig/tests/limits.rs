@@ -159,3 +159,15 @@ fn defaults_leave_normal_templates_alone() {
     let out = render(Limits::default(), "{% for i in 1..100000 %}{% endfor %}ok");
     assert_eq!(out.ok().as_deref(), Some("ok"));
 }
+
+#[test]
+fn regex_backtracking_budget_is_host_configurable() {
+    let code = "{{ 'aX' matches '/^(a+)+$/' }}";
+    let limits = Limits {
+        max_regex_backtracks: 1,
+        ..Limits::default()
+    };
+    let e = render(limits, code).expect_err("backtrack budget exceeded");
+    assert!(e.raw_message().contains("Backtrack limit exhausted"), "{e}");
+    assert_eq!(render(Limits::default(), code).unwrap(), "0");
+}
