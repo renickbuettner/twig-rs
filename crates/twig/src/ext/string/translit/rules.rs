@@ -19,7 +19,6 @@ const WORK_FLOOR: u64 = 4096;
 const ETHER: char = '\u{FFFF}';
 
 pub(in crate::ext::string) struct Transform {
-    pub(super) name: Box<str>,
     /// The set of characters the transform may touch; it works on each run of them.
     pub(super) filter: Option<usize>,
     pub(super) passes: Vec<Pass>,

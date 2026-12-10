@@ -698,6 +698,13 @@ class Writer {
     }
     this.bytes.push(n);
   }
+  // A part the reader can skip: its length in bytes, then its content.
+  block(write) {
+    const inner = new Writer();
+    write(inner);
+    this.v(inner.bytes.length);
+    for (const byte of inner.bytes) this.bytes.push(byte);
+  }
   str(s) {
     const cps = Array.from(s, (c) => c.codePointAt(0));
     this.v(cps.length);
@@ -769,9 +776,10 @@ const scriptSets = SCRIPTS.map(([script, name]) => {
 });
 
 const w = new Writer();
-for (const byte of Buffer.from("TWSL2")) w.bytes.push(byte);
+for (const byte of Buffer.from("TWSL3")) w.bytes.push(byte);
+// Sets and transforms are blocks: the slugger decodes each one when a text first needs it.
 w.v(sets.length);
-for (const ranges of sets) w.ranges(ranges);
+for (const ranges of sets) w.block((b) => b.ranges(ranges));
 for (const key of ["mn", "ll", "latin", "shared"]) w.v(named[key]);
 w.v(SCRIPTS.length);
 for (const [set, index] of scriptSets) {
@@ -783,27 +791,29 @@ w.v(transforms.length);
 let ruleCount = 0;
 for (const t of transforms) {
   w.str(t.name);
-  w.v(t.filter === null ? 0 : t.filter + 1);
-  w.v(t.passes.length);
-  for (const pass of t.passes) {
-    if (pass.kind === "nfd") w.v(1);
-    else if (pass.kind === "nfc") w.v(2);
-    else if (pass.kind === "nfkd") w.v(3);
-    else {
-      w.v(0);
-      w.v(pass.rules.length);
-      ruleCount += pass.rules.length;
-      for (const rule of pass.rules) {
-        w.v((rule.anchorStart ? 1 : 0) | (rule.anchorEnd ? 2 : 0));
-        w.pattern(rule.ante);
-        w.pattern(rule.key);
-        w.pattern(rule.post);
-        w.v(rule.out.length);
-        for (const e of rule.out) w.v(e.t === "lit" ? e.c.codePointAt(0) * 2 : e.n * 2 + 1);
-        w.v(rule.cursor);
+  w.block((b) => {
+    b.v(t.filter === null ? 0 : t.filter + 1);
+    b.v(t.passes.length);
+    for (const pass of t.passes) {
+      if (pass.kind === "nfd") b.v(1);
+      else if (pass.kind === "nfc") b.v(2);
+      else if (pass.kind === "nfkd") b.v(3);
+      else {
+        b.v(0);
+        b.v(pass.rules.length);
+        ruleCount += pass.rules.length;
+        for (const rule of pass.rules) {
+          b.v((rule.anchorStart ? 1 : 0) | (rule.anchorEnd ? 2 : 0));
+          b.pattern(rule.ante);
+          b.pattern(rule.key);
+          b.pattern(rule.post);
+          b.v(rule.out.length);
+          for (const e of rule.out) b.v(e.t === "lit" ? e.c.codePointAt(0) * 2 : e.n * 2 + 1);
+          b.v(rule.cursor);
+        }
       }
     }
-  }
+  });
 }
 
 // Normalization. Hangul syllables are composed and decomposed by arithmetic in Unicode and

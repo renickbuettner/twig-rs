@@ -136,3 +136,23 @@ fn text_built_to_be_slow_stays_within_the_budget() {
         "hhhaaa-hagios-Hab"
     );
 }
+
+/// Each transliterator is decoded when a text first needs it, not with the tables.
+#[test]
+fn transliterators_are_decoded_on_demand() {
+    let data = translit::Data::fresh();
+    assert_eq!(data.decoded(), (0, 0));
+    let mut latin = translit::Text::new("Crème".chars().collect());
+    translit::any_latin(&data, &mut latin);
+    assert_eq!(data.decoded().0, 0, "Latin text needs no transliterator");
+    let mut russian = translit::Text::new("Привет".chars().collect());
+    translit::any_latin(&data, &mut russian);
+    assert_eq!(
+        russian.into_chars().into_iter().collect::<String>(),
+        "Privet"
+    );
+    assert_eq!(data.decoded().0, 1);
+    assert!(data.transform("Russian-Latin/BGN").is_some());
+    assert!(data.transform("Klingon-Latin").is_none());
+    assert_eq!(data.decoded().0, 2);
+}
