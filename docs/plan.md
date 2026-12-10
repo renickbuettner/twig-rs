@@ -139,7 +139,7 @@ Planned PHPUnit ports (priority order; outcome in [parity.md](parity.md)): `Lexe
 | Core functions | `dump parent block attribute max min range constant cycle random date include include_only source enum_cases enum template_from_string render_sandboxed` | port; `constant`/`enum` via host registries; `dump` in `var_dump` format |
 | Core tests | `even odd defined same as none null divisible by constant empty iterable sequence mapping true` | port (M2) |
 | Core tags | `apply autoescape block deprecated do embed extends flush for from guard if import include macro sandbox set types use verbatim with` | port; `flush` is a no-op |
-| Extras (PHP packages in `extra/`) | html-extra, string-extra, intl-extra, markdown/inky/cssinliner, cache-extra | M8, opt-in; intl is a separate decision |
+| Extras (PHP packages in `extra/`) | html-extra, string-extra, intl-extra, markdown/inky/cssinliner, cache-extra | opt-in; html, string, markdown and an intl subset exist ([gap-analysis.md](gap-analysis.md) section 4) |
 | PHP-only | `constant('Class::X')`, PHP enums, method calls on PHP objects, `attribute()`, `dump` of PHP objects, `__call`/`ArrayAccess` on PHP classes | mapped to `Object`/registries where possible, else `skip: php-only`, counted separately |
 
 Release definitions: **0.1.0** = at least 95 % of non-php-only fixtures pass, every skip reasoned in `docs/parity.md` (met: 100 %). **1.0.0** = 100 % of non-php-only fixtures, all golden corpora green, dedicated regression tests for the ten sandbox fixes in the 3.31.1 changelog [verified count] (not assessed here).
@@ -199,7 +199,7 @@ Order rationale: expressions before tags; the sandbox chokepoint in M2 because r
 | 2 | Async loaders in WASM: is sync contract plus `renderAsync` and `staticDependencies` enough for the CMS editor, or is a dependency pre-walk API needed? | Open |
 | 3 | Which relative-date `strtotime` subset must work in practice (needs a list from real templates)? | Open; a documented subset exists ([parity.md](parity.md)) |
 | 4 | Is `fancy-regex` enough, or do real templates need more PCRE? | Open; compact matcher passes 483/483 |
-| 5 | intl-extra: ICU4X (large), JS `Intl` in WASM (free, non-identical), or out of scope? Proposal: out of scope until M8 | Open |
+| 5 | intl-extra: ICU4X (large), JS `Intl` in WASM (free, non-identical), or out of scope? | Resolved: `twig-intl` embeds generated CLDR 48 tables for 33 languages, no ICU dependency; a subset of the filters |
 | 6 | Twig 4.0 timing | Resolved: Twig 3 first |
 | 7 | Bytes vs UTF-8 | Resolved: UTF-8 internal, charsets at the boundaries |
 | 8 | Thread model: `Environment: Send + Sync` with an interior `RwLock` cache, or cheap per-request clones? | Resolved in practice: `Send + Sync` ([parallelism.md](parallelism.md)) |

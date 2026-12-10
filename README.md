@@ -181,6 +181,8 @@ Run the charset example: `cargo run -p twig-encoding --example charsets`.
   - `HtmlExtension` — `html_classes(...)` (strings + conditional maps) and `data_uri` (with MIME sniffing and RFC 4648 base64).
   - `TranslationExtension` — framework-agnostic `Translator` trait, `MapTranslator`, and `trans` filter (`arguments`, `domain`, `locale`).
   - `StringExtension` — `slug` filter and chainable `u` (`UnicodeString`: `truncate`, `wordwrap`, `camel`, `snake`, `title`, `trim`, `slice`, `replace`, `startsWith`, `endsWith`, `containsAny`, `length`).
+  - `ObfuscateExtension` — `obfuscate`, `obfuscate_email`, `obfuscate_link` render addresses and outgoing links as mixed character references, or (mode `Script`) keep the destination out of the markup until `obfuscate_script()` restores it in the browser. A deterrent against simple crawlers, not a security boundary.
+  - `UrlSchemes` — the link-destination policy shared by `ObfuscateExtension` and `twig-rs-markdown`: relative URLs plus `http`, `https`, `mailto`, `tel` by default; `UrlSchemes::new().allow("myapp")?` permits an application protocol.
 
 See [examples/rust-axum](examples/rust-axum/README.md) for a complete Axum server example.
 ## Features (crate `twig-rs`)
@@ -205,7 +207,7 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig-embed` | zero-dependency proc macros for `derive` and `embed` |
 | `crates/twig-encoding` | optional WHATWG charset & `convert_encoding` extension (`encoding_rs`) |
 | `crates/twig-markdown` | optional CommonMark / GFM `markdown_to_html` extension (`pulldown-cmark`, safe-by-default) |
-| `crates/twig-intl` | optional zero-dependency `twig/intl-extra` extension (`format_number`, `format_currency`, `format_datetime`, country/language/currency/locale/timezone names) |
+| `crates/twig-intl` | optional zero-dependency subset of `twig/intl-extra`: number, currency and date formatting plus country/language/currency/locale/timezone names for 33 languages (Europe, US, Chinese, Russian, Japanese) generated from CLDR 48, one cargo feature per language (`lang-de`, ...; all enabled by default); limits in its README |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |

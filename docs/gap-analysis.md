@@ -83,7 +83,7 @@ Priorities: **P0** blocks a first public release, **P1** needed for a good first
 
 | Gap | Prio | Notes |
 | --- | --- | --- |
-| Official Twig extension packages | P1 | The core extension is covered. Not implemented (to be confirmed against `docs/parity.md`): `html-extra` (`html_classes`, `data_uri`), `intl-extra` (`format_date`, `format_number`, `country_names`), `markdown-extra`, `string-extra` (`u`, `slug`), `cache-extra`, `inky-extra`, `cssinliner-extra`. Decide which are in scope; `string-extra` and `html-extra` are the cheapest and most used. |
+| Official Twig extension packages | P1 | Implemented as opt-in extensions: `html-extra` (`html_classes`, `data_uri`), `string-extra` (`u`, `slug`), `markdown-extra` (`markdown_to_html`, crate `twig-rs-markdown`), and a subset of `intl-extra` (crate `twig-intl`: number, currency and date formatting, display names; CLDR 48 data for 33 languages). Not implemented: the remaining `html-extra` functions (`html_attr`, `html_cva`), `singular`/`plural`, the `intl-extra` bulk-name functions, `collate`, `format_list`, spellout/duration number styles, `cache-extra`, `inky-extra`, `cssinliner-extra`. |
 | Symfony-specific filters | P2 | `path`, `asset`, `trans` belong to the framework, not Twig. Document how to register equivalents. |
 | Host objects | P1 | Document how Rust structs expose properties and methods to templates (the object model in `value` and the `objects` tests) with a runnable example. |
 
