@@ -1,0 +1,6 @@
+{% macro badge(label, tone = 'info') %}
+  <span class="badge badge--{{ tone }}">{{ label }}</span>
+{% endmacro %}
+
+{{ _self.badge('New') }}
+{{ _self.badge('Sold out', 'danger') }}

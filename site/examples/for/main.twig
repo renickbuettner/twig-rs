@@ -1,0 +1,13 @@
+{% set products = [
+  { name: 'Keyboard', price: 49 },
+  { name: 'Mouse', price: 19 },
+  { name: 'Monitor', price: 189 },
+] %}
+
+<ul>
+{% for product in products|sort((a, b) => a.price <=> b.price) %}
+  <li>{{ loop.index }}/{{ loop.length }} {{ product.name }}: €{{ product.price }}</li>
+{% else %}
+  <li>No products yet.</li>
+{% endfor %}
+</ul>

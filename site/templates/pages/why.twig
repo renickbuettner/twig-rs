@@ -1,0 +1,89 @@
+{% extends 'layouts/base.twig' %}
+{% import 'partials/ui.twig' as ui %}
+{% import 'partials/icons.twig' as icon %}
+
+{% set title = 'Why Twig' %}
+{% set description = 'What makes Twig a good template language: inheritance, secure-by-default escaping, sandboxing, macros and a syntax designers can read.' %}
+
+{% set icons = { layers: icon.layers(), shield: icon.shield(), box: icon.box(), puzzle: icon.puzzle(), pen: icon.pen(), plug: icon.plug() } %}
+{% set features = [
+  { icon: 'layers', title: 'Template inheritance', text: 'Define a layout once. Pages extend it and override only the blocks that differ.', snippet: '{% extends "base.twig" %}' },
+  { icon: 'shield', title: 'Secure by default', text: 'Output is HTML-escaped automatically. Raw output is an explicit, reviewable opt-in.', snippet: '{{ comment }} {# escaped #}' },
+  { icon: 'box', title: 'Sandbox for untrusted code', text: 'Let users edit templates under an allow-list of tags, filters, functions and methods.', snippet: '{{ include("bio", sandboxed: true) }}' },
+  { icon: 'puzzle', title: 'Components and macros', text: 'Embed with slots, import macros, reuse blocks: build a UI kit in templates.', snippet: '{{ forms.input("email") }}' },
+  { icon: 'pen', title: 'Readable for designers', text: 'Concise delimiters and filters read like the page they produce. No host-language code in markup.', snippet: '{{ title|upper }}' },
+  { icon: 'plug', title: 'Extensible', text: 'Add filters, functions, tests and globals from the host language. In twig-rs: a Rust trait.', snippet: '{{ price|currency("EUR") }}' },
+] %}
+
+{% block content %}
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow">The language</p>
+      <h1>Why Twig</h1>
+      <p class="lead">
+        Twig is a template language for PHP, documented at twig.symfony.com.
+        It keeps logic out of markup, escapes output by default and scales from one page to large themes.
+      </p>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="strengths">
+    <div class="container stack-lg">
+      {{ ui.section_head('Strengths', 'Six reasons teams pick Twig', null, 'strengths') }}
+      <ul class="card-grid card-grid--3" role="list">
+        {% for feature in features %}
+          <li class="card">
+            <span class="card__icon">{{ icons[feature.icon] }}</span>
+            <h3>{{ feature.title }}</h3>
+            <p>{{ feature.text }}</p>
+            <code class="card__snippet">{{ feature.snippet }}</code>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--tinted" aria-labelledby="inheritance">
+    <div class="container stack-lg">
+      {{ ui.section_head('Inheritance at a glance', 'One layout, many pages', 'The child template fills the slots its parent declares. Everything else comes from the layout.', 'inheritance') }}
+      <div class="inherit" role="group" aria-label="Diagram: base.twig declares title and content blocks, product.twig fills them">
+        <div class="inherit__tpl">
+          <p class="inherit__name"><code>base.twig</code> <span class="chip chip--muted">parent</span></p>
+          <div class="inherit__frame">
+            <div class="inherit__bar">header &amp; navigation</div>
+            <div class="inherit__slot">block <code>title</code></div>
+            <div class="inherit__slot inherit__slot--tall">block <code>content</code></div>
+            <div class="inherit__bar">footer</div>
+          </div>
+        </div>
+        <div class="inherit__arrow" aria-hidden="true">{{ icon.arrow() }}</div>
+        <div class="inherit__tpl">
+          <p class="inherit__name"><code>product.twig</code> <span class="chip chip--core">extends base</span></p>
+          <div class="inherit__frame">
+            <div class="inherit__bar inherit__bar--ghost">inherited</div>
+            <div class="inherit__fill">“Keyboard · Shop”</div>
+            <div class="inherit__fill inherit__fill--tall">product details, price, buy button</div>
+            <div class="inherit__bar inherit__bar--ghost">inherited</div>
+          </div>
+        </div>
+      </div>
+      {{ ui.example(examples.extends, 'Inheritance example') }}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="runtimes">
+    <div class="container stack-lg">
+      {{ ui.section_head('Same templates, more runtimes', 'Write once, render anywhere', 'twig-rs tracks Twig 3.31.1 and is checked against the upstream fixtures. Core Twig renders the same; platform themes also need their platform’s own tags and functions.', 'runtimes') }}
+      <ul class="runtime-grid" role="list">
+        <li class="runtime"><span class="runtime__tag">PHP</span><strong>Twig</strong><span>the reference implementation</span></li>
+        <li class="runtime runtime--accent"><span class="runtime__tag">Rust</span><strong>twig-rs</strong><span>servers, CLIs, static sites like this one</span></li>
+        <li class="runtime"><span class="runtime__tag">JS</span><strong>twig-wasm</strong><span>Node, browsers, edge functions</span></li>
+      </ul>
+      <ul class="checklist" role="list">
+        <li>{{ icon.check() }}<span><strong>Parity is measured:</strong> 483 of 488 upstream Twig 3.31.1 fixtures pass; the 5 skips are classified.</span></li>
+        <li>{{ icon.check() }}<span><strong>Fast:</strong> 1.4–1.5× faster than PHP Twig with opcache in the project benchmarks.</span></li>
+        <li>{{ icon.check() }}<span><strong>Lean:</strong> no external third-party dependencies in the default build.</span></li>
+      </ul>
+    </div>
+  </section>
+{% endblock %}

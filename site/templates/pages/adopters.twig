@@ -1,0 +1,80 @@
+{% extends 'layouts/base.twig' %}
+{% import 'partials/ui.twig' as ui %}
+{% import 'partials/icons.twig' as icon %}
+
+{% set title = 'Who uses Twig' %}
+{% set description = 'Frameworks, shop systems and CMSs that use the Twig template language in PHP.' %}
+
+{# Checked against each project's own documentation or repository, December 2026. #}
+{% set categories = [
+  { title: 'Frameworks', projects: [
+    { name: 'Symfony', kind: 'core', use: 'The default template engine of the framework.', source: 'https://symfony.com/doc/current/templates.html' },
+  ] },
+  { title: 'E-commerce', projects: [
+    { name: 'Shopware 6', kind: 'core', use: 'Storefront templates; plugins customise them.', source: 'https://developer.shopware.com/docs/guides/plugins/plugins/storefront/templates/customize-templates.html' },
+    { name: 'Sylius', kind: 'core', use: 'Templates are customised through Twig Hooks.', source: 'https://docs.sylius.com/the-customization-guide/customizing-templates' },
+  ] },
+  { title: 'Content management', projects: [
+    { name: 'Drupal', kind: 'core', use: 'Theme templates since Drupal 8, replacing PHPTemplate.', source: 'https://www.drupal.org/docs/develop/theming-drupal/twig-in-drupal' },
+    { name: 'Craft CMS', kind: 'core', use: 'All front-end templates are written in Twig.', source: 'https://craftcms.com/docs/5.x/development/twig.html' },
+    { name: 'Grav', kind: 'core', use: 'Flat-file CMS; themes are .html.twig templates.', source: 'https://learn.getgrav.org/17/themes/theme-basics' },
+    { name: 'Contao 5', kind: 'core', use: 'Template system built on Twig, legacy PHP templates alongside.', source: 'https://docs.contao.org/5.x/dev/framework/templates/' },
+    { name: 'October CMS', kind: 'core', use: 'Pages, layouts and partials use Twig markup.', source: 'https://docs.octobercms.com/3.x/markup/templating.html' },
+    { name: 'Bolt CMS', kind: 'core', use: 'Front-end templates for records and listings.', source: 'https://docs.boltcms.io/5.0/templating/template-selection' },
+    { name: 'Ibexa DXP', kind: 'core', use: 'Front-end templates and content rendering.', source: 'https://doc.ibexa.co/en/latest/templating/templating/' },
+    { name: 'Pimcore', kind: 'core', use: 'Documents and areabricks are rendered by Twig templates.', source: 'https://docs.pimcore.com/platform/Pimcore_Agent/Architecture/Document_Schema/' },
+  ] },
+  { title: 'Applications', projects: [
+    { name: 'Matomo', kind: 'core', use: 'Theme and plugin templates.', source: 'https://developer.matomo.org/guides/theming' },
+    { name: 'phpBB', kind: 'core', use: 'Style templates are .twig files, rendered by phpbb\\template\\twig.', source: 'https://area51.phpbb.com/docs/code/master/phpbb/template/twig.html' },
+  ] },
+  { title: 'Through plugins', projects: [
+    { name: 'WordPress + Timber', kind: 'plugin', use: 'The Timber plugin brings Twig templates to WordPress themes.', source: 'https://timber.github.io/docs/v2/' },
+  ] },
+] %}
+{% set kinds = {
+  core: { label: 'Core templating', note: 'Twig is the primary template layer' },
+  plugin: { label: 'Via plugin', note: 'Twig is added by a third-party plugin' },
+} %}
+
+{% block content %}
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow">Ecosystem</p>
+      <h1>Who uses Twig</h1>
+      <p class="lead">
+        Twig is the template language of widely deployed PHP platforms.
+        Teams that write Twig can take it to Rust and WebAssembly.
+      </p>
+      <p class="notice" role="note">
+        These projects use <strong>Twig for PHP</strong>. They do not use or endorse twig-rs. Each entry links to the page that shows its use of Twig.
+      </p>
+      <dl class="legend">
+        {% for key, kind in kinds %}
+          <div class="legend__item"><dt><span class="chip chip--{{ key }}">{{ kind.label }}</span></dt><dd>{{ kind.note }}</dd></div>
+        {% endfor %}
+      </dl>
+    </div>
+  </section>
+
+  {% for category in categories %}
+    <section class="section section--compact" aria-labelledby="cat-{{ loop.index }}">
+      <div class="container stack">
+        <h2 id="cat-{{ loop.index }}" class="category-title">{{ category.title }} <span class="count">{{ category.projects|length }}</span></h2>
+        <ul class="adopter-grid" role="list">
+          {% for project in category.projects %}
+            <li class="adopter">
+              <span class="adopter__mark" aria-hidden="true">{{ project.name|first|upper }}</span>
+              <div class="adopter__body">
+                <h3 class="adopter__name">{{ project.name }}</h3>
+                <span class="chip chip--{{ project.kind }}">{{ kinds[project.kind].label }}</span>
+                <p>{{ project.use }}</p>
+                <a class="adopter__source" href="{{ project.source }}">Source<span class="visually-hidden"> for {{ project.name }}</span>{{ icon.external() }}</a>
+              </div>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+  {% endfor %}
+{% endblock %}

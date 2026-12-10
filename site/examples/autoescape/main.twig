@@ -1,0 +1,7 @@
+{% set snippet = '<em>"hi"</em>' %}
+
+{% autoescape 'html' %}{{ snippet }}{% endautoescape %}
+
+{% autoescape 'js' %}{{ snippet }}{% endautoescape %}
+
+{% autoescape false %}{{ snippet }}{% endautoescape %}

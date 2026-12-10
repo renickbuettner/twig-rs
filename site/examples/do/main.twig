@@ -1,0 +1,6 @@
+{% set items = ['a', 'b', 'c'] %}
+
+{# evaluates an expression, prints nothing #}
+{% do items|length %}
+
+<p>{{ items|join(', ') }}</p>

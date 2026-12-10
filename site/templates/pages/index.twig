@@ -1,0 +1,135 @@
+{% extends 'layouts/base.twig' %}
+{% import 'partials/ui.twig' as ui %}
+{% import 'partials/icons.twig' as icon %}
+
+{% set title = 'Twig templates, native in Rust' %}
+{% set description = 'twig-rs is a from-scratch Rust implementation of the Twig template language: Twig 3.31.1 parity, faster than PHP Twig, zero dependencies, native and WebAssembly.' %}
+
+{% block title %}twig-rs · {{ title }}{% endblock %}
+
+{% block content %}
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__copy stack">
+        <p class="eyebrow">Twig 3.31.1 · Rust · WebAssembly</p>
+        <h1 class="hero__title">Twig templates, <span class="accent-text">native in Rust.</span></h1>
+        <p class="lead">
+          twig-rs lexes, parses and renders Twig templates without PHP. Keep the template language your team
+          already knows from Symfony, Shopware, Drupal or Craft, and render it from Rust, Node or the browser.
+        </p>
+        <div class="cluster">
+          <a class="button button--primary" href="tags.html">Browse the tag reference {{ icon.arrow() }}</a>
+          <a class="button button--secondary" href="{{ site.repo }}">{{ icon.github() }} View on GitHub</a>
+        </div>
+        {# Latest release on crates.io; update after publishing. The site itself documents site.version from main. #}
+        {% set published = '0.1' %}
+        {% set install %}<span class="tok-var">twig-rs</span> <span class="tok-punct">=</span> <span class="tok-str">"{{ published }}"</span>{% endset %}
+        {{ ui.code(install, 'Cargo.toml dependency', 'Cargo.toml', 'compact') }}
+        <p class="muted small">Latest release on crates.io. This site documents {{ site.version }} from the main branch.</p>
+      </div>
+      <div class="hero__visual" aria-label="Example: a child template and the HTML it renders to" role="group">
+        {{ ui.example(examples.extends, 'Hero example') }}
+      </div>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="numbers">
+    <div class="container stack-lg">
+      {{ ui.section_head('Measured, not claimed', 'twig-rs at a glance', null, 'numbers') }}
+      <ul class="stat-grid" role="list">
+        <li class="stat">
+          <span class="stat__value">483<span class="stat__unit">/488</span></span>
+          <span class="stat__label">upstream Twig 3.31.1 fixtures pass, 0 failing, 5 classified skips</span>
+        </li>
+        <li class="stat">
+          <span class="stat__value">1.4–1.5<span class="stat__unit">×</span></span>
+          <span class="stat__label">faster than PHP Twig with opcache in the project benchmarks</span>
+        </li>
+        <li class="stat">
+          <span class="stat__value">0</span>
+          <span class="stat__label">external third-party dependencies by default</span>
+        </li>
+        <li class="stat">
+          <span class="stat__value">2</span>
+          <span class="stat__label">targets: native and <code>wasm32</code> (npm package <code>twig-wasm</code>, built from the repository)</span>
+        </li>
+      </ul>
+      <p class="muted small">Numbers from the <a href="{{ site.repo }}#readme">README</a>; reproduce them with the parity and benchmark tools in the repository.</p>
+    </div>
+  </section>
+
+  <section class="section section--tinted" aria-labelledby="pipeline">
+    <div class="container stack-lg">
+      {{ ui.section_head('How it works', 'From template to escaped HTML', 'The engine interprets the AST directly, with PHP scalar semantics where templates rely on them.', 'pipeline') }}
+      <ol class="pipeline" role="list">
+        <li class="pipeline__step"><span class="pipeline__num">1</span><strong>Source</strong><span>.twig file, string or embedded</span></li>
+        <li class="pipeline__step"><span class="pipeline__num">2</span><strong>Lexer</strong><span>text, tags and expressions as tokens</span></li>
+        <li class="pipeline__step"><span class="pipeline__num">3</span><strong>Parser</strong><span>tags, precedence, macros</span></li>
+        <li class="pipeline__step"><span class="pipeline__num">4</span><strong>AST</strong><span>cached per template</span></li>
+        <li class="pipeline__step pipeline__step--accent"><span class="pipeline__num">5</span><strong>Interpreter</strong><span>+ your context &amp; extensions</span></li>
+        <li class="pipeline__step"><span class="pipeline__num">6</span><strong>Output</strong><span>auto-escaped HTML</span></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="quickstart">
+    <div class="container stack-lg">
+      {{ ui.section_head('Quick start', 'Render your first template', null, 'quickstart') }}
+      {% set rust %}{% verbatim %}use twig_rs::loader::ArrayLoader;
+use twig_rs::{Array, Environment, Value};
+
+let mut env = Environment::new();
+env.set_loader(ArrayLoader::with_templates([
+    ("base.twig", "<h1>{% block title %}{% endblock %}</h1>"),
+    ("hello.twig", "{% extends 'base.twig' %}{% block title %}Hello {{ name|title }}!{% endblock %}"),
+]));
+
+let mut context = Array::new();
+context.insert_str("name", Value::str("fabien"));
+assert_eq!(env.render("hello.twig", &context)?, "<h1>Hello Fabien!</h1>");{% endverbatim %}{% endset %}
+      {{ ui.code(rust|e, 'Rust quick start', 'src/main.rs') }}
+    </div>
+  </section>
+
+  <section class="section section--tinted" aria-labelledby="extensions">
+    <div class="container stack-lg">
+      {{ ui.section_head('Beyond core', 'Optional extensions', 'Twig Extras, opt-in. The engine stays free of dependencies.', 'extensions') }}
+      <ul class="card-grid" role="list">
+        {% for extension in [
+          { name: 'String', text: '<code>slug</code> as Symfony’s AsciiSlugger writes it, for Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text; <code>u</code> for Unicode string methods.' },
+          { name: 'Intl', text: 'Crate <code>twig-intl</code>: numbers, currencies, dates and display names from CLDR 48 in 33 languages, one cargo feature per language.' },
+          { name: 'Markdown', text: 'Crate <code>twig-rs-markdown</code>: <code>markdown_to_html</code> for CommonMark and GFM, safe by default.' },
+          { name: 'HTML and translation', text: '<code>html_classes</code>, <code>data_uri</code>, and a <code>trans</code> filter over your own translator.' },
+        ] %}
+          <li class="card">
+            <h3>{{ extension.name }}</h3>
+            <p>{{ extension.text|raw }}</p>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="explore">
+    <div class="container stack-lg">
+      {{ ui.section_head('Explore', 'Where to next', null, 'explore') }}
+      <ul class="card-grid" role="list">
+        <li class="card card--link">
+          <span class="card__icon">{{ icon.layers() }}</span>
+          <h3><a href="why.html">Why Twig</a></h3>
+          <p>Inheritance, auto-escaping, sandboxing and macros: what makes Twig a good template language.</p>
+        </li>
+        <li class="card card--link">
+          <span class="card__icon">{{ icon.globe() }}</span>
+          <h3><a href="adopters.html">Who uses Twig</a></h3>
+          <p>Symfony, Shopware, Drupal, Craft CMS and more build on Twig in PHP.</p>
+        </li>
+        <li class="card card--link">
+          <span class="card__icon">{{ icon.pen() }}</span>
+          <h3><a href="tags.html">Tag reference</a></h3>
+          <p>Every core tag twig-rs supports, with a short example and the output it renders.</p>
+        </li>
+      </ul>
+    </div>
+  </section>
+{% endblock %}

@@ -1,0 +1,5 @@
+{% guard filter markdown_to_html %}
+  {{ '# Title'|markdown_to_html }}
+{% else %}
+  <p>Markdown support is not installed.</p>
+{% endguard %}

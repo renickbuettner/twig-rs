@@ -7,5 +7,9 @@ packages/twig-wasm/dist/
 /fuzz/target/
 /fuzz/artifacts/
 
+# GitHub Pages build output (`cargo xtask site`)
+/site/dist/
+.claude/
+
 # Unicode Character Database files the slug table generator downloads
 /crates/twig/gen/slug/cache/

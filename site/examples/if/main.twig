@@ -1,0 +1,9 @@
+{% set user = { name: 'Ada', roles: ['admin'] } %}
+
+{% if 'admin' in user.roles %}
+  <p>Welcome back, {{ user.name }}. You can edit.</p>
+{% elseif user %}
+  <p>Hello {{ user.name }}.</p>
+{% else %}
+  <p>Please sign in.</p>
+{% endif %}

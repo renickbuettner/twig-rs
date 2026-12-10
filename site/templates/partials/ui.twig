@@ -1,0 +1,34 @@
+{# A scrollable, keyboard-reachable code block. `html` is already escaped/highlighted. #}
+{% macro code(html, label, caption = null, variant = null) %}
+  <figure class="code{{ variant ? ' code--' ~ variant }}">
+    {% if caption %}<figcaption class="code__caption">{{ caption }}</figcaption>{% endif %}
+    <pre class="code__body" tabindex="0" role="region" aria-label="{{ label }}"><code>{{ html|raw }}</code></pre>
+  </figure>
+{% endmacro %}
+
+{# Template files next to the output they render to. #}
+{% macro example(ex, label) %}
+  <div class="example"><div class="example-grid">
+    <div class="example__pane">
+      <p class="pane-label"><span class="pane-label__dot" aria-hidden="true"></span>Template</p>
+      {% for file in ex.files %}
+        {{ _self.code(file.html, label ~ ': ' ~ file.name, file.name) }}
+      {% endfor %}
+    </div>
+    <div class="example__pane example__pane--output">
+      <p class="pane-label">
+        <span class="pane-label__dot pane-label__dot--out" aria-hidden="true"></span>
+        {{ ex.refused ? 'Rendered output: refused by the sandbox policy' : 'Rendered output' }}
+      </p>
+      {{ _self.code(ex.output_html ?: '<span class="tok-comment">(no output)</span>', label ~ ': output', null, 'output') }}
+    </div>
+  </div></div>
+{% endmacro %}
+
+{% macro section_head(eyebrow, title, lead = null, id = null) %}
+  <header class="section-head">
+    <p class="eyebrow">{{ eyebrow }}</p>
+    <h2{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h2>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+  </header>
+{% endmacro %}

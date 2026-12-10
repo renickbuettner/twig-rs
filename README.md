@@ -210,7 +210,7 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig-intl` | optional zero-dependency subset of `twig/intl-extra`: number, currency and date formatting plus country/language/currency/locale/timezone names for 33 languages (Europe, US, Chinese, Russian, Japanese) generated from CLDR 48, one cargo feature per language (`lang-de`, ...; all enabled by default) and `datetime` for the date filters (default; without it the crate does not need the `date` feature of `twig-rs`); limits in its README |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
-| `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |
+| `crates/xtask` | repo checks without third-party dependencies (`check-file-size`, `check-doc-links`, `wasm-size-check`) and `site`, which renders the documentation site in `site/` with twig-rs |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `conformance/golden` | checked-in PHP-Twig golden fixtures used by parity tests |
 | `fuzz/` | standalone `cargo-fuzz` targets (lexer, parser, sandboxed render, PCRE) |

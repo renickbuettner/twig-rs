@@ -1,0 +1,7 @@
+{% set title = 'Outer title' %}
+
+{% with { title: 'Scoped title' } only -%}
+  <h2>{{ title }}</h2>
+{% endwith %}
+
+<h2>{{ title }}</h2>

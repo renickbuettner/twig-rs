@@ -1,0 +1,8 @@
+{% set greeting = 'Hello' %}
+{% set name, count = 'Twig', 3 %}
+
+{% set badge -%}
+  <span class="badge">{{ count }} new</span>
+{%- endset %}
+
+<p>{{ greeting }}, {{ name }}! {{ badge }}</p>

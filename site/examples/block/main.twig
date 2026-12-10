@@ -1,0 +1,5 @@
+{% block teaser -%}
+  <p>Blocks are named regions a child can override.</p>
+{% endblock %}
+
+<aside>{{ block('teaser')|striptags|trim }}</aside>

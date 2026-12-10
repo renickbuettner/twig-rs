@@ -4,6 +4,8 @@ use std::io::{self, BufRead, BufReader};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+mod site;
+
 fn main() {
     if let Err(error) = run() {
         eprintln!("xtask: {error}");
@@ -17,8 +19,11 @@ fn run() -> Result<(), String> {
         Some("check-file-size") => check_file_size(),
         Some("check-doc-links") => check_doc_links(args.map(PathBuf::from).collect()),
         Some("wasm-size-check") => wasm_size_check(),
+        Some("site") => site::build(args),
         Some(command) => Err(format!("unknown subcommand: {command}")),
-        None => Err("expected check-file-size, check-doc-links, or wasm-size-check".to_owned()),
+        None => {
+            Err("expected check-file-size, check-doc-links, wasm-size-check, or site".to_owned())
+        }
     }
 }
 

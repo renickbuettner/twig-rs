@@ -1,0 +1,7 @@
+{% macro label(id, text) %}
+  <label for="{{ id }}">{{ text }}</label>
+{% endmacro %}
+
+{% macro input(id, type = 'text') %}
+  <input type="{{ type }}" name="{{ id }}" id="{{ id }}">
+{% endmacro %}
