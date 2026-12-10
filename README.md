@@ -6,11 +6,11 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 
 | | |
 | --- | --- |
-| Status | `0.1.0` (pre-1.0; ready for crates.io via GitHub Release) |
+| Status | `0.1.0` published on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`) |
 | API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
 | Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
-| Speed | 1.4x to 1.5x faster than PHP Twig with opcache on the benchmark layout (below) |
-| Dependencies | **0 external third-party dependencies** in default and `--all-features` builds |
+| Speed | 1.4x–1.5x faster than PHP Twig (opcache); faster than `minijinja`/`tera` on inheritance + loops (below) |
+| Dependencies | **0 external third-party dependencies** by default (optional `serde` feature opt-in) |
 | Targets | native and `wasm32-unknown-unknown` (npm package `twig-wasm`, [packages/twig-wasm](packages/twig-wasm/README.md)) |
 
 All docs: [docs/README.md](docs/README.md). How it works: [docs/architecture.md](docs/architecture.md).
@@ -172,6 +172,17 @@ Run the charset example: `cargo run -p twig-encoding --example charsets`.
 | Messages | byte-identical to PHP, including `in "name" at line N` and "Did you mean" suggestions |
 | Debug pages | errors keep their `Source`; `Error::source_excerpt(2)` returns the failing lines |
 
+
+### Streaming & built-in Twig Extra extensions
+
+- **True `std::io::Write` streaming:** `Environment::render_to_writer`, `TemplateRef::render_to_writer`, and `Sandbox::render_to_writer` stream top-level output directly into any `Write` sink while respecting `max_output_bytes` and preserving `set`/`apply`/macro capture buffers.
+- **`serde::Serialize` support (feature `serde`):** `Value::from_serialize`, `Array::from_serialize`, and `render_serialize` render any `#[derive(Serialize)]` struct without implementing `ToValue`.
+- **Zero-dependency Twig Extras (`twig_rs::ext`):**
+  - `HtmlExtension` — `html_classes(...)` (strings + conditional maps) and `data_uri` (with MIME sniffing and RFC 4648 base64).
+  - `TranslationExtension` — framework-agnostic `Translator` trait, `MapTranslator`, and `trans` filter (`arguments`, `domain`, `locale`).
+  - `StringExtension` — `slug` filter and chainable `u` (`UnicodeString`: `truncate`, `wordwrap`, `camel`, `snake`, `title`, `trim`, `slice`, `replace`, `startsWith`, `endsWith`, `containsAny`, `length`).
+
+See [examples/rust-axum](examples/rust-axum/README.md) for a complete Axum server example.
 ## Features (crate `twig-rs`)
 
 | Feature | Default | What it adds |
@@ -180,10 +191,12 @@ Run the charset example: `cargo run -p twig-encoding --example charsets`.
 | `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (zero-dep RFC 8536 TZif + POSIX-TZ parser; reads `/usr/share/zoneinfo` on Unix or host-supplied data via `set_tz_provider`) |
 | `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([docs/derive.md](docs/derive.md)); proc-macro crate without dependencies |
 | `embed` | no | `templates!`, `embed_templates!`, `template!` ([docs/embedding.md](docs/embedding.md)); implies `derive` |
+| `serde` | no | `Value::from_serialize`, `Array::from_serialize`, `render_serialize` for any `serde::Serialize` type |
 
 Everything compiles for `wasm32-unknown-unknown` (`cargo check -p twig-rs --target wasm32-unknown-unknown`).
-Both default and `--all-features` builds have **zero external third-party dependencies** (`cargo tree -p twig-rs --all-features`).
+The default build (as well as `derive`/`embed`) has **zero external third-party dependencies** (`cargo tree -p twig-rs`).
 Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-encoding`](crates/twig-encoding/README.md) crate.
+
 ## Repository layout
 
 | Path | Contents |
@@ -232,6 +245,14 @@ machine; details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 | Cold start (new process, Twig cache off) | twig-rs 2x to 18x faster than PHP |
 | 8 threads on 8 P-cores | 8.0x scaling ([docs/parallelism.md](docs/parallelism.md)) |
 
+
+Head-to-head against other Rust template engines (50 samples, byte-identical HTML; reproduce with `cargo run --release --manifest-path bench/rust-bench/Cargo.toml --features compare -- compare`):
+
+| Workload | twig-rs median (µs) | minijinja median (µs) | tera median (µs) |
+| --- | ---: | ---: | ---: |
+| Simple page | 2.10 | 1.49 | 1.48 |
+| Table / 200 items | 332.20 | 215.43 | 230.64 |
+| Inheritance + loop / 50 items | **19.77** | 23.61 | 23.91 |
 Memory added by one render process on the medium page, over the empty runtime, context data excluded
 ([docs/memory.md](docs/memory.md)); browser numbers are PSS over all processes:
 
