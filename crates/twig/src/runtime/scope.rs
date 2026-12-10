@@ -33,8 +33,22 @@ pub(crate) fn empty_array() -> Arc<Array> {
     EMPTY.with(Arc::clone)
 }
 
-/// The macro namespaces bound in a scope (`$macros`): variable name to the template whose macros it exposes.
-pub type Macros = HashMap<String, Arc<Template>>;
+/// The imported macro namespaces of a scope (`$macros`): variable name to template. Shared
+/// copy-on-write; a scope without imports holds no allocation.
+#[derive(Clone, Debug, Default)]
+pub struct Macros(Option<Arc<HashMap<String, Arc<Template>>>>);
+
+impl Macros {
+    /// The template whose macros `name` exposes.
+    pub fn get(&self, name: &str) -> Option<&Arc<Template>> {
+        self.0.as_ref()?.get(name)
+    }
+
+    /// Binds `name` to the macros of `template`.
+    pub fn insert(&mut self, name: String, template: Arc<Template>) {
+        Arc::make_mut(self.0.get_or_insert_default()).insert(name, template);
+    }
+}
 
 /// `$context` plus the temporary variables (`LocalVariable`) of the running template.
 #[derive(Clone, Debug)]
@@ -66,7 +80,7 @@ impl Scope {
             locals: HashMap::new(),
             tpl,
             blocks: empty_blocks(),
-            macros: HashMap::new(),
+            macros: Macros::default(),
             in_macro: false,
         }
     }

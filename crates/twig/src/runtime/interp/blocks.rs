@@ -97,6 +97,25 @@ impl Interp<'_> {
     pub(crate) fn template_blocks(&mut self, tpl: &Arc<Template>) -> Result<Resolved, Error> {
         self.template_blocks_inner(tpl, &mut Vec::new())
     }
+    fn template_own_blocks(&mut self, tpl: &Arc<Template>) -> Arc<BlockTable> {
+        if let Some(blocks) = self.own_block_tables.get(&tpl.id) {
+            return blocks.clone();
+        }
+        let names = tpl.block_names();
+        let mut blocks = BlockTable::with_capacity(names.len());
+        for name in names {
+            blocks.insert(
+                name.clone(),
+                BlockOwner {
+                    tpl: tpl.clone(),
+                    block: name,
+                },
+            );
+        }
+        let blocks = Arc::new(blocks);
+        self.own_block_tables.insert(tpl.id, blocks.clone());
+        blocks
+    }
 
     fn template_blocks_inner(
         &mut self,
@@ -136,7 +155,11 @@ impl Interp<'_> {
                     line,
                 ));
             }
-            let mut blocks = self.template_blocks_inner(&used, seen)?.all;
+            let mut blocks = self
+                .template_blocks_inner(&used, seen)?
+                .all
+                .as_ref()
+                .clone();
             if let Some(targets) = spec.node("targets") {
                 for (key, alias_node) in targets.children() {
                     let Some(entry) = blocks.get(key.as_str()).cloned() else {
@@ -157,16 +180,17 @@ impl Interp<'_> {
             }
             traits.extend(blocks);
         }
-        let mut all = traits.clone();
-        for n in tpl.block_names() {
-            all.insert(
-                n.clone(),
-                BlockOwner {
-                    tpl: tpl.clone(),
-                    block: n,
-                },
+        let own = self.template_own_blocks(tpl);
+        let all = if traits.is_empty() {
+            own
+        } else {
+            let mut all = traits.clone();
+            all.extend(
+                own.iter()
+                    .map(|(name, owner)| (name.clone(), owner.clone())),
             );
-        }
+            Arc::new(all)
+        };
         seen.pop();
         Ok(Resolved {
             traits,
@@ -257,7 +281,7 @@ impl Interp<'_> {
         let (owner, blocks) = if use_blocks && blocks.contains_key(name) {
             (blocks.get(name).cloned(), blocks.clone())
         } else if let Some(o) = own.all.get(name) {
-            let mut merged = own.all.clone();
+            let mut merged = own.all.as_ref().clone();
             merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
             (Some(o.clone()), Arc::new(merged))
         } else {
@@ -280,7 +304,7 @@ impl Interp<'_> {
             let mut pscope = Scope::new(scope.ctx.clone(), tpl.clone());
             pscope.macros = self.macros_of(tpl);
             let parent = self.resolve_parent(parent_expr, &mut pscope)?;
-            let mut merged = own.all.clone();
+            let mut merged = own.all.as_ref().clone();
             merged.extend(blocks.iter().map(|(k, v)| (k.clone(), v.clone())));
             let ctx_tpl = template_context.cloned().unwrap_or_else(|| tpl.clone());
             self.line = line;
@@ -445,6 +469,6 @@ impl Interp<'_> {
 
 pub(crate) struct Resolved {
     pub traits: BlockTable,
-    pub all: BlockTable,
+    pub all: Arc<BlockTable>,
     pub aliases: std::collections::HashMap<String, String>,
 }

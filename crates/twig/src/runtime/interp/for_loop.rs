@@ -75,6 +75,8 @@ impl Interp<'_> {
             || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some());
         let (loop_key, key_key, val_key) = (&info.loop_key, &info.key_key, &info.val_key);
         let n0 = scope.ctx.len();
+        let mut key_slot = None;
+        let mut val_slot = None;
         // The names the loop shadows, in context order: PHP unsets the loop variables afterwards
         // and merges the snapshot back, so these come back at the end in their old order.
         let mut saved: Vec<(usize, &Key, Value)> = Vec::new();
@@ -115,6 +117,10 @@ impl Interp<'_> {
                 break;
             }
             let ctx = Arc::make_mut(&mut scope.ctx);
+            if index0 == 0 {
+                key_slot = ctx.index_of(key_key);
+                val_slot = ctx.index_of(val_key);
+            }
             if loop_used {
                 if let Some(slot) = ctx.get_mut(loop_key) {
                     *slot = Value::Null;
@@ -173,8 +179,8 @@ impl Interp<'_> {
                 }
                 ctx.set(loop_key, Value::Array(lp.clone()));
             }
-            ctx.set(key_key, k);
-            ctx.set(val_key, v);
+            key_slot = ctx.set_at_or_insert(key_slot, key_key, k);
+            val_slot = ctx.set_at_or_insert(val_slot, val_key, v);
             index0 += 1;
             if let Err(e) = self.exec(body, scope) {
                 result = Err(e);

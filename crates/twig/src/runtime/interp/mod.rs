@@ -45,6 +45,8 @@ pub struct Interp<'e> {
     pub(crate) deprecations: Vec<Deprecation>,
     /// `$this->macros` per template (keyed by `Template::id`): namespaces imported in a body.
     pub(crate) global_macros: HashMap<u64, super::scope::Macros>,
+    /// Immutable own-block tables shared across lookups in this render.
+    pub(crate) own_block_tables: HashMap<u64, Arc<BlockTable>>,
     /// Inside `{% sandbox %}` or a sandboxed include (the global mode lives on the environment).
     pub(crate) sandboxed: bool,
     /// Templates whose constant parent was loaded (`$this->parent !== null`).
@@ -79,6 +81,7 @@ impl<'e> Interp<'e> {
             line: 0,
             deprecations: Vec::new(),
             global_macros: HashMap::new(),
+            own_block_tables: HashMap::new(),
             sandboxed: false,
             warm_parents: std::collections::HashSet::new(),
             traits_checked: std::collections::HashSet::new(),
@@ -266,8 +269,10 @@ impl<'e> Interp<'e> {
         let table = if blocks.is_empty() && tpl.has_no_blocks() {
             self.ensure_traits_allowed(tpl)?;
             blocks
+        } else if blocks.is_empty() {
+            self.template_blocks(tpl)?.all
         } else {
-            let mut table: BlockTable = self.template_blocks(tpl)?.all;
+            let mut table = self.template_blocks(tpl)?.all.as_ref().clone();
             for (name, owner) in blocks.iter() {
                 table.insert(name.clone(), owner.clone());
             }
@@ -365,7 +370,7 @@ impl Interp<'_> {
     ) -> Result<String, Error> {
         let mut scope = Scope::new(ctx, tpl.clone());
         let table = self.template_blocks(tpl)?.all;
-        scope.blocks = Arc::new(table);
+        scope.blocks = table;
         let ((), text) = self.capture(|this| this.display_block(name, &mut scope, true))?;
         self.add_output_bytes(0)?;
         Ok(text)

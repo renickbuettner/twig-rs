@@ -141,6 +141,11 @@ fn match_wildcard_captures() {
     assert_eq!(match_wildcard("abc", "abc"), Some(Vec::new()));
     assert_eq!(match_wildcard("abc", "abcd"), None);
     assert_eq!(match_wildcard("a*b*c", "axbyc").map(|c| c.len()), Some(2));
+    // One star: prefix and suffix may not overlap, and the capture is everything between them.
+    assert_eq!(match_wildcard("ab*b", "ab"), None);
+    assert_eq!(match_wildcard("ab*b", "abb"), Some(vec![String::new()]));
+    assert_eq!(match_wildcard("*_y", "x_y_y"), Some(vec!["x_y".to_owned()]));
+    assert_eq!(match_wildcard("x_*", "y_x_"), None);
 }
 
 #[test]

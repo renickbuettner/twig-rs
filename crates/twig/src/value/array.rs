@@ -55,6 +55,10 @@ impl Array {
     pub fn get(&self, key: &Key) -> Option<&Value> {
         self.map.get(key)
     }
+    /// The value at an already normalized key with a precomputed `FoldState` hash.
+    pub(crate) fn get_hashed(&self, key: &Key, hash: u64) -> Option<&Value> {
+        self.map.get_hashed(key, hash)
+    }
 
     /// Looks up a string key with PHP normalisation.
     pub fn get_str(&self, key: &str) -> Option<&Value> {
@@ -71,6 +75,24 @@ impl Array {
         if let Some((_, slot)) = self.map.get_index_mut(i) {
             *slot = value;
         }
+    }
+    /// Replaces `key` at its remembered position when still present; otherwise sets it by key.
+    pub(crate) fn set_at_or_insert(
+        &mut self,
+        index: Option<usize>,
+        key: &Key,
+        value: Value,
+    ) -> Option<usize> {
+        self.note_depth(&value);
+        if let Some(index) = index
+            && let Some((existing, slot)) = self.map.get_index_mut(index)
+            && existing == key
+        {
+            *slot = value;
+            return Some(index);
+        }
+        self.set(key, value);
+        self.index_of(key)
     }
 
     /// Replaces the value of an existing key or inserts the entry.

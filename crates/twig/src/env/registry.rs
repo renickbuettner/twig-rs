@@ -8,6 +8,12 @@ use std::sync::{Arc, OnceLock};
 
 /// Matches `name` against a wildcard pattern (each `*` a lazy `(.*?)` group), returning the captures.
 pub fn match_wildcard(pattern: &str, name: &str) -> Option<Vec<String>> {
+    if let Some((prefix, suffix)) = pattern.split_once('*')
+        && !suffix.contains('*')
+    {
+        let capture = name.strip_prefix(prefix)?.strip_suffix(suffix)?;
+        return Some(vec![capture.to_owned()]);
+    }
     let parts: Vec<&str> = pattern.split('*').collect();
     let mut memo = HashMap::new();
     match_parts(&parts, name, 0, 0, &mut memo)?;

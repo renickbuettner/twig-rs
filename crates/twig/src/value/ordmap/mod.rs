@@ -96,6 +96,11 @@ impl<V, S: BuildHasher> OrdMap<V, S> {
         let (i, _) = self.locate(q)?;
         self.entries.get(i).map(|e| &e.value)
     }
+    /// The value for `q` using a hash already computed by this map's builder.
+    pub(crate) fn get_hashed<Q: Equivalent + ?Sized>(&self, q: &Q, hash: u64) -> Option<&V> {
+        let (i, _) = self.locate_hashed(q, hash)?;
+        self.entries.get(i).map(|e| &e.value)
+    }
 
     /// The value for `q`, mutably.
     pub(crate) fn get_mut<Q: Hash + Equivalent + ?Sized>(&mut self, q: &Q) -> Option<&mut V> {

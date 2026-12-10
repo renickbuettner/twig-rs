@@ -8,6 +8,7 @@ use crate::runtime::closure::ArrowDef;
 use crate::runtime::macros::MacroSig;
 use crate::runtime::{Builtin, Native};
 use crate::value::{Key, Value};
+use std::hash::BuildHasher;
 use std::sync::Arc;
 
 /// The special variable names of `NameExpression`.
@@ -122,6 +123,8 @@ pub(crate) struct AttrInfo {
     pub call: String,
     /// The attribute is a constant: its value and the array key it maps to.
     pub item: Option<(Value, Option<Key>)>,
+    /// The hash of `item`'s normalized array key under `FoldState`.
+    pub item_hash: Option<u64>,
     /// The call has arguments (otherwise the argument node is skipped).
     pub has_args: bool,
 }
@@ -256,15 +259,8 @@ fn build(node: &Node, env: &Environment) -> Meta {
                 ignore: node.flag("ignore_strict_check"),
             }
         }
-        K::GetAttrExpression => Lowered::Attr(AttrInfo {
-            ignore: node.flag("ignore_strict_check"),
-            null_safe: node.flag("null_safe"),
-            call: node
-                .attr("type")
-                .and_then(Attr::as_str)
-                .unwrap_or("any")
-                .to_owned(),
-            item: node
+        K::GetAttrExpression => {
+            let item = node
                 .node("attribute")
                 .filter(|a| a.kind() == K::ConstantExpression)
                 .and_then(|a| a.attr("value"))
@@ -277,11 +273,26 @@ fn build(node: &Node, env: &Environment) -> Meta {
                         other => other.clone(),
                     };
                     (v, Key::from_value(&arr))
-                }),
-            has_args: node
-                .node("arguments")
-                .is_some_and(|a| a.kind() != K::ArrayExpression || !a.is_empty()),
-        }),
+                });
+            let item_hash = item
+                .as_ref()
+                .and_then(|(_, key)| key.as_ref())
+                .map(|key| crate::hash::FoldState::default().hash_one(key));
+            Lowered::Attr(AttrInfo {
+                ignore: node.flag("ignore_strict_check"),
+                null_safe: node.flag("null_safe"),
+                call: node
+                    .attr("type")
+                    .and_then(Attr::as_str)
+                    .unwrap_or("any")
+                    .to_owned(),
+                item,
+                item_hash,
+                has_args: node
+                    .node("arguments")
+                    .is_some_and(|a| a.kind() != K::ArrayExpression || !a.is_empty()),
+            })
+        }
         k if k.is_filter() || k.is_function() || k.is_test() => call_info(node, env),
         K::ForNode => {
             let name = |n: &str| {

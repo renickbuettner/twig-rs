@@ -17,7 +17,15 @@ fn is_property_error(e: &Error) -> bool {
 
 /// Looks `item` up in `a` as `getAttribute()` does for arrays. `None`: the item is not a
 /// scalar key (take the generic path); `Some(None)`: a key that is missing.
-fn array_lookup<'a>(a: &'a crate::value::Array, item: &Value) -> Option<Option<&'a Value>> {
+fn array_lookup<'a>(
+    a: &'a crate::value::Array,
+    item: &Value,
+    key: Option<&Key>,
+    hash: Option<u64>,
+) -> Option<Option<&'a Value>> {
+    if let (Some(key), Some(hash)) = (key, hash) {
+        return Some(a.get_hashed(key, hash));
+    }
     Some(match item {
         Value::Str(s) => a.get_str(s),
         Value::Markup(m) => a.get_str(m.content()),
@@ -60,7 +68,15 @@ impl Interp<'_> {
                 Some((v, _)) => Some(v),
                 None => self.peek(attr_node, scope),
             }
-            && let Some(found) = array_lookup(a, item)
+            && let Some(found) = array_lookup(
+                a,
+                item,
+                info.item
+                    .as_ref()
+                    .and_then(|(_, key)| key.as_ref())
+                    .filter(|key| matches!(key, Key::Str(_))),
+                info.item_hash,
+            )
         {
             match found {
                 Some(v) => {
@@ -215,7 +231,7 @@ impl Interp<'_> {
         // Array offsets (the common case) need neither the access policy nor the item's string.
         if call != "method"
             && let Value::Array(a) = object
-            && let Some(found) = array_lookup(a, item)
+            && let Some(found) = array_lookup(a, item, None, None)
         {
             if let Some(v) = found {
                 return Ok(if defined {
