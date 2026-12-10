@@ -1,6 +1,6 @@
 # twig-react
 
-React bindings for [`twig-wasm`](../twig-wasm): a `<TwigTemplate>` component and a `useTwig` hook.
+React bindings for [`twig-wasm`](https://www.npmjs.com/package/twig-wasm): a `<TwigTemplate>` component and a `useTwig` hook.
 ESM, no build step, no runtime dependencies; `react` and `twig-wasm` are peer dependencies.
 
 ```mermaid
