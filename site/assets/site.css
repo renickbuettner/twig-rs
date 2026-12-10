@@ -491,7 +491,7 @@ main:focus { outline: none; }
 }
 .toc__title { font-weight: 650; margin-block-end: var(--space-xs); }
 .toc__list { list-style: none; display: grid; gap: var(--space-xs); }
-.toc__list ol { list-style: none; padding-inline-start: var(--space-xs); margin-block-start: var(--space-3xs); border-inline-start: 1px solid var(--border); }
+.toc__list ol { list-style: none; padding-inline-start: var(--space-xs); margin-block-start: var(--space-3xs); }
 .toc a { display: block; padding: 0.125rem var(--space-2xs); color: var(--text-muted) !important; text-decoration: none; border-radius: var(--radius-s); }
 .toc__list > li > a { color: var(--text) !important; font-weight: 600; }
 .toc a:hover { background: var(--surface-2); color: var(--text) !important; }
