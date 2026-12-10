@@ -14,6 +14,11 @@ pub fn preload_export(file_name: &str, text: &str) {
 /// Runs one fixture file; returns `status|reason` with status `pass`, `fail` or `skip`.
 #[wasm_bindgen(js_name = runFixture)]
 pub fn run_fixture(name: &str, source: &str) -> String {
+    // The harness builds its own environments, so the compiled-in zones are this thread's
+    // default; an engine registers them on its own environment instead.
+    twig_rs::ext::core::date::set_tz_provider(Some(Box::new(|zone| {
+        jiff_tzdb::get(zone).map(|(_, bytes)| bytes.to_vec())
+    })));
     match parse(name, source) {
         Ok(fixture) => {
             let outcome = run(&fixture);
