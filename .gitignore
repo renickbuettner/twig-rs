@@ -4,3 +4,5 @@
 node_modules/
 
 packages/twig-wasm/dist/
+/fuzz/target/
+/fuzz/artifacts/
