@@ -43,8 +43,10 @@
       lang.open = false;
       if (refocus) lang.querySelector('summary').focus();
     };
-    document.addEventListener('click', (event) => { if (!lang.contains(event.target)) close(false); });
-    lang.addEventListener('focusout', (event) => { if (!lang.contains(event.relatedTarget)) close(false); });
+    document.addEventListener('pointerdown', (event) => { if (!lang.contains(event.target)) close(false); });
+    // Not `focusout` on the menu: Safari does not focus links on click, so it reports
+    // relatedTarget = null on mousedown and the menu would close before the click lands.
+    document.addEventListener('focusin', (event) => { if (!lang.contains(event.target)) close(false); });
     lang.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(true); });
   }
 
