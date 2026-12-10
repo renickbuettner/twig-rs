@@ -51,7 +51,7 @@ Step rows were measured before rebasing onto the interpreter perf work, which sh
 | `minimal` | no `date` filter/function/`date_modify`/DateTime values; no `convert_encoding`; charsets other than UTF-8 are not decoded/encoded (the `charset` option is accepted and only drives the escaper) |
 | `default` | everything in `minimal` plus the date family. Always work: `UTC`, fixed offsets (`+02:00`), the 22 abbreviations PHP resolves without a database (`CET`, `EST`, ...). No `convert_encoding`, no non-UTF-8 charsets |
 | `full` | the previous default: IANA database compiled in, `convert_encoding`, GBK/GB18030/Big5/Shift_JIS/... charsets |
-| all wasm variants | `matches` runs on the compact PCRE matcher, not `fancy-regex` (section 4). Native builds keep `fancy-regex` only with the opt-in feature `pcre-fancy` (not a default; wasm builds already use `default-features = false`, so their size is unchanged) |
+| all wasm variants | `matches` runs on the compact PCRE matcher (section 4), as every native build does; `fancy-regex` is no longer a dependency of any crate |
 
 IANA zone names (`Europe/Paris`) in `default` need data:
 
@@ -66,8 +66,9 @@ IANA zone names (`Europe/Paris`) in `default` need data:
 ## 4. The regex backend
 
 `matches` is `preg_match`. `fancy-regex` + `regex-syntax` + `regex_automata` + `aho_corasick` with their Unicode
-tables cost about 340 KB gzip. `pcre-fancy` is off by default (and in every wasm build), which selects
-`crates/twig/src/runtime/pcre/compact/`: about 20 KB of wasm.
+tables cost about 340 KB gzip, which is why they were replaced by
+`crates/twig/src/runtime/pcre/compact/`: about 20 KB of wasm. The compact matcher is the only engine, natively too;
+the `pcre-fancy` feature that kept `fancy-regex` as an alternative was removed before 0.1.0 (`898a995`).
 
 ```mermaid
 flowchart LR
@@ -82,25 +83,26 @@ flowchart LR
 | Budget | counts backtracks; defaults to `pcre.backtrack_limit` (1 000 000); `(*LIMIT_MATCH=n)` honoured; catastrophic patterns fail with `Backtrack limit exhausted` |
 | Supported | literals, `. ^ $`, classes with ranges, `\d \D \w \W \s \S \h \H \v \V`, POSIX `[[:alpha:]]`, `\p{L Lu Ll N Nd Han}`, `* + ? {n,m}` greedy/lazy/possessive, capture, named, `(?:)`, `(?>)`, `(?=)`, `(?!)`, `(?<=)`, `(?<!)`, inline flags `(?imsx-imsx)` and `(?i:...)`, `(?#...)`, `\b \B \A \z \Z`, `\1`, `\g{n}`, `\g{-n}`, `\k<name>`, `\Q..\E`, `\xhh`, `\x{..}`, octal, `(*FAIL)`, modifiers `i m s x u D U S A` |
 
-Differences from the native `fancy-regex` engine (all deliberate, none silent):
+Differences from `fancy-regex`, the engine it replaced (all deliberate, none silent):
 
 | Difference | Detail |
 |---|---|
 | Unicode tables from `core` | `\d` exact; `\w` = `Alphabetic` + `\d` + `_` + the common combining-mark blocks (a few obscure marks differ); case-insensitive matching uses simple case mapping (equals Unicode simple folding except a few dozen exotic characters); `\p{...}` only `L Lu Ll N Nd Han` (`L` also counts letter-numbers and a few marks); other properties and scripts are `NotImplemented`, never approximated |
 | Stricter, like PCRE | `a{2,1}` and variable-length lookbehind (`(?<=a+)b`) are compile errors (fancy-regex accepts both); error texts follow PCRE (`... at offset N`) |
-| No linear-time guarantee | patterns without backreferences/lookaround run linear on `fancy-regex` natively; the compact engine backtracks, so `(?:a\|b)*c` on a 400 KB subject can exhaust the 1 000 000 budget where native succeeds. PHP without JIT does the same |
-| Same as native | recursion, conditionals, branch reset, `\R \X \C \G \K`, verbs other than `(*FAIL)`, newline conventions are `NotImplemented`; `$` matches only at the very end (not before a final newline) unless `m` |
-| `LIMIT_MATCH` step counts | differ from PCRE and the native engines; only the existence of the error is faithful for small limits (see `docs/parity.md`) |
+| No linear-time guarantee | patterns without backreferences/lookaround ran in linear time on `fancy-regex`; the compact engine backtracks, so `(?:a\|b)*c` on a 400 KB subject can exhaust the 1 000 000 budget. PHP without JIT does the same |
+| Unchanged | recursion, conditionals, branch reset, `\R \X \C \G \K`, verbs other than `(*FAIL)`, newline conventions are `NotImplemented`; `$` matches only at the very end (not before a final newline) unless `m` |
+| `LIMIT_MATCH` step counts | differ from PCRE; only the existence of the error is faithful for small limits (see `docs/parity.md`) |
 
 Safeguards:
 
 | Check | What it covers |
 |---|---|
 | `compact/tests.rs` | unit tests |
-| `pcre/differential.rs` | 70 pattern x 31 subject grid compared with `fancy-regex` in every `cargo test` |
-| `cargo test -p twig-rs`, `cargo test -p twig-rs --all-features` | default set (compact matcher), all features |
-| `cargo run -p twig-conformance --bin conformance` | all 483 fixtures on the compact matcher; `--features pcre-fancy` runs them on `fancy-regex` |
-| wasm conformance variant | compiled without `fancy-regex`; `packages/twig-wasm/test/regex.test.js` fails if it were linked (relies on the stricter PCRE errors) |
+| `pcre/tests.rs` | delimiters, modifiers, leading settings and the backtrack budget through the `matches` entry point |
+| `fuzz/` target `pcre` | arbitrary patterns and subjects (cargo-fuzz, run by hand) |
+| `cargo test -p twig-rs`, `cargo test -p twig-rs --all-features` | default set, all features |
+| `cargo run -p twig-conformance --bin conformance` | all 483 fixtures on the compact matcher |
+| wasm conformance variant | the same fixtures through the wasm build; `packages/twig-wasm/test/regex.test.js` checks lookaround, backreferences, the PCRE-style errors and the backtrack limit |
 
 ## 5. Floor: why `minimal` stays above 150 KB
 

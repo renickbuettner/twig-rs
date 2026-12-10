@@ -2,9 +2,130 @@
 
 All notable changes are listed here. The project follows [Semantic Versioning](https://semver.org)
 once it has a 1.0; until then minor versions may break the API. Parity target: Twig 3.31.1.
-Nothing has been published to crates.io or npm (`publish = false`).
 
-## Unreleased
+| Version | Date | Published |
+|---|---|---|
+| 0.2.0 | not released yet | planned on crates.io: `twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl` |
+| 0.1.0 | 2026-12-09 | crates.io: `twig-rs`, `twig-embed`, `twig-encoding` |
+
+The npm package `twig-wasm` has not been published.
+
+## 0.2.0 (not released yet)
+
+### Breaking
+
+- The charset codec belongs to the environment, not the process. `charset::set_codec` and
+  `twig_encoding::install_codec` are gone; adding `EncodingExtension` to one environment no longer
+  changes the others. Use `Environment::set_charset_codec` or the `Extension::charset_codec` hook;
+  `BytesLoader::with_codec` reads non-UTF-8 sources and `twig_encoding::codec()` provides the handle.
+- A time-zone provider (`TzProvider`) must be `Send + Sync` outside single-threaded wasm.
+- `Limits` has a new public field, `max_regex_backtracks`. A struct literal without
+  `..Limits::default()` has to name it.
+
+### Added
+
+Core (`twig-rs`):
+
+- Streaming: `render_to_writer` on `Environment`, `TemplateRef` and `Sandbox` writes top-level
+  output to any `std::io::Write`, honours `max_output_bytes`, and keeps the capture buffers of
+  `set`, `apply` and macros.
+- Feature `serde` (opt-in): `Value::from_serialize`, `Array::from_serialize` and `render_serialize`
+  for any `Serialize` type. Nesting deeper than 128 is an error; integers outside `i64` become
+  floats.
+- Extensions in `twig_rs::ext`, all without third-party dependencies:
+  - `HtmlExtension`: `html_classes()` and `data_uri` (RFC 4648 base64, `text/*` percent-encoded,
+    media type guessed from the content: PNG, JPEG, GIF, WebP, PDF, SVG or plain text). `with_mime_guesser` puts a host guesser in front
+    of the built-in one.
+  - `TranslationExtension`: `Translator` trait, `MapTranslator` and the `trans` filter
+    (`arguments`, `domain`, `locale`); placeholders are substituted in one pass with `strtr`
+    semantics.
+  - `StringExtension`: `slug` and the chainable `u` filter (`UnicodeString`, counting extended
+    grapheme clusters from Unicode 17 tables). The built-in slugger works without ICU: it keeps
+    case, applies German rules for a `de` locale and transliterates Cyrillic and Greek from a
+    fixed table, which differs from upstream's ICU output for those scripts. `with_slugger`
+    replaces it; `default_slug` is the built-in one.
+  - `ObfuscateExtension`: `obfuscate`, `obfuscate_email` and `obfuscate_link` as mixed character
+    references, or (mode `Script`) with the destination in a data attribute until
+    `obfuscate_script()` restores it. The script is checked in Chromium, Firefox, WebKit and
+    Ladybird (`bench/wasm-runtimes/obfuscate.mjs`).
+  - `UrlSchemes`: the link-destination policy shared by `ObfuscateExtension` and
+    `twig-rs-markdown` (relative URLs plus `http`, `https`, `mailto`, `tel` by default).
+- `Limits::max_regex_backtracks` bounds the `matches` operator (default 1 000 000, as before). An
+  inline `(*LIMIT_MATCH=n)` can lower the budget but not raise it above the host value.
+- `Environment::set_tz_provider` and `remove_tz_provider`: time-zone data per environment, with
+  its own zone cache. Environments without a provider keep the thread default and the system
+  zoneinfo.
+- Loader lookup caches can be controlled: `Loader::clear_cache` (default: nothing),
+  `clear_cache`, `set_lookup_cache` and `lookup_cache` on `FilesystemLoader` and `ChainLoader`
+  (`docs/loaders.md`).
+
+New crates:
+
+- `twig-rs-markdown`: `markdown_to_html` on `pulldown-cmark`. Raw HTML is escaped unless
+  `allow_raw_html(true)`; link and image destinations follow a `UrlSchemes` policy
+  (`MarkdownExtension::url_schemes`), independent of the raw-HTML setting.
+- `twig-intl`: a subset of `twig/intl-extra` without third-party dependencies: `format_number`,
+  `format_currency`, `format_datetime`, `format_date`, `format_time`, `country_name`,
+  `language_name`, `currency_name`, `currency_symbol`, `locale_name`, `timezone_name` and
+  `country_timezones`. CLDR 48 data for 33 languages, one `lang-*` feature per language (all on
+  by default). The date filters sit behind the default feature `datetime`; without it the crate
+  does not need the `date` feature of `twig-rs`. The generator (`gen/locales.mjs`) and the oracle
+  tests ship with the crate.
+
+wasm (`twig-wasm`):
+
+- Options `templateCacheBytes`, `autoReload`, `relativeTemplateNames` and
+  `limits.maxRegexBacktracks`; `loader.isFresh` lets a host report stale sources.
+- Each engine registers its time-zone data on its own environment, so two engines no longer
+  replace each other's zones. `addTemplates` is atomic.
+
+Tooling:
+
+- `fuzz/`: cargo-fuzz targets for the lexer, the parser, sandboxed rendering and the regex matcher.
+- `bench/rust-bench compare`: head-to-head benchmark against `minijinja` and `tera` with
+  byte-identical output checks. `examples/rust-axum`.
+
+### Changed
+
+- `auto_reload` also covers template lookups. The loader's lookup caches are cleared when a
+  render starts and before `load`, `load_template` and `template_exists`, so a template that
+  appears, vanishes or moves is seen on the next render. Without `auto_reload` nothing changes.
+- `FilesystemLoader::is_fresh`: a template is fresh only while its name still resolves to the
+  file it was read from.
+
+### Fixed
+
+- Security: checked arithmetic in relative dates, intervals and the lookbehind length of the
+  regex matcher; `json_encode` enforces its depth while it walks the value; `column`,
+  `striptags`, `empty` and `default` no longer swallow a `SecurityError`.
+- Wildcard names in the callable registry are matched in polynomial time (was exponential).
+- `FilesystemLoader` and `ChainLoader` lookup caches are bounded at 4 096 names and start over
+  when full; before they grew without bound.
+- A template that was missing once stayed missing for the lifetime of the loader, and a deleted
+  one kept "existing"; see `clear_cache`, `set_lookup_cache` and `auto_reload` above.
+- `in` compares a `Markup` needle as a string for iterables, as it already did for strings.
+- The per-thread regex cache no longer retains large patterns and programs.
+- Dates: timestamps before the first transition of a zone use local time type 0 (RFC 8536);
+  system zone files must resolve inside the zoneinfo root; the per-thread zone cache is bounded.
+- `twig-embed`: parenthesized `Fn(...)` predicates in where-clauses; symlink cycles in template
+  directories.
+- JS packages: `DataView` and typed-array slices in `tzdata.js`; `TwigTemplate` respects the
+  enclosing `<TwigProvider>` in `twig-react`.
+
+### Performance
+
+- Call sites with named arguments bind through a plan built at lowering (39 to 9 allocations per
+  call); floats print into the output buffer (12 to 4 allocations).
+- `date` on a date string: 43 to 23 allocations per call.
+- Block and macro lookup by name is O(1); imported macro namespaces and a template's block table
+  are shared instead of cloned; constant attribute keys carry their hash.
+- A `for` loop builds only the `loop` properties its body reads.
+- `in` / `not in` without cloning; `replace` buckets its keys by first byte; single-probe map
+  upserts; pre-sized lists.
+
+## 0.1.0 (2026-12-09)
+
+First release on crates.io: `twig-rs`, `twig-embed` and `twig-encoding`.
 
 ### Added
 
@@ -33,7 +154,8 @@ Nothing has been published to crates.io or npm (`publish = false`).
 - Assignment expressions and destructuring: `{% do a = b = 1 %}`, `{% do [a, , c] = seq %}`,
   `{% do {name, email: mail} = obj %}`. Sequence destructuring pulls only as many items as there
   are targets from a lazy host iterator (`Object::iterate_lazy`).
-- `matches` runs on `fancy-regex`: backreferences, lookaround, atomic groups and possessive
+- `matches` runs on an in-house backtracking matcher (`runtime::pcre::compact`, no regex
+  dependency): backreferences, lookahead, fixed-length lookbehind, atomic groups and possessive
   quantifiers; PHP's default backtrack limit with the `Backtrack limit exhausted` error;
   `(*LIMIT_MATCH=n)`; `(*FAIL)`. Dialect limits are listed in `docs/parity.md`.
 - `FilesystemLoader` (namespaces, Twig 3.31 name normalisation and traversal guard), `ChainLoader`,
@@ -48,14 +170,22 @@ Nothing has been published to crates.io or npm (`publish = false`).
   (`quickstart`, `extend`, `sandbox`, `charsets`), README rewrite, `THIRD_PARTY_NOTICES.md`.
 - Licensed under MIT (`LICENSE-MIT`); see `docs/decisions.md`.
 
-### Changed
+### Changed during development
 
-- Default features are now `unstable-ast`, `date` and `tzdb-bundled`. `encoding` (`encoding_rs`) and `pcre-fancy` (`fancy-regex`) are opt-in. `pcre-fancy` is not additive: it swaps the `matches` engine for every user in the build. Without them `matches` runs on the in-house compact matcher, and `convert_encoding`, `BytesLoader`, `render_bytes` and non-UTF-8 charsets are absent. Using a filter or function whose feature is off now fails with `filter "date" requires the "date" Cargo feature of twig-rs`. `cargo test -p twig-rs --no-default-features` passes; the `charsets` example requires `encoding`; CI tests the three feature sets of `twig-rs` explicitly.
+- Features of `twig-rs` at release: `unstable-ast` and `date` are on by default; `derive` and
+  `embed` are opt-in. There is no bundled time-zone database: IANA zones are read from the
+  system zoneinfo or a provider through an in-house TZif parser. Charset conversion
+  (`convert_encoding`, non-UTF-8 charsets through `encoding_rs`) lives in the separate crate
+  `twig-encoding`. Using a filter or function whose feature is off fails with
+  `filter "date" requires the "date" Cargo feature of twig-rs`; `convert_encoding` without the
+  extension names the `twig-encoding` crate.
+- The earlier features `tzdb-bundled`, `encoding` and `pcre-fancy` of `twig-rs` and its
+  dependencies `jiff`, `fancy-regex`, `regex-syntax` and `regex` were removed before the release.
+  `matches` has one engine, the in-house matcher.
 - `Error` no longer stores the template path separately; `template_path()` reads it from the source.
 - `Extension::globals()` returns `Vec<(String, Value)>` (was an unused `Attr` placeholder).
-- Dependency `regex` replaced by `fancy-regex` and `regex-syntax`.
 
-### Earlier milestones (no release)
+### Milestones before the release
 
 - M1-M5: lexer, parser, AST, interpreter, core extension (filters, functions, tests, tags), escaper
   and charsets, dates, sandbox, macros/embed/include/`use`/`guard`, extensions API; 479 fixtures

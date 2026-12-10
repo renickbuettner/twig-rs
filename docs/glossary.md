@@ -18,6 +18,6 @@ Terms used across the docs. One line each.
 | Gate | A pass/fail rule for a change, such as the +5 % micro-benchmark rule or the wasm size budget. | [hashing.md](hashing.md) |
 | CLOCK cache | Template cache eviction (second chance): a reference flag per entry, set at most once per sweep on a hit. Optional byte limit. | [template-cache.md](template-cache.md) |
 | ordmap | In-house insertion-ordered map behind `Array` (entries `Vec` plus open-addressing `u32` index). | [ordmap.md](ordmap.md) |
-| Compact matcher | In-house PCRE subset used by `matches` by default and in all wasm builds; `pcre-fancy` swaps in `fancy-regex`. | [wasm-size.md](wasm-size.md) |
-| Option C | The feature-default decision: `encoding` and `pcre-fancy` opt-in, `date` default. | [decisions.md](decisions.md) |
+| Compact matcher | In-house PCRE subset behind `matches`; the only engine, natively and in wasm, since the `pcre-fancy` feature (`fancy-regex`) was removed before 0.1.0. | [wasm-size.md](wasm-size.md) |
+| Option C | A feature-default decision of 2026-12-09 that no longer applies: `encoding` and `pcre-fancy` were to be opt-in features. Both are gone: charsets live in the crate `twig-encoding`, and `matches` has one engine. | [decisions.md](decisions.md) |
 | P0 / P1 / P2 | Gap priority: blocks first release / needed for a good first impression / later. | [gap-analysis.md](gap-analysis.md) |

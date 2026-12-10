@@ -25,7 +25,7 @@ flowchart LR
 | Scope | Result |
 | --- | --- |
 | Conformance runner, `cargo run -p twig-conformance --bin conformance` | 483 pass, 0 fail, 5 skip; `parity = pass / (total - excluded)` = **483/483 = 100.0 %** (3 `php-only`, 2 `condition-false`, 0 open gaps) |
-| `matches` on the default compact engine | all 483 pass natively, with `--features pcre-fancy` and through wasm |
+| `matches` on the compact engine (the only one) | all 483 pass natively and through wasm |
 | Parser vs PHP | 682 upstream templates: 638 identical AST + deprecations, 44 identical error `Class: message`, 0 known mismatches |
 | `twig-rs` unit tests | 322 (2 ignored), plus lexer/parser golden tests, fixture tests, `objects` (7), `api` (8), render golden |
 | Line coverage, `cargo llvm-cov -p twig-rs` (parser-era figure, not re-measured) | 98.9 % total |
@@ -56,7 +56,7 @@ The 44 fixtures whose `--EXCEPTION--` is a compile-time `Twig\Error\SyntaxError`
 
 | Case | Deviation | Why |
 | --- | --- | --- |
-| `matches` with an invalid regex (`'/[/'`) | default compact matcher reports PCRE-style text (`missing terminating ] for character class at offset 1`); `pcre-fancy` reports `fancy-regex`'s (`Parsing error at position 1: ...`) | two engines |
+| `matches` with an invalid regex (`'/[/'`) | the compact matcher reports PCRE-style text (`missing terminating ] for character class at offset 1`), not PCRE2's exact wording | in-house matcher |
 | `default(x=1, x=2)`, `default(x=1,)` | PHP throws `LogicException`; Rust has no such error kind | error model |
 | Undefined filter/function/test callbacks that throw (4 cases, `fixtures` profile) | the Rust callback returns `Option`, it cannot throw the `SyntaxError` the IntegrationTest callbacks throw | callback type |
 | Skipped unit tests (`#[ignore]`, 2) | OptimizerNodeVisitor print-to-text folding not ported; generic documentation targets beyond block/macro not modelled | not ported |
@@ -92,7 +92,7 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Dates | `date`, `date_modify`, `date()`, `DateTime` (incl. `diff`), `DateInterval`, `DateTimeZone` on `jiff` (feature `date`, default) |
 | Random | `random`/`shuffle` with a PHP-exact MT19937 incl. the 64-bit range path (`Environment::seed_random`) |
 | Enums | `enum`/`enum_cases` via `Environment::register_enum` |
-| Charsets | `convert_encoding` with `iconv` semantics on `encoding_rs` (feature `encoding`, opt-in; GB18030, GBK, Big5, ISO-2022-JP encoder); `InvalidUtf8` with PHP's "Malformed UTF-8" errors; `render_bytes`; loader charset decoding (`BytesLoader`, BOM sniffing, per-template charset, `Unmappable` policy `HtmlReference`/`QuestionMark`); js/css/html_attr escaping of non-UTF-8 charsets |
+| Charsets | `convert_encoding` with `iconv` semantics on `encoding_rs` (crate `twig-encoding`, added with `EncodingExtension`; GB18030, GBK, Big5, ISO-2022-JP encoder); `InvalidUtf8` with PHP's "Malformed UTF-8" errors; `render_bytes`; loader charset decoding (`BytesLoader`, BOM sniffing, per-template charset, `Unmappable` policy `HtmlReference`/`QuestionMark`); js/css/html_attr escaping of non-UTF-8 charsets |
 
 ### Deviations from PHP (M5)
 
@@ -103,7 +103,8 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Date parser | documented `strtotime()` subset: ISO/slash/textual dates, compact `YYYYMMDDTHHMM[SS]`, ISO weeks, times with zones, `@ts`, keywords, `+N unit`, `ago`, weekdays incl. `this/next/last week`, `first/last day of`, `first..fifth/last <weekday> of`; anything else raises `Failed to parse time string`. `modify` and `setTimezone` return copies |
 | Exported DATA objects | structural snapshots (public properties, items, count, string value, zero-argument getters) |
 | Iterators | lazy iterators and generators not modelled (`filter` over an iterator is eager) |
-| PCRE errors | compile-error text reproduced by the compact matcher only; backreferences, lookaround, atomic groups and the backtrack limit work in both engines |
+| PCRE errors | compile-error text follows PCRE's style (`... at offset N`), not PCRE2's exact wording; backreferences, lookaround, atomic groups and the backtrack limit work |
+| `slug` (optional `StringExtension`) | no ICU: Latin text and German with a `de` locale follow upstream; Cyrillic and Greek come from one fixed table for every locale, while Symfony's `AsciiSlugger` picks an ICU transliterator by locale. Measured on 2026-12-10 against PHP 8.4.27, ICU 76.1, symfony/string 8.2.1 with separator `-`: 2 209 of 3 121 Cyrillic and Greek cases agree (71 %); single letters in context 61 to 81 % depending on the locale, whole sentences almost never. Upstream without a locale is ISO-9-like (`ж`→`z`, `ш`→`s`, `я`→`a`); the built-in table is BGN-like (`zh`, `sh`, `ya`). Serbian and Macedonian letters such as `ђ ј љ њ ћ џ`, polytonic Greek and every other script are dropped; upstream transliterates them. For exact output pass a slugger with `StringExtension::with_slugger`. Whether the table is aligned is an open decision ([decisions.md](decisions.md)) |
 
 ## Runtime tags and sandbox (M4/M6)
 
@@ -142,8 +143,8 @@ The two `dump` fixtures depend on xdebug being absent; they run now (see below).
 | Item | Result | Limits and deviations |
 | --- | --- | --- |
 | `expressions/set.test` | assignment expressions (`SetBinary`), sequence/object destructuring; lazy generator counter via `Object::iterate_lazy()` (pull-based), so `pair_traversable.yielded` is 2 as in PHP; default `iterate_lazy()` drains `iterate()`, existing host objects unaffected | destructuring a non-array, non-iterable raises a `RuntimeError` with PHP's `array_pad()` `TypeError` text, not a PHP `TypeError` |
-| `expressions/matches_error_execution.test` | feature `pcre-fancy` runs `matches` on `fancy-regex` (backreferences, lookaround, atomic groups, possessive quantifiers). Default backtrack budget = PHP's `pcre.backtrack_limit` (1,000,000), exhaustion raises `Regexp "..." passed to "matches" failed: Backtrack limit exhausted.`. A leading `(*LIMIT_MATCH=n)` switches to a small budgeted backtracker (`runtime/pcre/budget.rs`, one step per node visit, on `regex-syntax` HIR) or, with backreferences/lookaround, to `fancy-regex` with the same limit | step counts are not PCRE's `match()` counts (only the existence of a limit error is faithful for small limits); gives up at recursion depth 1000, reported as exhaustion; `(*LIMIT_DEPTH)`, `(*LIMIT_HEAP)`, newline/`\R` conventions, `(*SKIP)`, `(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*ACCEPT)`, recursion, conditionals stay `NotImplemented`; `(*FAIL)` becomes `(?!)`; `\Z` becomes `\n?\z` |
-| `matches` default (compact engine, `runtime/pcre/compact`) | default and in every `twig-wasm` artifact; all 483 fixtures pass natively, with `pcre-fancy` and through wasm | `pcre-fancy` is not additive (swaps the engine for every user in the build). Unicode classes from `core`: `\p{..}` limited to `L Lu Ll N Nd Han`, `\w` and `/i` folding approximate for a few exotic characters, others `NotImplemented`; `a{2,1}` and variable-length lookbehind are errors (as PCRE; `fancy-regex` accepts them); backtracking, no linear-time guarantee, the 1,000,000 budget can trip where native succeeds. Details: [wasm-size.md](wasm-size.md) |
+| `expressions/matches_error_execution.test` | `matches` runs on the in-house compact matcher (`runtime/pcre/compact`): backreferences, lookahead, fixed-length lookbehind, atomic groups, possessive quantifiers. Default backtrack budget = PHP's `pcre.backtrack_limit` (1,000,000, `Limits::max_regex_backtracks`), exhaustion raises `Regexp "..." passed to "matches" failed: Backtrack limit exhausted.`. A leading `(*LIMIT_MATCH=n)` lowers the budget, never above the host's value; `(*FAIL)` is supported | step counts are not PCRE's `match()` counts (only the existence of a limit error is faithful for small limits); `(*LIMIT_DEPTH)`, `(*LIMIT_HEAP)`, newline/`\R` conventions, `(*SKIP)`, `(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*ACCEPT)`, recursion and conditionals stay `NotImplemented` |
+| `matches` engine | one engine, natively and in every `twig-wasm` artifact; all 483 fixtures pass both ways. The earlier `pcre-fancy` feature (`fancy-regex`) was removed before 0.1.0 | Unicode classes from `core`: `\p{..}` limited to `L Lu Ll N Nd Han`, `\w` and `/i` folding approximate for a few exotic characters, others `NotImplemented`; `a{2,1}` and variable-length lookbehind are errors (as PCRE); backtracking, no linear-time guarantee, the 1,000,000 budget can trip on long subjects. Details: [wasm-size.md](wasm-size.md) |
 | `functions/dump.test`, `dump_array.test` | runner evaluates `--CONDITION--` (`PHP_VERSION_ID`, `[!]extension_loaded()`, `version_compare(phpversion(), ...)`, `||`); the pinned oracle (`php:8.5-cli`) has no xdebug, so both pass (were mis-reported `not-yet`) | none |
 | Loaders | `FilesystemLoader` (namespaces, `@__main__`, 3.31 name normalisation, traversal guard, `is_fresh`, `cache_key`, unchecked `add_path`/`prepend_path`, error and name caches), `ChainLoader`, `Loader::cache_key`/`is_fresh`/`class_name`; ports `Loader/ArrayTest`, `ChainTest`, `FilesystemTest` | not ported: `testLoadTemplateFromPhar` (`phar://`) |
 | `ErrorTest` (`tests/error_test.rs`) | errors keep their `Source` (`Error::source()`) and offer `Error::source_excerpt(n)` | not ported (PHP-only): wrapping of `\Exception`s, `getFile()`/`getLine()` of compiled classes, custom compile nodes (`testErrorWithoutLineAndContext`) |

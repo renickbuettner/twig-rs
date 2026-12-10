@@ -2,8 +2,9 @@
 
 The engine crate has no third-party runtime dependency: two hash functions that came from crates are now in-house
 (`FoldState`, `xxh3`). Performance gate: one micro cell failed (+7.6 % `miss` at 4 keys), accepted by the owner as a
-documented exception; end to end is -0.6 / +0.9 / +0.1 % (small / medium / large). Optional feature crates (`jiff`,
-`encoding_rs`, `fancy-regex`, `regex-syntax`) stay behind their flags.
+documented exception; end to end is -0.6 / +0.9 / +0.1 % (small / medium / large). The optional crates of that time (`jiff`,
+`encoding_rs`, `fancy-regex`, `regex-syntax`) have since left `twig-rs`: dates and `matches` are in-house, and
+`encoding_rs` belongs to the crate `twig-encoding`.
 
 | Use | Before | Now |
 |---|---|---|

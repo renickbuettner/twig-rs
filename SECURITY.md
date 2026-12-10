@@ -18,4 +18,4 @@ The template sandbox is an application-level capability policy, not an operating
 
 Configure `twig_rs::env::Limits` on each `Environment` with `set_limits` when rendering untrusted input. Limits cover parser nesting, render steps, output bytes, `range()` elements, and array-literal value depth. The default nesting and range limits are finite, but `max_steps` and `max_output_bytes` default to unlimited; set application-appropriate budgets explicitly.
 
-These limits are not a general CPU or memory quota and do not bound host callbacks. The optional `pcre-fancy` matcher uses backtracking; avoid assuming render budgets provide a timeout for expensive regular-expression work on adversarial input.
+These limits are not a general CPU or memory quota and do not bound host callbacks. The `matches` operator runs on a backtracking matcher whose work is bounded by `Limits::max_regex_backtracks` (default 1,000,000 steps, PHP's `pcre.backtrack_limit`). A host can lower it; an inline `(*LIMIT_MATCH=n)` can lower it further but not raise it. Lower it for adversarial input instead of assuming the other render budgets act as a timeout for regular-expression work.

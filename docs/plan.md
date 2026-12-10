@@ -94,7 +94,7 @@ pub enum Value {
 
 | Path | Published as | Purpose | Note |
 | --- | --- | --- | --- |
-| `crates/twig` | `twig-rs` (lib `twig_rs`) | core | Planned feature list is superseded: current defaults are `unstable-ast`, `date`, `tzdb-bundled`; `encoding` and `pcre-fancy` opt-in ([decisions.md](decisions.md)) |
+| `crates/twig` | `twig-rs` (lib `twig_rs`) | core | Planned feature list is superseded: the defaults are `unstable-ast` and `date`; `derive`, `embed` and `serde` are opt-in; charsets live in the crate `twig-encoding` ([decisions.md](decisions.md)) |
 | `crates/twig-conformance` | no | `.test` parser, harness, PHP-literal DATA parser, shims, golden loader, ratchet | compiles for wasm32 |
 | `crates/twig-wasm` | npm `twig-wasm` | cdylib, wasm-bindgen glue, marshalling, loader/callback bridges | |
 | `crates/twig-extra-*` | crates.io | html-extra and string-extra equivalents | M8, not built |
@@ -178,7 +178,7 @@ Order rationale: expressions before tags; the sandbox chokepoint in M2 because r
 | 1 | `date` family is PHP `DateTime` + `strtotime` (`CoreExtension.php:585-622`) | `jiff` for instants/zones/formatting, hand-ported format-character table, hand-written parser for ISO/RFC/`@ts`/common absolute formats plus a documented relative subset; else `RuntimeError("Unsupported date string")` | Built; actual error text is `Failed to parse time string`; grammar in [parity.md](parity.md) |
 | 2 | `format` is raw `sprintf` (`:560-562`) | port PHP's spec and its `ValueError`/`ArgumentCountError` messages; golden-tested | Built |
 | 3 | `number_format`, `round` (`:702`): half-away-from-zero, `(float)` cast, no negative zero; `round` has `common`/`ceil`/`floor` | golden-tested | Built |
-| 4 | Regex dialect: `matches` is `preg_match` with delimiters and flags (`:1182-1197`) | planned: translate to `regex`, `fancy-regex` feature for lookaround | Superseded: in-house compact matcher by default, `fancy-regex` opt-in (`pcre-fancy`) |
+| 4 | Regex dialect: `matches` is `preg_match` with delimiters and flags (`:1182-1197`) | planned: translate to `regex`, `fancy-regex` feature for lookaround | Superseded: the in-house compact matcher is the only engine; `fancy-regex` was removed before 0.1.0 |
 | 5 | Bytes vs UTF-8 | UTF-8 inside; `Environment::charset`, per-template loader charset, BOM sniffing, `render_bytes`, `convert_encoding` on `encoding_rs`; unmappable chars become HTML references in HTML contexts and `?` elsewhere; no UTF-16/32 or binary-safe strings | Built; feature is opt-in now |
 | 6 | Case mapping | `upper`/`lower` as Rust std (full mapping, `ß` verified); `title` per `MB_CASE_TITLE`; `capitalize` first code point upper; small titlecase table, no ICU | Built, multilingual golden |
 | 7 | Escaping is where silent XSS lives | port `EscaperRuntime` literally (js `\uXXXX` with `,._` allow-list, css `\XX `, html_attr entities, url rawurlencode, `html_attr` to `html_attr_relaxed` to `html` aliasing `:28-29`), per-strategy `Markup` safety | Built |
@@ -198,7 +198,7 @@ Order rationale: expressions before tags; the sandbox chokepoint in M2 because r
 | 1 | Crate name | Resolved: `twig-rs` |
 | 2 | Async loaders in WASM: is sync contract plus `renderAsync` and `staticDependencies` enough for the CMS editor, or is a dependency pre-walk API needed? | Open |
 | 3 | Which relative-date `strtotime` subset must work in practice (needs a list from real templates)? | Open; a documented subset exists ([parity.md](parity.md)) |
-| 4 | Is `fancy-regex` enough, or do real templates need more PCRE? | Open; compact matcher passes 483/483 |
+| 4 | Is `fancy-regex` enough, or do real templates need more PCRE? | Closed: `fancy-regex` was removed; the compact matcher passes 483/483 |
 | 5 | intl-extra: ICU4X (large), JS `Intl` in WASM (free, non-identical), or out of scope? | Resolved: `twig-intl` embeds generated CLDR 48 tables for 33 languages, no ICU dependency; a subset of the filters |
 | 6 | Twig 4.0 timing | Resolved: Twig 3 first |
 | 7 | Bytes vs UTF-8 | Resolved: UTF-8 internal, charsets at the boundaries |

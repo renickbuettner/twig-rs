@@ -24,7 +24,6 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | Tests, release embed | `cargo test --release -p twig-embed-tests` | `templates!` embedding in release | yes |
 | Tests, feature sets of `twig-rs` | `cargo test -p twig-rs`, `... --all-features`, `... --no-default-features` | the real default set (workspace feature unification hides it) | yes |
 | Conformance, default | `cargo run -q -p twig-conformance --bin conformance` | 483/483 non-excluded upstream fixtures, ratchet in `conformance/status.toml` | yes |
-| Conformance, `pcre-fancy` | `cargo run -q -p twig-conformance --features pcre-fancy --bin conformance` | the alternative `matches` engine | yes |
 | wasm32 check | `cargo check -p twig-rs --target wasm32-unknown-unknown` | core builds for wasm | yes |
 | File size | `cargo xtask check-file-size` | no `crates/**/*.rs` over 500 lines | yes |
 | Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | rustdoc warnings | yes |
