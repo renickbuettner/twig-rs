@@ -34,7 +34,7 @@ required-features = ["unstable-ast"]
 
 
 [dependencies]
-twig-embed = { version = "0.1.0", path = "../twig-embed", optional = true }
+twig-embed = { version = "0.2.0", path = "../twig-embed", optional = true }
 serde = { version = "1", default-features = false, features = ["std"], optional = true }
 
 [[bench]]

@@ -1,5 +1,5 @@
 [package]
-name = "twig-markdown"
+name = "twig-rs-markdown"
 description = "Optional CommonMark and GFM Markdown extension for twig-rs"
 version.workspace = true
 edition.workspace = true
@@ -9,9 +9,9 @@ rust-version.workspace = true
 keywords.workspace = true
 categories.workspace = true
 readme = "README.md"
-documentation = "https://docs.rs/twig-markdown"
+documentation = "https://docs.rs/twig-rs-markdown"
 include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 
 [dependencies]
-twig-rs = { version = "0.1.0", path = "../twig", default-features = false }
+twig-rs = { version = "0.2.0", path = "../twig", default-features = false }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }

@@ -362,7 +362,7 @@ dependencies = [
 
 [[package]]
 name = "twig-conformance"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "regex",
  "serde_json",
@@ -372,49 +372,49 @@ dependencies = [
 
 [[package]]
 name = "twig-embed"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "twig-embed-tests"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "twig-rs",
 ]
 
 [[package]]
 name = "twig-encoding"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "encoding_rs",
  "twig-rs",
 ]
 
 [[package]]
-name = "twig-markdown"
-version = "0.1.0"
-dependencies = [
- "pulldown-cmark",
- "twig-rs",
-]
-
-[[package]]
 name = "twig-rs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "twig-embed",
 ]
 
 [[package]]
+name = "twig-rs-markdown"
+version = "0.2.0"
+dependencies = [
+ "pulldown-cmark",
+ "twig-rs",
+]
+
+[[package]]
 name = "twig-tzpack"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "jiff-tzdb",
 ]
 
 [[package]]
 name = "twig-wasm"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "console_error_panic_hook",
  "jiff-tzdb",
@@ -567,7 +567,7 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "zmij"
