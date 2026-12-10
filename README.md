@@ -6,7 +6,8 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 
 | | |
 | --- | --- |
-| Status | `0.1.0` published on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`) |
+| Status | `0.2.0` on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl`); [release notes](https://github.com/renickbuettner/twig-rs/releases/tag/v0.2.0) |
+| Website | <https://renickbuettner.github.io/twig-rs/> (English, Español, Français, 日本語, Русский, 中文) |
 | API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
 | Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
 | Speed | 1.4x–1.5x faster than PHP Twig (opcache); faster than `minijinja`/`tera` on inheritance + loops (below) |
@@ -44,11 +45,11 @@ Reproduce: `cargo run -p twig-conformance --bin conformance -- --report`.
 
 ```toml
 # Cargo.toml
-twig-rs = "0.1"
+twig-rs = "0.2"
 # opt-in features: derive, embed (uses dependency-free proc-macro crate twig-embed)
-# twig-rs = { version = "0.1", features = ["derive"] }
+# twig-rs = { version = "0.2", features = ["derive"] }
 # non-UTF-8 WHATWG charsets & convert_encoding (separate optional crate):
-# twig-encoding = "0.1"
+# twig-encoding = "0.2"
 ```
 
 ```rust

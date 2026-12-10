@@ -27,6 +27,8 @@ jobs:
           if [ "$TAG" != "$expected" ]; then
             echo "Release tag $TAG does not match workspace version $expected in Cargo.toml"
             exit 1
+          fi
+
       - name: Quality gates
         run: |
           cargo fmt --all -- --check

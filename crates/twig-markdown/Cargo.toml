@@ -10,6 +10,7 @@ keywords.workspace = true
 categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-rs-markdown"
+homepage = "https://renickbuettner.github.io/twig-rs/"
 include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 
 [dependencies]
