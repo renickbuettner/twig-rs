@@ -15,11 +15,18 @@ env.add_extension(MarkdownExtension::new())?;
 ```
 
 GFM tables, strikethrough, and task lists are enabled by default. Raw HTML is escaped by default.
-Links and images allow relative URLs (including fragment- and query-only URLs) and the `http`,
-`https`, `mailto`, and `tel` schemes; rejected destinations are neutralized as `href=""` or
-`src=""`. `MarkdownExtension::new().allow_raw_html(true)`
-passes raw HTML through and also disables URL filtering, so use it only with trusted Markdown. The
-filter output is marked safe for HTML so Twig's autoescape does not escape the rendered markup a
-second time.
+Generated links and images allow relative URLs and the `http`, `https`, `mailto`, and `tel` schemes;
+rejected destinations are neutralized as `href=""` or `src=""`. Raw HTML can be passed through with
+`allow_raw_html(true)`, independently of generated-link filtering. To add an application protocol:
+
+```rust
+use twig_rs::ext::UrlSchemes;
+
+let schemes = UrlSchemes::new().allow("myapp")?;
+env.add_extension(MarkdownExtension::new().url_schemes(schemes))?;
+```
+
+Use `UrlSchemes::new().allow_any()` only for fully trusted destinations. The filter output is safe
+for HTML, so Twig's autoescape does not escape rendered markup a second time.
 
 See the [project repository](https://github.com/renickbuettner/twig-rs) for the full workspace.

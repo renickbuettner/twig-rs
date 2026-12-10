@@ -10,17 +10,15 @@
 use pulldown_cmark::{Event, Options, Parser, Tag, html};
 use twig_rs::env::{Extension, Filter};
 use twig_rs::error::Error;
+use twig_rs::ext::UrlSchemes;
 use twig_rs::runtime::{Natives, Params};
 use twig_rs::value::{Value, php};
 
 /// Configuration for Markdown parsing and HTML handling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct MarkdownOptions {
-    /// Whether authored raw HTML is allowed through unchanged (default: `false`). Enabling this
-    /// also disables URL filtering for Markdown links and images, so use it only with trusted input.
-    /// When disabled, raw HTML is escaped and only relative destinations (including fragment- and
-    /// query-only URLs) and the `http`, `https`, `mailto`, and `tel` schemes are allowed; rejected
-    /// URLs render with an empty `href` or `src`.
+    /// Whether authored raw HTML is allowed unchanged (default: `false`). Generated Markdown
+    /// links and images remain filtered; authored raw HTML is trusted input and passes unchanged.
     pub allow_raw_html: bool,
     /// Whether GitHub-Flavored Markdown tables are enabled (default: `true`).
     pub tables: bool,
@@ -42,28 +40,39 @@ impl Default for MarkdownOptions {
 }
 
 /// The extension providing the `markdown_to_html` filter.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MarkdownExtension {
     options: MarkdownOptions,
+    url_schemes: UrlSchemes,
 }
 
 impl MarkdownExtension {
-    /// Creates an extension with the default Markdown options.
+    /// Creates an extension with the default Markdown options and URL policy.
     pub fn new() -> Self {
         Self::with_options(MarkdownOptions::default())
     }
 
-    /// Creates an extension with explicit Markdown options.
+    /// Creates an extension with explicit Markdown options and the default URL policy.
     pub fn with_options(options: MarkdownOptions) -> Self {
-        Self { options }
+        Self {
+            options,
+            url_schemes: UrlSchemes::new(),
+        }
     }
 
     /// Configures whether authored raw HTML is allowed through unchanged.
     ///
-    /// Enabling this also disables URL filtering for Markdown links and images. Only use it with
-    /// trusted Markdown input.
+    /// This does not disable URL filtering for generated Markdown links and images. Authored raw
+    /// HTML is passed through unchanged, so only enable it for trusted input. Use
+    /// `url_schemes(UrlSchemes::new().allow_any())` to disable destination filtering.
     pub fn allow_raw_html(mut self, allow: bool) -> Self {
         self.options.allow_raw_html = allow;
+        self
+    }
+
+    /// Configures schemes and relative destinations allowed in generated Markdown links.
+    pub fn url_schemes(mut self, schemes: UrlSchemes) -> Self {
+        self.url_schemes = schemes;
         self
     }
 
@@ -90,19 +99,20 @@ impl Extension for MarkdownExtension {
 
     fn register_natives(&self, natives: &mut Natives) {
         let options = self.options;
+        let url_schemes = self.url_schemes.clone();
         natives.filter(
             "markdown_to_html",
             Params::new().req("value"),
             move |call, args| {
                 let access = call.interp.environment_access();
                 let source = php::to_php_string(&access, &args[0]).map_err(Error::from)?;
-                Ok(Value::from(render_markdown(&source, options)))
+                Ok(Value::from(render_markdown(&source, options, &url_schemes)))
             },
         );
     }
 }
 
-fn render_markdown(source: &str, options: MarkdownOptions) -> String {
+fn render_markdown(source: &str, options: MarkdownOptions, url_schemes: &UrlSchemes) -> String {
     let mut parser_options = Options::empty();
     if options.tables {
         parser_options.insert(Options::ENABLE_TABLES);
@@ -114,25 +124,26 @@ fn render_markdown(source: &str, options: MarkdownOptions) -> String {
         parser_options.insert(Options::ENABLE_TASKLISTS);
     }
 
-    let events = Parser::new_ext(source, parser_options).map(|event| {
-        if options.allow_raw_html {
-            event
-        } else {
-            sanitize_event(event)
-        }
-    });
+    let events = Parser::new_ext(source, parser_options)
+        .map(|event| sanitize_event(event, options.allow_raw_html, url_schemes));
     let mut output = String::with_capacity(source.len());
     html::push_html(&mut output, events);
     output
 }
 
-fn sanitize_event<'a>(event: Event<'a>) -> Event<'a> {
+fn sanitize_event<'a>(
+    event: Event<'a>,
+    allow_raw_html: bool,
+    url_schemes: &UrlSchemes,
+) -> Event<'a> {
     match event {
-        Event::Html(content) | Event::InlineHtml(content) => Event::Text(content),
+        Event::Html(content) | Event::InlineHtml(content) if !allow_raw_html => {
+            Event::Text(content)
+        }
         Event::Start(mut tag) => {
             match &mut tag {
                 Tag::Link { dest_url, .. } | Tag::Image { dest_url, .. }
-                    if !is_allowed_url(dest_url) =>
+                    if !url_schemes.is_allowed(dest_url) =>
                 {
                     *dest_url = "".into();
                 }
@@ -142,21 +153,6 @@ fn sanitize_event<'a>(event: Event<'a>) -> Event<'a> {
         }
         other => other,
     }
-}
-
-/// Relative destinations and the `http`, `https`, `mailto` and `tel` schemes are allowed. A colon
-/// before the first `/`, `?` or `#` makes the text in front of it a scheme whatever it contains:
-/// browsers drop tabs and newlines inside a scheme, so `java\tscript:` must not pass as relative.
-fn is_allowed_url(url: &str) -> bool {
-    let url = url
-        .trim_start_matches(|character: char| character.is_control() || character.is_whitespace());
-    let head = url.split(['/', '?', '#']).next().unwrap_or(url);
-    let Some((scheme, _)) = head.split_once(':') else {
-        return true;
-    };
-    ["http", "https", "mailto", "tel"]
-        .iter()
-        .any(|allowed| scheme.eq_ignore_ascii_case(allowed))
 }
 
 #[cfg(test)]
@@ -204,7 +200,7 @@ mod tests {
     }
 
     #[test]
-    fn sanitizes_raw_html_and_markdown_urls() {
+    fn sanitizes_raw_html_and_markdown_urls_with_configured_policy() {
         let raw_html = "<script>alert(1)</script>\n\ninline <b>bold</b>";
         let unsafe_urls = concat!(
             "[js](javascript:alert(1)) [mixed](JaVaScRiPt:alert(1)) ",
@@ -276,28 +272,41 @@ mod tests {
             "<a href=\"//example.com/path\">protocol-relative</a> ",
             "<a href=\"https://example.com\" title=\"title &lt;b&gt;markup&lt;/b&gt;\">title</a></p>\n"
         );
-        let cases = [
-            (raw_html, false, sanitized_raw_html),
-            (raw_html, true, raw_html_allowed),
-            (unsafe_urls, false, sanitized_urls),
-            (unsafe_urls, true, urls_allowed),
-            (allowed_urls, false, allowed_html),
-        ];
+        let custom_url = "[matrix](matrix:room/id)";
+        let custom_default_rejected = "<p><a href=\"\">matrix</a></p>\n";
+        let custom_allowed = "<p><a href=\"matrix:room/id\">matrix</a></p>\n";
+        let raw_with_unsafe_link = "<b>trusted</b> [js](javascript:alert(1))";
+        let raw_with_link_neutralized = "<p><b>trusted</b> <a href=\"\">js</a></p>\n";
 
-        for (source, allow_raw_html, expected) in cases {
+        let default = UrlSchemes::new();
+        let custom = default.clone().allow("matrix").expect("valid scheme");
+        let allow_any = default.clone().allow_any();
+        let cases = [
+            (raw_html, false, default.clone(), sanitized_raw_html),
+            (raw_html, true, default.clone(), raw_html_allowed),
+            (unsafe_urls, false, default.clone(), sanitized_urls),
+            (unsafe_urls, true, default.clone(), sanitized_urls),
+            (unsafe_urls, false, allow_any, urls_allowed),
+            (allowed_urls, false, default.clone(), allowed_html),
+            (custom_url, false, default.clone(), custom_default_rejected),
+            (custom_url, false, custom, custom_allowed),
+            (
+                raw_with_unsafe_link,
+                true,
+                default,
+                raw_with_link_neutralized,
+            ),
+        ];
+        for (source, allow_raw_html, url_schemes, expected) in cases {
             let options = MarkdownOptions {
                 allow_raw_html,
                 ..MarkdownOptions::default()
             };
-            assert_eq!(render_markdown(source, options), expected, "{source:?}");
-        }
-
-        for url in [
-            " javascript:alert(1)",
-            "\t\u{1}vbscript:alert(1)",
-            "\u{7f}data:text/html,payload",
-        ] {
-            assert!(!is_allowed_url(url), "{url:?}");
+            assert_eq!(
+                render_markdown(source, options, &url_schemes),
+                expected,
+                "{source:?}"
+            );
         }
     }
     #[test]
