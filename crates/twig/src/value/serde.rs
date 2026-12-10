@@ -7,20 +7,52 @@ use serde::ser::{
     SerializeTuple, SerializeTupleStruct, SerializeTupleVariant,
 };
 use serde::{Serialize, Serializer as SerdeSerializer};
+use std::cell::RefCell;
 use std::fmt;
 use std::sync::Arc;
 
+const MAX_VALUE_DEPTH: usize = 128;
+const FIELD_KEY_CACHE: usize = 32;
+
+thread_local! {
+    /// Keys of recently serialized struct fields, by the address and length of their `'static`
+    /// name: a list of structs then shares one key allocation per field instead of one per item.
+    static FIELD_KEYS: RefCell<Vec<((usize, usize), Key)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn field_key(name: &'static str) -> Key {
+    let id = (name.as_ptr() as usize, name.len());
+    FIELD_KEYS.with(|cache| {
+        let mut cache = cache.borrow_mut();
+        if let Some((_, key)) = cache.iter().find(|(known, _)| *known == id) {
+            return key.clone();
+        }
+        let key = Key::from_str_normalized(name);
+        if cache.len() == FIELD_KEY_CACHE {
+            cache.clear();
+        }
+        cache.push((id, key.clone()));
+        key
+    })
+}
+
 impl Value {
     /// Converts any Serde-serializable value to a Twig value.
+    ///
+    /// Integers outside `i64` become floats, mirroring PHP integer overflow; precision is lost
+    /// for magnitudes above 2^53.
     pub fn from_serialize<T: Serialize + ?Sized>(value: &T) -> Result<Value, Error> {
-        value.serialize(ValueSerializer).map_err(|error| error.0)
+        value
+            .serialize(ValueSerializer { depth: 0 })
+            .map_err(|error| error.0)
     }
 }
 
 impl Array {
     /// Converts a Serde map or struct to a Twig array context.
     ///
-    /// Returns an error when the serialized root is not an array.
+    /// Integers outside `i64` become floats, mirroring PHP integer overflow; precision is lost
+    /// for magnitudes above 2^53. Returns an error when the serialized root is not an array.
     pub fn from_serialize<T: Serialize + ?Sized>(value: &T) -> Result<Array, Error> {
         let Value::Array(array) = Value::from_serialize(value)? else {
             return Err(Error::runtime(
@@ -46,7 +78,23 @@ impl serde::ser::Error for SerError {
     }
 }
 
-struct ValueSerializer;
+#[derive(Clone, Copy)]
+struct ValueSerializer {
+    depth: usize,
+}
+
+impl ValueSerializer {
+    fn child(self) -> Result<Self, SerError> {
+        if self.depth >= MAX_VALUE_DEPTH {
+            return Err(SerError::custom(format!(
+                "Maximum serialized value nesting depth ({MAX_VALUE_DEPTH}) exceeded."
+            )));
+        }
+        Ok(Self {
+            depth: self.depth + 1,
+        })
+    }
+}
 
 macro_rules! integer_methods {
     ($($method:ident($ty:ty, $value:ident) => $body:expr;)*) => {$(
@@ -104,7 +152,7 @@ impl SerdeSerializer for ValueSerializer {
         ))
     }
     fn serialize_some<T: Serialize + ?Sized>(self, value: &T) -> Result<Value, SerError> {
-        value.serialize(ValueSerializer)
+        value.serialize(self.child()?)
     }
     fn serialize_unit_variant(
         self,
@@ -119,7 +167,7 @@ impl SerdeSerializer for ValueSerializer {
         _name: &'static str,
         value: &T,
     ) -> Result<Value, SerError> {
-        value.serialize(ValueSerializer)
+        value.serialize(self.child()?)
     }
     fn serialize_newtype_variant<T: Serialize + ?Sized>(
         self,
@@ -128,64 +176,68 @@ impl SerdeSerializer for ValueSerializer {
         variant: &'static str,
         value: &T,
     ) -> Result<Value, SerError> {
-        Ok(variant_value(variant, value.serialize(ValueSerializer)?))
+        Ok(variant_value(variant, value.serialize(self.child()?)?))
     }
-    fn serialize_seq(self, _len: Option<usize>) -> Result<SequenceBuilder, SerError> {
-        Ok(SequenceBuilder::new())
+    fn serialize_seq(self, len: Option<usize>) -> Result<SequenceBuilder, SerError> {
+        Ok(SequenceBuilder::new(self.child()?, len.unwrap_or(0)))
     }
-    fn serialize_tuple(self, _len: usize) -> Result<SequenceBuilder, SerError> {
-        Ok(SequenceBuilder::new())
+    fn serialize_tuple(self, len: usize) -> Result<SequenceBuilder, SerError> {
+        Ok(SequenceBuilder::new(self.child()?, len))
     }
     fn serialize_tuple_struct(
         self,
         _name: &'static str,
-        _len: usize,
+        len: usize,
     ) -> Result<SequenceBuilder, SerError> {
-        Ok(SequenceBuilder::new())
+        Ok(SequenceBuilder::new(self.child()?, len))
     }
     fn serialize_tuple_variant(
         self,
         _name: &'static str,
         _index: u32,
         variant: &'static str,
-        _len: usize,
+        len: usize,
     ) -> Result<TupleVariantBuilder, SerError> {
+        let wrapper_depth = self.child()?;
         Ok(TupleVariantBuilder {
             variant,
-            sequence: SequenceBuilder::new(),
+            sequence: SequenceBuilder::new(wrapper_depth.child()?, len),
         })
     }
-    fn serialize_map(self, _len: Option<usize>) -> Result<MapBuilder, SerError> {
-        Ok(MapBuilder::new())
+    fn serialize_map(self, len: Option<usize>) -> Result<MapBuilder, SerError> {
+        Ok(MapBuilder::new(self.child()?, len.unwrap_or(0)))
     }
-    fn serialize_struct(self, _name: &'static str, _len: usize) -> Result<StructBuilder, SerError> {
-        Ok(StructBuilder::new())
+    fn serialize_struct(self, _name: &'static str, len: usize) -> Result<StructBuilder, SerError> {
+        Ok(StructBuilder::new(self.child()?, len))
     }
     fn serialize_struct_variant(
         self,
         _name: &'static str,
         _index: u32,
         variant: &'static str,
-        _len: usize,
+        len: usize,
     ) -> Result<StructVariantBuilder, SerError> {
+        let wrapper_depth = self.child()?;
         Ok(StructVariantBuilder {
             variant,
-            fields: StructBuilder::new(),
+            fields: StructBuilder::new(wrapper_depth.child()?, len),
         })
     }
 }
 
 struct SequenceBuilder {
     values: Array,
+    depth: ValueSerializer,
 }
 impl SequenceBuilder {
-    fn new() -> Self {
+    fn new(depth: ValueSerializer, capacity: usize) -> Self {
         Self {
-            values: Array::new(),
+            values: Array::with_capacity(capacity),
+            depth,
         }
     }
     fn push<T: Serialize + ?Sized>(&mut self, value: &T) -> Result<(), SerError> {
-        self.values.push(value.serialize(ValueSerializer)?);
+        self.values.push(value.serialize(self.depth)?);
         Ok(())
     }
     fn finish(self) -> Value {
@@ -241,12 +293,14 @@ impl SerializeTupleVariant for TupleVariantBuilder {
 struct MapBuilder {
     values: Array,
     pending_key: Option<Key>,
+    depth: ValueSerializer,
 }
 impl MapBuilder {
-    fn new() -> Self {
+    fn new(depth: ValueSerializer, capacity: usize) -> Self {
         Self {
-            values: Array::new(),
+            values: Array::with_capacity(capacity),
             pending_key: None,
+            depth,
         }
     }
     fn finish(self) -> Result<Value, SerError> {
@@ -265,7 +319,7 @@ impl SerializeMap for MapBuilder {
                 "Map serialized a key before its previous value.",
             ));
         }
-        self.pending_key = Some(match key.serialize(ValueSerializer)? {
+        self.pending_key = Some(match key.serialize(self.depth)? {
             Value::Int(value) => Key::Int(value),
             Value::Str(value) => Key::from_str_normalized(&value),
             _ => return Err(SerError::custom("Map keys must be strings or integers.")),
@@ -277,7 +331,7 @@ impl SerializeMap for MapBuilder {
             .pending_key
             .take()
             .ok_or_else(|| SerError::custom("Map serialized a value without a key."))?;
-        self.values.insert(key, value.serialize(ValueSerializer)?);
+        self.values.insert(key, value.serialize(self.depth)?);
         Ok(())
     }
     fn end(self) -> Result<Value, SerError> {
@@ -287,11 +341,13 @@ impl SerializeMap for MapBuilder {
 
 struct StructBuilder {
     values: Array,
+    depth: ValueSerializer,
 }
 impl StructBuilder {
-    fn new() -> Self {
+    fn new(depth: ValueSerializer, capacity: usize) -> Self {
         Self {
-            values: Array::new(),
+            values: Array::with_capacity(capacity),
+            depth,
         }
     }
     fn field<T: Serialize + ?Sized>(
@@ -299,10 +355,8 @@ impl StructBuilder {
         key: &'static str,
         value: &T,
     ) -> Result<(), SerError> {
-        self.values.insert(
-            Key::from_str_normalized(key),
-            value.serialize(ValueSerializer)?,
-        );
+        self.values
+            .insert(field_key(key), value.serialize(self.depth)?);
         Ok(())
     }
     fn finish(self) -> Value {
@@ -344,7 +398,7 @@ impl SerializeStructVariant for StructVariantBuilder {
 }
 
 fn variant_value(variant: &'static str, value: Value) -> Value {
-    let mut values = Array::new();
+    let mut values = Array::with_capacity(1);
     values.insert_str(variant, value);
     Value::array(values)
 }
