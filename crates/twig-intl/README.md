@@ -30,7 +30,15 @@ Locale tags accept `-` or `_`, optional script subtags, and common POSIX suffixe
 
 ## Regenerating data
 
-Run `node crates/twig-intl/gen/locales.mjs` with Node.js built with full ICU. The script uses Node's built-in `Intl` APIs and regenerates the locale Rust tables and oracle fixtures.
+The generator ships with the crate: `gen/locales.mjs`. It has no npm dependencies, reads Node's built-in `Intl` APIs and rewrites `src/locales/*.rs` and the oracle fixture `tests/cldr.tsv`.
+
+| | |
+| --- | --- |
+| Command | `node gen/locales.mjs` in the crate directory (`node crates/twig-intl/gen/locales.mjs` in the repository) |
+| Runtime the checked-in data came from | Node.js 24.22.1, which carries ICU 78.3 / CLDR 48.0 (`node -p process.versions.icu`) |
+| Reproducibility | with that ICU version the output is byte-identical to the published files; another ICU version yields other data, and the first line of every generated file names the version it came from |
+| `tests/upstream.tsv` | extracted from the upstream Twig fixtures, which only the repository has (submodule `vendor/twig`); elsewhere the generator keeps the packaged file |
+| Check | `cargo test` compares the Rust formatters with `tests/cldr.tsv` |
 
 ## Scope and differences from PHP `intl`
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Regenerates twig-intl locale tables and oracle fixtures from the host Node ICU.
-import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -636,6 +636,9 @@ function fmtDateFormat(locale, options, date) {
 }
 function upstreamFixtures() {
   const fixtureRoot = resolve(ROOT, '../../vendor/twig/extra/intl-extra/Tests/Fixtures');
+  // Only the twig-rs repository carries the upstream fixtures (submodule `vendor/twig`); the
+  // published crate does not, and keeps the `tests/upstream.tsv` it was packaged with.
+  if (!existsSync(fixtureRoot)) return null;
   const supported = new Set([
     'format_number', 'format_currency', 'format_datetime', 'format_date', 'format_time',
     'country_name', 'language_name', 'currency_name', 'currency_symbol', 'locale_name',
@@ -683,5 +686,7 @@ for (const [lang, tag, variants] of LANGS) {
   writeFileSync(join(ROOT, `src/locales/${lang}.rs`), langFile(lang, tag, variants, localeDataByTag));
 }
 writeFileSync(join(ROOT, 'tests/cldr.tsv'), renderClDRFixtures());
-writeFileSync(join(ROOT, 'tests/upstream.tsv'), upstreamFixtures());
+const upstream = upstreamFixtures();
+if (upstream === null) console.log('Kept tests/upstream.tsv: the upstream fixtures (vendor/twig) are not present.');
+else writeFileSync(join(ROOT, 'tests/upstream.tsv'), upstream);
 console.log(`Generated ${LANGS.length} languages from CLDR ${CLDR}: ${regionCodes.length} regions, ${languageCodes.length} languages, ${currencyCodes.length} currencies, ${timeZones.length} zones`);

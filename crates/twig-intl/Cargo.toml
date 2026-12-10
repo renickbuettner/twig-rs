@@ -10,7 +10,8 @@ keywords.workspace = true
 categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-intl"
-include = ["src/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
+# `gen/` is the generator of `src/locales/` and of the oracle fixtures in `tests/`.
+include = ["src/**", "gen/**", "tests/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
 
 [features]
 default = ["all-languages"]
