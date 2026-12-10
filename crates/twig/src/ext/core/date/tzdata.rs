@@ -2,25 +2,71 @@
 
 use super::tzif::Tzif;
 use std::cell::RefCell;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 /// Returns the TZif data of a timezone, or `None` when the name is unknown.
 pub type TzProvider = Box<dyn Fn(&str) -> Option<Vec<u8>>>;
 
+const CACHE_LIMIT: usize = 256;
+
+#[derive(Default)]
+struct TimezoneCache {
+    positive: HashMap<String, Arc<Tzif>>,
+    negative: HashSet<String>,
+}
+
+impl TimezoneCache {
+    fn get(&self, key: &str) -> Option<Arc<Tzif>> {
+        self.positive.get(key).cloned()
+    }
+
+    fn is_negative(&self, name: &str) -> bool {
+        self.negative.contains(name)
+    }
+
+    fn insert_positive(&mut self, key: String, timezone: Arc<Tzif>) {
+        if !self.positive.contains_key(&key) && self.len() >= CACHE_LIMIT {
+            self.clear();
+        }
+        self.positive.insert(key, timezone);
+    }
+
+    fn insert_negative(&mut self, name: String) {
+        if !self.negative.contains(&name) && self.len() >= CACHE_LIMIT {
+            self.clear();
+        }
+        self.negative.insert(name);
+    }
+
+    fn len(&self) -> usize {
+        self.positive.len() + self.negative.len()
+    }
+
+    fn clear(&mut self) {
+        self.positive.clear();
+        self.negative.clear();
+    }
+}
+
 thread_local! {
     static PROVIDER: RefCell<Option<TzProvider>> = const { RefCell::new(None) };
-    static CACHE: RefCell<HashMap<String, Arc<Tzif>>> = RefCell::new(HashMap::new());
+    static CACHE: RefCell<TimezoneCache> = RefCell::new(TimezoneCache::default());
+}
+
+#[cfg(all(test, unix))]
+thread_local! {
+    static SYSTEM_PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Installs (or, with `None`, removes) this thread's timezone data provider.
 pub fn set_tz_provider(provider: Option<TzProvider>) {
-    PROVIDER.with(|p| *p.borrow_mut() = provider);
-    CACHE.with(|c| c.borrow_mut().clear());
+    PROVIDER.with(|current| *current.borrow_mut() = provider);
+    CACHE.with(|cache| cache.borrow_mut().clear());
 }
 
 pub(super) fn has_provider() -> bool {
-    PROVIDER.with(|p| p.borrow().is_some())
+    PROVIDER.with(|provider| provider.borrow().is_some())
 }
 
 pub(super) fn has_system_tzdb() -> bool {
@@ -35,28 +81,75 @@ pub(super) fn has_system_tzdb() -> bool {
 }
 
 pub(super) fn lookup(name: &str) -> Option<Arc<Tzif>> {
-    if let Some(tz) = CACHE.with(|c| c.borrow().get(name).cloned()) {
-        return Some(tz);
+    if CACHE.with(|cache| cache.borrow().is_negative(name)) {
+        return None;
     }
-    if let Some(tz) = PROVIDER
-        .with(|p| p.borrow().as_ref().and_then(|f| f(name)))
+    let provider_key = format!("provider:{name}");
+    if let Some(timezone) = CACHE.with(|cache| cache.borrow().get(&provider_key)) {
+        return Some(timezone);
+    }
+    if let Some(timezone) = PROVIDER
+        .with(|provider| provider.borrow().as_ref().and_then(|load| load(name)))
         .and_then(|bytes| Tzif::parse(&bytes).ok())
         .map(Arc::new)
     {
-        CACHE.with(|c| c.borrow_mut().insert(name.to_owned(), tz.clone()));
-        return Some(tz);
+        CACHE.with(|cache| {
+            cache
+                .borrow_mut()
+                .insert_positive(provider_key, timezone.clone());
+        });
+        return Some(timezone);
     }
+
     #[cfg(unix)]
-    if let Some(tz) = lookup_system(name) {
-        CACHE.with(|c| c.borrow_mut().insert(name.to_owned(), tz.clone()));
-        return Some(tz);
+    {
+        let root = std::path::Path::new("/usr/share/zoneinfo");
+        if let Some(path) = resolve_system_path(root, name) {
+            let key = system_cache_key(&path);
+            if let Some(timezone) = CACHE.with(|cache| cache.borrow().get(&key)) {
+                return Some(timezone);
+            }
+            if let Some(timezone) = read_system_path(&path) {
+                CACHE.with(|cache| {
+                    cache.borrow_mut().insert_positive(key, timezone.clone());
+                });
+                return Some(timezone);
+            }
+        }
     }
+
+    CACHE.with(|cache| cache.borrow_mut().insert_negative(name.to_owned()));
     None
 }
 
 #[cfg(unix)]
+fn system_cache_key(path: &std::path::Path) -> String {
+    format!("system:{}", path.to_string_lossy())
+}
+
+#[cfg(unix)]
+fn read_system_path(path: &std::path::Path) -> Option<Arc<Tzif>> {
+    std::fs::read(path)
+        .ok()
+        .and_then(|bytes| Tzif::parse(&bytes).ok())
+        .map(Arc::new)
+}
+
+#[cfg(all(test, unix))]
 fn lookup_system(name: &str) -> Option<Arc<Tzif>> {
+    lookup_system_at(std::path::Path::new("/usr/share/zoneinfo"), name)
+}
+
+#[cfg(all(test, unix))]
+fn lookup_system_at(root: &std::path::Path, name: &str) -> Option<Arc<Tzif>> {
+    let path = resolve_system_path(root, name)?;
+    read_system_path(&path)
+}
+
+#[cfg(unix)]
+fn resolve_system_path(root: &std::path::Path, name: &str) -> Option<std::path::PathBuf> {
     use std::path::{Path, PathBuf};
+
     if name.is_empty()
         || name.starts_with('/')
         || name.contains("..")
@@ -65,15 +158,6 @@ fn lookup_system(name: &str) -> Option<Arc<Tzif>> {
     {
         return None;
     }
-    let root = Path::new("/usr/share/zoneinfo");
-    let path = root.join(name);
-    if path.is_file()
-        && let Some(tz) = std::fs::read(path)
-            .ok()
-            .and_then(|bytes| Tzif::parse(&bytes).ok())
-    {
-        return Some(Arc::new(tz));
-    }
     let components: Vec<&str> = name.split('/').collect();
     if components
         .iter()
@@ -81,9 +165,18 @@ fn lookup_system(name: &str) -> Option<Arc<Tzif>> {
     {
         return None;
     }
-    fn find(root: &Path, components: &[&str]) -> Option<PathBuf> {
+    #[cfg(test)]
+    SYSTEM_PROBES.with(|count| count.set(count.get() + 1));
+
+    let canonical_root = std::fs::canonicalize(root).ok()?;
+    let direct = canonical_root.join(name);
+    if let Some(path) = canonical_file(&canonical_root, &direct) {
+        return Some(path);
+    }
+
+    fn find(zone_root: &Path, directory: &Path, components: &[&str]) -> Option<PathBuf> {
         let wanted = *components.first()?;
-        for entry in std::fs::read_dir(root).ok()? {
+        for entry in std::fs::read_dir(directory).ok()? {
             let Ok(entry) = entry else {
                 continue;
             };
@@ -94,59 +187,51 @@ fn lookup_system(name: &str) -> Option<Arc<Tzif>> {
             {
                 continue;
             }
-            let path = entry.path();
+            let Ok(candidate) = std::fs::canonicalize(entry.path()) else {
+                continue;
+            };
+            if !candidate.starts_with(zone_root) {
+                continue;
+            }
             if components.len() == 1 {
-                if path.is_file() {
-                    return Some(path);
+                if candidate.is_file() {
+                    return Some(candidate);
                 }
-            } else if entry.file_type().is_ok_and(|kind| kind.is_dir())
-                && let Some(found) = find(&path, &components[1..])
+            } else if candidate.is_dir()
+                && let Some(found) = find(zone_root, &candidate, &components[1..])
             {
                 return Some(found);
             }
         }
         None
     }
-    let path = find(root, &components)?;
-    std::fs::read(path)
-        .ok()
-        .and_then(|bytes| Tzif::parse(&bytes).ok())
-        .map(Arc::new)
+
+    find(&canonical_root, &canonical_root, &components)
+}
+
+#[cfg(unix)]
+fn canonical_file(
+    root: &std::path::Path,
+    candidate: &std::path::Path,
+) -> Option<std::path::PathBuf> {
+    let canonical = std::fs::canonicalize(candidate).ok()?;
+    (canonical.starts_with(root) && canonical.is_file()).then_some(canonical)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::ext::core::date::Zone;
-
-    fn header(version: u8, kinds: u32, chars: u32) -> Vec<u8> {
-        let mut bytes = b"TZif".to_vec();
-        bytes.push(version);
-        bytes.extend([0; 15]);
-        for count in [0u32, 0, 0, 0, kinds, chars] {
-            bytes.extend(count.to_be_bytes());
-        }
-        bytes
-    }
-
-    fn block(types: &[(i32, u8, u8)], chars: &[u8]) -> Vec<u8> {
-        let mut bytes = Vec::new();
-        for (offset, dst, abbr) in types {
-            bytes.extend(offset.to_be_bytes());
-            bytes.push(*dst);
-            bytes.push(*abbr);
-        }
-        bytes.extend(chars);
-        bytes
-    }
+    use crate::ext::core::date::tzif_test_support::tzif;
 
     fn cet_tzif() -> Vec<u8> {
-        let mut bytes = header(b'2', 1, 4);
-        bytes.extend(block(&[(0, 0, 0)], b"UTC\0"));
-        bytes.extend(header(b'2', 2, 9));
-        bytes.extend(block(&[(3600, 0, 0), (7200, 1, 4)], b"CET\0CEST\0"));
-        bytes.extend(b"\nCET-1CEST,M3.5.0,M10.5.0/3\n");
-        bytes
+        tzif(
+            b'2',
+            &[],
+            &[(3600, 0, 0), (7200, 1, 4)],
+            b"CET\0CEST\0",
+            Some("CET-1CEST,M3.5.0,M10.5.0/3"),
+        )
     }
 
     #[test]
@@ -158,8 +243,8 @@ mod tests {
         assert!(has_provider());
         let zone = Zone::parse("Test/Zone");
         assert!(zone.is_ok(), "{zone:?}");
-        let info = zone.map(|z| z.info_at(1_719_792_000));
-        assert_eq!(info.map(|i| (i.offset, i.dst)), Ok((7200, true)));
+        let info = zone.map(|zone| zone.info_at(1_719_792_000));
+        assert_eq!(info.map(|info| (info.offset, info.dst)), Ok((7200, true)));
         assert!(Zone::parse("Nope/Zone").is_err());
         set_tz_provider(None);
         assert!(!has_provider());
@@ -181,6 +266,7 @@ mod tests {
         }
         assert!(Zone::parse("UTC").is_ok() && Zone::parse("+02:00").is_ok());
     }
+
     #[cfg(unix)]
     #[test]
     fn system_lookup_is_case_insensitive_and_rejects_unsafe_names() {
@@ -197,5 +283,73 @@ mod tests {
         if lookup_system("Europe/Paris").is_some() {
             assert!(lookup_system("europe/paris").is_some());
         }
+    }
+
+    #[test]
+    fn repeated_unknown_names_use_the_negative_cache() {
+        set_tz_provider(None);
+        let name = format!("NoSuchTimezone/{}", std::process::id());
+        assert!(lookup(&name).is_none());
+        #[cfg(unix)]
+        let probes_after_first = SYSTEM_PROBES.with(std::cell::Cell::get);
+        assert!(lookup(&name).is_none());
+        #[cfg(unix)]
+        assert_eq!(
+            SYSTEM_PROBES.with(std::cell::Cell::get),
+            probes_after_first,
+            "the second miss should not probe the system database"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn case_spellings_share_one_canonical_cache_entry() {
+        if !has_system_tzdb() {
+            return;
+        }
+        set_tz_provider(None);
+        for name in ["Europe/Paris", "europe/paris", "EUROPE/PARIS"] {
+            assert!(Zone::parse(name).is_ok(), "{name}");
+        }
+        assert_eq!(CACHE.with(|cache| cache.borrow().positive.len()), 1);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn symlinks_must_resolve_inside_the_zoneinfo_root() {
+        use std::os::unix::fs::symlink;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static NEXT_TEMP: AtomicUsize = AtomicUsize::new(0);
+        let temp = std::env::temp_dir().join(format!(
+            "twig-tzdata-{}-{}",
+            std::process::id(),
+            NEXT_TEMP.fetch_add(1, Ordering::Relaxed)
+        ));
+        let root = temp.join("zoneinfo");
+        let outside = temp.join("outside");
+        std::fs::create_dir_all(&root).expect("create test zoneinfo root");
+        std::fs::create_dir_all(&outside).expect("create outside directory");
+        let valid = tzif(0, &[], &[(0, 0, 0)], b"UTC\0", None);
+        let outside_file = outside.join("Zone");
+        std::fs::write(&outside_file, &valid).expect("write outside TZif fixture");
+        symlink(&outside_file, root.join("Escape")).expect("create escaping symlink");
+        let inside_file = root.join("Zone");
+        std::fs::write(&inside_file, &valid).expect("write inside TZif fixture");
+        symlink(&inside_file, root.join("Inside")).expect("create internal symlink");
+
+        assert!(lookup_system_at(&root, "escape").is_none());
+        assert!(lookup_system_at(&root, "Escape").is_none());
+        assert!(lookup_system_at(&root, "inside").is_some());
+        std::fs::remove_dir_all(temp).expect("remove test zoneinfo root");
+    }
+
+    #[test]
+    fn cache_drops_entries_when_full() {
+        let mut cache = TimezoneCache::default();
+        for index in 0..CACHE_LIMIT + 10 {
+            cache.insert_negative(format!("Missing/{index}"));
+        }
+        assert!(cache.len() <= CACHE_LIMIT);
     }
 }

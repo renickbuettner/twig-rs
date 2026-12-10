@@ -10,9 +10,12 @@ pub mod format;
 pub mod interval;
 mod natives;
 pub mod parse;
+mod posix;
 pub mod relative;
 mod tzdata;
 mod tzif;
+#[cfg(test)]
+mod tzif_test_support;
 pub mod zone;
 pub mod zone_value;
 
