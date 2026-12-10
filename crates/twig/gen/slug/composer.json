@@ -1,0 +1,6 @@
+{
+    "require": {
+        "symfony/string": "^8.2",
+        "twig/string-extra": "^3.24"
+    }
+}

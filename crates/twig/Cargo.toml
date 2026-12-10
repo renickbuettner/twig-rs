@@ -10,7 +10,12 @@ keywords.workspace = true
 categories.workspace = true
 readme = "README.md"
 documentation = "https://docs.rs/twig-rs"
-include = ["src/**", "tests/**", "benches/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md"]
+include = [
+    "src/**", "tests/**", "benches/**", "examples/**", "README.md", "LICENSE-MIT", "THIRD_PARTY_NOTICES.md",
+    # The generator and oracle of the slug tables, without the downloaded Unicode files.
+    "gen/slug/*.mjs", "gen/slug/*.md", "gen/slug/*.json", "gen/slug/*.lock", "gen/slug/*.tsv",
+    "gen/slug/*.php", "gen/slug/*.sh", "gen/slug/Containerfile", "gen/slug/icu/*.txt",
+]
 
 [features]
 default = ["unstable-ast", "date"]

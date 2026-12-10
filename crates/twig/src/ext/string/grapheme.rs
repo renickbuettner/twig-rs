@@ -37,11 +37,6 @@ fn properties(ch: char) -> u16 {
     }
 }
 
-#[inline]
-fn is_extend(ch: char) -> bool {
-    properties(ch) & EXTEND != 0
-}
-
 #[derive(Debug)]
 pub(super) struct Graphemes<'a> {
     value: &'a str,
@@ -210,8 +205,4 @@ pub(super) fn offset(value: &str, index: usize) -> usize {
     Graphemes::new(value)
         .nth(index)
         .map_or(value.len(), |range| range.start)
-}
-
-pub(super) fn is_extend_char(ch: char) -> bool {
-    !ch.is_ascii() && is_extend(ch)
 }

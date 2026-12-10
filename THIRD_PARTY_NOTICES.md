@@ -74,6 +74,7 @@ dependencies; the data is covered by the Unicode licence below.
 | Data | Where | Used for |
 | --- | --- | --- |
 | Unicode Character Database 17.0 (grapheme cluster properties) | `crates/twig/src/ext/string/grapheme_data.rs` | `UnicodeString` length, `slice`, `truncate`, `wordwrap` |
+| Unicode Character Database 16.0 (decompositions, combining classes, general categories, scripts) and ICU 78.1 transliteration rules for Cyrillic and Greek (from CLDR; © Unicode, Inc.) | `crates/twig/src/ext/string/translit/data.bin`, rule sources in `crates/twig/gen/slug/icu/` | the built-in slugger of `StringExtension` |
 | Unicode CLDR 48 (locale data: number and date patterns, month, weekday, region, language, currency and zone names) | `crates/twig-intl/src/locales/` | `twig-intl` formatting and display names |
 
 ```
@@ -117,6 +118,38 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 ```
+
+## Symfony String (MIT)
+
+The built-in slugger of `StringExtension` follows the steps of `AsciiSlugger` and
+`UnicodeString::ascii()` and embeds the Latin transliteration table
+`AbstractUnicodeString::TRANSLIT` of symfony/string 8.2.1 (`crates/twig/gen/slug/symfony.json`,
+compiled into `crates/twig/src/ext/string/translit/data.bin`).
+
+```
+Copyright (c) 2019-present Fabien Potencier
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished
+to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+The same table holds 275 measured answers of glibc's `iconv` (`crates/twig/gen/slug/iconv.tsv`):
+which ASCII text it gives for a character. No glibc code or data file is included.
 
 ## Code derived from third-party hash functions
 

@@ -8,7 +8,10 @@ use crate::value::{Value, php};
 use std::sync::Arc;
 
 mod grapheme;
+#[cfg(test)]
+mod oracle_tests;
 mod slug;
+mod translit;
 mod unicode;
 use slug::slugify;
 pub use unicode::UnicodeString;
@@ -23,11 +26,14 @@ type Slugger = Arc<dyn Fn(&str, &str, Option<&str>) -> String>;
 
 /// The `string` extension, providing `slug` and `u` filters.
 ///
-/// The built-in slugger has no Unicode database behind it: it strips diacritics from Latin
-/// letters, transliterates Cyrillic and Greek from a fixed table that ignores the locale, and
-/// drops other scripts. Upstream uses ICU and differs for those scripts; a host that needs its
-/// exact output supplies its own slugger with [`with_slugger`](Self::with_slugger), which is
-/// the `SluggerInterface` argument of `Twig\Extra\String\StringExtension`.
+/// The built-in slugger follows Symfony's `AsciiSlugger`, which upstream uses, for Latin,
+/// Cyrillic and Greek text: the same steps in the same order, with ICU's transliteration
+/// rules for those scripts and the locales that select them (`ru`, `uk`, `be`, `bg`, `sr`,
+/// `mk`, `kk`, `ky`, `mn`, `az`, `tk`, `uz`, `el`, plus `de` and `en`). It is checked against
+/// PHP with intl (ICU 76.1) and glibc `iconv`. Other scripts, such as Han, Hangul, Arabic or
+/// Hebrew, have no rules here and separate words, where upstream transliterates them; a host
+/// that needs those supplies its own slugger with [`with_slugger`](Self::with_slugger), which
+/// is the `SluggerInterface` argument of `Twig\Extra\String\StringExtension`.
 #[derive(Clone, Default)]
 pub struct StringExtension {
     slugger: Option<Slugger>,
@@ -338,15 +344,29 @@ mod tests {
                 "{{ 'Ärger ÖL Übung Straße'|slug }}",
                 "Arger-OL-Ubung-Strasse",
             ),
-            // Pangrams: every Russian letter, the Ukrainian additions, most of the Greek alphabet.
+            // Pangrams, without a locale and with one, as Symfony's AsciiSlugger answers them
+            // (`tests/data/slug` holds the full oracle).
             (
                 "{{ 'Съешь же ещё этих мягких французских булок, да выпей чаю'|slug }}",
-                "Sesh-zhe-eshchyo-etikh-myagkikh-frantsuzskikh-bulok-da-vypei-chayu",
+                "S-es-ze-ese-etih-magkih-francuzskih-bulok-da-vypej-cau",
             ),
-            ("{{ 'Ґанок, їжі є!'|slug('_') }}", "Ganok_yizhi_ye"),
+            (
+                "{{ 'Съешь же ещё этих мягких французских булок, да выпей чаю'|slug('-', 'ru') }}",
+                "S-yesh-zhe-yeshche-etikh-myagkikh-frantsuzskikh-bulok-da-vypei-chayu",
+            ),
+            ("{{ 'Ґанок, їжі є!'|slug('_') }}", "Ganok_izi_e"),
+            ("{{ 'Ґанок, їжі є!'|slug('_', 'uk') }}", "Ganok_izhi_ye"),
             (
                 "{{ 'Ξεσκεπάζω την ψυχοφθόρα βδελυγμία'|slug }}",
-                "Xeskepazo-tin-psychofthora-bdelygmia",
+                "Xeskepazo-ten-psychophthora-bdelygmia",
+            ),
+            (
+                "{{ 'Ξεσκεπάζω την ψυχοφθόρα βδελυγμία'|slug('-', 'el') }}",
+                "Xeskepazo-tin-psikhofthora-vdheligmia",
+            ),
+            (
+                "{{ 'fish & chips @ home'|slug('-', 'en') }}",
+                "fish-and-chips-at-home",
             ),
         ] {
             let rendered = environment
