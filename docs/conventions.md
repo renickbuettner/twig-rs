@@ -29,6 +29,7 @@ Rules for code and docs, and the checks that enforce them. CI is manual-only (se
 | Rustdoc | `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` | rustdoc warnings | yes |
 | wasm job | clippy and tests of `twig-wasm` on wasm32, `tools/wasm-build.sh default minimal full conformance tzdata`, `node --test packages/twig-wasm/test/*.test.js` | wasm package | yes (job `wasm`) |
 | wasm size | `cargo xtask wasm-size-check` | size regressions | yes (job `wasm`) |
+| Documentation site | `cargo xtask site` | every page and every tag example renders | yes (workflow `pages`, which also deploys) |
 | Coverage | `cargo llvm-cov -p twig-rs` | >= 90 % | no |
 
 ## CI feature combinations
