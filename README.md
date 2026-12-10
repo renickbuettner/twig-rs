@@ -204,11 +204,13 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig` | the zero-dependency engine (`twig-rs`) |
 | `crates/twig-embed` | zero-dependency proc macros for `derive` and `embed` |
 | `crates/twig-encoding` | optional WHATWG charset & `convert_encoding` extension (`encoding_rs`) |
+| `crates/twig-markdown` | optional CommonMark / GFM `markdown_to_html` extension (`pulldown-cmark`, safe-by-default) |
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `crates/xtask` | zero-dependency repo checks (`check-file-size`, `check-doc-links`, `wasm-size-check`) |
 | `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
 | `conformance/golden` | checked-in PHP-Twig golden fixtures used by parity tests |
+| `fuzz/` | standalone `cargo-fuzz` targets (lexer, parser, sandboxed render, PCRE) |
 | `bench/`, `examples/`, `packages/` | benchmarks, runnable examples, npm packages |
 | `docs/` | index in [docs/README.md](docs/README.md); layout and data flow in [docs/architecture.md](docs/architecture.md) |
 ## Development

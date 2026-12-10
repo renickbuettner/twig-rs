@@ -51,15 +51,17 @@ team or SensioLabs.
 
 ## Rust dependencies
 
-The core crate (`twig-rs`) and its proc-macro crate (`twig-embed`) have **zero external
-third-party dependencies** in both default and `--all-features` builds.
+The core crate (`twig-rs`) in its default build (as well as with `derive`/`embed`) and its
+proc-macro crate (`twig-embed`) have **zero external third-party dependencies**.
 
-Optional and internal workspace crates use the following third-party crates (transitive
+Optional features and workspace crates use the following third-party crates (transitive
 dependencies carry their own notices; `cargo tree` and `cargo metadata` list them):
 
 | Crate | Workspace member | Licence | Used for |
 | --- | --- | --- | --- |
+| `serde` | `twig-rs` (opt-in feature `serde`) | MIT OR Apache-2.0 | `Value::from_serialize`, `Array::from_serialize`, `render_serialize` |
 | `encoding_rs` | `twig-encoding` (optional extension) | (Apache-2.0 OR MIT) AND BSD-3-Clause | WHATWG charset decoding/encoding and `convert_encoding` |
+| `pulldown-cmark` | `twig-markdown` (optional extension) | MIT | `MarkdownExtension` (`markdown_to_html`) |
 | `jiff-tzdb` | `twig-wasm` (feature `tzdb`), `twig-tzpack` | Unlicense OR MIT | Bundled IANA TZif data for WASM builds without `/usr/share/zoneinfo` |
 | `serde_json` | `twig-conformance` (internal) | MIT OR Apache-2.0 | Conformance fixture harness |
 | `regex` | `twig-conformance` (internal) | MIT OR Apache-2.0 | Conformance fixture harness |
