@@ -18,9 +18,16 @@ The npm package `twig-wasm` has not been published.
   `twig_encoding::install_codec` are gone; adding `EncodingExtension` to one environment no longer
   changes the others. Use `Environment::set_charset_codec` or the `Extension::charset_codec` hook;
   `BytesLoader::with_codec` reads non-UTF-8 sources and `twig_encoding::codec()` provides the handle.
+  The free functions `charset::decode_source` and `charset::encode_output` take the codec as
+  their first argument.
 - A time-zone provider (`TzProvider`) must be `Send + Sync` outside single-threaded wasm.
 - `Limits` has a new public field, `max_regex_backtracks`. A struct literal without
   `..Limits::default()` has to name it.
+- Low-level runtime API: `runtime::Macros` is a struct (was an alias for a `HashMap`), and
+  `apply_calendar` in `ext::core::date::relative` returns `Option<Local>` (`None` on overflow).
+
+This list was derived by hand from the removed and changed `pub` items since 0.1.0; no API
+diff tool was run.
 
 ### Added
 
@@ -67,8 +74,8 @@ New crates:
 - `twig-intl`: a subset of `twig/intl-extra` without third-party dependencies: `format_number`,
   `format_currency`, `format_datetime`, `format_date`, `format_time`, `country_name`,
   `language_name`, `currency_name`, `currency_symbol`, `locale_name`, `timezone_name` and
-  `country_timezones`. CLDR 48 data for 33 languages, one `lang-*` feature per language (all on
-  by default). The date filters sit behind the default feature `datetime`; without it the crate
+  `country_timezones`. CLDR 48 data for 33 languages: English is always compiled in, the other 32 have one `lang-*`
+  feature each (all on by default). The date filters sit behind the default feature `datetime`; without it the crate
   does not need the `date` feature of `twig-rs`. The generator (`gen/locales.mjs`) and the oracle
   tests ship with the crate.
 
@@ -88,7 +95,7 @@ Tooling:
 ### Changed
 
 - `auto_reload` also covers template lookups. The loader's lookup caches are cleared when a
-  render starts and before `load`, `load_template` and `template_exists`, so a template that
+  render starts and in `load`, `load_template` and `template_exists`, so a template that
   appears, vanishes or moves is seen on the next render. Without `auto_reload` nothing changes.
 - `FilesystemLoader::is_fresh`: a template is fresh only while its name still resolves to the
   file it was read from.
@@ -133,7 +140,7 @@ First release on crates.io: `twig-rs`, `twig-embed` and `twig-encoding`.
 - `#[derive(ToValue)]` (new feature `derive`, implied by `embed`; hand-parsed in `twig-embed`, still no dependencies): structs with named fields, generics, lifetimes and const parameters become an eager `Array` (`to_array()`); options `#[twig(rename = "x")]`, `skip`, `flatten`, `crate = "path"`; errors carry the span of the offending token. Tests incl. compile-error cases in `crates/twig-embed-tests`.
 - `ToValue`: by-reference conversion to `Value` (all integer and float types, `char`, strings, `Option`, `Vec`, slices, arrays, `HashMap`/`BTreeMap` with string keys, `&T`/`&mut T`/`Box`/`Rc`/`Arc`, `Array`, `Markup`, `Value`); `context!` converts through it (values are borrowed, not moved), accepts the shorthand `context! { title, items }` and `..parent`. **Behaviour change:** a type that only implements `Into<Value>` is no longer accepted by `context!`; the existing `From` impls are unchanged.
 - In-house insertion-ordered map `value::ordmap` (safe Rust, entries `Vec` plus an open-addressing `u32` index table, hashes stored per entry) replacing the `indexmap` dependency (and `hashbrown`, `equivalent`) behind `Array`; same observable behaviour. Randomised oracle test, `rust-bench map` micro-benchmark, `docs/ordmap.md`.
-- The core crate no longer has any third-party runtime dependency (`foldhash` and `xxhash-rust` removed; only the optional feature crates remain). New `hash` module: `FoldState`, a zero-sized folded-multiply hasher for `Array` (safe Rust, wide and 32-bit multiply flavours, `Array` shrinks from 72 to 64 bytes; found and fixed an even-multiplier clustering weakness with a probe-length test over seven key families), and a scalar `xxh3_64`/`xxh3_128` port that is bit-exact with the reference (37 literal vectors, the upstream `createTemplate` fixture; template names and `EmbeddedLoader` cache keys are unchanged). The native lookup tables use std's default hasher. `THIRD_PARTY_NOTICES.md` now carries the foldhash (Zlib), xxHash (BSD-2-Clause) and xxhash-rust (BSL-1.0) attributions that were missing. Performance gate and driver: `docs/hashing.md`, `bench/hash-gate.py`.
+- The core crate no longer has any third-party runtime dependency (`foldhash` and `xxhash-rust` removed). New `hash` module: `FoldState`, a zero-sized folded-multiply hasher for `Array` (safe Rust, wide and 32-bit multiply flavours, `Array` shrinks from 72 to 64 bytes; found and fixed an even-multiplier clustering weakness with a probe-length test over seven key families), and a scalar `xxh3_64`/`xxh3_128` port that is bit-exact with the reference (37 literal vectors, the upstream `createTemplate` fixture; template names and `EmbeddedLoader` cache keys are unchanged). The native lookup tables use std's default hasher. `THIRD_PARTY_NOTICES.md` now carries the foldhash (Zlib), xxHash (BSD-2-Clause) and xxhash-rust (BSL-1.0) attributions that were missing. Performance gate and driver: `docs/hashing.md`, `bench/hash-gate.py`.
 - Optional byte-bounded template cache: `EnvironmentOptions::template_cache_limit: Option<CacheLimit>`
   (`CacheLimit::bytes`/`mib`), `Environment::cache_stats()` (entries, estimated bytes, hits, misses,
   evictions). Read-locked lookups with CLOCK eviction (no write per hit), single-flight compiles,
