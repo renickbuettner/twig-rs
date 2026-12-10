@@ -1,6 +1,6 @@
 {
   "name": "twig-wasm",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "Twig 3.31 templates for JavaScript: a from-scratch Rust engine compiled to WebAssembly",
   "keywords": [
     "twig",
@@ -69,5 +69,6 @@
     "test:node20": "mise exec node@20 -- node --test test/*.test.js",
     "size": "bash ../../tools/wasm-size-check.sh",
     "bench": "node bench/bench.mjs"
-  }
+  },
+  "homepage": "https://renickbuettner.github.io/twig-rs/"
 }

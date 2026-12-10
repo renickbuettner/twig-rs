@@ -1,8 +1,13 @@
 {
   "name": "twig-react",
-  "version": "0.0.0",
+  "version": "0.2.0",
   "description": "React bindings for twig-wasm: a <TwigTemplate> component and a useTwig hook",
-  "keywords": ["twig", "react", "template", "wasm"],
+  "keywords": [
+    "twig",
+    "react",
+    "template",
+    "wasm"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,7 +25,10 @@
     },
     "./package.json": "./package.json"
   },
-  "files": ["src", "README.md"],
+  "files": [
+    "src",
+    "README.md"
+  ],
   "engines": {
     "node": ">=20"
   },
@@ -29,11 +37,12 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "twig-wasm": "*"
+    "twig-wasm": "^0.2.0"
   },
   "devDependencies": {
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "twig-wasm": "file:../twig-wasm"
-  }
+  },
+  "homepage": "https://renickbuettner.github.io/twig-rs/"
 }
