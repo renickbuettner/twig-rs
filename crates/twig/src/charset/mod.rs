@@ -113,6 +113,21 @@ pub fn encode_output(text: &str, charset: &str, policy: Unmappable) -> Result<Ve
     Ok(text.as_bytes().to_vec())
 }
 
+/// Encodes rendered text to `charset`, reusing its allocation when UTF-8 is used.
+pub fn encode_output_owned(
+    text: String,
+    charset: &str,
+    policy: Unmappable,
+) -> Result<Vec<u8>, Error> {
+    if let Some(codec) = registered_codec() {
+        return codec.encode_output(&text, charset, policy);
+    }
+    if !is_utf8(charset) {
+        return Err(unknown(charset));
+    }
+    Ok(text.into_bytes())
+}
+
 pub(crate) fn decode_for_escape(bytes: &[u8], charset: &str) -> Option<String> {
     if let Some(codec) = registered_codec() {
         return codec.decode_for_escape(bytes, charset);

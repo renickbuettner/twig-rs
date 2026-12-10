@@ -75,8 +75,8 @@ impl<'e> TemplateRef<'e> {
     /// Renders and encodes the output to the environment charset (`options().charset`).
     pub fn render_bytes(&self, context: &Array) -> Result<Vec<u8>, Error> {
         let text = self.render(context)?;
-        crate::charset::encode_output(
-            &text,
+        crate::charset::encode_output_owned(
+            text,
             &self.env.options().charset,
             self.env.core_config().unmappable,
         )

@@ -102,6 +102,24 @@ impl Interp<'_> {
                 &dynamic
             }
         };
+        let line = node.line();
+        if let Some(macro_node) = ns.macro_node(name)
+            && let Lowered::Macro(def) = &lower::meta(macro_node, self.env).op
+            && def.sig.variadic.is_none()
+            && node.node("arguments").is_none_or(Self::is_positional_only)
+        {
+            let arguments = node.node("arguments");
+            let count = arguments.map_or(0, |args| args.children().len() / 2);
+            let required = def
+                .sig
+                .args
+                .iter()
+                .rposition(|arg| !arg.has_default)
+                .map_or(0, |index| index + 1);
+            if count >= required && count <= def.sig.args.len() {
+                return self.invoke_macro_positional(&ns, macro_node, def, arguments, scope, line);
+            }
+        }
         let args = match node.node("arguments") {
             Some(a) => match self.eval(a, scope)? {
                 Value::Array(arr) => arr,
@@ -109,10 +127,77 @@ impl Interp<'_> {
             },
             None => empty_array(),
         };
-        let line = node.line();
         self.line = line;
         let result = self.macro_call(&ns, name, &args, scope, line);
         // A failure inside the macro is located at the call site (`Error::guess()`).
+        self.line = line;
+        result
+    }
+
+    fn is_positional_only(arguments: &Node) -> bool {
+        let items = arguments.children();
+        items.len().is_multiple_of(2)
+            && items
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .enumerate()
+                .all(|(index, pair)| {
+                    let key = &pair[0].1;
+                    let value = &pair[1].1;
+                    key.kind() == K::ConstantExpression
+                        && key.attr("value").and_then(|value| value.as_int()) == Some(index as i64)
+                        && !matches!(value.kind(), K::SpreadUnary | K::EmptyExpression)
+                })
+    }
+
+    fn invoke_macro_positional(
+        &mut self,
+        owner: &Arc<Template>,
+        node: &Node,
+        def: &super::lower::MacroDef,
+        arguments: Option<&Node>,
+        caller: &mut Scope,
+        line: usize,
+    ) -> Result<Value, Error> {
+        let globals = self.env.globals();
+        let mut ctx = Array::with_capacity(def.sig.args.len() + 1 + globals.len());
+        let count = arguments.map_or(0, |args| args.children().len() / 2);
+        if let Some(arguments) = arguments {
+            for (index, pair) in arguments.children().as_chunks::<2>().0.iter().enumerate() {
+                let value = self.eval(&pair[1].1, caller)?;
+                ctx.insert(def.keys[index].clone(), value);
+            }
+            if ctx.depth() >= self.limits.max_value_depth {
+                return Err(self.runtime_error(
+                    caller,
+                    format!(
+                        "Arrays cannot be nested more than {} levels deep.",
+                        self.limits.max_value_depth
+                    ),
+                    arguments.line(),
+                ));
+            }
+        }
+        self.line = line;
+        let result = (|| {
+            self.ensure_security_checked(owner)?;
+            let mut scope = Scope::new(empty_array(), owner.clone());
+            scope.in_macro = true;
+            scope.macros = self.macros_of(owner);
+            for (arg, key) in def.sig.args.iter().zip(&def.keys).skip(count) {
+                let value = self.eval(&arg.default, &mut scope)?;
+                ctx.insert(key.clone(), value);
+            }
+            ctx.insert(def.bucket_key.clone(), Value::Array(empty_array()));
+            for (key, value) in globals.iter() {
+                if !ctx.contains_key(key) {
+                    ctx.insert(key.clone(), value.clone());
+                }
+            }
+            scope.ctx = Arc::new(ctx);
+            self.run_macro(node, def, scope)
+        })();
         self.line = line;
         result
     }
@@ -358,6 +443,15 @@ impl Interp<'_> {
             }
         }
         scope.ctx = Arc::new(ctx);
+        self.run_macro(node, def, scope)
+    }
+
+    fn run_macro(
+        &mut self,
+        node: &Node,
+        def: &super::lower::MacroDef,
+        mut scope: Scope,
+    ) -> Result<Value, Error> {
         let Some(body) = node.node("body") else {
             return Ok(Value::str(""));
         };

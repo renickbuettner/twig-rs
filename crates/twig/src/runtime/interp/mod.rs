@@ -17,7 +17,7 @@ mod sandbox;
 mod stmt;
 mod tests_expr;
 
-use super::scope::{BlockTable, Scope};
+use super::scope::{BlockTable, Scope, empty_blocks};
 use super::template::Template;
 use crate::ast::LINE_UNKNOWN;
 use crate::deprecation::Deprecation;
@@ -299,7 +299,7 @@ impl<'e> Interp<'e> {
 
     pub(crate) fn render(&mut self, tpl: &Arc<Template>, context: Array) -> Result<String, Error> {
         let mut scope = Scope::new(context, tpl.clone());
-        self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
+        self.display(tpl, &mut scope, empty_blocks())?;
         self.add_output_bytes(0)?;
         Ok(self.take_output())
     }
@@ -310,7 +310,7 @@ impl<'e> Interp<'e> {
         context: Array,
     ) -> Result<(), Error> {
         let mut scope = Scope::new(context, tpl.clone());
-        self.display(tpl, &mut scope, Arc::new(BlockTable::new()))?;
+        self.display(tpl, &mut scope, empty_blocks())?;
         self.add_output_bytes(0)
     }
 

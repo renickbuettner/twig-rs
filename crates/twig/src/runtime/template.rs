@@ -1,8 +1,9 @@
 //! A loaded template: the parsed module and what the interpreter needs from it.
 
-use crate::ast::Node;
+use crate::ast::{Node, NodeKind};
 use crate::deprecation::Deprecation;
 use crate::source::Source;
+use std::collections::HashMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -20,19 +21,52 @@ pub struct Template {
     pub(crate) name: String,
     pub(crate) source: Source,
     pub(crate) node: Node,
+    block_indices: HashMap<String, (usize, usize)>,
+    macro_indices: HashMap<String, usize>,
     pub(crate) deprecations: Vec<Deprecation>,
 }
 
 impl Template {
     pub(crate) fn new(source: Source, node: Node, deprecations: Vec<Deprecation>) -> Self {
-        Template {
+        Self::with_index(source, node, deprecations, None)
+    }
+
+    fn with_index(
+        source: Source,
+        node: Node,
+        deprecations: Vec<Deprecation>,
+        index: Option<i64>,
+    ) -> Self {
+        let mut block_indices = HashMap::new();
+        if let Some(blocks) = node.node("blocks") {
+            for (block_index, (name, wrapper)) in blocks.children().iter().enumerate() {
+                if let Some(child_index) = wrapper
+                    .children()
+                    .iter()
+                    .position(|(_, child)| child.kind() == NodeKind::BlockNode)
+                {
+                    block_indices
+                        .entry(name.clone())
+                        .or_insert((block_index, child_index));
+                }
+            }
+        }
+        let mut macro_indices = HashMap::new();
+        if let Some(macros) = node.node("macros") {
+            for (index, (name, _)) in macros.children().iter().enumerate() {
+                macro_indices.entry(name.clone()).or_insert(index);
+            }
+        }
+        Self {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
-            index: None,
+            index,
             embeds: super::embed::Embeds::None,
             usage: std::sync::OnceLock::new(),
             name: source.name().to_owned(),
             source,
             node,
+            block_indices,
+            macro_indices,
             deprecations,
         }
     }
@@ -45,9 +79,7 @@ impl Template {
 
     /// An embedded template (`{% embed %}`): shares the host source, runs its own module.
     pub(crate) fn embedded(source: Source, node: Node, index: i64) -> Self {
-        let mut t = Template::new(source, node, Vec::new());
-        t.index = Some(index);
-        t
+        Self::with_index(source, node, Vec::new(), Some(index))
     }
 
     pub(crate) fn embedded_template(&self, index: i64) -> Option<Arc<Template>> {
@@ -84,18 +116,25 @@ impl Template {
     }
 
     pub(crate) fn block(&self, name: &str) -> Option<&Node> {
-        let wrapper = self.node.node("blocks")?.node(name)?;
-        // The module stores each block as `BodyNode[BlockNode]`.
-        wrapper
+        let (block_index, child_index) = *self.block_indices.get(name)?;
+        self.node
+            .node("blocks")?
             .children()
-            .iter()
-            .map(|(_, n)| n)
-            .find(|n| n.kind() == crate::ast::NodeKind::BlockNode)
+            .get(block_index)?
+            .1
+            .children()
+            .get(child_index)
+            .map(|(_, block)| block)
     }
 
     /// The macro declared as `name` (`MacroNode`), exact name only.
     pub(crate) fn macro_node(&self, name: &str) -> Option<&Node> {
-        self.node.node("macros")?.node(name)
+        let index = *self.macro_indices.get(name)?;
+        self.node
+            .node("macros")?
+            .children()
+            .get(index)
+            .map(|(_, node)| node)
     }
 
     pub(crate) fn macros(&self) -> Vec<(&str, &Node)> {
