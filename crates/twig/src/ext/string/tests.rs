@@ -123,3 +123,120 @@ fn truncation_wrapping_and_named_arguments() {
     assert_eq!(value.method_params("endsWith"), Some(vec!["suffix".into()]));
     assert_eq!(value.method_params("missing"), None);
 }
+
+#[test]
+fn unicode_behavior_regression_rows() {
+    #[derive(Clone, Copy)]
+    enum Expected {
+        Text(&'static str),
+        Bool(bool),
+        Int(i64),
+    }
+
+    let cases: &[(&str, &str, Vec<Value>, Expected)] = &[
+        (
+            "abcdef",
+            "truncate",
+            vec![Value::from(5), Value::from("...")],
+            Expected::Text("ab..."),
+        ),
+        (
+            "abcdef",
+            "truncate",
+            vec![Value::from(2), Value::from("...")],
+            Expected::Text("ab"),
+        ),
+        (
+            "abc",
+            "replace",
+            vec![Value::from(""), Value::from("x")],
+            Expected::Text("abc"),
+        ),
+        (
+            "abc",
+            "startsWith",
+            vec![Value::from("")],
+            Expected::Bool(false),
+        ),
+        (
+            "abc",
+            "endsWith",
+            vec![Value::from("")],
+            Expected::Bool(false),
+        ),
+        (
+            "abc",
+            "containsAny",
+            vec![Value::from("")],
+            Expected::Bool(false),
+        ),
+        (
+            "\0\u{feff}\u{a0} text \u{a0}\u{feff}\0",
+            "trim",
+            vec![],
+            Expected::Text("text"),
+        ),
+        (
+            "\0\u{feff}\u{a0} text",
+            "trimStart",
+            vec![],
+            Expected::Text("text"),
+        ),
+        (
+            "text \u{a0}\u{feff}\0",
+            "trimEnd",
+            vec![],
+            Expected::Text("text"),
+        ),
+        ("e\u{301}", "length", vec![], Expected::Int(1)),
+        ("👩‍👩‍👧‍👦", "length", vec![], Expected::Int(1)),
+        ("🇺🇸", "length", vec![], Expected::Int(1)),
+        ("각", "length", vec![], Expected::Int(1)),
+        ("❤️", "length", vec![], Expected::Int(1)),
+        (
+            "A👩🏽‍🚀Z",
+            "slice",
+            vec![Value::from(1), Value::from(1)],
+            Expected::Text("👩🏽‍🚀"),
+        ),
+        (
+            "e\u{301}abcd",
+            "truncate",
+            vec![Value::from(4), Value::from("...")],
+            Expected::Text("e\u{301}..."),
+        ),
+        (
+            "e\u{301}a",
+            "wordwrap",
+            vec![Value::from(1), Value::from("|"), Value::Bool(true)],
+            Expected::Text("e\u{301}|a"),
+        ),
+    ];
+    for (input, method, args, expected) in cases {
+        let actual = invoke(&UnicodeString((*input).into()), method, args);
+        match expected {
+            Expected::Text(expected) => assert_eq!(text(actual), *expected, "{method}: {input:?}"),
+            Expected::Bool(expected) => {
+                assert_eq!(actual, Value::Bool(*expected), "{method}: {input:?}")
+            }
+            Expected::Int(expected) => {
+                assert_eq!(actual, Value::Int(*expected), "{method}: {input:?}")
+            }
+        }
+    }
+}
+
+#[test]
+fn long_unbroken_wordwrap_is_linear() {
+    use std::time::{Duration, Instant};
+
+    let input = "a".repeat(100_000);
+    let started = Instant::now();
+    let wrapped = text(invoke(
+        &UnicodeString(input),
+        "wordwrap",
+        &[Value::from(1), Value::from("|"), Value::Bool(true)],
+    ));
+    assert!(started.elapsed() < Duration::from_secs(1));
+    assert_eq!(wrapped, format!("{}a", "a|".repeat(99_999)));
+}

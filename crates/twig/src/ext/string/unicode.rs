@@ -1,12 +1,15 @@
 //! Chainable Unicode string wrapper and its methods.
 
-use super::{split_words, title, wordwrap};
+use super::{grapheme, split_words, title, wordwrap};
 use crate::error::Error;
 use crate::value::{Access, Object, Value, php};
 use std::any::Any;
 use std::sync::Arc;
 
 /// A chainable string object returned by the `u` filter.
+///
+/// Strings are segmented by extended grapheme cluster, but construction does not normalize
+/// Unicode to NFC; canonically equivalent inputs may therefore retain different byte forms.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnicodeString(String);
 
@@ -48,19 +51,30 @@ impl UnicodeString {
             "replace" => {
                 let from = string_arg(args, 0, "")?;
                 let to = string_arg(args, 1, "")?;
-                Ok(string_object(self.0.replace(&from, &to)))
+                let replaced = if from.is_empty() {
+                    self.0.clone()
+                } else {
+                    self.0.replace(&from, &to)
+                };
+                Ok(string_object(replaced))
             }
             "startsWith" | "endsWith" => {
                 let value = string_arg(args, 0, "")?;
-                Ok(Value::Bool(if method == "startsWith" {
-                    self.0.starts_with(&value)
-                } else {
-                    self.0.ends_with(&value)
-                }))
+                Ok(Value::Bool(
+                    !value.is_empty()
+                        && if method == "startsWith" {
+                            self.0.starts_with(&value)
+                        } else {
+                            self.0.ends_with(&value)
+                        },
+                ))
             }
             "containsAny" => {
-                let contains =
-                    |value: &Value| value.as_str().is_some_and(|needle| self.0.contains(needle));
+                let contains = |value: &Value| {
+                    value
+                        .as_str()
+                        .is_some_and(|needle| !needle.is_empty() && self.0.contains(needle))
+                };
                 Ok(Value::Bool(match args.first() {
                     Some(Value::Array(values)) => values.values().any(contains),
                     Some(value) => contains(value),
@@ -68,7 +82,7 @@ impl UnicodeString {
                 }))
             }
             "length" => Ok(Value::Int(
-                i64::try_from(self.0.chars().count()).unwrap_or(i64::MAX),
+                i64::try_from(grapheme::count(&self.0)).unwrap_or(i64::MAX),
             )),
             "toString" => Ok(Value::from(self.0.clone())),
             _ => Err(Error::runtime("Unknown UnicodeString method.")),
@@ -141,34 +155,47 @@ fn truncate_string(value: &str, args: &[Value]) -> Result<String, Error> {
     let length = usize::try_from(length).unwrap_or(usize::MAX);
     let ellipsis = string_arg(args, 1, "")?;
     let cut = args.get(2).map(php::truthy).unwrap_or(true);
-    if value.chars().count() <= length {
+    let total = grapheme::count(value);
+    if total <= length {
         return Ok(value.to_owned());
     }
-    let mut end = char_offset(value, length);
-    if !cut
-        && value
-            .chars()
-            .nth(length)
-            .is_some_and(|ch| !ch.is_whitespace())
-        && let Some((offset, _)) = value[..end]
-            .char_indices()
-            .rev()
-            .find(|(_, ch)| ch.is_whitespace())
-    {
-        end = offset;
+    let ellipsis_length = grapheme::count(&ellipsis);
+    let (prefix_length, suffix) = if ellipsis_length <= length {
+        (length - ellipsis_length, ellipsis.as_str())
+    } else {
+        (length, "")
+    };
+    let mut end = grapheme::offset(value, prefix_length);
+    if !cut {
+        let next = grapheme::Graphemes::new(value).nth(prefix_length);
+        if next
+            .as_ref()
+            .is_some_and(|range| !value[range.clone()].chars().all(char::is_whitespace))
+        {
+            let mut last_whitespace = None;
+            for range in grapheme::Graphemes::new(&value[..end]) {
+                if value[range.clone()].chars().all(char::is_whitespace) {
+                    last_whitespace = Some(range.start);
+                }
+            }
+            if let Some(offset) = last_whitespace {
+                end = offset;
+            }
+        }
     }
-    Ok(format!("{}{}", &value[..end], ellipsis))
+    let mut result = String::with_capacity(end + suffix.len());
+    result.push_str(&value[..end]);
+    result.push_str(suffix);
+    Ok(result)
 }
 
 fn trim_string(value: &str, method: &str, args: &[Value]) -> Result<String, Error> {
+    const DEFAULT_CHARS: &str = "\0\t\n\x0b\x0c\r \u{a0}\u{feff}";
     let mask = match args.first() {
         None | Some(Value::Null) => None,
         Some(chars) => Some(php::to_php_string(&Access::open(), chars).map_err(Error::from)?),
     };
-    let matches = |ch: char| {
-        mask.as_deref()
-            .map_or_else(|| ch.is_whitespace(), |set| set.contains(ch))
-    };
+    let matches = |ch: char| mask.as_deref().unwrap_or(DEFAULT_CHARS).contains(ch);
     Ok(match method {
         "trimStart" => value.trim_start_matches(matches),
         "trimEnd" => value.trim_end_matches(matches),
@@ -178,7 +205,7 @@ fn trim_string(value: &str, method: &str, args: &[Value]) -> Result<String, Erro
 }
 
 fn slice_string(value: &str, args: &[Value]) -> String {
-    let count = value.chars().count();
+    let count = grapheme::count(value);
     let total = count.min(i64::MAX as usize) as i64;
     let start = args.first().map(php::to_int).unwrap_or(0);
     let start = if start < 0 {
@@ -195,8 +222,8 @@ fn slice_string(value: &str, args: &[Value]) -> String {
                 .min(count),
         },
     };
-    let begin = char_offset(value, start);
-    value[begin..char_offset(value, end.max(start).min(count))].to_owned()
+    let begin = grapheme::offset(value, start);
+    value[begin..grapheme::offset(value, end.max(start).min(count))].to_owned()
 }
 
 const METHODS: &[&str] = &[
@@ -224,13 +251,6 @@ fn canonical_method(name: &str) -> Option<&'static str> {
         .iter()
         .copied()
         .find(|method| method.eq_ignore_ascii_case(name))
-}
-
-fn char_offset(value: &str, index: usize) -> usize {
-    value
-        .char_indices()
-        .nth(index)
-        .map_or(value.len(), |(offset, _)| offset)
 }
 
 fn upper_first(value: &str) -> String {
