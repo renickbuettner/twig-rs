@@ -172,3 +172,47 @@ fn missing_encoding_extension_is_named_in_the_error() {
         "{msg}"
     );
 }
+
+#[test]
+fn named_arguments_bind_like_positional_ones_and_keep_their_errors() {
+    for (template, expected) in [
+        // Named, mixed and reordered arguments reach the same parameters as positional ones.
+        ("{{ 1234.5|number_format(2, ',', '.') }}", "1.234,50"),
+        (
+            "{{ 1234.5|number_format(decimal=2, decimal_point=',', thousand_sep='.') }}",
+            "1.234,50",
+        ),
+        (
+            "{{ 1234.5|number_format(thousand_sep='.', decimal=2, decimal_point=',') }}",
+            "1.234,50",
+        ),
+        (
+            "{{ 1234.5|number_format(2, thousand_sep=' ') }}",
+            "1 234.50",
+        ),
+        // Skipped parameters keep their defaults; variadic extras stay in order.
+        ("{{ 'a,b,c'|split(',', limit=2)|join('|') }}", "a|b,c"),
+        ("{{ max(3, 9, 4) }}{{ range(low=1, high=3)|join }}", "9123"),
+        // Arguments are still evaluated left to right, once each.
+        (
+            "{% set n = 0 %}{{ 'x'|replace(from={(n): 'a', 'x': 'y'}) }}",
+            "y",
+        ),
+    ] {
+        assert_eq!(out(&env(template)), expected, "{template}");
+    }
+    for (template, message) in [
+        (
+            "{{ 1|number_format(nope=2) }}",
+            "Unknown argument \"nope\" for filter \"number_format",
+        ),
+        ("{{ 1|number_format(2, decimal=3) }}", "is defined twice"),
+        (
+            "{{ 1|number_format(decimal=2, ',') }}",
+            "Positional arguments cannot be used after named arguments",
+        ),
+    ] {
+        let error = out(&env(template));
+        assert!(error.contains(message), "{template}: {error}");
+    }
+}

@@ -103,6 +103,26 @@ impl Interp<'_> {
             Value::Str(s) => self.echo(s),
             Value::Markup(m) => self.echo(m.content()),
             Value::Null | Value::Bool(false) => Ok(()),
+            Value::Float(f) => {
+                if self.out.len() == 1 && self.writer.is_some() {
+                    self.scratch.clear();
+                    php::float_to_string_into(*f, &mut self.scratch);
+                    let len = self.scratch.len();
+                    self.add_output_bytes(len)?;
+                    if let Some(writer) = &mut self.writer {
+                        writer
+                            .write_all(self.scratch.as_bytes())
+                            .map_err(|e| Error::runtime(format!("Output write failed: {e}")))?;
+                    }
+                    Ok(())
+                } else if let Some(buf) = self.out.last_mut() {
+                    let start = buf.len();
+                    php::float_to_string_into(*f, buf);
+                    self.finish_output_write(start)
+                } else {
+                    Ok(())
+                }
+            }
             Value::Int(i) => {
                 use std::fmt::Write;
                 if self.out.len() == 1 && self.writer.is_some() {

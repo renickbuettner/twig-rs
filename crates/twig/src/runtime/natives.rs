@@ -212,8 +212,7 @@ pub enum Arg {
     /// A named argument.
     Named(String, Value),
 }
-
-fn normalize(name: &str) -> String {
+pub(crate) fn normalize(name: &str) -> String {
     name.replace('_', "").to_ascii_lowercase()
 }
 

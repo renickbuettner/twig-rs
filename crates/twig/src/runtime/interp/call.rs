@@ -1,12 +1,13 @@
 //! Filter, function and test calls.
 
 use super::Interp;
+use super::call_plan::{ArgBinding, CallPlan};
 use super::lower::{self, CallInfo, Lowered};
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::error::Error;
 use crate::runtime::natives::{Arg, Call, Native, bind, precheck};
 use crate::runtime::scope::Scope;
-use crate::value::Value;
+use crate::value::{Array, Key, Value};
 
 fn is_positional(key: &str) -> bool {
     !key.is_empty() && key.bytes().all(|b| b.is_ascii_digit())
@@ -57,6 +58,68 @@ impl Interp<'_> {
             }
         }
         Ok(out)
+    }
+
+    fn eval_planned_args(
+        &mut self,
+        plan: &CallPlan,
+        native: &Native,
+        leading: Option<Value>,
+        args: Option<&Node>,
+        scope: &mut Scope,
+    ) -> Result<Vec<Value>, Error> {
+        let n_params = native.params.list.len();
+        let mut bound = Vec::with_capacity(n_params + usize::from(native.params.variadic));
+        bound.extend(
+            native
+                .params
+                .list
+                .iter()
+                .map(|param| param.default.clone().unwrap_or(Value::Null)),
+        );
+        let mut extra_pos = Vec::new();
+        if let Some(value) = leading {
+            if n_params > 0 {
+                bound[0] = value;
+            } else if plan.leading_extra {
+                extra_pos.push(value);
+            }
+        }
+        let mut extra_named = Vec::new();
+        if let Some(args) = args {
+            for ((key, node), binding) in args.children().iter().zip(&plan.bindings) {
+                let value = self.eval(node, scope)?;
+                match binding {
+                    ArgBinding::Slot(index) => bound[*index] = value,
+                    ArgBinding::ExtraPosition => extra_pos.push(value),
+                    ArgBinding::ExtraNamed => extra_named.push((key.as_str(), value)),
+                    ArgBinding::Ignore => {}
+                }
+            }
+        }
+        if native.params.variadic {
+            let mut extra = Array::from_list(extra_pos);
+            for (name, value) in extra_named {
+                extra.insert(Key::from_str_normalized(name), value);
+            }
+            bound.push(Value::array(extra));
+        }
+        Ok(bound)
+    }
+
+    fn precheck_plan(&self, plan: &CallPlan, node: &Node, scope: &Scope) -> Result<(), Error> {
+        let Some((error, idx)) = &plan.precheck_error else {
+            return Ok(());
+        };
+        let line = idx
+            .and_then(|i| {
+                node.node("arguments")?
+                    .children()
+                    .get(i)
+                    .map(|(_, node)| node.line())
+            })
+            .unwrap_or_else(|| node.line());
+        Err(error.clone().at_line(line).in_source(&scope.tpl.source))
     }
 
     /// Validates named arguments before evaluating any argument expression.
@@ -118,6 +181,19 @@ impl Interp<'_> {
     ) -> Result<Value, Error> {
         let bound = bind(&native.params, leading, args, kind, name)
             .map_err(|e| e.at_line(node.line()).in_source(&scope.tpl.source))?;
+        self.run_native_bound(native, bound, name, wildcards, node, scope)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn run_native_bound(
+        &mut self,
+        native: &Native,
+        bound: Vec<Value>,
+        name: &str,
+        wildcards: &[String],
+        node: &Node,
+        scope: &mut Scope,
+    ) -> Result<Value, Error> {
         self.line = node.line();
         let line = node.line();
         let mut call = Call {
@@ -170,15 +246,44 @@ impl Interp<'_> {
     }
 
     pub(crate) fn eval_filter(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
-        if let Lowered::Call(info) = &lower::meta(node, self.env).op
-            && info.fast
-            && let Some(native) = &info.native
-        {
-            let input = match node.node("node") {
-                Some(n) => self.eval(n, scope)?,
-                None => Value::Null,
-            };
-            return self.run_fast(info, native, Some(input), node, scope);
+        let info = match &lower::meta(node, self.env).op {
+            Lowered::Call(info) => Some(info),
+            _ => None,
+        };
+        if let Some(info) = info {
+            if info.fast
+                && let Some(native) = &info.native
+            {
+                let input = match node.node("node") {
+                    Some(n) => self.eval(n, scope)?,
+                    None => Value::Null,
+                };
+                return self.run_fast(info, native, Some(input), node, scope);
+            }
+            if let (Some(native), Some(plan)) = (&info.native, &info.plan) {
+                self.precheck_plan(plan, node, scope)?;
+                if plan.valid {
+                    let input = match node.node("node") {
+                        Some(n) => self.eval(n, scope)?,
+                        None => Value::Null,
+                    };
+                    let bound = self.eval_planned_args(
+                        plan,
+                        native,
+                        Some(input),
+                        node.node("arguments"),
+                        scope,
+                    )?;
+                    return self.run_native_bound(
+                        native,
+                        bound,
+                        &info.name,
+                        &info.wildcards,
+                        node,
+                        scope,
+                    );
+                }
+            }
         }
         let Some(Attr::Filter(filter)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("filter without callable"));
@@ -214,11 +319,31 @@ impl Interp<'_> {
     }
 
     pub(crate) fn eval_function(&mut self, node: &Node, scope: &mut Scope) -> Result<Value, Error> {
-        if let Lowered::Call(info) = &lower::meta(node, self.env).op
-            && info.fast
-            && let Some(native) = &info.native
-        {
-            return self.run_fast(info, native, None, node, scope);
+        let info = match &lower::meta(node, self.env).op {
+            Lowered::Call(info) => Some(info),
+            _ => None,
+        };
+        if let Some(info) = info {
+            if info.fast
+                && let Some(native) = &info.native
+            {
+                return self.run_fast(info, native, None, node, scope);
+            }
+            if let (Some(native), Some(plan)) = (&info.native, &info.plan) {
+                self.precheck_plan(plan, node, scope)?;
+                if plan.valid {
+                    let bound =
+                        self.eval_planned_args(plan, native, None, node.node("arguments"), scope)?;
+                    return self.run_native_bound(
+                        native,
+                        bound,
+                        &info.name,
+                        &info.wildcards,
+                        node,
+                        scope,
+                    );
+                }
+            }
         }
         let Some(Attr::Function(function)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("function without callable"));
@@ -255,11 +380,35 @@ impl Interp<'_> {
         input: Value,
         scope: &mut Scope,
     ) -> Result<Value, Error> {
-        if let Lowered::Call(info) = &lower::meta(node, self.env).op
-            && info.fast
-            && let Some(native) = &info.native
-        {
-            return self.run_fast(info, native, Some(input), node, scope);
+        let info = match &lower::meta(node, self.env).op {
+            Lowered::Call(info) => Some(info),
+            _ => None,
+        };
+        if let Some(info) = info {
+            if info.fast
+                && let Some(native) = &info.native
+            {
+                return self.run_fast(info, native, Some(input), node, scope);
+            }
+            if let (Some(native), Some(plan)) = (&info.native, &info.plan)
+                && plan.valid
+            {
+                let bound = self.eval_planned_args(
+                    plan,
+                    native,
+                    Some(input),
+                    node.node("arguments"),
+                    scope,
+                )?;
+                return self.run_native_bound(
+                    native,
+                    bound,
+                    &info.name,
+                    &info.wildcards,
+                    node,
+                    scope,
+                );
+            }
         }
         let Some(Attr::Test(test)) = node.attr("twig_callable") else {
             return Err(Error::not_implemented("test without callable"));

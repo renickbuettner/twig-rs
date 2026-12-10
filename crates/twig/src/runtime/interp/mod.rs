@@ -3,6 +3,7 @@
 mod attr;
 mod blocks;
 mod call;
+mod call_plan;
 mod destructure;
 mod expr;
 mod feature_hint;

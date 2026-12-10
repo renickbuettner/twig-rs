@@ -1,34 +1,46 @@
 //! Float to string, the way PHP prints it (`precision=14`, `serialize_precision=-1`).
 
-/// Lays out `digits` (no trailing zeros, at least one) with decimal exponent `exp10`
-/// (value = `d.ddd * 10^exp10`) like `php_gcvt`.
-fn layout(neg: bool, digits: &str, exp10: i32, ndigit: i32, zero_frac: bool) -> String {
+/// Appends a PHP-style decimal layout of `digits` to the output.
+fn layout_into(
+    out: &mut String,
+    neg: bool,
+    digits: &[u8],
+    exp10: i32,
+    ndigit: i32,
+    zero_frac: bool,
+) {
+    use std::fmt::Write as _;
+
     let decpt = exp10 + 1;
-    let mut out = String::new();
+    out.reserve(24);
     if neg {
         out.push('-');
     }
     let n = digits.len() as i32;
+    let push_digits = |out: &mut String, digits: &[u8]| {
+        for &digit in digits {
+            out.push(char::from(digit));
+        }
+    };
     if decpt < -3 || decpt > ndigit {
-        // exponential: d.dddE+XX
-        out.push_str(&digits[..1]);
+        out.push(char::from(digits[0]));
         out.push('.');
         if n > 1 {
-            out.push_str(&digits[1..]);
+            push_digits(out, &digits[1..]);
         } else {
             out.push('0');
         }
         out.push('E');
         out.push(if exp10 < 0 { '-' } else { '+' });
-        out.push_str(&exp10.abs().to_string());
+        let _ = write!(out, "{}", exp10.abs());
     } else if decpt <= 0 {
         out.push_str("0.");
         for _ in 0..(-decpt) {
             out.push('0');
         }
-        out.push_str(digits);
+        push_digits(out, digits);
     } else if n <= decpt {
-        out.push_str(digits);
+        push_digits(out, digits);
         for _ in 0..(decpt - n) {
             out.push('0');
         }
@@ -36,11 +48,59 @@ fn layout(neg: bool, digits: &str, exp10: i32, ndigit: i32, zero_frac: bool) -> 
             out.push_str(".0");
         }
     } else {
-        out.push_str(&digits[..decpt as usize]);
+        push_digits(out, &digits[..decpt as usize]);
         out.push('.');
-        out.push_str(&digits[decpt as usize..]);
+        push_digits(out, &digits[decpt as usize..]);
     }
-    out
+}
+
+#[derive(Default)]
+struct Scientific {
+    digits: [u8; 32],
+    len: usize,
+    exp: i32,
+    exp_negative: bool,
+    exponent: bool,
+}
+
+impl std::fmt::Write for Scientific {
+    fn write_str(&mut self, text: &str) -> std::fmt::Result {
+        for byte in text.bytes() {
+            if byte == b'e' || byte == b'E' {
+                self.exponent = true;
+            } else if self.exponent {
+                match byte {
+                    b'-' => self.exp_negative = true,
+                    b'+' => {}
+                    b'0'..=b'9' => {
+                        self.exp = self
+                            .exp
+                            .saturating_mul(10)
+                            .saturating_add(i32::from(byte - b'0'));
+                    }
+                    _ => {}
+                }
+            } else if byte.is_ascii_digit() && self.len < self.digits.len() {
+                self.digits[self.len] = byte;
+                self.len += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+fn scientific(f: f64, precision: usize) -> Scientific {
+    use std::fmt::Write as _;
+
+    let mut parts = Scientific::default();
+    let _ = write!(parts, "{f:.precision$e}");
+    if parts.exp_negative {
+        parts.exp = -parts.exp;
+    }
+    while parts.len > 1 && parts.digits[parts.len - 1] == b'0' {
+        parts.len -= 1;
+    }
+    parts
 }
 
 fn split_sci(s: &str) -> (String, i32) {
@@ -63,14 +123,30 @@ fn special(f: f64) -> Option<String> {
 
 /// `(string) $float` with `precision=14`.
 pub fn float_to_string(f: f64) -> String {
-    if let Some(s) = special(f) {
-        return s;
+    let mut out = String::with_capacity(24);
+    float_to_string_into(f, &mut out);
+    out
+}
+
+/// Appends `(string) $float` with `precision=14` directly to an output buffer.
+pub(crate) fn float_to_string_into(f: f64, out: &mut String) {
+    if f.is_nan() {
+        out.push_str("NAN");
+    } else if f.is_infinite() {
+        out.push_str(if f < 0.0 { "-INF" } else { "INF" });
+    } else if f == 0.0 {
+        out.push_str(if f.is_sign_negative() { "-0" } else { "0" });
+    } else {
+        let parts = scientific(f.abs(), 13);
+        layout_into(
+            out,
+            f < 0.0,
+            &parts.digits[..parts.len],
+            parts.exp,
+            14,
+            false,
+        );
     }
-    if f == 0.0 {
-        return if f.is_sign_negative() { "-0" } else { "0" }.into();
-    }
-    let (digits, exp) = split_sci(&format!("{:.13e}", f.abs()));
-    layout(f < 0.0, &digits, exp, 14, false)
 }
 
 /// `var_export($float)` / `json_encode` with `serialize_precision=-1` (shortest
@@ -88,7 +164,9 @@ pub fn float_repr(f: f64, zero_frac: bool) -> String {
         };
     }
     let (digits, exp) = split_sci(&format!("{:e}", f.abs()));
-    layout(f < 0.0, &digits, exp, 17, zero_frac)
+    let mut out = String::with_capacity(32);
+    layout_into(&mut out, f < 0.0, digits.as_bytes(), exp, 17, zero_frac);
+    out
 }
 
 #[cfg(test)]

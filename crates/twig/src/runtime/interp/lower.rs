@@ -2,6 +2,7 @@
 //! ([`crate::ast::NodeCache`]): constants as values, interned variable keys, resolved
 //! callables. It only precomputes what the generic path would recompute on every visit.
 
+use super::call_plan::CallPlan;
 use crate::ast::{Attr, Node, NodeKind as K};
 use crate::env::Environment;
 use crate::runtime::closure::ArrowDef;
@@ -113,6 +114,7 @@ pub(crate) struct CallInfo {
     pub name: String,
     pub wildcards: Vec<String>,
     pub fast: bool,
+    pub plan: Option<CallPlan>,
 }
 
 /// A `GetAttrExpression` with its flags and, for a constant attribute, the array key.
@@ -196,35 +198,39 @@ fn escape_cfg(expr: &Node, env: &Environment) -> Option<EscapeCfg> {
 }
 
 fn call_info(node: &Node, env: &Environment) -> Lowered {
-    let (native, name, wildcards, leading) = match node.attr("twig_callable") {
+    let (native, name, wildcards, leading, kind) = match node.attr("twig_callable") {
         Some(Attr::Filter(f)) => (
             env.natives().get_filter(f.dynamic_name()),
             f.name(),
             f.arguments(),
             1,
+            "filter",
         ),
         Some(Attr::Function(f)) => (
             env.natives().get_function(f.dynamic_name()),
             f.name(),
             f.arguments(),
             0,
+            "function",
         ),
         Some(Attr::Test(t)) => (
             env.natives().get_test(t.dynamic_name()),
             t.name(),
             t.arguments(),
             1,
+            "test",
         ),
         _ => return Lowered::Plain,
     };
-    let positional_only = node.node("arguments").is_none_or(|a| {
+    let arguments = node.node("arguments");
+    let positional_only = arguments.is_none_or(|a| {
         a.children().iter().all(|(k, n)| {
             !k.is_empty() && k.bytes().all(|b| b.is_ascii_digit()) && n.kind() != K::SpreadUnary
         })
     });
     let fast = positional_only
         && native.is_some_and(|nat| {
-            let given = node.node("arguments").map_or(0, Node::len);
+            let given = arguments.map_or(0, Node::len);
             let skip = leading.min(nat.params.list.len());
             let required = nat.params.list[skip..]
                 .iter()
@@ -232,11 +238,22 @@ fn call_info(node: &Node, env: &Environment) -> Lowered {
                 .count();
             !nat.params.variadic && given >= required
         });
+    let plan = native.and_then(|nat| {
+        if arguments.is_some_and(|a| a.children().iter().any(|(_, n)| n.kind() == K::SpreadUnary)) {
+            return None;
+        }
+        let keys: Vec<&str> = arguments
+            .into_iter()
+            .flat_map(|args| args.children().iter().map(|(key, _)| key.as_str()))
+            .collect();
+        Some(CallPlan::new(&nat.params, &keys, leading, kind, name))
+    });
     Lowered::Call(CallInfo {
         native: native.cloned(),
         name: name.to_owned(),
         wildcards: wildcards.to_vec(),
         fast,
+        plan,
     })
 }
 
