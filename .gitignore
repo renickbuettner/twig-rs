@@ -13,3 +13,6 @@ packages/twig-wasm/dist/
 
 # Unicode Character Database files the slug table generator downloads
 /crates/twig/gen/slug/cache/
+
+# Playwright MCP snapshots and screenshots
+.playwright-mcp/
