@@ -9,36 +9,68 @@ use std::sync::{Arc, OnceLock};
 /// Matches `name` against a wildcard pattern (each `*` a lazy `(.*?)` group), returning the captures.
 pub fn match_wildcard(pattern: &str, name: &str) -> Option<Vec<String>> {
     let parts: Vec<&str> = pattern.split('*').collect();
+    let mut memo = HashMap::new();
+    match_parts(&parts, name, 0, 0, &mut memo)?;
+
     let mut captures = Vec::new();
-    if match_parts(&parts, name, &mut captures) {
-        Some(captures)
-    } else {
-        None
+    let mut byte_pos = 0;
+    for (part_idx, part) in parts.iter().enumerate().take(parts.len() - 1) {
+        let capture_start = byte_pos + part.len();
+        let capture_end = memo.get(&(part_idx, byte_pos)).copied().flatten()?;
+        captures.push(name[capture_start..capture_end].to_owned());
+        byte_pos = capture_end;
     }
+    Some(captures)
 }
 
-fn match_parts(parts: &[&str], text: &str, captures: &mut Vec<String>) -> bool {
-    let Some((first, rest)) = parts.split_first() else {
-        return text.is_empty();
-    };
-    let Some(after) = text.strip_prefix(first) else {
-        return false;
-    };
-    if rest.is_empty() {
-        return after.is_empty();
+/// Returns the selected wildcard end position for a successful state.
+/// `None` means the state cannot match. State positions are always UTF-8 boundaries.
+fn match_parts(
+    parts: &[&str],
+    text: &str,
+    part_idx: usize,
+    byte_pos: usize,
+    memo: &mut HashMap<(usize, usize), Option<usize>>,
+) -> Option<usize> {
+    if let Some(result) = memo.get(&(part_idx, byte_pos)) {
+        return *result;
     }
-    // `rest[0]` follows a lazy wildcard: try the shortest capture first.
-    let mark = captures.len();
-    let mut ends: Vec<usize> = after.char_indices().map(|(i, _)| i).collect();
-    ends.push(after.len());
-    for end in ends {
-        captures.push(after[..end].to_owned());
-        if match_parts(rest, &after[end..], captures) {
-            return true;
+
+    let result = if let Some(&part) = parts.get(part_idx) {
+        if let Some(after) = text[byte_pos..].strip_prefix(part) {
+            let after_pos = byte_pos + part.len();
+            if part_idx + 1 == parts.len() {
+                after.is_empty().then_some(after_pos)
+            } else {
+                let mut end = after_pos;
+                loop {
+                    if match_parts(parts, text, part_idx + 1, end, memo).is_some() {
+                        break Some(end);
+                    }
+                    if end == text.len() {
+                        break None;
+                    }
+                    end += text[end..].chars().next()?.len_utf8();
+                }
+            }
+        } else {
+            None
         }
-        captures.truncate(mark);
+    } else {
+        None
+    };
+    memo.insert((part_idx, byte_pos), result);
+    result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::match_wildcard;
+
+    #[test]
+    fn wildcard_mismatch_with_many_lazy_groups_is_bounded() {
+        assert_eq!(match_wildcard("*a*a*a*a*a*b", &"a".repeat(64)), None);
     }
-    false
 }
 
 /// An insertion-ordered map where overwriting a key keeps its position (PHP array semantics).

@@ -4,6 +4,8 @@ use crate::source::Source;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, RwLock};
 
+const MAX_CACHE_ENTRIES: usize = 4_096;
+
 /// `Twig\Loader\ChainLoader`: asks its loaders in order; the first one that has the template
 /// wins.
 #[derive(Default)]
@@ -82,7 +84,9 @@ impl Loader for ChainLoader {
             return known;
         }
         let found = self.loaders().iter().any(|l| l.exists(name));
-        if let Ok(mut c) = self.exists_cache.lock() {
+        if let Ok(mut c) = self.exists_cache.lock()
+            && (c.contains_key(name) || c.len() < MAX_CACHE_ENTRIES)
+        {
             c.insert(name.to_owned(), found);
         }
         found
@@ -243,5 +247,16 @@ mod tests {
             e.as_deref(),
             Some("Template \"x\" is not defined (Probe: no freshness).")
         );
+    }
+
+    #[test]
+    fn exists_cache_stays_bounded_for_distinct_missing_names() {
+        let c = ChainLoader::new();
+        for index in 0..MAX_CACHE_ENTRIES + 1_000 {
+            assert!(!c.exists(&format!("missing-{index}")));
+        }
+
+        let entries = c.exists_cache.lock().expect("cache lock").len();
+        assert!(entries <= MAX_CACHE_ENTRIES, "cached {entries} names");
     }
 }
