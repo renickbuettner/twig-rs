@@ -1,5 +1,5 @@
 //! The `date` and `date_modify` filters, the `date()` function and the DateTime, DateTimeZone
-//! and DateInterval host values (feature `date`, using system or host-provided TZif data).
+//! and DateInterval host values (feature `date`, using system, environment-owned or thread-default TZif data).
 //! `strtotime()` is only implemented for the subset documented in [`parse`].
 
 pub mod civil;
@@ -21,6 +21,7 @@ pub mod zone_value;
 
 pub use datetime::DateTimeValue;
 pub use interval::IntervalValue;
+pub(crate) use tzdata::{ActiveTimezoneGuard, TimezoneDatabase};
 pub use tzdata::{TzProvider, set_tz_provider};
 pub use zone::Zone;
 pub use zone_value::ZoneValue;

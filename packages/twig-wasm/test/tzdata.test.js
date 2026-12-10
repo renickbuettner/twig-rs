@@ -64,3 +64,31 @@ test("the pack is validated", async () => {
   assert.equal(typeof (await loadTzdata()), "function");
   assert.equal(tzdataProvider(pack)("Nowhere/Land"), null);
 });
+
+function fixedTzif(offset, abbreviation) {
+  const chars = Buffer.from(`${abbreviation}\0`);
+  const header = Buffer.alloc(44);
+  header.write("TZif", 0, "ascii");
+  header.writeUInt32BE(1, 36);
+  header.writeUInt32BE(chars.length, 40);
+  const type = Buffer.alloc(6);
+  type.writeInt32BE(offset, 0);
+  return new Uint8Array(Buffer.concat([header, type, chars]));
+}
+
+test("engines keep their own custom timezone providers", async () => {
+  const zone = "TwigTest/EngineIsolation";
+  const first = await createTwig({
+    tzdata: (name) => (name === zone ? fixedTzif(3600, "ONE") : null),
+  });
+  const second = await createTwig({
+    tzdata: (name) => (name === zone ? fixedTzif(-7200, "TWO") : null),
+  });
+  const templates = { t: `{{ 0|date('H:i P', '${zone}') }}` };
+  first.addTemplates(templates);
+  second.addTemplates(templates);
+
+  assert.equal(first.render("t"), "01:00 +01:00");
+  assert.equal(second.render("t"), "22:00 -02:00");
+  assert.equal(first.render("t"), "01:00 +01:00");
+});

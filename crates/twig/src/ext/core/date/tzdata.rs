@@ -6,7 +6,15 @@ use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 /// Returns the TZif data of a timezone, or `None` when the name is unknown.
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
+pub type TzProvider = Box<dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync>;
+/// A timezone data provider for the thread default or one environment.
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
 pub type TzProvider = Box<dyn Fn(&str) -> Option<Vec<u8>>>;
+#[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
+type ProviderFn = dyn Fn(&str) -> Option<Vec<u8>> + Send + Sync;
+#[cfg(all(target_arch = "wasm32", not(target_feature = "atomics")))]
+type ProviderFn = dyn Fn(&str) -> Option<Vec<u8>>;
 
 const CACHE_LIMIT: usize = 256;
 
@@ -49,9 +57,100 @@ impl TimezoneCache {
     }
 }
 
+trait CacheStore {
+    fn get(&self, key: &str) -> Option<Arc<Tzif>>;
+    fn is_negative(&self, name: &str) -> bool;
+    fn insert_positive(&self, key: String, timezone: Arc<Tzif>);
+    fn insert_negative(&self, name: String);
+}
+
+impl CacheStore for RefCell<TimezoneCache> {
+    fn get(&self, key: &str) -> Option<Arc<Tzif>> {
+        self.borrow().get(key)
+    }
+
+    fn is_negative(&self, name: &str) -> bool {
+        self.borrow().is_negative(name)
+    }
+
+    fn insert_positive(&self, key: String, timezone: Arc<Tzif>) {
+        self.borrow_mut().insert_positive(key, timezone);
+    }
+
+    fn insert_negative(&self, name: String) {
+        self.borrow_mut().insert_negative(name);
+    }
+}
+
+impl CacheStore for std::sync::Mutex<TimezoneCache> {
+    fn get(&self, key: &str) -> Option<Arc<Tzif>> {
+        self.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .get(key)
+    }
+
+    fn is_negative(&self, name: &str) -> bool {
+        self.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .is_negative(name)
+    }
+
+    fn insert_positive(&self, key: String, timezone: Arc<Tzif>) {
+        self.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert_positive(key, timezone);
+    }
+
+    fn insert_negative(&self, name: String) {
+        self.lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .insert_negative(name);
+    }
+}
+
+/// Provider and cache owned by one environment.
+pub(crate) struct TimezoneDatabase {
+    provider: TzProvider,
+    cache: std::sync::Mutex<TimezoneCache>,
+}
+
+impl TimezoneDatabase {
+    pub(crate) fn new(provider: TzProvider) -> Self {
+        Self {
+            provider,
+            cache: std::sync::Mutex::new(TimezoneCache::default()),
+        }
+    }
+}
+
 thread_local! {
     static PROVIDER: RefCell<Option<TzProvider>> = const { RefCell::new(None) };
     static CACHE: RefCell<TimezoneCache> = RefCell::new(TimezoneCache::default());
+    static ACTIVE_DATABASE: RefCell<Option<Arc<TimezoneDatabase>>> = const { RefCell::new(None) };
+}
+
+/// Restores the previous active timezone database when a render or validation scope ends.
+pub(crate) struct ActiveTimezoneGuard {
+    previous: Option<Arc<TimezoneDatabase>>,
+}
+
+impl ActiveTimezoneGuard {
+    pub(crate) fn enter(database: Option<&Arc<TimezoneDatabase>>) -> Option<Self> {
+        if database.is_none() && ACTIVE_DATABASE.with(|active| active.borrow().is_none()) {
+            return None;
+        }
+        let next = database.cloned();
+        let previous =
+            ACTIVE_DATABASE.with(|active| std::mem::replace(&mut *active.borrow_mut(), next));
+        Some(Self { previous })
+    }
+}
+
+impl Drop for ActiveTimezoneGuard {
+    fn drop(&mut self) {
+        let previous = self.previous.take();
+        ACTIVE_DATABASE.with(|active| *active.borrow_mut() = previous);
+    }
 }
 
 #[cfg(all(test, unix))]
@@ -59,13 +158,18 @@ thread_local! {
     static SYSTEM_PROBES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-/// Installs (or, with `None`, removes) this thread's timezone data provider.
+/// Installs (or, with `None`, removes) this thread's default timezone data provider.
+///
+/// Environments with their own provider use it while rendering instead.
 pub fn set_tz_provider(provider: Option<TzProvider>) {
     PROVIDER.with(|current| *current.borrow_mut() = provider);
     CACHE.with(|cache| cache.borrow_mut().clear());
 }
 
 pub(super) fn has_provider() -> bool {
+    if ACTIVE_DATABASE.with(|active| active.borrow().is_some()) {
+        return true;
+    }
     PROVIDER.with(|provider| provider.borrow().is_some())
 }
 
@@ -81,23 +185,34 @@ pub(super) fn has_system_tzdb() -> bool {
 }
 
 pub(super) fn lookup(name: &str) -> Option<Arc<Tzif>> {
-    if CACHE.with(|cache| cache.borrow().is_negative(name)) {
+    if let Some(database) = ACTIVE_DATABASE.with(|active| active.borrow().clone()) {
+        return lookup_with(name, Some(&*database.provider), &database.cache);
+    }
+    PROVIDER.with(|provider| {
+        let provider = provider.borrow();
+        let provider = provider.as_ref().map(|provider| &**provider);
+        CACHE.with(|cache| lookup_with(name, provider, cache))
+    })
+}
+
+fn lookup_with(
+    name: &str,
+    provider: Option<&ProviderFn>,
+    cache: &impl CacheStore,
+) -> Option<Arc<Tzif>> {
+    if cache.is_negative(name) {
         return None;
     }
     let provider_key = format!("provider:{name}");
-    if let Some(timezone) = CACHE.with(|cache| cache.borrow().get(&provider_key)) {
+    if let Some(timezone) = cache.get(&provider_key) {
         return Some(timezone);
     }
-    if let Some(timezone) = PROVIDER
-        .with(|provider| provider.borrow().as_ref().and_then(|load| load(name)))
+    if let Some(timezone) = provider
+        .and_then(|load| load(name))
         .and_then(|bytes| Tzif::parse(&bytes).ok())
         .map(Arc::new)
     {
-        CACHE.with(|cache| {
-            cache
-                .borrow_mut()
-                .insert_positive(provider_key, timezone.clone());
-        });
+        cache.insert_positive(provider_key, timezone.clone());
         return Some(timezone);
     }
 
@@ -106,19 +221,17 @@ pub(super) fn lookup(name: &str) -> Option<Arc<Tzif>> {
         let root = std::path::Path::new("/usr/share/zoneinfo");
         if let Some(path) = resolve_system_path(root, name) {
             let key = system_cache_key(&path);
-            if let Some(timezone) = CACHE.with(|cache| cache.borrow().get(&key)) {
+            if let Some(timezone) = cache.get(&key) {
                 return Some(timezone);
             }
             if let Some(timezone) = read_system_path(&path) {
-                CACHE.with(|cache| {
-                    cache.borrow_mut().insert_positive(key, timezone.clone());
-                });
+                cache.insert_positive(key, timezone.clone());
                 return Some(timezone);
             }
         }
     }
 
-    CACHE.with(|cache| cache.borrow_mut().insert_negative(name.to_owned()));
+    cache.insert_negative(name.to_owned());
     None
 }
 

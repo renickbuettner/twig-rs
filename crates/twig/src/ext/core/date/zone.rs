@@ -181,7 +181,7 @@ impl Zone {
                 if super::tzdata::has_provider() || super::tzdata::has_system_tzdb() {
                     ""
                 } else {
-                    "; this build has no timezone database, register one with set_tz_provider"
+                    "; this build has no timezone database, register one with `Environment::set_tz_provider` or the thread-default `set_tz_provider`"
                 }
             )),
         }

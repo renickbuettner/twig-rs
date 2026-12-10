@@ -60,6 +60,8 @@ pub struct Interp<'e> {
     steps: u64,
     out_bytes: usize,
     limits: crate::env::Limits,
+    #[cfg(feature = "date")]
+    _timezone_scope: Option<crate::ext::core::date::ActiveTimezoneGuard>,
 }
 
 impl<'e> Interp<'e> {
@@ -90,6 +92,10 @@ impl<'e> Interp<'e> {
             depth: 0,
             steps: 0,
             out_bytes: 0,
+            #[cfg(feature = "date")]
+            _timezone_scope: crate::ext::core::date::ActiveTimezoneGuard::enter(
+                env.core_config().timezone_database.as_ref(),
+            ),
             limits: env.limits(),
         }
     }

@@ -31,7 +31,8 @@
 //!   and may change until 1.0.
 //! * `date` (default): the `date` filter and function, `date_modify` and the
 //!   `DateTime`/`DateInterval` host values (zero-dependency TZif parser; reads
-//!   `/usr/share/zoneinfo` on Unix or host-supplied data via `ext::core::date::set_tz_provider`).
+//!   `/usr/share/zoneinfo` on Unix or host-supplied data through an environment's
+//!   `Environment::set_tz_provider` (or the thread-default `ext::core::date::set_tz_provider`).
 //! * `derive` (opt-in): `#[derive(ToValue)]` and `#[derive(Template)]`; `embed` (opt-in,
 //!   implies `derive`): `templates!`, `embed_templates!`, `template!`.
 //!

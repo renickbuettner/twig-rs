@@ -17,17 +17,15 @@ pub fn install(env: &mut Environment, options: &JsValue) {
     }
 }
 
-/// Registers the `tzdata` option (zone name to TZif bytes) as the timezone provider.
+/// Registers the `tzdata` option (zone name to TZif bytes) on this environment.
 #[cfg(feature = "date")]
-pub fn install_tzdata(options: &JsValue) {
+pub fn install_tzdata(env: &mut Environment, options: &JsValue) {
     let Some(f) = function(options, "tzdata") else {
         #[cfg(feature = "tzdb")]
-        twig_rs::ext::core::date::set_tz_provider(Some(Box::new(|name| {
-            jiff_tzdb::get(name).map(|(_, bytes)| bytes.to_vec())
-        })));
+        env.set_tz_provider(|name| jiff_tzdb::get(name).map(|(_, bytes)| bytes.to_vec()));
         return;
     };
-    twig_rs::ext::core::date::set_tz_provider(Some(Box::new(move |name| {
+    env.set_tz_provider(move |name| {
         let v = f
             .call1(&JsValue::UNDEFINED, &JsValue::from_str(name))
             .ok()?;
@@ -35,11 +33,11 @@ pub fn install_tzdata(options: &JsValue) {
             return None;
         }
         Some(js_sys::Uint8Array::new(&v).to_vec())
-    })));
+    });
 }
 
 #[cfg(not(feature = "date"))]
-pub fn install_tzdata(_options: &JsValue) {}
+pub fn install_tzdata(_env: &mut Environment, _options: &JsValue) {}
 
 fn split_ms(ms: f64) -> (i64, i64) {
     let secs = (ms / 1000.0).floor();

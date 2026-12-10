@@ -114,7 +114,7 @@ Measured `cargo tree -e normal` facts are superseded by the in-house date/TZif a
 | Dependency | Used for | State |
 | --- | --- | --- |
 | Removed crates (`indexmap`, `foldhash`, `xxhash-rust`) | map and hashing | Replaced by in-house `value::ordmap` and `hash` implementations; none is a `twig-rs` dependency. |
-| `date` | date filters/functions and time-zone resolution | Default; in-house TZif parser reads `/usr/share/zoneinfo` on Unix or uses host `set_tz_provider`; no third-party dependency. |
+| `date` | date filters/functions and time-zone resolution | Default; in-house TZif parser reads `/usr/share/zoneinfo`, uses an environment provider while rendering, or uses thread-default `set_tz_provider` outside renders and for environments without one; no third-party dependency. |
 | `twig-encoding` | `convert_encoding`, WHATWG charsets, `BytesLoader`, `render_bytes` | Separate crate; charset dependencies do not enter `twig-rs`. |
 | `pcre-fancy` | optional alternative matcher | Not a `twig-rs` feature; the default compact matcher is in-house. |
 Current `twig-rs` features are `unstable-ast` and `date` by default, with opt-in `derive` and `embed`; there is no bundled tzdb feature. These historical binary-size measurements and the old `encoding`/`pcre-fancy` feature decision no longer describe the current crate.

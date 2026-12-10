@@ -190,7 +190,7 @@ See [examples/rust-axum](examples/rust-axum/README.md) for a complete Axum serve
 | Feature | Default | What it adds |
 | --- | --- | --- |
 | `unstable-ast` | yes | `twig_rs::ast`: the node tree, visitors, `ast::dump` (shape follows Twig's node classes; may change) |
-| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (zero-dep RFC 8536 TZif + POSIX-TZ parser; reads `/usr/share/zoneinfo` on Unix or host-supplied data via `set_tz_provider`) |
+| `date` | yes | `date`, `date_modify`, DateTime/DateInterval host values (zero-dep RFC 8536 TZif + POSIX-TZ parser; reads `/usr/share/zoneinfo` on Unix or uses an environment provider; the thread-default `set_tz_provider` applies outside renders and to environments without one) |
 | `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]`, `derive::TemplateSet` ([docs/derive.md](docs/derive.md)); proc-macro crate without dependencies |
 | `embed` | no | `templates!`, `embed_templates!`, `template!` ([docs/embedding.md](docs/embedding.md)); implies `derive` |
 | `serde` | no | `Value::from_serialize`, `Array::from_serialize`, `render_serialize` for any `serde::Serialize` type |

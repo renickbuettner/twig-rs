@@ -106,7 +106,7 @@ The default features are `unstable-ast` and `date`. `twig-rs` has zero external 
 | Feature | Default | Effect |
 | --- | --- | --- |
 | `unstable-ast` | yes | makes `twig_rs::ast` public; node shape may change before 1.0 |
-| `date` | yes | date filters/functions and date host values; zero-dependency TZif lookup from `/usr/share/zoneinfo` or host-supplied `set_tz_provider` |
+| `date` | yes | date filters/functions and date host values; zero-dependency TZif lookup from `/usr/share/zoneinfo`, an environment provider, or the thread-default `set_tz_provider` outside renders and for environments without one |
 | `derive` | no | `#[derive(ToValue)]`, `#[derive(Template)]` and `derive::TemplateSet` ([derive.md](derive.md)); uses dependency-free `twig-embed` |
 | `embed` | no | `templates!`, `embed_templates!`, `template!` ([embedding.md](embedding.md)); implies `derive` |
 

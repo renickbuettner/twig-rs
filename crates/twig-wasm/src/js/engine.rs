@@ -121,7 +121,7 @@ fn build(options: &JsValue) -> Result<(Environment, Arc<JsLoader>), String> {
     let _ = env.add_extension(twig_encoding::EncodingExtension::new());
     env.set_limits(read_limits(options)?);
     hooks::install(&mut env, options);
-    hooks::install_tzdata(options);
+    hooks::install_tzdata(&mut env, options);
     if let Some(tz) = text(options, "timezone") {
         hooks::set_timezone(&mut env, &tz)?;
     }
