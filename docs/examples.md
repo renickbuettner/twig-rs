@@ -46,3 +46,14 @@ flowchart LR
 | `examples/rust-http` | `cargo test --manifest-path examples/rust-http/Cargo.toml` |
 | `examples/node`, `packages/twig-react` | `npm test` |
 | `examples/react-app` | `npm install && npm run build` |
+
+## Browser check for `obfuscate_script`
+
+`cargo run -p twig-rs --example obfuscate_pages -- <dir>` writes pages whose anchors say what the script of `ObfuscateMode::Script` must make of them. `bench/wasm-runtimes/obfuscate.mjs` opens them in real browsers and checks the restored links, the scheme policy against hand-written payloads, both `readyState` paths, a `script-src` nonce policy and malformed payloads. It is a local check, not a CI job.
+
+| Run | Command |
+| --- | --- |
+| All four browsers, none installed on the host (Playwright image for Chromium, Firefox and WebKit; `localhost/twig-bench-ladybird` for Ladybird) | `bench/wasm-runtimes/obfuscate-podman.sh` |
+| One browser from the host's Playwright cache, or Ladybird | `node bench/wasm-runtimes/obfuscate.mjs chromium` (`firefox`, `webkit`, `ladybird`, `all`) |
+
+Last run (2026-12-10): Chromium 156.0, Firefox 157.0, WebKit 27.2 and Ladybird 2026.50.0 pass all six checks. Ladybird enforces the nonce policy; it gives no console access over WebDriver, so "no errors" rests on the page's own `error` listener there.

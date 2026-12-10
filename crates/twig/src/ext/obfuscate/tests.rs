@@ -253,6 +253,9 @@ fn script_mode_uses_hex_payloads_and_escaped_nonce() {
     assert!(markup.contains("nonce=\"nonce&lt;&amp;\""));
     assert!(markup.contains("DOMContentLoaded"));
     assert!(markup.contains("setAttribute('href',destination)"));
+    // A payload that does not decode leaves its anchor alone instead of throwing.
+    assert!(markup.contains("if(destination===null||!allowed(destination))return;"));
+    assert!(markup.contains("catch(error){return null;}"));
     assert!(!markup.contains("eval("));
     assert!(!markup.contains("innerHTML"));
 }
