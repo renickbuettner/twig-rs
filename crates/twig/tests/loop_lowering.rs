@@ -121,3 +121,51 @@ fn shadowed_names_return_at_the_end_in_their_old_order() {
         "a"
     );
 }
+
+#[test]
+fn loop_properties_are_built_only_when_read_without_changing_results() {
+    for (src, expected) in [
+        (
+            "{% for i in [1, 2, 3] %}{{ loop.last ? i : '' }}{% endfor %}",
+            "3",
+        ),
+        (
+            "{% for i in [1, 2, 3] %}{{ loop.revindex0 }}{{ loop.length }}{% endfor %}",
+            "231303",
+        ),
+        (
+            "{% for i in [1, 2] %}{{ loop['index'] }}{{ loop.first ? 'F' : '' }}{% endfor %}",
+            "1F2",
+        ),
+        // An inner loop that never reads `loop` leaves the outer one readable in its `else`.
+        (
+            "{% for a in [1, 2] %}{% for b in [] %}{% else %}{{ loop.index }}{% endfor %}\
+             {% for b in [7] %}{{ b }}{% endfor %}{{ loop.last ? 'L' : '' }}{% endfor %}",
+            "1727L",
+        ),
+        (
+            "{% set loop = 'o' %}{% for i in [1] %}{{ i }}{% endfor %}{{ loop }}",
+            "1o",
+        ),
+        (
+            "{% for i in [1] %}{{ loop.length is defined ? 'd' : 'u' }}{{ loop.nope is defined ? 'd' : 'u' }}{% endfor %}",
+            "du",
+        ),
+    ] {
+        assert_eq!(one(src), expected, "{src}");
+    }
+    // The strict error for an unknown property still names every property `loop` has.
+    let mut env = Environment::with_options(twig_rs::env::EnvironmentOptions {
+        strict_variables: true,
+        ..Default::default()
+    });
+    env.set_loader(ArrayLoader::with_templates([(
+        "main",
+        "{% for i in [1] %}{{ loop.nope }}{% endfor %}",
+    )]));
+    let error = env.render("main", Array::new()).unwrap_err().to_string();
+    assert!(
+        error.contains("\"index0, index, first, revindex0, revindex, length, last\""),
+        "{error}"
+    );
+}

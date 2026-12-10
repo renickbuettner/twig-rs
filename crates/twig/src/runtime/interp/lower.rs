@@ -101,6 +101,8 @@ pub(crate) struct ForInfo {
     pub val_key: Key,
     /// Nothing in the loop can observe the context bookkeeping (see `loop_scan`).
     pub simple: bool,
+    /// Bitset of observed `loop` fields; bit 7 marks any property access.
+    pub loop_fields: u8,
 }
 
 /// A resolved native call. `fast` is set when the arguments are all positional and statically
@@ -289,13 +291,20 @@ fn build(node: &Node, env: &Environment) -> Meta {
                     .to_owned()
             };
             let (key_name, val_name) = (name("key_target"), name("value_target"));
+            let simple = !super::loop_scan::observes_context(node);
+            let loop_fields = if simple {
+                super::loop_scan::used_loop_fields(node)
+            } else {
+                0
+            };
             Lowered::For(ForInfo {
                 loop_key: Key::from_str_normalized("loop"),
                 key_key: Key::from_str_normalized(&key_name),
                 val_key: Key::from_str_normalized(&val_name),
                 key_name,
                 val_name,
-                simple: !super::loop_scan::observes_context(node),
+                simple,
+                loop_fields,
             })
         }
         K::ArrowFunctionExpression => match (node.node("expr"), node.node("names")) {

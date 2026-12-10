@@ -13,6 +13,46 @@ pub(crate) fn observes_context(node: &Node) -> bool {
         || scan(node)
 }
 
+/// Static loop properties referenced by constant `loop.<property>` accesses: one bit per
+/// property, bit 7 for any access. An unknown property name selects every property, so the
+/// error for it still lists them all.
+pub(crate) fn used_loop_fields(node: &Node) -> u8 {
+    let mut fields = 0;
+    collect_loop_fields(node, &mut fields);
+    fields
+}
+
+fn collect_loop_fields(node: &Node, fields: &mut u8) {
+    if node.kind() == K::GetAttrExpression
+        && node.node("node").is_some_and(|inner| {
+            inner.kind() == K::ContextVariable && inner.name_attr() == Some("loop")
+        })
+    {
+        *fields |= 1 << 7;
+        if let Some(Attr::Str(name)) = node
+            .node("attribute")
+            .and_then(|attribute| attribute.attr("value"))
+        {
+            const FIELDS: [&str; 7] = [
+                "index0",
+                "index",
+                "first",
+                "revindex0",
+                "revindex",
+                "length",
+                "last",
+            ];
+            match FIELDS.iter().position(|field| *field == name) {
+                Some(index) => *fields |= 1 << index,
+                None => *fields = 0xff,
+            }
+        }
+    }
+    for (_, child) in node.children() {
+        collect_loop_fields(child, fields);
+    }
+}
+
 fn scan(node: &Node) -> bool {
     let kind = node.kind();
     match kind {

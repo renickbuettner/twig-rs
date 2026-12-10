@@ -88,6 +88,22 @@ impl Interp<'_> {
         saved.sort_by_key(|(i, _, _)| *i);
         let lk = loop_keys();
         let len = length as i64;
+        // A missing-property error lists the keys `loop` has, so only a countable sequence with
+        // known property names gets the sparse array.
+        let loop_fields = if countable {
+            info.loop_fields & 0x7f
+        } else {
+            0x7f
+        };
+        let loop_used = info.loop_fields != 0;
+        let mut loop_positions = [None; 7];
+        let mut loop_len = 0;
+        for (index, position) in loop_positions.iter_mut().enumerate() {
+            if loop_fields & (1 << index) != 0 {
+                *position = Some(loop_len);
+                loop_len += 1;
+            }
+        }
         let mut lp: Arc<Array> = empty_array();
         let mut result = Ok(());
         let mut index0 = 0_i64;
@@ -99,36 +115,64 @@ impl Interp<'_> {
                 break;
             }
             let ctx = Arc::make_mut(&mut scope.ctx);
-            if let Some(slot) = ctx.get_mut(loop_key) {
-                *slot = Value::Null;
-            }
-            match Arc::get_mut(&mut lp) {
-                Some(a) if index0 > 0 => {
-                    a.set_at(0, Value::Int(index0));
-                    a.set_at(1, Value::Int(index0 + 1));
-                    a.set_at(2, Value::Bool(false));
-                    if countable {
-                        a.set_at(3, Value::Int(len - 1 - index0));
-                        a.set_at(4, Value::Int(len - index0));
-                        a.set_at(6, Value::Bool(index0 == len - 1));
+            if loop_used {
+                if let Some(slot) = ctx.get_mut(loop_key) {
+                    *slot = Value::Null;
+                }
+                match Arc::get_mut(&mut lp) {
+                    Some(a) if index0 > 0 => {
+                        if let Some(position) = loop_positions[0] {
+                            a.set_at(position, Value::Int(index0));
+                        }
+                        if let Some(position) = loop_positions[1] {
+                            a.set_at(position, Value::Int(index0 + 1));
+                        }
+                        if let Some(position) = loop_positions[2] {
+                            a.set_at(position, Value::Bool(false));
+                        }
+                        if countable {
+                            if let Some(position) = loop_positions[3] {
+                                a.set_at(position, Value::Int(len - 1 - index0));
+                            }
+                            if let Some(position) = loop_positions[4] {
+                                a.set_at(position, Value::Int(len - index0));
+                            }
+                            if let Some(position) = loop_positions[6] {
+                                a.set_at(position, Value::Bool(index0 == len - 1));
+                            }
+                        }
+                    }
+                    _ => {
+                        // The `parent` entry is left out: nothing in the loop can read it.
+                        let mut a = Array::with_capacity(loop_len);
+                        if loop_positions[0].is_some() {
+                            a.insert(lk[1].clone(), Value::Int(index0));
+                        }
+                        if loop_positions[1].is_some() {
+                            a.insert(lk[2].clone(), Value::Int(index0 + 1));
+                        }
+                        if loop_positions[2].is_some() {
+                            a.insert(lk[3].clone(), Value::Bool(index0 == 0));
+                        }
+                        if countable {
+                            if loop_positions[3].is_some() {
+                                a.insert(lk[4].clone(), Value::Int(len - 1 - index0));
+                            }
+                            if loop_positions[4].is_some() {
+                                a.insert(lk[5].clone(), Value::Int(len - index0));
+                            }
+                            if loop_positions[5].is_some() {
+                                a.insert(lk[6].clone(), Value::Int(len));
+                            }
+                            if loop_positions[6].is_some() {
+                                a.insert(lk[7].clone(), Value::Bool(index0 == len - 1));
+                            }
+                        }
+                        lp = Arc::new(a);
                     }
                 }
-                _ => {
-                    // The `parent` entry is left out: nothing in the loop can read it.
-                    let mut a = Array::with_capacity(7);
-                    a.insert(lk[1].clone(), Value::Int(index0));
-                    a.insert(lk[2].clone(), Value::Int(index0 + 1));
-                    a.insert(lk[3].clone(), Value::Bool(index0 == 0));
-                    if countable {
-                        a.insert(lk[4].clone(), Value::Int(len - 1 - index0));
-                        a.insert(lk[5].clone(), Value::Int(len - index0));
-                        a.insert(lk[6].clone(), Value::Int(len));
-                        a.insert(lk[7].clone(), Value::Bool(index0 == len - 1));
-                    }
-                    lp = Arc::new(a);
-                }
+                ctx.set(loop_key, Value::Array(lp.clone()));
             }
-            ctx.set(loop_key, Value::Array(lp.clone()));
             ctx.set(key_key, k);
             ctx.set(val_key, v);
             index0 += 1;
