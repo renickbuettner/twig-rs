@@ -399,52 +399,56 @@ mod tests {
     }
 
     #[test]
-    fn slug_fixture_renders_through_environment() {
+    fn slug_and_string_fixtures_render_through_environment() {
         let mut environment = crate::Environment::new();
         environment
             .add_extension(StringExtension)
             .expect("register string extension");
-        let template =
-            "{{ 'Wôrķšƥáçè ~~sèťtïñğš~~'|slug }}\n\n{{ 'Wôrķšƥáçè ~~sèťtïñğš~~'|slug('/') }}\n";
-        let rendered = environment
-            .create_template(template)
-            .expect("parse fixture template")
-            .render(crate::value::Array::new())
-            .expect("render fixture template");
-        assert_eq!(rendered, "Workspace-settings\n\nWorkspace/settings\n");
-    }
-
-    #[test]
-    fn locale_slug_transliterates_german_cyrillic_and_greek() {
-        let mut environment = crate::Environment::new();
-        environment
-            .add_extension(StringExtension)
-            .expect("register string extension");
-        let rendered = environment
-            .create_template(
-                "{{ 'Ärger ÖL Übung Straße'|slug('-', 'de_DE') }}\n{{ 'Привет Ελλάδα'|slug }}",
-            )
-            .expect("parse locale template")
-            .render(crate::value::Array::new())
-            .expect("render locale template");
-        assert_eq!(rendered, "Aerger-OEL-Uebung-Strasse\nPrivet-Ellada");
-    }
-
-    #[test]
-    fn string_fixture_methods_render_through_environment() {
-        let mut environment = crate::Environment::new();
-        environment
-            .add_extension(StringExtension)
-            .expect("register string extension");
-        let template = "{{ 'Symfony String + Twig = <3'|u|raw }}\n\n{{ 'Symfony String + Twig = <3'|u.wordwrap(5).upper|raw }}\n\n{{ 'SymfonyStringWithTwig'|u.snake }}\n{{ 'symfony_string with twig'|u.camel.title }}\n\n{{ 'Lorem ipsum'|u.truncate(8, '...') }}\n";
-        let rendered = environment
-            .create_template(template)
-            .expect("parse string fixture template")
-            .render(crate::value::Array::new())
-            .expect("render string fixture template");
-        assert_eq!(
-            rendered,
-            "Symfony String + Twig = <3\n\nSYMFONY\nSTRING\n+\nTWIG\n= <3\n\nsymfony_string_with_twig\nSymfonyStringWithTwig\n\nLorem...\n"
-        );
+        for (template, expected) in [
+            // Upstream `slug.test` and `string.test`.
+            ("{{ 'Wôrķšƥáçè ~~sèťtïñğš~~'|slug }}", "Workspace-settings"),
+            (
+                "{{ 'Wôrķšƥáçè ~~sèťtïñğš~~'|slug('/') }}",
+                "Workspace/settings",
+            ),
+            (
+                "{{ 'Symfony String + Twig = <3'|u.wordwrap(5).upper|raw }}",
+                "SYMFONY\nSTRING\n+\nTWIG\n= <3",
+            ),
+            (
+                "{{ 'SymfonyStringWithTwig'|u.snake }}",
+                "symfony_string_with_twig",
+            ),
+            (
+                "{{ 'symfony_string with twig'|u.camel.title }}",
+                "SymfonyStringWithTwig",
+            ),
+            ("{{ 'Lorem ipsum'|u.truncate(8, '...') }}", "Lorem..."),
+            // German rules apply only with a `de` locale.
+            (
+                "{{ 'Ärger ÖL Übung Straße'|slug('-', 'de_DE') }}",
+                "Aerger-OEL-Uebung-Strasse",
+            ),
+            (
+                "{{ 'Ärger ÖL Übung Straße'|slug }}",
+                "Arger-OL-Ubung-Strasse",
+            ),
+            // Pangrams: every Russian letter, the Ukrainian additions, most of the Greek alphabet.
+            (
+                "{{ 'Съешь же ещё этих мягких французских булок, да выпей чаю'|slug }}",
+                "Sesh-zhe-eshchyo-etikh-myagkikh-frantsuzskikh-bulok-da-vypei-chayu",
+            ),
+            ("{{ 'Ґанок, їжі є!'|slug('_') }}", "Ganok_yizhi_ye"),
+            (
+                "{{ 'Ξεσκεπάζω την ψυχοφθόρα βδελυγμία'|slug }}",
+                "Xeskepazo-tin-psychofthora-bdelygmia",
+            ),
+        ] {
+            let rendered = environment
+                .create_template(template)
+                .and_then(|template| template.render(crate::value::Array::new()))
+                .expect("render");
+            assert_eq!(rendered, expected, "{template}");
+        }
     }
 }

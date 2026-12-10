@@ -125,10 +125,31 @@ mod tests {
                 .as_deref(),
             Some("a")
         );
-        assert!(
-            codec
-                .encode_output("a", "UTF-16LE", Unmappable::QuestionMark)
-                .is_err()
+        let message = |result: Result<_, twig_rs::Error>| result.err().map(|e| e.to_string());
+        for (actual, expected) in [
+            (
+                message(codec.encode_output("a", "UTF-16LE", Unmappable::QuestionMark)),
+                "The charset \"UTF-16LE\" cannot be used for output.",
+            ),
+            (
+                message(codec.encode_output("a", "nope", Unmappable::QuestionMark)),
+                "The charset \"nope\" is not supported.",
+            ),
+            (
+                message(
+                    codec
+                        .decode_source(b"a\xFF", "GBK", "t.twig")
+                        .map(String::into_bytes),
+                ),
+                "Template \"t.twig\" is not valid GBK: malformed input at byte 1.",
+            ),
+        ] {
+            assert_eq!(actual.as_deref(), Some(expected));
+        }
+        // Like PHP, a charset-aware escaper reinterprets the string's bytes in that charset.
+        assert_eq!(
+            rendered(&environment("{{ 'é'|escape('js', 'ISO-8859-1') }}")),
+            "\\u00C3\\u00A9"
         );
         // UTF-8 output keeps the rendered allocation instead of copying it.
         let text = String::from("rendered");

@@ -159,7 +159,7 @@ mod tests {
             ("UTF-16BE", "a😀"),
             ("ISO-2022-JP", "愛していますか？abc"),
         ] {
-            let encoding = lookup_encoding(label).unwrap_or(encoding_rs::UTF_8);
+            let encoding = lookup_encoding(label).expect("known label");
             let bytes = encode_text(text, encoding, Unmappable::QuestionMark);
             assert_eq!(
                 decode_strict(&bytes, encoding).as_deref(),
@@ -171,7 +171,7 @@ mod tests {
 
     #[test]
     fn unmappable_and_strict_conversion_match_iconv_behavior() {
-        let latin1 = lookup_encoding("latin1").unwrap_or(encoding_rs::UTF_8);
+        let latin1 = lookup_encoding("latin1").expect("known label");
         assert_eq!(
             encode_text("a愛b", latin1, Unmappable::QuestionMark),
             b"a?b"
@@ -182,24 +182,24 @@ mod tests {
         );
         assert!(can_encode("é", latin1) && !can_encode("愛", latin1));
         assert!(can_encode("愛", encoding_rs::UTF_16LE));
-        let jp = lookup_encoding("ISO-2022-JP").unwrap_or(encoding_rs::UTF_8);
+        let jp = lookup_encoding("ISO-2022-JP").expect("known label");
         assert!(can_encode("愛a", jp) && !can_encode("é", jp));
         assert!(decode_strict(b"\xFF", encoding_rs::UTF_8).is_none());
     }
 
     #[test]
     fn known_gbk_big5_and_gb18030_byte_sequences() {
-        let gbk = lookup_encoding("gbk").unwrap_or(encoding_rs::UTF_8);
+        let gbk = lookup_encoding("gbk").expect("known label");
         assert_eq!(
             encode_text("中", gbk, Unmappable::QuestionMark),
             [0xD6, 0xD0]
         );
-        let big5 = lookup_encoding("big5").unwrap_or(encoding_rs::UTF_8);
+        let big5 = lookup_encoding("big5").expect("known label");
         assert_eq!(
             encode_text("中", big5, Unmappable::QuestionMark),
             [0xA4, 0xA4]
         );
-        let gb18030 = lookup_encoding("GB18030").unwrap_or(encoding_rs::UTF_8);
+        let gb18030 = lookup_encoding("GB18030").expect("known label");
         assert_eq!(
             encode_text("😀", gb18030, Unmappable::QuestionMark),
             [0x94, 0x39, 0xFC, 0x36]
