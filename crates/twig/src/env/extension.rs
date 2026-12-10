@@ -54,6 +54,11 @@ pub trait Extension: MaybeSendSync {
         None
     }
 
+    /// The charset codec this extension provides to its environment, if any.
+    fn charset_codec(&self) -> Option<Arc<dyn crate::charset::CharsetCodec>> {
+        None
+    }
+
     /// Global variables (`GlobalsInterface::getGlobals()`). The result is cached by the
     /// environment until [`Environment::reset_globals`](crate::Environment::reset_globals);
     /// variables added with `Environment::add_global` take precedence.

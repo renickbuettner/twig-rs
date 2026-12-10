@@ -1,9 +1,9 @@
 use super::Loader;
-use crate::charset;
+use crate::charset::{self, CharsetCodec};
 use crate::error::Error;
 use crate::source::Source;
 use std::collections::HashMap;
-use std::sync::RwLock;
+use std::sync::{Arc, RwLock};
 
 /// Raw template bytes plus an optional per-template charset override.
 type Entry = (Vec<u8>, Option<String>);
@@ -12,6 +12,7 @@ type Entry = (Vec<u8>, Option<String>);
 /// UTF-8 when they are loaded.
 pub struct BytesLoader {
     default_charset: String,
+    codec: Option<Arc<dyn CharsetCodec>>,
     templates: RwLock<HashMap<String, Entry>>,
 }
 
@@ -20,8 +21,15 @@ impl BytesLoader {
     pub fn new(default_charset: impl Into<String>) -> Self {
         Self {
             default_charset: default_charset.into(),
+            codec: None,
             templates: RwLock::new(HashMap::new()),
         }
+    }
+
+    /// Sets the codec used to decode this loader's templates.
+    pub fn with_codec(mut self, codec: Arc<dyn CharsetCodec>) -> Self {
+        self.codec = Some(codec);
+        self
     }
 
     /// Registers `name`; `charset` overrides the loader default for this template only.
@@ -53,7 +61,7 @@ impl Loader for BytesLoader {
         };
         let charset = own.as_deref().unwrap_or(&self.default_charset);
         Ok(Source::new(
-            charset::decode_source(&bytes, charset, name)?,
+            charset::decode_source(self.codec.as_deref(), &bytes, charset, name)?,
             name,
         ))
     }
@@ -80,8 +88,26 @@ mod tests {
                 .as_deref(),
             Some("hello")
         );
-        assert!(loader.source("bad").is_err());
+        assert_eq!(
+            loader
+                .source("bad")
+                .err()
+                .map(|error| error.to_string())
+                .as_deref(),
+            Some("Template \"bad\" is not valid UTF-8: malformed input at byte 2."),
+        );
         assert!(loader.source("missing").is_err());
         assert!(loader.exists("valid") && !loader.exists("missing"));
+    }
+
+    #[test]
+    fn non_utf8_charset_requires_a_loader_codec() {
+        let loader = BytesLoader::new("ISO-8859-1");
+        loader.set_template("legacy", b"\xE9".to_vec(), None);
+        let error = loader.source("legacy").err().map(|error| error.to_string());
+        assert_eq!(
+            error.as_deref(),
+            Some("The charset \"ISO-8859-1\" is not supported.")
+        );
     }
 }

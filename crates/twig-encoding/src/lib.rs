@@ -22,9 +22,8 @@ use twig_rs::runtime::Natives;
 pub struct EncodingExtension;
 
 impl EncodingExtension {
-    /// Installs the charset codec and returns an extension for an environment.
+    /// Returns an extension that provides WHATWG charset support to its environment.
     pub fn new() -> Self {
-        install_codec();
         Self
     }
 }
@@ -43,18 +42,19 @@ impl Extension for EncodingExtension {
     fn filters(&self) -> Vec<Filter> {
         vec![Filter::new("convert_encoding")]
     }
+    fn charset_codec(&self) -> Option<Arc<dyn twig_rs::charset::CharsetCodec>> {
+        Some(codec())
+    }
 
     fn register_natives(&self, natives: &mut Natives) {
-        install_codec();
         natives::register(natives);
     }
 }
 
-/// Installs or replaces the global `encoding_rs` charset codec without adding the extension.
-pub fn install_codec() {
-    twig_rs::charset::set_codec(Arc::new(codec::EncodingCodec));
+/// Returns the WHATWG charset codec for an environment or byte loader.
+pub fn codec() -> Arc<dyn twig_rs::charset::CharsetCodec> {
+    Arc::new(codec::EncodingCodec)
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -90,18 +90,23 @@ mod tests {
     }
 
     #[test]
-    fn byte_loader_and_render_bytes_use_registered_charsets() {
+    fn byte_loader_and_render_bytes_use_environment_codecs() {
         let options = EnvironmentOptions {
             charset: "ISO-8859-1".to_owned(),
             ..EnvironmentOptions::default()
         };
         let mut environment = Environment::with_options(options);
         assert!(environment.add_extension(EncodingExtension::new()).is_ok());
-        let loader = BytesLoader::new("ISO-8859-1");
+        let loader = BytesLoader::new("ISO-8859-1").with_codec(codec());
         loader.set_template("index.twig", b"\xE9{{ x }}".to_vec(), None);
+        loader.set_template("override", b"\xC3\xA9".to_vec(), Some("UTF-8"));
         environment.set_loader(loader);
         let mut context = Array::new();
         context.insert_str("x", Value::str("日"));
+        assert_eq!(
+            environment.render_bytes("override", &context).ok(),
+            Some(vec![0xE9])
+        );
         assert_eq!(
             environment.render_bytes("index.twig", &context).ok(),
             Some(b"\xE9&#26085;".to_vec())
@@ -114,8 +119,43 @@ mod tests {
     }
 
     #[test]
+    fn codecs_are_isolated_between_environments() {
+        let utf8_template = "{{ 'é' }}";
+        let mut utf8_environment = Environment::new();
+        utf8_environment.set_loader(ArrayLoader::with_templates([("index.twig", utf8_template)]));
+
+        let options = EnvironmentOptions {
+            charset: "ISO-8859-1".to_owned(),
+            ..EnvironmentOptions::default()
+        };
+        let mut without_codec = Environment::with_options(options.clone());
+        without_codec.set_loader(ArrayLoader::with_templates([("index.twig", "{{ 'é' }}")]));
+
+        let mut with_codec = Environment::with_options(options);
+        with_codec.set_loader(ArrayLoader::with_templates([("index.twig", "{{ 'é' }}")]));
+        assert!(with_codec.add_extension(EncodingExtension::new()).is_ok());
+
+        assert_eq!(
+            utf8_environment
+                .render_bytes("index.twig", &Array::new())
+                .ok(),
+            Some("é".as_bytes().to_vec())
+        );
+        assert_eq!(
+            with_codec.render_bytes("index.twig", &Array::new()).ok(),
+            Some(vec![0xE9])
+        );
+        assert_eq!(
+            without_codec
+                .render_bytes("index.twig", &Array::new())
+                .err()
+                .map(|error| error.to_string())
+                .as_deref(),
+            Some("The charset \"ISO-8859-1\" is not supported.")
+        );
+    }
+    #[test]
     fn utf16_bom_overrides_the_declared_source_encoding() {
-        install_codec();
         let codec = codec::EncodingCodec;
         assert!(codec.is_utf8("utf8") && !codec.is_utf8("GBK"));
         assert_eq!(
@@ -151,10 +191,15 @@ mod tests {
             rendered(&environment("{{ 'é'|escape('js', 'ISO-8859-1') }}")),
             "\\u00C3\\u00A9"
         );
-        // UTF-8 output keeps the rendered allocation instead of copying it.
+        // UTF-8 output keeps the rendered allocation, also for a label only the codec knows.
         let text = String::from("rendered");
         let buffer = text.as_ptr();
-        let bytes = twig_rs::charset::encode_output_owned(text, "utf8", Unmappable::QuestionMark);
+        let bytes = twig_rs::charset::encode_output_owned(
+            Some(&codec),
+            text,
+            "unicode-1-1-utf-8",
+            Unmappable::QuestionMark,
+        );
         assert_eq!(bytes.ok().map(|bytes| bytes.as_ptr()), Some(buffer));
     }
 }

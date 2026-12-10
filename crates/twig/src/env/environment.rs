@@ -135,6 +135,7 @@ pub struct Environment {
     /// Extension globals merged with `globals`, computed on first use.
     pub(crate) merged_globals: Mutex<Option<Arc<Array>>>,
     pub(crate) constants: HashMap<String, Value>,
+    pub(crate) charset_codec: Option<Arc<dyn crate::charset::CharsetCodec>>,
     pub(crate) escaper: crate::escaper::EscaperRuntime,
     pub(crate) core: super::core_config::CoreConfig,
     pub(crate) sandbox: Option<crate::sandbox::SandboxConfig>,
@@ -191,6 +192,7 @@ impl Environment {
             core: super::core_config::CoreConfig::default(),
             sandbox: None,
             sandbox_runtime: None,
+            charset_codec: None,
         }
     }
 
@@ -206,6 +208,16 @@ impl Environment {
     /// The options the environment was created with.
     pub fn options(&self) -> &EnvironmentOptions {
         &self.options
+    }
+
+    /// Sets the charset codec used for template decoding, byte rendering, and charset-aware escaping.
+    pub fn set_charset_codec(&mut self, codec: Arc<dyn crate::charset::CharsetCodec>) {
+        self.charset_codec = Some(codec);
+    }
+
+    /// Returns the charset codec configured for this environment, if any.
+    pub fn charset_codec(&self) -> Option<&dyn crate::charset::CharsetCodec> {
+        self.charset_codec.as_deref()
     }
 
     fn invalidate(&mut self) {
@@ -228,6 +240,9 @@ impl Environment {
         extension.register_natives(&mut self.natives);
         if let Some(config) = extension.sandbox_config() {
             self.sandbox = Some(config);
+        }
+        if let Some(codec) = extension.charset_codec() {
+            self.charset_codec = Some(codec);
         }
         self.set.add_extension(Arc::new(extension))
     }

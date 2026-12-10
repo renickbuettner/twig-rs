@@ -72,12 +72,19 @@ pub(crate) fn escape_value(
     if matches!(
         strategy.as_str(),
         "js" | "css" | "html_attr" | "html_attr_relaxed"
-    ) && let Some(decoded) = crate::charset::decode_for_escape(plain.as_bytes(), &charset)
-    {
+    ) && let Some(decoded) = crate::charset::decode_for_escape(
+        c.interp.environment().charset_codec(),
+        plain.as_bytes(),
+        &charset,
+    ) {
         let escaped = runtime
             .escape_str(&decoded, &strategy, &charset)
             .map_err(|e| e.at_line(c.line))?;
-        if let Some(encoded) = crate::charset::encode_for_escape(&escaped, &charset) {
+        if let Some(encoded) = crate::charset::encode_for_escape(
+            c.interp.environment().charset_codec(),
+            &escaped,
+            &charset,
+        ) {
             return Ok(Value::from(encoded));
         }
     }
