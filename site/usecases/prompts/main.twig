@@ -1,0 +1,17 @@
+{% set question = 'Can I return a keyboard I have already used?' %}
+{% set sources = [
+  {title: 'Returns policy', text: 'Items can be returned within 30 days of delivery.'},
+  {title: 'Used items', text: 'Opened items are refunded at 80 % of the price.'},
+] %}
+{% autoescape false %}
+Answer the customer's question using only the sources below.
+If they do not answer it, say so.
+
+{% for source in sources %}
+<source id="{{ loop.index }}" title="{{ source.title }}">
+{{ source.text }}
+</source>
+{% endfor %}
+
+Question: {{ question }}
+{% endautoescape %}

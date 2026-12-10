@@ -15,6 +15,7 @@ python3 -m http.server -d site/dist 8000
 | `content/<code>.json` | all text of the site in one language |
 | `examples/<tag>/main.twig` | the example shown for a tag, plus any templates it extends or includes |
 | `extensions/<name>/main.twig` | the example shown for an optional extension on `extensions.html`; rendered with every optional extension registered (`register_extensions` in `crates/xtask/src/site/mod.rs`) |
+| `usecases/<name>/main.twig` | the example shown for a use case on `usecases.html`; like the extension examples plus a `csv` escaping strategy, and the output keeps its whitespace (an empty `tidy` file tidies it like HTML) |
 | `assets/` | `site.css` (design tokens, light and dark), `site.js` (theme, menus, TOC), favicon |
 
 - Every example is **rendered at build time**: the output next to the code is real, and an

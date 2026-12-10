@@ -3,7 +3,7 @@
   "common": {
     "skip": "跳到正文",
     "nav_label": "主导航",
-    "nav": { "index": "概览", "why": "为什么选 Twig", "adopters": "谁在用 Twig", "tags": "标签参考", "extensions": "扩展" },
+    "nav": { "index": "概览", "why": "为什么选 Twig", "adopters": "谁在用 Twig", "tags": "标签参考", "extensions": "扩展", "usecases": "使用场景" },
     "github": "GitHub 上的 twig-rs",
     "theme": "深色主题",
     "menu": "菜单",
@@ -73,7 +73,8 @@
       "why": "继承、自动转义、沙箱和宏：Twig 为什么是一门好用的模板语言。",
       "adopters": "Symfony、Shopware、Drupal、Craft CMS 等都在 PHP 中基于 Twig 构建。",
       "tags": "twig-rs 支持的全部核心标签，各附一个简短示例及其渲染结果。",
-      "extensions": "String、HTML、Intl、Markdown 等：每个可选扩展添加了什么，以及如何注册。"
+      "extensions": "String、HTML、Intl、Markdown 等：每个可选扩展添加了什么，以及如何注册。",
+      "usecases": "发票、送货单、邮件、XML、CSV、标签打印机、提示词：除网页外还能用 Twig 渲染的内容。"
     }
   },
   "why": {
@@ -238,6 +239,90 @@
       "debug": "未设置 `debug: true` 时，`dump` 不输出任何内容，与 PHP 版 Twig 相同。",
       "intl": "示例以 `de-DE` 作为默认区域设置；`locale` 和 `timezone` 参数可覆盖它。",
       "encoding": "引擎内部以 UTF-8 处理模板。`BytesLoader` 解码模板文件，`render_bytes` 编码输出。"
+    }
+  },
+  "usecases": {
+    "title": "使用场景",
+    "description": "twig-rs 除网页外还能渲染什么：发票、送货单、信函、电子发票、标签、邮件、CSV 导出、订阅源、配置文件和提示词。",
+    "eyebrow": "不止于网页",
+    "lead": "Twig 把数据变成文本，HTML 只是其中一种。下面每个示例都由 twig-rs {version} 在构建本页时渲染。",
+    "notice": "本页提到的产品使用的是 PHP 版 Twig，并未使用或推荐 twig-rs。",
+    "index_label": "全部使用场景",
+    "toc": "本页目录",
+    "features": "用到的功能",
+    "in_rust": "在 Rust 中",
+    "examples": "示例项目：",
+    "groups": {
+      "documents": { "title": "文档", "intro": "用同一套布局生成业务文档：交给 PDF 渲染器的 HTML，或结构化数据。" },
+      "messages": { "title": "消息", "intro": "发给人看的文本，以及由非开发人员编辑的模板。" },
+      "data": { "title": "数据与代码", "intro": "每个字符都要准确的格式：导出、订阅源、配置、提示词。" },
+      "web": { "title": "网页与应用", "intro": "在服务器、浏览器或边缘渲染页面。" }
+    },
+    "items": {
+      "invoice": {
+        "title": "发票",
+        "text": "共享的文档布局，循环输出明细行，金额和日期按区域设置格式化。twig-rs 渲染 HTML，再由你选择的 PDF 渲染器（无头浏览器、WeasyPrint、wkhtmltopdf）生成 PDF。",
+        "note": "为保持简短，示例在模板中累加明细。生产环境中请由应用程序提供合计和税额，模板只负责格式化。",
+        "practice": "实际案例：Craft Commerce 用 Twig 模板生成订单 PDF"
+      },
+      "delivery_note": {
+        "title": "送货单和装箱单",
+        "text": "与发票相同的布局，换上不同的块：序号、货号和数量，而不是价格。红字发票、订单确认和催款函也是同样的做法。",
+        "practice": "实际案例：Shopware 用 Twig 模板生成单据"
+      },
+      "letters": {
+        "title": "信函、合同和证书",
+        "text": "报价单、合同、证书和催款函：用 `if` 和 `include` 处理可选条款，把地址栏和签名栏写成宏，正文由编辑用 Markdown 撰写并由 `markdown_to_html` 转换。"
+      },
+      "einvoice": {
+        "title": "电子发票和 XML",
+        "text": "UBL 等结构化发票（XRechnung 和 Peppol 以其为基础）都是 XML。HTML 转义同样适用于 XML 文本和属性，因此公司名称中的 `&` 会变成 `&amp;`。",
+        "note": "示例只是片段，不是完整的 XRechnung 或 ZUGFeRD 文档。请用官方的 schema 和规则验证实际输出。"
+      },
+      "labels": {
+        "title": "快递标签和小票",
+        "text": "标签打印机接收 ZPL 等文本指令，小票打印机接收 ESC/POS。关闭自动转义，填入字段即可。",
+        "note": "在 ZPL 中，`^` 和 `~` 表示指令开始。如果值可能包含它们，请像 CSV 示例那样注册一个替换它们的转义策略。"
+      },
+      "email": {
+        "title": "邮件模板",
+        "text": "一个模板包含 `subject`、`text` 和 `html` 三个块。应用程序分别渲染每个块，这样邮件的主题、纯文本部分和 HTML 部分放在一起维护。",
+        "note": "twig-rs 不包含 CSS 内联；发送前请用 CSS 内联工具处理 HTML 部分。",
+        "practice": "实际案例：Symfony Mailer 用 Twig 模板生成邮件"
+      },
+      "notifications": {
+        "title": "短信、推送和聊天消息",
+        "text": "有严格长度限制的短文本：`u.truncate` 按字符数截断且不会截断半个字符，`trans` 按用户的语言选择消息。"
+      },
+      "editable": {
+        "title": "由客户编辑的模板",
+        "text": "店主编辑发票和邮件模板，SaaS 租户编辑自己的通知。沙箱只允许你列出的标签、过滤器、函数和方法，`template_from_string` 可编译存放在数据库中的模板。"
+      },
+      "csv": {
+        "title": "CSV 和财务导出",
+        "text": "自定义转义策略给每个值加上引号，`render_bytes` 配合 `twig-encoding` 以接收软件所需的字符集（例如 Windows-1252）写出文件。",
+        "note": "该策略不能防止公式注入：以 `=`、`+`、`-` 或 `@` 开头的值在电子表格打开文件前需要额外处理。"
+      },
+      "feeds": {
+        "title": "站点地图和订阅源",
+        "text": "站点地图、RSS 和 Atom 订阅源以及面向电商平台的商品源，都是固定格式的记录列表。用循环写出，转义保证含 `&` 的 URL 依然有效。"
+      },
+      "config": {
+        "title": "配置文件和代码",
+        "text": "Web 服务器配置、部署清单、Dockerfile 或源代码：一个模板，按环境或客户填入不同的值。"
+      },
+      "prompts": {
+        "title": "语言模型提示词",
+        "text": "指令、检索到的资料和问题放在同一个模板里。循环和 include 让长提示词易于维护，沙箱还能限制用户自己编写的提示词。"
+      },
+      "websites": {
+        "title": "网站和静态网站",
+        "text": "用 Rust Web 框架在服务器端渲染页面，或用 CLI 生成静态网站。本站就是由 twig-rs 渲染的。"
+      },
+      "browser": {
+        "title": "浏览器、Node 和边缘",
+        "text": "npm 包 `twig-wasm` 在浏览器、Node 和边缘运行时中运行同样的模板，例如在客户编辑模板时提供实时预览。`twig-react` 在 React 中渲染它们。"
+      }
     }
   }
 }

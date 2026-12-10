@@ -1,0 +1,16 @@
+{% set sites = [
+  {domain: 'example.com', upstream: '127.0.0.1:8080', tls: true},
+  {domain: 'staging.example.com', upstream: '127.0.0.1:8081', tls: false},
+] %}
+{% autoescape false %}
+{% for site in sites %}
+server {
+    listen {{ site.tls ? '443 ssl' : '80' }};
+    server_name {{ site.domain }};
+
+    location / {
+        proxy_pass http://{{ site.upstream }};
+    }
+}
+{% endfor %}
+{% endautoescape %}

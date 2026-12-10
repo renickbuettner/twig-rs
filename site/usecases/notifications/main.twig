@@ -1,0 +1,5 @@
+{% set order = {number: '2026-0042', eta: '2026-12-12'} %}
+{% set items = ['Keyboard', 'USB-C cable', 'Monitor stand', 'Desk lamp'] %}
+{% autoescape false %}
+{{ ('Order ' ~ order.number ~ ' arrives ' ~ order.eta|format_date('medium', locale='en-GB') ~ ': ' ~ items|join(', '))|u.truncate(60, '…') }}
+{% endautoescape %}

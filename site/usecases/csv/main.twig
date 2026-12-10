@@ -1,0 +1,10 @@
+{% set rows = [
+  {number: '2026-0042', customer: 'Smith & Sons "Tools"', total: 247.88},
+  {number: '2026-0043', customer: 'Ada Lovelace', total: 59},
+] %}
+{% autoescape 'csv' %}
+Invoice;Customer;Total
+{% for row in rows %}
+{{ row.number }};{{ row.customer }};{{ row.total|number_format(2, ',', '') }}
+{% endfor %}
+{% endautoescape %}

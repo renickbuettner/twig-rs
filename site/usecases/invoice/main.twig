@@ -1,0 +1,23 @@
+{% extends 'layout.twig' %}
+
+{% set customer = {name: 'Ada Lovelace', street: '12 Analytical Row', city: 'London'} %}
+{% set lines = [
+  {item: 'Keyboard', qty: 2, price: 89.90},
+  {item: 'USB-C cable', qty: 3, price: 9.50},
+] %}
+{% set vat = 0.2 %}
+{% set net = lines|reduce((sum, line) => sum + line.qty * line.price, 0) %}
+
+{% block title %}Invoice 2026-0042{% endblock %}
+
+{% block body %}
+  <p>Date: {{ '2026-12-10'|format_date('long', locale='en-GB') }}</p>
+  <table>
+    <tr><th>Item</th><th>Qty</th><th>Amount</th></tr>
+    {% for line in lines %}
+      <tr><td>{{ line.item }}</td><td>{{ line.qty }}</td><td>{{ (line.qty * line.price)|format_currency('GBP', locale='en-GB') }}</td></tr>
+    {% endfor %}
+    <tr><td colspan="2">VAT {{ vat|format_number(style='percent', locale='en-GB') }}</td><td>{{ (net * vat)|format_currency('GBP', locale='en-GB') }}</td></tr>
+    <tr><th colspan="2">Total</th><th>{{ (net * (1 + vat))|format_currency('GBP', locale='en-GB') }}</th></tr>
+  </table>
+{% endblock %}

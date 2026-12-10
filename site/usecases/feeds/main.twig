@@ -1,0 +1,10 @@
+{% set pages = [
+  {loc: 'https://example.com/', updated: '2026-12-01'},
+  {loc: 'https://example.com/products?sort=new&page=2', updated: '2026-12-10'},
+] %}
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{% for page in pages %}
+  <url><loc>{{ page.loc }}</loc><lastmod>{{ page.updated|date('Y-m-d') }}</lastmod></url>
+{% endfor %}
+</urlset>

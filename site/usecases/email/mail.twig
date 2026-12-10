@@ -1,0 +1,14 @@
+{% block subject %}Your order {{ order.number }} is on its way{% endblock %}
+
+{% block text %}{% autoescape false %}
+Hello {{ customer }},
+
+your order {{ order.number }} has shipped.
+Track it here: {{ order.tracking_url }}
+{% endautoescape %}{% endblock %}
+
+{% block html %}
+<p>Hello {{ customer }},</p>
+<p>your order <strong>{{ order.number }}</strong> has shipped.</p>
+<p><a href="{{ order.tracking_url }}">Track your parcel</a></p>
+{% endblock %}

@@ -1,0 +1,9 @@
+{# A preview of the three parts; the application renders each block on its own. #}
+{% set customer = 'Ada' %}
+{% set order = {number: '2026-0042', tracking_url: 'https://example.com/track?id=42&lang=en'} %}
+Subject: {{ block('subject', 'mail.twig') }}
+
+--- text/plain ---
+{{ block('text', 'mail.twig') }}
+--- text/html ---
+{{ block('html', 'mail.twig') }}

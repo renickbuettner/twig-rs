@@ -3,7 +3,7 @@
   "common": {
     "skip": "Aller au contenu",
     "nav_label": "Principale",
-    "nav": { "index": "Aperçu", "why": "Pourquoi Twig", "adopters": "Qui utilise Twig", "tags": "Référence des tags", "extensions": "Extensions" },
+    "nav": { "index": "Aperçu", "why": "Pourquoi Twig", "adopters": "Qui utilise Twig", "tags": "Référence des tags", "extensions": "Extensions", "usecases": "Cas d’usage" },
     "github": "twig-rs sur GitHub",
     "theme": "Thème sombre",
     "menu": "Menu",
@@ -73,7 +73,8 @@
       "why": "Héritage, échappement automatique, sandbox et macros : ce qui fait de Twig un bon langage de templates.",
       "adopters": "Symfony, Shopware, Drupal, Craft CMS et d’autres s’appuient sur Twig en PHP.",
       "tags": "Tous les tags du cœur pris en charge par twig-rs, avec un court exemple et son rendu.",
-      "extensions": "String, HTML, Intl, Markdown et plus : ce qu’apporte chaque extension optionnelle et comment l’enregistrer."
+      "extensions": "String, HTML, Intl, Markdown et plus : ce qu’apporte chaque extension optionnelle et comment l’enregistrer.",
+      "usecases": "Factures, bons de livraison, e-mails, XML, CSV, imprimantes d’étiquettes, prompts : ce que Twig sait rendre en dehors des pages web."
     }
   },
   "why": {
@@ -238,6 +239,90 @@
       "debug": "Sans `debug: true`, `dump` n’affiche rien, comme Twig pour PHP.",
       "intl": "Les exemples utilisent `de-DE` comme locale par défaut ; les arguments `locale` et `timezone` la remplacent.",
       "encoding": "Dans le moteur, les templates sont traités en UTF-8. `BytesLoader` décode les fichiers de template et `render_bytes` encode la sortie."
+    }
+  },
+  "usecases": {
+    "title": "Cas d’usage",
+    "description": "Ce que twig-rs sait rendre en dehors des pages web : factures, bons de livraison, courriers, factures électroniques, étiquettes, e-mails, exports CSV, flux, configuration et prompts.",
+    "eyebrow": "Au-delà des pages web",
+    "lead": "Twig transforme des données en texte, et le HTML n’est qu’un type de texte parmi d’autres. Chaque exemple ci-dessous a été rendu par twig-rs {version} lors de la construction de cette page.",
+    "notice": "Les produits cités sur cette page utilisent Twig pour PHP. Ils n’utilisent ni ne recommandent twig-rs.",
+    "index_label": "Tous les cas d’usage",
+    "toc": "Sur cette page",
+    "features": "Construit avec",
+    "in_rust": "En Rust",
+    "examples": "Projets d’exemple :",
+    "groups": {
+      "documents": { "title": "Documents", "intro": "Des documents commerciaux à partir d’une même mise en page, en HTML pour un moteur PDF ou en données structurées." },
+      "messages": { "title": "Messages", "intro": "Des textes que des personnes reçoivent, et des templates modifiés par d’autres que les développeurs." },
+      "data": { "title": "Données et code", "intro": "Des formats où chaque caractère compte : exports, flux, configuration, prompts." },
+      "web": { "title": "Web et applications", "intro": "Des pages sur le serveur, dans le navigateur ou en edge." }
+    },
+    "items": {
+      "invoice": {
+        "title": "Factures",
+        "text": "Une mise en page commune, les lignes dans une boucle, montants et dates formatés selon la locale. twig-rs produit le HTML ; un moteur PDF de votre choix (navigateur headless, WeasyPrint, wkhtmltopdf) en fait le PDF.",
+        "note": "Pour rester court, l’exemple additionne les lignes dans le template. En production, reprenez les totaux et la TVA de votre application et laissez le template les formater.",
+        "practice": "En pratique : Craft Commerce génère les PDF de commande à partir de templates Twig"
+      },
+      "delivery_note": {
+        "title": "Bons de livraison et listes de colisage",
+        "text": "La même mise en page que la facture, d’autres blocs : positions, références et quantités au lieu des prix. Avoirs, confirmations de commande et lettres de relance suivent le même modèle.",
+        "practice": "En pratique : Shopware génère ses documents à partir de templates Twig"
+      },
+      "letters": {
+        "title": "Courriers, contrats et attestations",
+        "text": "Devis, contrats, attestations et lettres de relance : clauses facultatives avec `if` et `include`, blocs d’adresse et de signature en macros, et un texte que les rédacteurs écrivent en Markdown et que `markdown_to_html` convertit."
+      },
+      "einvoice": {
+        "title": "Factures électroniques et XML",
+        "text": "Les factures structurées comme UBL, sur laquelle reposent XRechnung et Peppol, sont du XML. L’échappement HTML est valide pour le texte et les attributs XML : un `&` dans un nom de société devient `&amp;`.",
+        "note": "L’exemple est un fragment, pas un document XRechnung ou ZUGFeRD complet. Validez la sortie réelle avec le schéma et les règles officiels."
+      },
+      "labels": {
+        "title": "Étiquettes d’expédition et tickets",
+        "text": "Les imprimantes d’étiquettes reçoivent des commandes texte comme ZPL ; les imprimantes de tickets, ESC/POS. Désactivez l’échappement automatique et remplissez les champs.",
+        "note": "En ZPL, `^` et `~` ouvrent des commandes. Si une valeur peut en contenir, enregistrez une stratégie d’échappement qui les remplace, comme dans l’exemple CSV."
+      },
+      "email": {
+        "title": "Templates d’e-mail",
+        "text": "Un template avec les blocs `subject`, `text` et `html`. L’application rend chaque bloc séparément : l’objet, la partie texte et la partie HTML d’un e-mail restent ensemble.",
+        "note": "twig-rs n’intègre pas l’inlining CSS ; passez la partie HTML dans un outil d’inlining CSS avant l’envoi.",
+        "practice": "En pratique : Symfony Mailer génère des e-mails à partir de templates Twig"
+      },
+      "notifications": {
+        "title": "SMS, notifications push et messages de chat",
+        "text": "Des textes courts aux limites strictes : `u.truncate` coupe à un nombre de caractères sans casser de caractère, `trans` choisit le message dans la langue de l’utilisateur."
+      },
+      "editable": {
+        "title": "Des templates modifiés par vos clients",
+        "text": "Les marchands modifient leurs templates de factures et d’e-mails, les clients d’un SaaS leurs notifications. Le sandbox n’autorise que les tags, filtres, fonctions et méthodes que vous listez, et `template_from_string` compile des templates stockés en base de données."
+      },
+      "csv": {
+        "title": "Exports CSV et comptables",
+        "text": "Une stratégie d’échappement personnalisée met chaque valeur entre guillemets, et `render_bytes` avec `twig-encoding` écrit le fichier dans le charset attendu par le logiciel de destination, par exemple Windows-1252.",
+        "note": "Cette stratégie ne protège pas contre l’injection de formules : les valeurs qui commencent par `=`, `+`, `-` ou `@` demandent un traitement supplémentaire avant qu’un tableur n’ouvre le fichier."
+      },
+      "feeds": {
+        "title": "Sitemaps et flux",
+        "text": "Sitemaps, flux RSS et Atom, flux produits pour les places de marché : des listes d’enregistrements au format fixe. Une boucle les écrit, l’échappement garde valides les URL contenant `&`."
+      },
+      "config": {
+        "title": "Configuration et code",
+        "text": "Configuration de serveur web, manifestes de déploiement, Dockerfiles ou code source : un template, des valeurs par environnement ou par client."
+      },
+      "prompts": {
+        "title": "Prompts pour modèles de langage",
+        "text": "Instructions, sources récupérées et question dans un seul template. Boucles et includes rendent les longs prompts maintenables, et le sandbox peut limiter les prompts écrits par les utilisateurs eux-mêmes."
+      },
+      "websites": {
+        "title": "Sites web et sites statiques",
+        "text": "Pages côté serveur avec les frameworks web Rust, CLI qui génèrent des sites statiques. Ce site est rendu par twig-rs."
+      },
+      "browser": {
+        "title": "Navigateur, Node et edge",
+        "text": "Le paquet npm `twig-wasm` exécute les mêmes templates dans le navigateur, sous Node et dans les runtimes edge, par exemple pour un aperçu en direct pendant que vos clients modifient leurs templates. `twig-react` les rend dans React."
+      }
     }
   }
 }

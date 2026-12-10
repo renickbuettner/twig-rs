@@ -1,0 +1,170 @@
+{% extends 'layouts/base.twig' %}
+{% import 'partials/ui.twig' as ui %}
+{% import 'partials/icons.twig' as icon %}
+
+{% set m = t.usecases %}
+{% set title = m.title %}
+{% set description = m.description %}
+
+{# Group titles, intros and the text of each use case come from the catalogue under the same keys. #}
+{% set groups = {
+  documents: ['invoice', 'delivery_note', 'letters', 'einvoice', 'labels'],
+  messages: ['email', 'notifications', 'editable'],
+  data: ['csv', 'feeds', 'config', 'prompts'],
+  web: ['websites', 'browser'],
+} %}
+
+{#
+  Per use case: the features it leans on (`h` links to this site's reference), a PHP project
+  that does the same with Twig (`source`), a Rust snippet and links to example projects.
+  `site/usecases/<id>/main.twig` is the rendered example, where there is one.
+#}
+{% set repo_examples = site.repo ~ '/tree/main/examples/' %}
+{% set uses = {
+  invoice: {
+    features: [{n: 'extends', h: 'tags.html#tag-extends'}, {n: 'block', h: 'tags.html#tag-block'}, {n: 'for', h: 'tags.html#tag-for'}, {n: 'format_currency', h: 'extensions.html#ext-intl'}, {n: 'format_date', h: 'extensions.html#ext-intl'}, {n: 'reduce'}],
+    source: 'https://craftcms.com/docs/commerce/5.x/system/pdfs.html',
+  },
+  delivery_note: {
+    features: [{n: 'extends', h: 'tags.html#tag-extends'}, {n: 'parent()'}, {n: 'loop.index', h: 'tags.html#tag-for'}],
+    source: 'https://developer.shopware.com/docs/guides/plugins/plugins/checkout/documents/v2/customize-document-data-and-templates.html',
+  },
+  letters: {
+    features: [{n: 'include', h: 'tags.html#tag-include'}, {n: 'if', h: 'tags.html#tag-if'}, {n: 'macro', h: 'tags.html#tag-macro'}, {n: 'markdown_to_html', h: 'extensions.html#ext-markdown'}],
+  },
+  einvoice: {
+    features: [{n: 'for', h: 'tags.html#tag-for'}, {n: 'number_format'}, {n: 'escape'}],
+  },
+  labels: {
+    features: [{n: 'autoescape', h: 'tags.html#tag-autoescape'}],
+  },
+  email: {
+    features: [{n: 'block', h: 'tags.html#tag-block'}, {n: 'render_block'}, {n: 'autoescape', h: 'tags.html#tag-autoescape'}],
+    source: 'https://symfony.com/doc/current/mailer.html',
+    rust: "let mail = env.load(\"mail.twig\")?;\nlet subject = mail.render_block(\"subject\", &context)?;\nlet text = mail.render_block(\"text\", &context)?;\nlet html = mail.render_block(\"html\", &context)?;",
+  },
+  notifications: {
+    features: [{n: 'u.truncate', h: 'extensions.html#ext-string'}, {n: 'trans', h: 'extensions.html#ext-translation'}, {n: 'format_date', h: 'extensions.html#ext-intl'}],
+  },
+  editable: {
+    features: [{n: 'sandbox', h: 'tags.html#tag-sandbox'}, {n: 'SecurityPolicy'}, {n: 'template_from_string', h: 'extensions.html#ext-string_loader'}],
+    rust: "use twig_rs::{Sandbox, SecurityPolicy};\n\nlet policy = SecurityPolicy::new()\n    .with_strict(true)\n    .with_tags(&[\"if\", \"for\"])\n    .with_filters(&[\"escape\", \"upper\", \"format_currency\"]);\nlet sandbox = Sandbox::new(env, policy)?;\nlet html = sandbox.render(\"tenants/42/invoice.twig\", &context)?;",
+  },
+  csv: {
+    features: [{n: 'set_escaper'}, {n: 'autoescape', h: 'tags.html#tag-autoescape'}, {n: 'render_bytes'}, {n: 'twig-encoding', h: 'extensions.html#ext-encoding'}],
+    rust: "use twig_rs::env::EnvironmentOptions;\nuse twig_rs::Environment;\n\nlet mut env = Environment::with_options(EnvironmentOptions {\n    charset: \"windows-1252\".to_owned(),\n    ..EnvironmentOptions::default()\n});\nenv.add_extension(twig_encoding::EncodingExtension::new())?;\nenv.set_escaper(\"csv\", |value, _charset| {\n    Ok(format!(\"\\\"{}\\\"\", value.replace('\"', \"\\\"\\\"\")))\n});\nlet bytes = env.render_bytes(\"export.csv.twig\", &context)?;",
+  },
+  feeds: {
+    features: [{n: 'for', h: 'tags.html#tag-for'}, {n: 'date'}, {n: 'escape'}],
+  },
+  config: {
+    features: [{n: 'for', h: 'tags.html#tag-for'}, {n: 'autoescape', h: 'tags.html#tag-autoescape'}],
+  },
+  prompts: {
+    features: [{n: 'for', h: 'tags.html#tag-for'}, {n: 'include', h: 'tags.html#tag-include'}, {n: 'sandbox', h: 'tags.html#tag-sandbox'}],
+  },
+  websites: {
+    features: [{n: 'extends', h: 'tags.html#tag-extends'}, {n: 'include', h: 'tags.html#tag-include'}, {n: 'embed', h: 'tags.html#tag-embed'}],
+    links: [{n: 'examples/rust-axum', h: repo_examples ~ 'rust-axum'}, {n: 'examples/rust-cli', h: repo_examples ~ 'rust-cli'}],
+  },
+  browser: {
+    features: [{n: 'twig-wasm'}, {n: 'twig-react'}],
+    links: [{n: 'examples/browser', h: repo_examples ~ 'browser'}, {n: 'examples/react-app', h: repo_examples ~ 'react-app'}, {n: 'examples/node', h: repo_examples ~ 'node'}],
+  },
+} %}
+
+{% block content %}
+  <section class="page-hero">
+    <div class="container stack">
+      <p class="eyebrow">{{ m.eyebrow }}</p>
+      <h1>{{ m.title }}</h1>
+      <p class="lead">{{ m.lead|replace({'{version}': site.version}) }}</p>
+      <nav class="tag-index" aria-label="{{ m.index_label }}">
+        {% for id, names in groups %}
+          <div class="tag-index__group">
+            <h2 class="tag-index__title">{{ m.groups[id].title }}</h2>
+            <ul class="cluster cluster--tight" role="list">
+              {% for name in names %}
+                <li><a class="chip chip--tag chip--text" href="#use-{{ name }}">{{ m.items[name].title }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endfor %}
+      </nav>
+      <p class="muted small">{{ m.notice }}</p>
+    </div>
+  </section>
+
+  <div class="container docs-layout">
+    <nav class="toc" aria-label="{{ m.toc }}">
+      <p class="toc__title">{{ m.toc }}</p>
+      <ol class="toc__list" role="list">
+        {% for id, names in groups %}
+          <li>
+            <a href="#{{ id }}">{{ m.groups[id].title }}</a>
+            <ol role="list">
+              {% for name in names %}<li><a href="#use-{{ name }}">{{ m.items[name].title }}</a></li>{% endfor %}
+            </ol>
+          </li>
+        {% endfor %}
+      </ol>
+    </nav>
+
+    <div class="docs-content">
+      {% for id, names in groups %}
+        <section class="tag-group" aria-labelledby="{{ id }}">
+          <header class="tag-group__head">
+            <h2 id="{{ id }}">{{ m.groups[id].title }}</h2>
+            <p class="muted">{{ m.groups[id].intro }}</p>
+          </header>
+          {% for name in names %}
+            {% set use = uses[name] %}
+            {% set item = m.items[name] %}
+            <article class="tag-card" id="use-{{ name }}" aria-labelledby="use-{{ name }}-title">
+              <header class="tag-card__head">
+                <h3 class="tag-card__title" id="use-{{ name }}-title">{{ item.title }}</h3>
+              </header>
+              <p>{{ ui.rich(item.text) }}</p>
+              <div class="ext-callables">
+                <p class="pane-label">{{ m.features }}</p>
+                <ul class="cluster cluster--tight" role="list">
+                  {% for feature in use.features %}
+                    <li>
+                      {% if feature.h is defined %}
+                        <a class="chip chip--tag" href="{{ feature.h }}">{{ feature.n }}</a>
+                      {% else %}
+                        <span class="chip chip--muted chip--mono">{{ feature.n }}</span>
+                      {% endif %}
+                    </li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% if use_case_examples[name] is defined %}
+                {{ ui.example(use_case_examples[name], item.title ~ ' · ' ~ t.common.example, t.common) }}
+              {% endif %}
+              {% if use.rust is defined %}
+                {{ ui.code(use.rust|e, item.title ~ ': Rust', m.in_rust) }}
+              {% endif %}
+              {% if item.note is defined %}
+                <p class="muted small">{{ ui.rich(item.note) }}</p>
+              {% endif %}
+              {% if use.links is defined %}
+                <p class="tag-card__more">
+                  {{ m.examples }}
+                  {% for link in use.links %}
+                    <a href="{{ link.h }}"><code>{{ link.n }}</code>{{ icon.external() }}</a>{{ not loop.last ? ' · ' }}
+                  {% endfor %}
+                </p>
+              {% endif %}
+              {% if use.source is defined %}
+                <p class="tag-card__more">
+                  <a href="{{ use.source }}">{{ item.practice }}{{ icon.external() }}</a>
+                </p>
+              {% endif %}
+            </article>
+          {% endfor %}
+        </section>
+      {% endfor %}
+    </div>
+  </div>
+{% endblock %}

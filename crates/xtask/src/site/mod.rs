@@ -8,6 +8,10 @@
 //! - `site/extensions/<name>/` holds the examples of the extensions page, laid out the same way.
 //!   They render with every optional extension registered ([`register_extensions`]); the tag
 //!   examples keep a bare environment, so `guard` still shows its fallback.
+//! - `site/usecases/<name>/` holds the examples of the use-cases page. They render like the
+//!   extension examples plus a `csv` escaping strategy ([`register_use_cases`]), and their output
+//!   keeps its blank lines and indentation, which matter in mail text, CSV, YAML or label code.
+//!   An empty `tidy` file in an example's directory tidies it like HTML instead.
 //! - `site/assets/` is copied to `<out>/assets/`.
 
 mod highlight;
@@ -42,8 +46,14 @@ pub fn build(mut args: impl Iterator<Item = String>) -> Result<(), String> {
         ));
     }
 
-    let examples = render_examples(&site.join("examples"), |_| Ok(()))?;
-    let extension_examples = render_examples(&site.join("extensions"), register_extensions)?;
+    let examples = render_examples(&site.join("examples"), |_| Ok(()), Output::Tidy)?;
+    let extension_examples =
+        render_examples(&site.join("extensions"), register_extensions, Output::Tidy)?;
+    let use_case_examples = render_examples(
+        &site.join("usecases"),
+        register_use_cases,
+        Output::AsRendered,
+    )?;
     // Strict: a misspelt variable or a tag without an example fails the build.
     let mut env = Environment::with_options(EnvironmentOptions {
         strict_variables: true,
@@ -57,6 +67,7 @@ pub fn build(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     env.add_global("site", site_globals(&root)?);
     env.add_global("examples", Value::array(examples));
     env.add_global("extension_examples", Value::array(extension_examples));
+    env.add_global("use_case_examples", Value::array(use_case_examples));
 
     if out.exists() {
         fs::remove_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
@@ -274,8 +285,27 @@ fn register_extensions(env: &mut Environment) -> Result<(), String> {
     Ok(())
 }
 
+/// The optional extensions plus the `csv` strategy the use-cases page shows: a field in double
+/// quotes, inner quotes doubled (RFC 4180).
+fn register_use_cases(env: &mut Environment) -> Result<(), String> {
+    register_extensions(env)?;
+    env.set_escaper("csv", |value, _charset| {
+        Ok(format!("\"{}\"", value.replace('"', "\"\"")))
+    });
+    Ok(())
+}
+
+/// How the rendered output of an example is shown.
+#[derive(Clone, Copy)]
+enum Output {
+    /// Blank lines dropped and the common indentation removed, for HTML.
+    Tidy,
+    /// Only leading and trailing blank lines dropped.
+    AsRendered,
+}
+
 /// Renders every `<dir>/<name>/main.twig` and returns `{name: {files, output, ...}}`.
-fn render_examples(dir: &Path, setup: Setup) -> Result<Array, String> {
+fn render_examples(dir: &Path, setup: Setup, shown: Output) -> Result<Array, String> {
     let mut all = Array::new();
     for example in sorted_entries(dir)? {
         if !example.is_dir() {
@@ -312,7 +342,15 @@ fn render_examples(dir: &Path, setup: Setup) -> Result<Array, String> {
                 false,
             )
         };
-        let output = tidy(&output);
+        let shown = if example.join("tidy").exists() {
+            Output::Tidy
+        } else {
+            shown
+        };
+        let output = match shown {
+            Output::Tidy => tidy(&output),
+            Output::AsRendered => output.trim_matches('\n').trim_end().to_owned(),
+        };
 
         let files = sources.iter().map(|(file, source)| {
             let mut entry = Array::new();

@@ -1,0 +1,21 @@
+{% set seller = 'Smith & Sons Ltd' %}
+{% set lines = [{item: 'Keyboard', qty: 2, price: 89.90}, {item: 'USB-C cable', qty: 3, price: 9.50}] %}
+<?xml version="1.0" encoding="UTF-8"?>
+<Invoice xmlns="urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+         xmlns:cac="urn:oasis:names:specification:ubl:schema:xsd:CommonAggregateComponents-2"
+         xmlns:cbc="urn:oasis:names:specification:ubl:schema:xsd:CommonBasicComponents-2">
+  <cbc:ID>2026-0042</cbc:ID>
+  <cbc:IssueDate>2026-12-10</cbc:IssueDate>
+  <cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>
+  <cac:AccountingSupplierParty>
+    <cac:Party><cac:PartyName><cbc:Name>{{ seller }}</cbc:Name></cac:PartyName></cac:Party>
+  </cac:AccountingSupplierParty>
+{% for line in lines %}
+  <cac:InvoiceLine>
+    <cbc:ID>{{ loop.index }}</cbc:ID>
+    <cbc:InvoicedQuantity unitCode="C62">{{ line.qty }}</cbc:InvoicedQuantity>
+    <cbc:LineExtensionAmount currencyID="EUR">{{ (line.qty * line.price)|number_format(2, '.', '') }}</cbc:LineExtensionAmount>
+    <cac:Item><cbc:Name>{{ line.item }}</cbc:Name></cac:Item>
+  </cac:InvoiceLine>
+{% endfor %}
+</Invoice>

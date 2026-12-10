@@ -1,0 +1,21 @@
+{% extends 'layout.twig' %}
+
+{% set customer = {name: 'Ada Lovelace', street: '12 Analytical Row', city: 'London'} %}
+{% set parcels = [
+  {item: 'Keyboard', sku: 'KB-104', qty: 2},
+  {item: 'USB-C cable', sku: 'CB-2M', qty: 3},
+] %}
+
+{% block title %}Delivery note 2026-0042{% endblock %}
+
+{% block body %}
+  <table>
+    <tr><th>Pos.</th><th>Item</th><th>SKU</th><th>Qty</th></tr>
+    {% for parcel in parcels %}
+      <tr><td>{{ loop.index }}</td><td>{{ parcel.item }}</td><td>{{ parcel.sku }}</td><td>{{ parcel.qty }}</td></tr>
+    {% endfor %}
+  </table>
+  <p>Received in good condition: ____________________</p>
+{% endblock %}
+
+{% block footer %}Packed by: Bea · {{ parent() }}{% endblock %}

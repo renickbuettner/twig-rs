@@ -3,7 +3,7 @@
   "common": {
     "skip": "Skip to content",
     "nav_label": "Main",
-    "nav": { "index": "Overview", "why": "Why Twig", "adopters": "Who uses Twig", "tags": "Tag reference", "extensions": "Extensions" },
+    "nav": { "index": "Overview", "why": "Why Twig", "adopters": "Who uses Twig", "tags": "Tag reference", "extensions": "Extensions", "usecases": "Use cases" },
     "github": "twig-rs on GitHub",
     "theme": "Dark theme",
     "menu": "Menu",
@@ -73,7 +73,8 @@
       "why": "Inheritance, auto-escaping, sandboxing and macros: what makes Twig a good template language.",
       "adopters": "Symfony, Shopware, Drupal, Craft CMS and more build on Twig in PHP.",
       "tags": "Every core tag twig-rs supports, with a short example and the output it renders.",
-      "extensions": "String, HTML, Intl, Markdown and more: what each optional extension adds and how to register it."
+      "extensions": "String, HTML, Intl, Markdown and more: what each optional extension adds and how to register it.",
+      "usecases": "Invoices, delivery notes, e-mails, XML, CSV, label printers, prompts: what you can render with Twig besides web pages."
     }
   },
   "why": {
@@ -238,6 +239,90 @@
       "debug": "Without `debug: true`, `dump` prints nothing, as in Twig for PHP.",
       "intl": "The examples use `de-DE` as the default locale; `locale` and `timezone` arguments override it.",
       "encoding": "Templates work in UTF-8 inside the engine. `BytesLoader` decodes template files and `render_bytes` encodes the output."
+    }
+  },
+  "usecases": {
+    "title": "Use cases",
+    "description": "What twig-rs can render besides web pages: invoices, delivery notes, letters, e-invoices, labels, e-mails, CSV exports, feeds, configuration and prompts.",
+    "eyebrow": "Beyond web pages",
+    "lead": "Twig turns data into text, and HTML is only one kind of text. Each example below was rendered by twig-rs {version} while this page was built.",
+    "notice": "Products named on this page use Twig for PHP. They do not use or endorse twig-rs.",
+    "index_label": "All use cases",
+    "toc": "On this page",
+    "features": "Built with",
+    "in_rust": "In Rust",
+    "examples": "Example projects:",
+    "groups": {
+      "documents": { "title": "Documents", "intro": "Business documents from one layout, as HTML for a PDF renderer or as structured data." },
+      "messages": { "title": "Messages", "intro": "Text that people receive, and templates that people other than developers edit." },
+      "data": { "title": "Data and code", "intro": "Formats where every character counts: exports, feeds, configuration, prompts." },
+      "web": { "title": "Web and apps", "intro": "Pages on the server, in the browser or at the edge." }
+    },
+    "items": {
+      "invoice": {
+        "title": "Invoices",
+        "text": "A shared document layout, line items in a loop, amounts and dates formatted per locale. twig-rs renders the HTML; a PDF renderer of your choice (a headless browser, WeasyPrint, wkhtmltopdf) turns it into the PDF.",
+        "note": "The example adds up the lines in the template to stay short. In production, take totals and tax from your application and let the template format them.",
+        "practice": "Seen in practice: Craft Commerce renders order PDFs from Twig templates"
+      },
+      "delivery_note": {
+        "title": "Delivery notes and packing slips",
+        "text": "The same layout as the invoice, other blocks: positions, SKUs and quantities instead of prices. Credit notes, order confirmations and dunning letters follow the same pattern.",
+        "practice": "Seen in practice: Shopware renders its documents from Twig templates"
+      },
+      "letters": {
+        "title": "Letters, contracts and certificates",
+        "text": "Quotes, contracts, certificates and dunning letters: optional clauses with `if` and `include`, address and signature blocks as macros, and body text that editors write in Markdown and `markdown_to_html` converts."
+      },
+      "einvoice": {
+        "title": "E-invoices and XML",
+        "text": "Structured invoices such as UBL, which XRechnung and Peppol build on, are XML. HTML escaping is valid for XML text and attributes, so `&` in a company name becomes `&amp;`.",
+        "note": "The example is a fragment, not a complete XRechnung or ZUGFeRD document. Validate real output against the official schema and rules."
+      },
+      "labels": {
+        "title": "Shipping labels and receipts",
+        "text": "Label printers take text commands such as ZPL; receipt printers take ESC/POS. Turn automatic escaping off and fill in the fields.",
+        "note": "In ZPL, `^` and `~` start commands. If a value can contain them, register an escaping strategy that replaces them, as in the CSV example."
+      },
+      "email": {
+        "title": "E-mail templates",
+        "text": "One template with `subject`, `text` and `html` blocks. The application renders each block on its own, so the subject, the plain-text part and the HTML part of a mail stay together.",
+        "note": "Inlining CSS is not part of twig-rs; run the HTML part through a CSS inliner before sending.",
+        "practice": "Seen in practice: Symfony Mailer renders e-mails from Twig templates"
+      },
+      "notifications": {
+        "title": "SMS, push and chat messages",
+        "text": "Short texts with hard length limits: `u.truncate` cuts at a character limit without breaking a character, `trans` picks the message for the user’s language."
+      },
+      "editable": {
+        "title": "Templates your customers edit",
+        "text": "Shop owners edit invoice and mail templates, SaaS tenants their notifications. The sandbox allows only the tags, filters, functions and methods you list, and `template_from_string` compiles templates stored in a database."
+      },
+      "csv": {
+        "title": "CSV and accounting exports",
+        "text": "A custom escaping strategy quotes every value, and `render_bytes` with `twig-encoding` writes the file in the charset the receiving software expects, for example Windows-1252.",
+        "note": "This strategy does not guard against formula injection: values that begin with `=`, `+`, `-` or `@` need extra handling before a spreadsheet opens the file."
+      },
+      "feeds": {
+        "title": "Sitemaps and feeds",
+        "text": "Sitemaps, RSS and Atom feeds and product feeds for marketplaces are lists of records in a fixed format. A loop writes them, escaping keeps URLs with `&` valid."
+      },
+      "config": {
+        "title": "Configuration and code",
+        "text": "Web server configuration, deployment manifests, Dockerfiles or source code: one template, values per environment or customer."
+      },
+      "prompts": {
+        "title": "Prompts for language models",
+        "text": "Instructions, retrieved sources and the question in one template. Loops and includes keep long prompts maintainable, and the sandbox can limit prompts that users write themselves."
+      },
+      "websites": {
+        "title": "Websites and static sites",
+        "text": "Server-side pages from Rust web frameworks, CLIs that generate static sites. This site is rendered by twig-rs."
+      },
+      "browser": {
+        "title": "Browser, Node and edge",
+        "text": "The `twig-wasm` npm package runs the same templates in the browser, Node and edge runtimes, for example a live preview while customers edit their templates. `twig-react` renders them in React."
+      }
     }
   }
 }

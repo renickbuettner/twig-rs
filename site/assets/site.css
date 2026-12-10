@@ -261,7 +261,9 @@ main:focus { outline: none; }
 }
 .lang__link:hover { background: var(--surface-2); }
 .lang__link[aria-current="true"] { background: var(--accent-soft); font-weight: 650; }
-@media (max-width: 68rem) { .lang__current { display: none; } }
+/* Measured: the widest catalogue (es) needs 1220px for brand, nav and actions with the language
+   name, 1162px without it. Change both values when navigation labels grow. */
+@media (max-width: 78rem) { .lang__current { display: none; } }
 .theme-toggle__moon { display: none; }
 :root[data-theme="dark"] .theme-toggle__sun { display: none; }
 :root[data-theme="dark"] .theme-toggle__moon { display: inline; }
@@ -270,7 +272,7 @@ main:focus { outline: none; }
   :root:not([data-theme="light"]) .theme-toggle__moon { display: inline; }
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 74rem) {
   .js .nav-toggle { display: inline-grid; }
   .header-actions { margin-inline-start: auto; }
   .site-nav { order: 3; flex-basis: 100%; padding-block-end: var(--space-s); }
@@ -310,6 +312,7 @@ main:focus { outline: none; }
 }
 .chip--tag:hover { border-color: var(--accent); background: var(--accent-soft); }
 .chip--mono { font-family: var(--font-mono); }
+.chip--text { font-family: inherit; white-space: normal; text-align: start; }
 
 /* ---------- Code ---------- */
 :where(.code) { margin: 0; }

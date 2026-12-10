@@ -1,0 +1,9 @@
+<article class="document">
+  <header>
+    <p class="sender">Example Tools Ltd · 1 Market Street · Bristol</p>
+    <address>{{ customer.name }}<br>{{ customer.street }}<br>{{ customer.city }}</address>
+  </header>
+  <h1>{% block title %}{% endblock %}</h1>
+  {% block body %}{% endblock %}
+  <footer>{% block footer %}VAT no. GB123456789 · Registered in England{% endblock %}</footer>
+</article>
