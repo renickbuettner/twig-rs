@@ -84,9 +84,11 @@ impl Loader for ChainLoader {
             return known;
         }
         let found = self.loaders().iter().any(|l| l.exists(name));
-        if let Ok(mut c) = self.exists_cache.lock()
-            && (c.contains_key(name) || c.len() < MAX_CACHE_ENTRIES)
-        {
+        if let Ok(mut c) = self.exists_cache.lock() {
+            // A full cache starts over, so names that become hot later are cached again.
+            if c.len() >= MAX_CACHE_ENTRIES && !c.contains_key(name) {
+                c.clear();
+            }
             c.insert(name.to_owned(), found);
         }
         found
@@ -250,13 +252,18 @@ mod tests {
     }
 
     #[test]
-    fn exists_cache_stays_bounded_for_distinct_missing_names() {
+    fn exists_cache_stays_bounded_and_keeps_caching_when_full() {
+        let calls = Arc::new(AtomicUsize::new(0));
         let c = ChainLoader::new();
+        c.add_loader(Probe(calls.clone(), false));
         for index in 0..MAX_CACHE_ENTRIES + 1_000 {
             assert!(!c.exists(&format!("missing-{index}")));
         }
-
         let entries = c.exists_cache.lock().expect("cache lock").len();
         assert!(entries <= MAX_CACHE_ENTRIES, "cached {entries} names");
+
+        let before = calls.load(Ordering::SeqCst);
+        assert!(!c.exists("hot") && !c.exists("hot"));
+        assert_eq!(calls.load(Ordering::SeqCst), before + 1);
     }
 }

@@ -80,16 +80,19 @@ fn run<S: BuildHasher + Clone>(hasher: S, seed: u64, steps: usize, space: u64) {
             0..=44 => {
                 let key = random_key(&mut rng, space);
                 let v = rng.next() as i64;
-                assert_eq!(m.insert(key.clone(), v), oracle_insert(&mut o, key, v));
+                let got = if v % 2 == 0 {
+                    m.insert(key.clone(), v)
+                } else {
+                    m.upsert_with(&key, || key.clone(), v)
+                };
+                assert_eq!(got, oracle_insert(&mut o, key, v));
             }
             45..=54 => {
                 // push: a fresh integer key past everything used so far
                 counter += 1;
                 let key = Key::Int(1_000 + counter);
-                assert_eq!(
-                    m.insert(key.clone(), counter),
-                    oracle_insert(&mut o, key, counter)
-                );
+                m.push_unique(key.clone(), counter);
+                assert_eq!(oracle_insert(&mut o, key, counter), None);
             }
             55..=74 => {
                 let key = random_key(&mut rng, space);

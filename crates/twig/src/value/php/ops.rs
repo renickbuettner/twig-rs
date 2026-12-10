@@ -118,6 +118,15 @@ pub fn in_filter(acc: &Access<'_>, value: &Value, container: &Value) -> Result<b
         });
     }
 
+    // Upstream stringifies a Markup needle before comparing it with the elements.
+    let needle;
+    let value = match value {
+        Value::Markup(m) => {
+            needle = Value::str(m.content());
+            &needle
+        }
+        other => other,
+    };
     let contains = |item: &Value| -> Result<bool, PhpError> {
         let hit = if matches!(value, Value::Object(_)) {
             strict_eq(value, item)
@@ -258,5 +267,9 @@ mod tests {
         assert!(!in_filter(&acc, &Value::Int(1), &Value::Int(1)).unwrap_or(true));
         assert_eq!(run("in", Value::Int(1), arr.clone()), Value::Bool(true));
         assert_eq!(run("not in", Value::Int(1), arr), Value::Bool(false));
+        // A Markup needle is a string: "0" loosely equals false, an object would not.
+        let zero = Value::Markup(std::sync::Arc::new(crate::value::Markup::new("0")));
+        let falses = Value::list([Value::Bool(false)]);
+        assert!(in_filter(&acc, &zero, &falses).unwrap_or(false));
     }
 }

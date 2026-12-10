@@ -20,6 +20,9 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 
 const PROGRAM_CACHE_CAPACITY: usize = 64;
+/// Larger patterns and programs are compiled per call, so the per-thread cache stays small.
+const MAX_CACHED_PATTERN_BYTES: usize = 1_024;
+const MAX_CACHED_INSTS: usize = 4_096;
 
 thread_local! {
     static PROGRAM_CACHE: RefCell<VecDeque<(String, String, Arc<Program>)>> = const {
@@ -53,17 +56,19 @@ fn cached_program(req: &Request<'_>) -> Result<Arc<Program>, Error> {
         compile::compile(&parsed.node, parsed.groups)
             .map_err(|fail| to_error(req.pattern, fail))?,
     );
-    PROGRAM_CACHE.with(|cache| {
-        let mut cache = cache.borrow_mut();
-        if cache.len() == PROGRAM_CACHE_CAPACITY {
-            cache.pop_back();
-        }
-        cache.push_front((
-            req.body.to_owned(),
-            req.flags.to_owned(),
-            Arc::clone(&program),
-        ));
-    });
+    if req.body.len() <= MAX_CACHED_PATTERN_BYTES && program.insts.len() <= MAX_CACHED_INSTS {
+        PROGRAM_CACHE.with(|cache| {
+            let mut cache = cache.borrow_mut();
+            if cache.len() == PROGRAM_CACHE_CAPACITY {
+                cache.pop_back();
+            }
+            cache.push_front((
+                req.body.to_owned(),
+                req.flags.to_owned(),
+                Arc::clone(&program),
+            ));
+        });
+    }
     Ok(program)
 }
 

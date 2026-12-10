@@ -53,6 +53,9 @@ std::thread_local! {
 }
 
 /// Registers or replaces the active charset codec.
+///
+/// The codec is process-wide (per thread on single-threaded wasm): every `Environment` uses the
+/// codec registered last, including environments created earlier.
 pub fn set_codec(codec: Arc<dyn CharsetCodec>) {
     #[cfg(not(all(target_arch = "wasm32", not(target_feature = "atomics"))))]
     match CODEC.write() {
@@ -120,6 +123,9 @@ pub fn encode_output_owned(
     policy: Unmappable,
 ) -> Result<Vec<u8>, Error> {
     if let Some(codec) = registered_codec() {
+        if codec.is_utf8(charset) {
+            return Ok(text.into_bytes());
+        }
         return codec.encode_output(&text, charset, policy);
     }
     if !is_utf8(charset) {
@@ -129,6 +135,10 @@ pub fn encode_output_owned(
 }
 
 pub(crate) fn decode_for_escape(bytes: &[u8], charset: &str) -> Option<String> {
+    // UTF-8 needs no conversion: skip the registry lock on the common path.
+    if is_utf8(charset) {
+        return None;
+    }
     if let Some(codec) = registered_codec() {
         return codec.decode_for_escape(bytes, charset);
     }

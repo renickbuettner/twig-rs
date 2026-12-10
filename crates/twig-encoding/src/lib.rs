@@ -130,5 +130,10 @@ mod tests {
                 .encode_output("a", "UTF-16LE", Unmappable::QuestionMark)
                 .is_err()
         );
+        // UTF-8 output keeps the rendered allocation instead of copying it.
+        let text = String::from("rendered");
+        let buffer = text.as_ptr();
+        let bytes = twig_rs::charset::encode_output_owned(text, "utf8", Unmappable::QuestionMark);
+        assert_eq!(bytes.ok().map(|bytes| bytes.as_ptr()), Some(buffer));
     }
 }

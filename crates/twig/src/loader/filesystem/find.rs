@@ -34,11 +34,7 @@ impl FilesystemLoader {
         };
         let Some(dirs) = self.with_state(|s| s.dirs(&namespace).cloned()) else {
             let message = format!("There are no registered paths for namespace \"{namespace}\".");
-            self.with_state(|s| {
-                if s.error_cache.contains_key(original) || s.error_cache.len() < MAX_CACHE_ENTRIES {
-                    s.error_cache.insert(original.to_owned(), message.clone());
-                }
-            });
+            self.cache_error(original, &message);
             return fail(Error::loader(message));
         };
         for dir in &dirs {
@@ -59,12 +55,19 @@ impl FilesystemLoader {
             "Unable to find template \"{original}\" (looked into: {}).",
             dirs.join(", ")
         );
-        self.with_state(|s| {
-            if s.error_cache.contains_key(original) || s.error_cache.len() < MAX_CACHE_ENTRIES {
-                s.error_cache.insert(original.to_owned(), message.clone());
-            }
-        });
+        self.cache_error(original, &message);
         fail(Error::loader(message))
+    }
+
+    /// Remembers a failed lookup. A full cache starts over, so it stays bounded without
+    /// refusing names that become hot later.
+    fn cache_error(&self, name: &str, message: &str) {
+        self.with_state(|s| {
+            if s.error_cache.len() >= MAX_CACHE_ENTRIES && !s.error_cache.contains_key(name) {
+                s.error_cache.clear();
+            }
+            s.error_cache.insert(name.to_owned(), message.to_owned());
+        });
     }
 }
 
@@ -73,14 +76,16 @@ mod tests {
     use super::{FilesystemLoader, MAX_CACHE_ENTRIES};
 
     #[test]
-    fn error_cache_stays_bounded_for_distinct_missing_names() {
+    fn error_cache_stays_bounded_and_keeps_caching_when_full() {
         let loader = FilesystemLoader::empty(None);
         for index in 0..MAX_CACHE_ENTRIES + 1_000 {
             let name = format!("missing-{index}");
             assert!(loader.find_template(&name, false).is_ok());
         }
+        assert!(loader.find_template("hot", false).is_ok());
 
-        let entries = loader.state.lock().expect("state lock").error_cache.len();
-        assert!(entries <= MAX_CACHE_ENTRIES, "cached {entries} errors");
+        let state = loader.state.lock().expect("state lock");
+        assert!(state.error_cache.len() <= MAX_CACHE_ENTRIES);
+        assert!(state.error_cache.contains_key("hot"));
     }
 }

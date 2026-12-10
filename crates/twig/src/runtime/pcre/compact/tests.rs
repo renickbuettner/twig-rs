@@ -161,3 +161,13 @@ fn empty_loops_terminate() {
     assert!(m("^(?:a?)*$", "aaa") && m("^(?:(?=a)|b)*$", "bb") && m("^(?:)*$", ""));
     assert!(m("^(a*?)*$", "aa") && m("(?:\\b)+a", "a"));
 }
+
+#[test]
+fn oversized_patterns_are_not_retained_by_the_program_cache() {
+    let cached = |body: &str| PROGRAM_CACHE.with(|c| c.borrow().iter().any(|(b, _, _)| b == body));
+    let big = format!("cache-probe{}", "a".repeat(MAX_CACHED_PATTERN_BYTES));
+    assert!(m(&big, &big) && !cached(&big));
+    let wide = format!("cache-probe(?:{}){{50}}", "a".repeat(100));
+    assert!(m(&wide, &format!("cache-probe{}", "a".repeat(5_000))) && !cached(&wide));
+    assert!(m("cache-probe", "cache-probe") && cached("cache-probe"));
+}
