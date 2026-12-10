@@ -4,13 +4,13 @@ use super::callbacks::{self, Kind};
 use super::hooks;
 use super::loader::JsLoader;
 use super::marshal::{to_array, to_value};
-use super::options::{flag, function, limit, prop, text};
+use super::options::{flag, function, integer_limit, limit, optional_flag, prop, text};
 use super::throw::{self, api_error, engine_error};
 use crate::deps::static_dependencies;
 use js_sys::{Array as JsArray, Function, Object};
 use std::cell::RefCell;
 use std::sync::Arc;
-use twig_rs::env::{Autoescape, EnvironmentOptions, Limits, StrategyCallback};
+use twig_rs::env::{Autoescape, CacheLimit, EnvironmentOptions, Limits, StrategyCallback};
 use twig_rs::loader::Loader;
 use twig_rs::{Environment, Error, Source};
 use wasm_bindgen::prelude::*;
@@ -25,6 +25,9 @@ impl Loader for SharedLoader {
 
     fn exists(&self, name: &str) -> bool {
         self.0.exists(name)
+    }
+    fn is_fresh(&self, name: &str, time: i64) -> Result<bool, Error> {
+        self.0.is_fresh(name, time)
     }
 }
 
@@ -48,6 +51,12 @@ fn read_limits(options: &JsValue) -> Result<Limits, String> {
         max_nesting: get("maxNesting", Some(d.max_nesting as f64))?
             .map_or(usize::MAX, |n| n as usize),
         max_steps: get("maxSteps", Some(50_000_000.0))?.map_or(u64::MAX, |n| n as u64),
+        max_regex_backtracks: integer_limit(
+            &o,
+            "maxRegexBacktracks",
+            Some(d.max_regex_backtracks),
+        )?
+        .unwrap_or(usize::MAX),
         max_output_bytes: get("maxOutputBytes", Some(64.0 * 1024.0 * 1024.0))?
             .map_or(usize::MAX, |n| n as usize),
         max_range_elements: get("maxRange", Some(1_000_000.0))?.map_or(usize::MAX, |n| n as usize),
@@ -87,6 +96,10 @@ fn read_autoescape(v: &JsValue) -> Result<Autoescape, String> {
 fn build(options: &JsValue) -> Result<(Environment, Arc<JsLoader>), String> {
     let mut opts = EnvironmentOptions {
         autoescape: read_autoescape(&prop(options, "autoescape"))?,
+        template_cache_limit: integer_limit(options, "templateCacheBytes", None)?
+            .map(CacheLimit::bytes),
+        auto_reload: optional_flag(options, "autoReload")?.unwrap_or(false),
+        relative_template_names: optional_flag(options, "relativeTemplateNames")?.unwrap_or(false),
         ..EnvironmentOptions::default()
     };
     if let Some(b) = flag(options, "strictVariables") {

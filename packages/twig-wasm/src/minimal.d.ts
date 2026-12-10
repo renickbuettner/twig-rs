@@ -8,6 +8,8 @@ export interface Loader {
   getSource(name: string): string | null | undefined;
   /** Optional cheaper existence check (defaults to `getSource(name) != null`). */
   exists?(name: string): boolean;
+  /** Whether a cached template remains current (called with seconds since the Unix epoch). */
+  isFresh?(name: string, loadedAt: number): boolean;
 }
 
 export interface Limits {
@@ -15,6 +17,8 @@ export interface Limits {
   maxNesting?: number | null;
   /** Maximum statements, loop iterations and calls per render (default 50 000 000). */
   maxSteps?: number | null;
+  /** Maximum `matches` backtracking steps (default 1 000 000; `null` is unlimited). */
+  maxRegexBacktracks?: number | null;
   /** Maximum bytes a render may produce (default 64 MiB). */
   maxOutputBytes?: number | null;
   /** Maximum elements of `range()` / `a..b` (default 1 000 000). */
@@ -44,6 +48,12 @@ export interface TwigOptions {
   random?: () => number;
   /** Called with each deprecation notice (compile-time notices once per template). */
   onDeprecation?: (message: string) => void;
+  /** Maximum approximate compiled-template cache budget in bytes (default unlimited). */
+  templateCacheBytes?: number | null;
+  /** Re-parse cached templates when the loader reports a change. */
+  autoReload?: boolean;
+  /** Resolve `./x` and `../x` against the requesting template. */
+  relativeTemplateNames?: boolean;
   limits?: Limits;
   /** Instantiation overrides: a compiled module, bytes, or a URL of the `.wasm` file. */
   wasmModule?: WebAssembly.Module;

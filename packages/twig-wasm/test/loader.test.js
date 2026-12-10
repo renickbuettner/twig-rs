@@ -103,6 +103,43 @@ test("setLoader swaps the source of templates", async () => {
   assert.equal(twig.render("a"), "late");
 });
 
+test("templateCacheBytes can disable compiled-template caching", async () => {
+  let calls = 0;
+  const twig = await createTwig({
+    templateCacheBytes: 0,
+    loader: { getSource: () => { calls++; return "cached"; } },
+  });
+  assert.equal(twig.render("t"), "cached");
+  assert.equal(twig.render("t"), "cached");
+  assert.equal(calls, 2);
+});
+
+test("autoReload picks up changed loader sources", async () => {
+  let source = "first";
+  const twig = await createTwig({
+    autoReload: true,
+    loader: { getSource: () => source, isFresh: () => false },
+  });
+  assert.equal(twig.render("t"), "first");
+  source = "changed";
+  assert.equal(twig.render("t"), "changed");
+});
+
+test("relativeTemplateNames resolves ./ includes from the requesting template", async () => {
+  const requested = [];
+  const twig = await createTwig({
+    relativeTemplateNames: true,
+    loader: {
+      getSource(name) {
+        requested.push(name);
+        return ({ "pages/main.twig": "{% include './partial.twig' %}", "pages/partial.twig": "partial" })[name] ?? null;
+      },
+    },
+  });
+  assert.equal(twig.render("pages/main.twig"), "partial");
+  assert.deepEqual(requested, ["pages/main.twig", "pages/partial.twig"]);
+});
+
 test("staticDependencies lists literal extends/include/embed/import/from/use names", async () => {
   const twig = await twigWith({
     t: "{% extends 'base.twig' %}{% use 'blocks.twig' %}{% block body %}{% include 'a.twig' %}{% embed 'e.twig' %}{% endembed %}{% import 'm.twig' as m %}{% from 'f.twig' import x %}{{ include('fn.twig') }}{% include dyn %}{% endblock %}",

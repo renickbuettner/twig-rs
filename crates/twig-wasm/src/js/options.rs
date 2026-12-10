@@ -58,3 +58,38 @@ pub fn limit(obj: &JsValue, name: &str, default: Option<f64>) -> Result<Option<f
         )),
     }
 }
+
+/// A non-negative integer limit, `null` for unlimited, or absent (`default`).
+pub fn integer_limit(
+    obj: &JsValue,
+    name: &str,
+    default: Option<usize>,
+) -> Result<Option<usize>, String> {
+    let v = prop(obj, name);
+    if v.is_undefined() {
+        return Ok(default);
+    }
+    if v.is_null() {
+        return Ok(None);
+    }
+    match v.as_f64() {
+        Some(n) if n.is_finite() && n >= 0.0 && n.fract() == 0.0 && n <= usize::MAX as f64 => {
+            Ok(Some(n as usize))
+        }
+        _ => Err(format!(
+            "limit \"{name}\" must be a non-negative integer or null"
+        )),
+    }
+}
+
+/// An optional boolean property; a supplied value of another type is an error.
+pub fn optional_flag(obj: &JsValue, name: &str) -> Result<Option<bool>, String> {
+    let v = prop(obj, name);
+    if v.is_undefined() {
+        Ok(None)
+    } else {
+        v.as_bool()
+            .map(Some)
+            .ok_or_else(|| format!("option \"{name}\" must be a boolean"))
+    }
+}

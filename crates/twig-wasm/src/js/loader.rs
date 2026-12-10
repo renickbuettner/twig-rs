@@ -19,6 +19,7 @@ struct UserLoader {
     this: JsValue,
     get_source: Function,
     exists: Option<Function>,
+    is_fresh: Option<Function>,
 }
 
 impl JsLoader {
@@ -41,9 +42,13 @@ impl JsLoader {
         let exists = Reflect::get(loader, &JsValue::from_str("exists"))
             .ok()
             .and_then(|f| f.dyn_into::<Function>().ok());
+        let is_fresh = Reflect::get(loader, &JsValue::from_str("isFresh"))
+            .ok()
+            .and_then(|f| f.dyn_into::<Function>().ok());
         *self.user.borrow_mut() = Some(UserLoader {
             this: loader.clone(),
             get_source,
+            is_fresh,
             exists,
         });
         Ok(())
@@ -105,5 +110,38 @@ impl Loader for JsLoader {
         }
         drop(user);
         matches!(self.fetch(name), Ok(Some(_)))
+    }
+    fn is_fresh(&self, name: &str, time: i64) -> Result<bool, Error> {
+        if self.added.borrow().contains_key(name) {
+            return Ok(true);
+        }
+        let user = self.user.borrow();
+        if let Some(UserLoader {
+            this,
+            is_fresh: Some(f),
+            ..
+        }) = user.as_ref()
+        {
+            let result = f
+                .call2(
+                    this,
+                    &JsValue::from_str(name),
+                    &JsValue::from_f64(time as f64),
+                )
+                .map_err(|e| {
+                    let message = super::throw::message_of(&e);
+                    let _ = callback_error(e);
+                    Error::loader(format!(
+                        "Unable to check freshness of template \"{name}\": {message}."
+                    ))
+                })?;
+            return result.as_bool().ok_or_else(|| {
+                Error::loader(format!(
+                    "The loader's isFresh(\"{name}\", time) must return a boolean."
+                ))
+            });
+        }
+        drop(user);
+        self.source(name).map(|_| true)
     }
 }

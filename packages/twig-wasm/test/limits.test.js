@@ -88,6 +88,34 @@ test("defaults still allow realistic work", async () => {
   assert.equal(twig.render("t"), "10000,20000,30000,40000,50000,");
 });
 
+test("maxRegexBacktracks bounds the matches operator", async () => {
+  const twig = await twigWith(
+    { t: "{{ 'aX' matches '/^(a+)+$/' }}" },
+    { limits: { maxRegexBacktracks: 1 } },
+  );
+  assert.throws(
+    () => twig.render("t"),
+    (e) => e instanceof TwigError && e.kind === "runtime" && /Backtrack limit exhausted/.test(e.message),
+  );
+});
+
+test("new wasm options reject invalid types and non-integer or negative values", async () => {
+  for (const options of [
+    { templateCacheBytes: -1 },
+    { templateCacheBytes: 1.5 },
+    { templateCacheBytes: "10" },
+    { autoReload: "true" },
+    { relativeTemplateNames: 1 },
+    { limits: { maxRegexBacktracks: -1 } },
+    { limits: { maxRegexBacktracks: 0.5 } },
+    { limits: { maxRegexBacktracks: "10" } },
+    { templateCacheBytes: Infinity },
+    { limits: { maxRegexBacktracks: Infinity } },
+  ]) {
+    await assert.rejects(createTwig(options), (e) => e.kind === "api");
+  }
+});
+
 test("hostile JS values: cycles, deep nesting and huge iterators are handled", async () => {
   const twig = await twigWith({ t: "{{ v|length }}" });
   const cyc = [];

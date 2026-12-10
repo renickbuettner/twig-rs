@@ -73,6 +73,7 @@ Names with `*` pass the matched parts first. Thrown exceptions become `TwigError
 
 | Need | Use |
 | --- | --- |
+| cache freshness | optional `loader.isFresh(name, loadedAt)` lets `autoReload` detect changed sources |
 | sync sources | `loader.getSource(name)` and optional `exists`; synchronous because `include`/`extends` names may be dynamic |
 | async sources | `await twig.renderAsync(name, ctx, async (name) => source \| null)` |
 
@@ -86,11 +87,12 @@ Names with `*` pass the matched parts first. Thrown exceptions become `TwigError
 | --- | --- |
 | `maxNesting` | 128 |
 | `maxSteps` | 50M |
+| `maxRegexBacktracks` | 1M |
 | `maxOutputBytes` | 64 MiB |
 | `maxRange` | 1M |
 | `maxValueDepth` | 128 |
 
-`Infinity` or `null` lifts one limit. Exceeding a limit fails with a `TwigError`; the instance stays usable. `kind: "internal"` means the wasm instance trapped (out of memory): create a new one.
+`Infinity` or `null` lifts the existing numeric limits; `maxRegexBacktracks` and `templateCacheBytes` accept `null` for unlimited. Exceeding a limit fails with a `TwigError`; the instance stays usable. The template cache is unlimited by default and `templateCacheBytes` bounds its approximate size in bytes. `autoReload` and `relativeTemplateNames` mirror core environment options. `kind: "internal"` means the wasm instance trapped (out of memory): create a new one.
 Other options: `charset`, `debug`, `timezone` (IANA, `"local"`), `now`, `random`, `onDeprecation`.
 
 Known differences from PHP Twig: `render` returns a JS string (no charset conversion); the sandbox API is not exposed yet.
