@@ -117,4 +117,4 @@ WHATWG charset conversion for non-UTF-8 sources and `convert_encoding` live in t
 | Opt in | `twig-rs = { version = "...", features = ["derive"] }` or `"embed"` |
 | Opt out of defaults | `default-features = false` |
 | wasm | builds for `wasm32-unknown-unknown` (checked in CI) |
-| Publishing | not published to crates.io or npm |
+| Publishing | on crates.io; the npm package `twig-wasm` is not published |

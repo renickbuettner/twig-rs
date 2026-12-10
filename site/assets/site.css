@@ -261,7 +261,7 @@ main:focus { outline: none; }
 }
 .lang__link:hover { background: var(--surface-2); }
 .lang__link[aria-current="true"] { background: var(--accent-soft); font-weight: 650; }
-@media (max-width: 30rem) { .lang__current { display: none; } }
+@media (max-width: 68rem) { .lang__current { display: none; } }
 .theme-toggle__moon { display: none; }
 :root[data-theme="dark"] .theme-toggle__sun { display: none; }
 :root[data-theme="dark"] .theme-toggle__moon { display: inline; }
@@ -270,7 +270,7 @@ main:focus { outline: none; }
   :root:not([data-theme="light"]) .theme-toggle__moon { display: inline; }
 }
 
-@media (max-width: 56rem) {
+@media (max-width: 60rem) {
   .js .nav-toggle { display: inline-grid; }
   .header-actions { margin-inline-start: auto; }
   .site-nav { order: 3; flex-basis: 100%; padding-block-end: var(--space-s); }
