@@ -6,6 +6,18 @@ use twig_rs::derive::{DerivedTemplate, TemplateSet};
 use twig_rs::loader::ChainLoader;
 use twig_rs::{Environment, ErrorKind, testing};
 
+#[derive(twig_rs::ToValue, twig_rs::Template)]
+#[allow(dead_code)]
+#[template(source = "{{ value }}")]
+struct FnBound<T>
+where
+    T: Fn() -> bool,
+{
+    value: &'static str,
+    #[twig(skip)]
+    callback: T,
+}
+
 fn env() -> Environment {
     let mut env = Environment::new();
     env.set_loader(app_templates());

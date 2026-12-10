@@ -7,7 +7,11 @@ const decoder = new TextDecoder();
 
 /** A provider `(name) => Uint8Array | null` over a pack. Names match case-insensitively. */
 export function tzdataProvider(pack) {
-  const bytes = pack instanceof Uint8Array ? pack : new Uint8Array(pack);
+  const bytes = pack instanceof Uint8Array
+    ? pack
+    : ArrayBuffer.isView(pack)
+      ? new Uint8Array(pack.buffer, pack.byteOffset, pack.byteLength)
+      : new Uint8Array(pack);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (bytes.byteLength < 8 || decoder.decode(bytes.subarray(0, 4)) !== "TZP1") {
     throw new TypeError("twig-wasm: `tzdata` is not a TZP1 timezone pack");

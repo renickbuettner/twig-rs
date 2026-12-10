@@ -1,5 +1,8 @@
 //! `addFilter` / `addFunction` / `addTest`: JS callbacks in the native registry.
 
+use std::cell::RefCell;
+use std::collections::HashSet;
+
 use super::marshal::{to_js, to_value};
 use super::options::{flag, prop, strings, text};
 use super::proxy::undefined;
@@ -9,6 +12,10 @@ use twig_rs::env::{Filter, Function as TwigFunction, Test};
 use twig_rs::runtime::Params;
 use twig_rs::{Environment, Value};
 use wasm_bindgen::{JsCast, JsValue};
+
+thread_local! {
+    static PARAM_NAMES: RefCell<HashSet<&'static str>> = RefCell::new(HashSet::new());
+}
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Kind {
@@ -28,8 +35,15 @@ struct Spec {
 }
 
 fn leak(name: String) -> &'static str {
-    // Engine parameter names are `&'static str`; the leak is bounded by declared parameters.
-    Box::leak(name.into_boxed_str())
+    PARAM_NAMES.with(|names| {
+        let mut names = names.borrow_mut();
+        if let Some(name) = names.get(name.as_str()) {
+            return *name;
+        }
+        let name: &'static str = Box::leak(name.into_boxed_str());
+        names.insert(name);
+        name
+    })
 }
 
 /// `params` entries are names, or `{ name, default?, required? }`.

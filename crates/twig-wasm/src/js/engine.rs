@@ -201,12 +201,16 @@ impl Engine {
                 "addTemplates expects an object of name to source",
             ));
         }
+        let mut additions = Vec::new();
         for entry in Object::entries(templates.unchecked_ref::<Object>()).iter() {
             let pair = JsArray::from(&entry);
             let (Some(name), Some(code)) = (pair.get(0).as_string(), pair.get(1).as_string())
             else {
                 return Err(api_error("every template source must be a string"));
             };
+            additions.push((name, code));
+        }
+        for (name, code) in additions {
             self.loader.add(&name, &code);
         }
         self.env.borrow().clear_cache();

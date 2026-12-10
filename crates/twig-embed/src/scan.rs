@@ -21,8 +21,12 @@ fn walk(dir: &Path, prefix: &str, out: &mut Vec<(String, PathBuf)>) -> io::Resul
             continue;
         };
         let name = format!("{prefix}{file_name}");
-        if path.is_dir() {
+        let file_type = entry.file_type()?;
+        if file_type.is_dir() {
             walk(&path, &format!("{name}/"), out)?;
+        } else if file_type.is_symlink() && path.is_dir() {
+            // Do not follow directory symlinks: they can point back to an ancestor.
+            continue;
         } else if path.extension().is_some_and(|e| e == "twig") {
             out.push((name, path));
         }
@@ -56,6 +60,25 @@ mod tests {
             .collect();
         // byte order: '-' (0x2d) sorts before '.' (0x2e) and '/' (0x2f)
         assert_eq!(names, ["a-x/two.twig", "a.twig", "b/one.twig", "z.twig"]);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn skips_symlinked_directory_cycles() {
+        let root =
+            std::env::temp_dir().join(format!("twig-embed-scan-cycle-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("nested")).unwrap();
+        std::fs::write(root.join("nested/page.twig"), "x").unwrap();
+        std::os::unix::fs::symlink(&root, root.join("nested/back")).unwrap();
+
+        let names: Vec<String> = twig_files(&root)
+            .unwrap()
+            .into_iter()
+            .map(|entry| entry.0)
+            .collect();
+        assert_eq!(names, ["nested/page.twig"]);
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

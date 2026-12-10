@@ -1,6 +1,6 @@
-import { createElement, useEffect, useMemo } from "react";
+import { createElement, useContext, useEffect, useMemo } from "react";
 import { ensureSource } from "./create.js";
-import { useTwig } from "./useTwig.js";
+import { TwigContext, useTwig } from "./useTwig.js";
 
 /**
  * Renders a Twig template into a wrapper element via `dangerouslySetInnerHTML`. Safe only with autoescape on
@@ -22,7 +22,10 @@ export function TwigTemplate({
   options,
   ...elementProps
 }) {
-  const own = loader || templates || create || options ? { loader, templates, create, ...options } : undefined;
+  const provider = useContext(TwigContext);
+  const own = !provider && (loader || templates || create || options)
+    ? { loader, templates, create, ...options }
+    : undefined;
   const { twig, error: setupError } = useTwig(own);
 
   const result = useMemo(() => {

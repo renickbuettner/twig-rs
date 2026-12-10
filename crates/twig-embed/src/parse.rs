@@ -108,8 +108,7 @@ fn at(token: Option<&TokenTree>, all: &[TokenTree], message: &str) -> Error {
 }
 
 fn is_body(t: &TokenTree) -> bool {
-    matches!(t, TokenTree::Group(g) if g.delimiter() != Delimiter::Bracket)
-        || is_punct(Some(t), ';')
+    matches!(t, TokenTree::Group(g) if g.delimiter() == Delimiter::Brace) || is_punct(Some(t), ';')
 }
 
 fn is_punct(t: Option<&TokenTree>, c: char) -> bool {
