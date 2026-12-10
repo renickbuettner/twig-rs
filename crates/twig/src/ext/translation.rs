@@ -67,11 +67,31 @@ impl Translator for MapTranslator {
             .map(String::as_str)
             .unwrap_or(message);
         let access = Access::open();
-        let mut translated = template.to_owned();
+        let mut substitutions = Vec::new();
         for (key, value) in arguments.iter() {
             if let Key::Str(key) = key {
+                if key.is_empty() {
+                    continue;
+                }
                 let replacement = php::to_php_string(&access, value).map_err(Error::from)?;
-                translated = translated.replace(key.as_ref(), &replacement);
+                substitutions.push((key.as_ref(), replacement));
+            }
+        }
+        let mut translated = String::with_capacity(template.len());
+        let mut offset = 0;
+        while offset < template.len() {
+            let rest = &template[offset..];
+            if let Some((key, replacement)) = substitutions
+                .iter()
+                .filter(|(key, _)| rest.starts_with(*key))
+                .max_by_key(|(key, _)| key.len())
+            {
+                translated.push_str(replacement);
+                offset += key.len();
+            } else {
+                let ch = rest.chars().next().unwrap_or_default();
+                translated.push(ch);
+                offset += ch.len_utf8();
             }
         }
         Ok(translated)
@@ -190,6 +210,33 @@ mod tests {
                 .unwrap(),
             "missing"
         );
+    }
+
+    #[test]
+    fn placeholder_substitution_matches_php_strtr_in_one_pass() {
+        type PlaceholderCase<'a> = (&'a str, &'a [(&'a str, &'a str)], &'a str);
+        let cases: &[PlaceholderCase<'_>] = &[
+            (
+                "Hi %name%",
+                &[("%name%", "%other%"), ("%other%", "Ada")],
+                "Hi %other%",
+            ),
+            ("abcab", &[("ab", "X"), ("abc", "Y")], "YX"),
+            ("x", &[("", "ignored"), ("x", "ok")], "ok"),
+            ("a", &[("a", "b"), ("b", "c"), ("c", "d"), ("d", "e")], "b"),
+        ];
+        for &(message, entries, expected) in cases {
+            let mut arguments = Array::new();
+            for &(key, value) in entries {
+                arguments.insert_str(key, Value::from(value));
+            }
+            assert_eq!(
+                MapTranslator::new()
+                    .translate(message, &arguments, None, None)
+                    .expect("substitute placeholders"),
+                expected
+            );
+        }
     }
 
     #[test]
