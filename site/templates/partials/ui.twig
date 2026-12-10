@@ -6,11 +6,11 @@
   </figure>
 {% endmacro %}
 
-{# Template files next to the output they render to. #}
-{% macro example(ex, label) %}
+{# Template files next to the output they render to. `c` is the `common` part of the catalogue. #}
+{% macro example(ex, label, c) %}
   <div class="example"><div class="example-grid">
     <div class="example__pane">
-      <p class="pane-label"><span class="pane-label__dot" aria-hidden="true"></span>Template</p>
+      <p class="pane-label"><span class="pane-label__dot" aria-hidden="true"></span>{{ c.template }}</p>
       {% for file in ex.files %}
         {{ _self.code(file.html, label ~ ': ' ~ file.name, file.name) }}
       {% endfor %}
@@ -18,9 +18,10 @@
     <div class="example__pane example__pane--output">
       <p class="pane-label">
         <span class="pane-label__dot pane-label__dot--out" aria-hidden="true"></span>
-        {{ ex.refused ? 'Rendered output: refused by the sandbox policy' : 'Rendered output' }}
+        {{ ex.refused ? c.refused : c.output }}
       </p>
-      {{ _self.code(ex.output_html ?: '<span class="tok-comment">(no output)</span>', label ~ ': output', null, 'output') }}
+      {% set empty %}<span class="tok-comment">{{ c.no_output }}</span>{% endset %}
+      {{ _self.code(ex.output_html ?: empty, label ~ ': ' ~ c.output, null, 'output') }}
     </div>
   </div></div>
 {% endmacro %}
@@ -32,3 +33,10 @@
     {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
   </header>
 {% endmacro %}
+
+{# Catalogue text with `code` in backticks. The text itself stays escaped. #}
+{% macro rich(text) -%}
+  {%- for part in text|split('`') -%}
+    {%- if loop.index0 is odd %}<code>{{ part }}</code>{% else %}{{ part }}{% endif -%}
+  {%- endfor -%}
+{%- endmacro %}

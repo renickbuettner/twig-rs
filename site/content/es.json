@@ -1,0 +1,197 @@
+{
+  "meta": { "name": "Español", "tag": "es" },
+  "common": {
+    "skip": "Saltar al contenido",
+    "nav_label": "Principal",
+    "nav": { "index": "Resumen", "why": "Por qué Twig", "adopters": "Quién usa Twig", "tags": "Referencia de etiquetas" },
+    "github": "twig-rs en GitHub",
+    "theme": "Tema oscuro",
+    "menu": "Menú",
+    "language": "Idioma",
+    "licence": "Licencia MIT",
+    "source": "Código fuente en GitHub",
+    "changelog": "Registro de cambios",
+    "disclaimer": "Este sitio lo renderiza el propio twig-rs. twig-rs es un proyecto independiente y no está afiliado a Symfony ni al proyecto Twig. Los nombres de productos pertenecen a sus propietarios.",
+    "twig_project": "Proyecto Twig",
+    "template": "Plantilla",
+    "output": "Salida renderizada",
+    "refused": "Salida renderizada: rechazada por la política del sandbox",
+    "no_output": "(sin salida)",
+    "example": "ejemplo"
+  },
+  "index": {
+    "title": "Plantillas Twig, nativas en Rust",
+    "description": "twig-rs es una implementación en Rust, escrita desde cero, del lenguaje de plantillas Twig: paridad con Twig 3.31.1, más rápido que Twig en PHP, cero dependencias, nativo y WebAssembly.",
+    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "headline": "Plantillas Twig,",
+    "headline_accent": "nativas en Rust.",
+    "lead": "twig-rs tokeniza, analiza y renderiza plantillas Twig sin PHP. Conserva el lenguaje de plantillas que tu equipo ya conoce de Symfony, Shopware, Drupal o Craft, y renderízalo desde Rust, Node o el navegador.",
+    "browse": "Ver la referencia de etiquetas",
+    "view": "Ver en GitHub",
+    "install_label": "Dependencia en Cargo.toml",
+    "install_note": "Este sitio documenta twig-rs {version}.",
+    "hero_label": "Ejemplo: una plantilla hija y el HTML que genera",
+    "numbers": {
+      "eyebrow": "Medido, no prometido",
+      "title": "twig-rs de un vistazo",
+      "fixtures": "fixtures oficiales de Twig 3.31.1 superados, 0 fallos, 5 omisiones clasificadas",
+      "speed": "más rápido que Twig en PHP con opcache en los benchmarks del proyecto",
+      "dependencies": "dependencias externas de terceros por defecto",
+      "targets": "destinos: nativo y `wasm32` (paquete npm `twig-wasm`, compilado desde el repositorio)",
+      "note": "Las cifras y cómo reproducirlas:",
+      "note_link": "README"
+    },
+    "pipeline": {
+      "eyebrow": "Cómo funciona",
+      "title": "De la plantilla al HTML escapado",
+      "lead": "El motor interpreta el AST directamente, con la semántica de escalares de PHP allí donde las plantillas dependen de ella.",
+      "steps": [
+        { "name": "Fuente", "text": "archivo .twig, cadena o plantilla embebida" },
+        { "name": "Lexer", "text": "texto, etiquetas y expresiones como tokens" },
+        { "name": "Parser", "text": "etiquetas, precedencia, macros" },
+        { "name": "AST", "text": "en caché por plantilla" },
+        { "name": "Intérprete", "text": "+ tu contexto y tus extensiones" },
+        { "name": "Salida", "text": "HTML con escapado automático" }
+      ]
+    },
+    "quickstart": { "eyebrow": "Inicio rápido", "title": "Renderiza tu primera plantilla", "label": "Inicio rápido en Rust" },
+    "extensions": {
+      "eyebrow": "Más allá del núcleo",
+      "title": "Extensiones opcionales",
+      "lead": "Twig Extras, solo si las activas. El motor sigue sin dependencias.",
+      "items": [
+        { "name": "String", "text": "`slug` tal como lo genera el AsciiSlugger de Symfony, para texto latino, cirílico, griego, georgiano, armenio, hebreo y árabe; `u` para los métodos de cadenas Unicode." },
+        { "name": "Intl", "text": "Crate `twig-intl`: números, monedas, fechas y nombres localizados de CLDR 48 en 33 idiomas, con una feature de cargo por idioma." },
+        { "name": "Markdown", "text": "Crate `twig-rs-markdown`: `markdown_to_html` para CommonMark y GFM, seguro por defecto." },
+        { "name": "HTML y traducción", "text": "`html_classes`, `data_uri` y un filtro `trans` sobre tu propio traductor." }
+      ]
+    },
+    "explore": {
+      "eyebrow": "Explorar",
+      "title": "Por dónde seguir",
+      "why": "Herencia, escapado automático, sandbox y macros: lo que hace de Twig un buen lenguaje de plantillas.",
+      "adopters": "Symfony, Shopware, Drupal, Craft CMS y otros se apoyan en Twig en PHP.",
+      "tags": "Todas las etiquetas del núcleo que admite twig-rs, con un ejemplo breve y la salida que genera."
+    }
+  },
+  "why": {
+    "title": "Por qué Twig",
+    "description": "Lo que hace de Twig un buen lenguaje de plantillas: herencia, escapado seguro por defecto, sandbox, macros y una sintaxis que los diseñadores pueden leer.",
+    "eyebrow": "El lenguaje",
+    "lead": "Twig es un lenguaje de plantillas para PHP, documentado en twig.symfony.com. Mantiene la lógica fuera del marcado, escapa la salida por defecto y escala desde una sola página hasta temas de gran tamaño.",
+    "strengths": { "eyebrow": "Puntos fuertes", "title": "Seis razones por las que los equipos eligen Twig" },
+    "features": {
+      "inheritance": { "title": "Herencia de plantillas", "text": "Define un layout una sola vez. Las páginas lo extienden y sobrescriben solo los bloques que cambian." },
+      "secure": { "title": "Seguro por defecto", "text": "La salida se escapa como HTML automáticamente. La salida sin escapar es una decisión explícita y fácil de revisar." },
+      "sandbox": { "title": "Sandbox para código no confiable", "text": "Deja que los usuarios editen plantillas con una lista de etiquetas, filtros, funciones y métodos permitidos." },
+      "components": { "title": "Componentes y macros", "text": "Incrusta con slots, importa macros, reutiliza bloques: construye un kit de interfaz con plantillas." },
+      "readable": { "title": "Legible para diseñadores", "text": "Los delimitadores y filtros, concisos, se leen como la página que producen. Sin código del lenguaje anfitrión en el marcado." },
+      "extensible": { "title": "Extensible", "text": "Añade filtros, funciones, tests y variables globales desde el lenguaje anfitrión. En twig-rs: un trait de Rust." }
+    },
+    "inheritance": {
+      "eyebrow": "La herencia de un vistazo",
+      "title": "Un layout, muchas páginas",
+      "lead": "La plantilla hija rellena los huecos que declara su plantilla padre. Todo lo demás viene del layout.",
+      "diagram": "Diagrama: base.twig declara los bloques title y content, y product.twig los rellena",
+      "parent": "padre",
+      "extends": "extiende base",
+      "header": "cabecera y navegación",
+      "block": "bloque",
+      "footer": "pie de página",
+      "inherited": "heredado",
+      "fill_title": "“Teclado · Tienda”",
+      "fill_content": "detalles del producto, precio, botón de compra",
+      "label": "Ejemplo de herencia"
+    },
+    "runtimes": {
+      "eyebrow": "Las mismas plantillas, más entornos",
+      "title": "Escribe una vez, renderiza en cualquier parte",
+      "lead": "twig-rs sigue a Twig 3.31.1 y se comprueba con los fixtures oficiales. El núcleo de Twig se renderiza igual; los temas de cada plataforma necesitan además las etiquetas y funciones propias de esa plataforma.",
+      "php": "la implementación de referencia",
+      "rust": "servidores, CLI, sitios estáticos como este",
+      "js": "Node, navegadores, funciones edge",
+      "checks": [
+        { "label": "Paridad medida:", "text": "483 de los 488 fixtures oficiales de Twig 3.31.1 se superan; las 5 omisiones están clasificadas." },
+        { "label": "Rápido:", "text": "1.4–1.5× más rápido que Twig en PHP con opcache en los benchmarks del proyecto." },
+        { "label": "Ligero:", "text": "sin dependencias externas de terceros en la compilación por defecto." }
+      ]
+    }
+  },
+  "adopters": {
+    "title": "Quién usa Twig",
+    "description": "Frameworks, plataformas de comercio electrónico y CMS que usan el lenguaje de plantillas Twig en PHP.",
+    "eyebrow": "Ecosistema",
+    "lead": "Twig es el lenguaje de plantillas de plataformas PHP muy extendidas. Los equipos que escriben Twig pueden llevarlo a Rust y WebAssembly.",
+    "notice": "Estos proyectos usan Twig para PHP. No usan ni respaldan twig-rs. Cada entrada enlaza a la página que muestra su uso de Twig.",
+    "kinds": {
+      "core": { "label": "En el núcleo", "note": "Twig es la capa de plantillas principal" },
+      "plugin": { "label": "Mediante plugin", "note": "Twig se añade con un plugin de terceros" }
+    },
+    "categories": {
+      "frameworks": "Frameworks",
+      "commerce": "Comercio electrónico",
+      "cms": "Gestión de contenidos",
+      "applications": "Aplicaciones",
+      "plugins": "Mediante plugins"
+    },
+    "use": {
+      "symfony": "El motor de plantillas por defecto del framework.",
+      "shopware": "Plantillas del Storefront; los plugins las personalizan.",
+      "sylius": "Las plantillas se personalizan con Twig Hooks.",
+      "drupal": "Plantillas de temas desde Drupal 8, en sustitución de PHPTemplate.",
+      "craft": "Todas las plantillas del front-end se escriben en Twig.",
+      "grav": "CMS de archivos planos; los temas son plantillas .html.twig.",
+      "contao": "Sistema de plantillas basado en Twig, junto a las antiguas plantillas PHP.",
+      "october": "Páginas, layouts y parciales usan marcado Twig.",
+      "bolt": "Plantillas del front-end para registros y listados.",
+      "ibexa": "Plantillas del front-end y renderizado de contenido.",
+      "pimcore": "Los documentos y areabricks se renderizan con plantillas Twig.",
+      "matomo": "Plantillas de temas y plugins.",
+      "phpbb": "Las plantillas de estilos son archivos .twig, renderizados por la integración de Twig de phpBB.",
+      "timber": "El plugin Timber lleva las plantillas Twig a los temas de WordPress."
+    },
+    "source": "Fuente",
+    "source_for": "de {name}"
+  },
+  "tags": {
+    "title": "Referencia de etiquetas",
+    "description": "Todas las etiquetas de Twig que admite twig-rs, con un ejemplo breve y la salida que twig-rs genera para cada una.",
+    "eyebrow": "Manual",
+    "lead": "Etiquetas: {tags}. Grupos: {groups}. Cada ejemplo de esta página lo renderizó twig-rs {version} al generarla.",
+    "index_label": "Todas las etiquetas",
+    "toc": "En esta página",
+    "docs": "Documentación de Twig:",
+    "deprecated": "Obsoleta",
+    "groups": {
+      "control": { "title": "Control de flujo", "intro": "Condiciones, bucles y ámbitos." },
+      "variables": { "title": "Variables", "intro": "Asigna valores y evalúa expresiones." },
+      "layout": { "title": "Layout y herencia", "intro": "Compón páginas con layouts, bloques y parciales." },
+      "macros": { "title": "Macros", "intro": "Fragmentos reutilizables con parámetros." },
+      "output": { "title": "Salida y escapado", "intro": "Controla qué llega a la página y cómo se escapa." },
+      "meta": { "title": "Meta y seguridad", "intro": "Obsolescencias, comprobación de funcionalidades, tipos y sandbox." }
+    },
+    "summary": {
+      "if": "Renderiza una rama cuando una expresión se evalúa como verdadera, con `elseif` y `else`.",
+      "for": "Recorre secuencias y mapas; la variable `loop` conoce el índice, la longitud, el primero y el último.",
+      "with": "Abre un ámbito interno; con `only`, no entra nada del exterior.",
+      "set": "Asigna una o varias variables, o captura un bloque de marcado.",
+      "do": "Evalúa una expresión por su efecto secundario, sin imprimir nada.",
+      "extends": "Hereda de un layout padre y sobrescribe solo los bloques que necesites.",
+      "block": "Define una región con nombre que las plantillas hijas pueden sobrescribir o reutilizar.",
+      "embed": "Incluye una plantilla y sobrescribe sus bloques en el mismo sitio, como un componente con slots.",
+      "use": "Importa bloques de otra plantilla para la reutilización horizontal.",
+      "include": "Renderiza otra plantilla en ese punto, con un contexto adicional opcional.",
+      "macro": "Define una función reutilizable que devuelve marcado; los argumentos pueden tener valores por defecto.",
+      "import": "Importa todas las macros de una plantilla bajo un espacio de nombres.",
+      "from": "Importa directamente las macros que elijas, opcionalmente con otro nombre.",
+      "apply": "Aplica filtros a toda una sección de la salida de la plantilla.",
+      "autoescape": "Elige la estrategia de escapado de una sección: `html`, `js`, `css`, `url`, `html_attr` o ninguna.",
+      "verbatim": "Emite la sintaxis de Twig tal cual, para plantillas del lado del cliente.",
+      "flush": "Vacía el búfer de salida para que el cliente reciba lo renderizado hasta ese momento.",
+      "deprecated": "Marca una plantilla como obsoleta; el anfitrión recibe un aviso de obsolescencia.",
+      "guard": "Renderiza una alternativa cuando un filtro, una función o un test no está disponible.",
+      "types": "Declara los tipos esperados de las variables para las herramientas; no renderiza nada.",
+      "sandbox": "Renderiza las plantillas incluidas bajo la política de seguridad del anfitrión."
+    }
+  }
+}

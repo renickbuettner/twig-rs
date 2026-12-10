@@ -35,6 +35,19 @@
     }
   });
 
+  // Language menu: close on Escape and on a click or focus outside it.
+  const lang = document.querySelector('.lang');
+  if (lang) {
+    const close = (refocus) => {
+      if (!lang.open) return;
+      lang.open = false;
+      if (refocus) lang.querySelector('summary').focus();
+    };
+    document.addEventListener('click', (event) => { if (!lang.contains(event.target)) close(false); });
+    lang.addEventListener('focusout', (event) => { if (!lang.contains(event.relatedTarget)) close(false); });
+    lang.addEventListener('keydown', (event) => { if (event.key === 'Escape') close(true); });
+  }
+
   // Highlight the tag currently in view in the "On this page" list.
   const tocLinks = new Map(
     [...document.querySelectorAll('.toc a[href^="#tag-"]')].map((a) => [a.getAttribute('href').slice(1), a]),

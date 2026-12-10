@@ -24,4 +24,5 @@
 {% macro plug() %}{{ _self.svg('<path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"/>', 24) }}{% endmacro %}
 {% macro zap() %}{{ _self.svg('<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>', 24) }}{% endmacro %}
 {% macro check() %}{{ _self.svg('<path d="M5 12l5 5L20 7"/>', 24) }}{% endmacro %}
-{% macro globe() %}{{ _self.svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', 24) }}{% endmacro %}
+{% macro globe(size = 24) %}{{ _self.svg('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>', size) }}{% endmacro %}
+{% macro chevron() %}{{ _self.svg('<path d="M6 9l6 6 6-6"/>', 16) }}{% endmacro %}

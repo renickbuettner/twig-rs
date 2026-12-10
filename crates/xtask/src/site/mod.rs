@@ -8,6 +8,7 @@
 //! - `site/assets/` is copied to `<out>/assets/`.
 
 mod highlight;
+mod json;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -57,26 +58,160 @@ pub fn build(mut args: impl Iterator<Item = String>) -> Result<(), String> {
     }
     fs::create_dir_all(&out).map_err(|e| format!("{}: {e}", out.display()))?;
 
+    let languages = catalogues(&site.join("content"))?;
+    let stems: Vec<String> = sorted_entries(&site.join("templates/pages"))?
+        .iter()
+        .filter(|page| page.extension().and_then(|e| e.to_str()) == Some("twig"))
+        .filter_map(|page| Some(page.file_stem()?.to_str()?.to_owned()))
+        .collect();
     let mut pages = 0;
-    for page in sorted_entries(&site.join("templates/pages"))? {
-        let Some(stem) = page.file_stem().and_then(|s| s.to_str()) else {
-            continue;
+    for language in &languages {
+        // English sits at the root, so its addresses stay; the others in a folder each.
+        let (dir, base) = if language.code == DEFAULT_LANGUAGE {
+            (out.clone(), "")
+        } else {
+            (out.join(&language.code), "../")
         };
-        if page.extension().and_then(|e| e.to_str()) != Some("twig") {
-            continue;
+        for stem in &stems {
+            let others = languages.iter().map(|other| {
+                let folder = if other.code == DEFAULT_LANGUAGE {
+                    String::new()
+                } else {
+                    format!("{}/", other.code)
+                };
+                let mut entry = other.describe();
+                entry.insert_str("href", Value::str(format!("{base}{folder}{stem}.html")));
+                entry.insert_str("current", Value::from(other.code == language.code));
+                Value::array(entry)
+            });
+            let mut context = Array::new();
+            context.insert_str("page", Value::str(stem));
+            context.insert_str("base", Value::str(base));
+            context.insert_str("lang", Value::array(language.describe()));
+            context.insert_str("languages", Value::list(others));
+            context.insert_str("t", language.messages.to_value());
+            let html = env
+                .render(&format!("pages/{stem}.twig"), &context)
+                .map_err(|e| format!("pages/{stem}.twig ({}): {e}", language.code))?;
+            write(&dir.join(format!("{stem}.html")), &html)?;
+            pages += 1;
         }
-        let mut context = Array::new();
-        context.insert_str("page", Value::str(stem));
-        let html = env
-            .render(&format!("pages/{stem}.twig"), &context)
-            .map_err(|e| format!("pages/{stem}.twig: {e}"))?;
-        write(&out.join(format!("{stem}.html")), &html)?;
-        pages += 1;
     }
     copy_dir(&site.join("assets"), &out.join("assets"))?;
     write(&out.join(".nojekyll"), "")?;
-    println!("site: {pages} pages -> {}", out.display());
+    let links = check_links(&out)?;
+    println!(
+        "site: {pages} pages in {} languages, {links} internal links -> {}",
+        languages.len(),
+        out.display()
+    );
     Ok(())
+}
+
+/// The language whose catalogue is the reference and whose pages sit at the root.
+const DEFAULT_LANGUAGE: &str = "en";
+
+struct Language {
+    /// The file name without `.json`; also the folder of the pages.
+    code: String,
+    messages: json::Json,
+}
+
+impl Language {
+    fn meta(&self, key: &str) -> &str {
+        self.messages
+            .get("meta")
+            .and_then(|meta| meta.get(key))
+            .and_then(json::Json::text)
+            .unwrap_or_default()
+    }
+
+    /// `{code, name, tag}`: the folder, the language's own name, and its BCP 47 tag.
+    fn describe(&self) -> Array {
+        let mut entry = Array::new();
+        entry.insert_str("code", Value::str(&self.code));
+        entry.insert_str("name", Value::str(self.meta("name")));
+        entry.insert_str("tag", Value::str(self.meta("tag")));
+        entry
+    }
+}
+
+/// Reads `content/<language>.json`, English first. Every catalogue must hold exactly the
+/// keys of the English one, so a page cannot fall back to another language unnoticed.
+fn catalogues(dir: &Path) -> Result<Vec<Language>, String> {
+    let mut languages = Vec::new();
+    for file in sorted_entries(dir)? {
+        if file.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let code = file
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .unwrap_or_default()
+            .to_owned();
+        let messages =
+            json::Json::parse(&read(&file)?).map_err(|e| format!("{}: {e}", file.display()))?;
+        languages.push(Language { code, messages });
+    }
+    languages.sort_by_key(|language| language.code != DEFAULT_LANGUAGE);
+    let english = languages
+        .first()
+        .filter(|language| language.code == DEFAULT_LANGUAGE)
+        .ok_or("content/en.json is missing")?;
+    let mut problems = Vec::new();
+    for language in &languages {
+        let mut found = Vec::new();
+        english
+            .messages
+            .shape_differences(&language.messages, "", &mut found);
+        problems.extend(
+            found
+                .iter()
+                .map(|each| format!("content/{}.json: {each}", language.code)),
+        );
+    }
+    if problems.is_empty() {
+        Ok(languages)
+    } else {
+        Err(problems.join("\n"))
+    }
+}
+
+/// Every `href` and `src` in the output that points into the site names a file that exists.
+fn check_links(out: &Path) -> Result<usize, String> {
+    let mut checked = 0;
+    let mut broken = Vec::new();
+    let mut folders = vec![out.to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for path in sorted_entries(&folder)? {
+            if path.is_dir() {
+                folders.push(path);
+                continue;
+            }
+            if path.extension().and_then(|e| e.to_str()) != Some("html") {
+                continue;
+            }
+            let html = read(&path)?;
+            for attribute in [" href=\"", " src=\""] {
+                for rest in html.split(attribute).skip(1) {
+                    let target = rest.split('"').next().unwrap_or_default();
+                    let file = target.split('#').next().unwrap_or_default();
+                    if file.is_empty() || target.contains("://") || target.starts_with("mailto:") {
+                        continue;
+                    }
+                    checked += 1;
+                    if !folder.join(file).is_file() {
+                        broken.push(format!("{}: {target}", path.display()));
+                    }
+                }
+            }
+        }
+    }
+    if broken.is_empty() {
+        Ok(checked)
+    } else {
+        Err(format!("broken links:\n{}", broken.join("\n")))
+    }
 }
 
 fn site_globals(root: &Path) -> Result<Value, String> {
@@ -260,5 +395,8 @@ fn read(path: &Path) -> Result<String, String> {
 }
 
 fn write(path: &Path, text: &str) -> Result<(), String> {
+    if let Some(parent) = path.parent() {
+        fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+    }
     fs::write(path, text).map_err(|e| format!("{}: {e}", path.display()))
 }

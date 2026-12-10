@@ -1,13 +1,11 @@
 <footer class="site-footer">
   <div class="container site-footer__inner">
     <p>
-      <strong>twig-rs {{ site.version }}</strong> · MIT licensed ·
-      <a href="{{ site.repo }}">Source on GitHub</a> ·
-      <a href="{{ site.repo }}/blob/main/CHANGELOG.md">Changelog</a>
+      <strong>twig-rs {{ site.version }}</strong> · {{ t.common.licence }} ·
+      <a href="{{ site.repo }}">{{ t.common.source }}</a> ·
+      <a href="{{ site.repo }}/blob/main/CHANGELOG.md">{{ t.common.changelog }}</a> ·
+      <a href="https://twig.symfony.com">{{ t.common.twig_project }}</a>
     </p>
-    <p class="muted">
-      This site is rendered by twig-rs itself. twig-rs is an independent project and is not affiliated with
-      Symfony or the <a href="https://twig.symfony.com">Twig project</a>. Product names belong to their owners.
-    </p>
+    <p class="muted">{{ t.common.disclaimer }}</p>
   </div>
 </footer>

@@ -1,0 +1,197 @@
+{
+  "meta": { "name": "English", "tag": "en" },
+  "common": {
+    "skip": "Skip to content",
+    "nav_label": "Main",
+    "nav": { "index": "Overview", "why": "Why Twig", "adopters": "Who uses Twig", "tags": "Tag reference" },
+    "github": "twig-rs on GitHub",
+    "theme": "Dark theme",
+    "menu": "Menu",
+    "language": "Language",
+    "licence": "MIT licensed",
+    "source": "Source on GitHub",
+    "changelog": "Changelog",
+    "disclaimer": "This site is rendered by twig-rs itself. twig-rs is an independent project and is not affiliated with Symfony or the Twig project. Product names belong to their owners.",
+    "twig_project": "Twig project",
+    "template": "Template",
+    "output": "Rendered output",
+    "refused": "Rendered output: refused by the sandbox policy",
+    "no_output": "(no output)",
+    "example": "example"
+  },
+  "index": {
+    "title": "Twig templates, native in Rust",
+    "description": "twig-rs is a from-scratch Rust implementation of the Twig template language: Twig 3.31.1 parity, faster than PHP Twig, zero dependencies, native and WebAssembly.",
+    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "headline": "Twig templates,",
+    "headline_accent": "native in Rust.",
+    "lead": "twig-rs lexes, parses and renders Twig templates without PHP. Keep the template language your team already knows from Symfony, Shopware, Drupal or Craft, and render it from Rust, Node or the browser.",
+    "browse": "Browse the tag reference",
+    "view": "View on GitHub",
+    "install_label": "Cargo.toml dependency",
+    "install_note": "This site documents twig-rs {version}.",
+    "hero_label": "Example: a child template and the HTML it renders to",
+    "numbers": {
+      "eyebrow": "Measured, not claimed",
+      "title": "twig-rs at a glance",
+      "fixtures": "upstream Twig 3.31.1 fixtures pass, 0 failing, 5 classified skips",
+      "speed": "faster than PHP Twig with opcache in the project benchmarks",
+      "dependencies": "external third-party dependencies by default",
+      "targets": "targets: native and `wasm32` (npm package `twig-wasm`, built from the repository)",
+      "note": "Numbers and how to reproduce them:",
+      "note_link": "README"
+    },
+    "pipeline": {
+      "eyebrow": "How it works",
+      "title": "From template to escaped HTML",
+      "lead": "The engine interprets the AST directly, with PHP scalar semantics where templates rely on them.",
+      "steps": [
+        { "name": "Source", "text": ".twig file, string or embedded" },
+        { "name": "Lexer", "text": "text, tags and expressions as tokens" },
+        { "name": "Parser", "text": "tags, precedence, macros" },
+        { "name": "AST", "text": "cached per template" },
+        { "name": "Interpreter", "text": "+ your context and extensions" },
+        { "name": "Output", "text": "auto-escaped HTML" }
+      ]
+    },
+    "quickstart": { "eyebrow": "Quick start", "title": "Render your first template", "label": "Rust quick start" },
+    "extensions": {
+      "eyebrow": "Beyond core",
+      "title": "Optional extensions",
+      "lead": "Twig Extras, opt-in. The engine stays free of dependencies.",
+      "items": [
+        { "name": "String", "text": "`slug` as Symfony’s AsciiSlugger writes it, for Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text; `u` for Unicode string methods." },
+        { "name": "Intl", "text": "Crate `twig-intl`: numbers, currencies, dates and display names from CLDR 48 in 33 languages, one cargo feature per language." },
+        { "name": "Markdown", "text": "Crate `twig-rs-markdown`: `markdown_to_html` for CommonMark and GFM, safe by default." },
+        { "name": "HTML and translation", "text": "`html_classes`, `data_uri`, and a `trans` filter over your own translator." }
+      ]
+    },
+    "explore": {
+      "eyebrow": "Explore",
+      "title": "Where to next",
+      "why": "Inheritance, auto-escaping, sandboxing and macros: what makes Twig a good template language.",
+      "adopters": "Symfony, Shopware, Drupal, Craft CMS and more build on Twig in PHP.",
+      "tags": "Every core tag twig-rs supports, with a short example and the output it renders."
+    }
+  },
+  "why": {
+    "title": "Why Twig",
+    "description": "What makes Twig a good template language: inheritance, secure-by-default escaping, sandboxing, macros and a syntax designers can read.",
+    "eyebrow": "The language",
+    "lead": "Twig is a template language for PHP, documented at twig.symfony.com. It keeps logic out of markup, escapes output by default and scales from one page to large themes.",
+    "strengths": { "eyebrow": "Strengths", "title": "Six reasons teams pick Twig" },
+    "features": {
+      "inheritance": { "title": "Template inheritance", "text": "Define a layout once. Pages extend it and override only the blocks that differ." },
+      "secure": { "title": "Secure by default", "text": "Output is HTML-escaped automatically. Raw output is an explicit, reviewable opt-in." },
+      "sandbox": { "title": "Sandbox for untrusted code", "text": "Let users edit templates under an allow-list of tags, filters, functions and methods." },
+      "components": { "title": "Components and macros", "text": "Embed with slots, import macros, reuse blocks: build a UI kit in templates." },
+      "readable": { "title": "Readable for designers", "text": "Concise delimiters and filters read like the page they produce. No host-language code in markup." },
+      "extensible": { "title": "Extensible", "text": "Add filters, functions, tests and globals from the host language. In twig-rs: a Rust trait." }
+    },
+    "inheritance": {
+      "eyebrow": "Inheritance at a glance",
+      "title": "One layout, many pages",
+      "lead": "The child template fills the slots its parent declares. Everything else comes from the layout.",
+      "diagram": "Diagram: base.twig declares title and content blocks, product.twig fills them",
+      "parent": "parent",
+      "extends": "extends base",
+      "header": "header and navigation",
+      "block": "block",
+      "footer": "footer",
+      "inherited": "inherited",
+      "fill_title": "“Keyboard · Shop”",
+      "fill_content": "product details, price, buy button",
+      "label": "Inheritance example"
+    },
+    "runtimes": {
+      "eyebrow": "Same templates, more runtimes",
+      "title": "Write once, render anywhere",
+      "lead": "twig-rs tracks Twig 3.31.1 and is checked against the upstream fixtures. Core Twig renders the same; platform themes also need their platform’s own tags and functions.",
+      "php": "the reference implementation",
+      "rust": "servers, CLIs, static sites like this one",
+      "js": "Node, browsers, edge functions",
+      "checks": [
+        { "label": "Parity is measured:", "text": "483 of 488 upstream Twig 3.31.1 fixtures pass; the 5 skips are classified." },
+        { "label": "Fast:", "text": "1.4–1.5× faster than PHP Twig with opcache in the project benchmarks." },
+        { "label": "Lean:", "text": "no external third-party dependencies in the default build." }
+      ]
+    }
+  },
+  "adopters": {
+    "title": "Who uses Twig",
+    "description": "Frameworks, shop systems and CMSs that use the Twig template language in PHP.",
+    "eyebrow": "Ecosystem",
+    "lead": "Twig is the template language of widely deployed PHP platforms. Teams that write Twig can take it to Rust and WebAssembly.",
+    "notice": "These projects use Twig for PHP. They do not use or endorse twig-rs. Each entry links to the page that shows its use of Twig.",
+    "kinds": {
+      "core": { "label": "Core templating", "note": "Twig is the primary template layer" },
+      "plugin": { "label": "Via plugin", "note": "Twig is added by a third-party plugin" }
+    },
+    "categories": {
+      "frameworks": "Frameworks",
+      "commerce": "E-commerce",
+      "cms": "Content management",
+      "applications": "Applications",
+      "plugins": "Through plugins"
+    },
+    "use": {
+      "symfony": "The default template engine of the framework.",
+      "shopware": "Storefront templates; plugins customise them.",
+      "sylius": "Templates are customised through Twig Hooks.",
+      "drupal": "Theme templates since Drupal 8, replacing PHPTemplate.",
+      "craft": "All front-end templates are written in Twig.",
+      "grav": "Flat-file CMS; themes are .html.twig templates.",
+      "contao": "Template system built on Twig, legacy PHP templates alongside.",
+      "october": "Pages, layouts and partials use Twig markup.",
+      "bolt": "Front-end templates for records and listings.",
+      "ibexa": "Front-end templates and content rendering.",
+      "pimcore": "Documents and areabricks are rendered by Twig templates.",
+      "matomo": "Theme and plugin templates.",
+      "phpbb": "Style templates are .twig files, rendered by phpBB’s Twig integration.",
+      "timber": "The Timber plugin brings Twig templates to WordPress themes."
+    },
+    "source": "Source",
+    "source_for": "for {name}"
+  },
+  "tags": {
+    "title": "Tag reference",
+    "description": "Every Twig tag supported by twig-rs, with a short example and the output twig-rs renders for it.",
+    "eyebrow": "Handbook",
+    "lead": "Tags: {tags}. Groups: {groups}. Each example below was rendered by twig-rs {version} while this page was built.",
+    "index_label": "All tags",
+    "toc": "On this page",
+    "docs": "Twig documentation:",
+    "deprecated": "Deprecated",
+    "groups": {
+      "control": { "title": "Control flow", "intro": "Branch, loop and scope." },
+      "variables": { "title": "Variables", "intro": "Assign values and evaluate expressions." },
+      "layout": { "title": "Layout and inheritance", "intro": "Compose pages from layouts, blocks and partials." },
+      "macros": { "title": "Macros", "intro": "Reusable, parameterised snippets." },
+      "output": { "title": "Output and escaping", "intro": "Control what reaches the page and how it is escaped." },
+      "meta": { "title": "Meta and safety", "intro": "Deprecations, feature checks, typing and sandboxing." }
+    },
+    "summary": {
+      "if": "Render a branch when an expression is truthy, with `elseif` and `else`.",
+      "for": "Loop over sequences and mappings; the `loop` variable knows index, length, first and last.",
+      "with": "Open an inner scope; with `only`, nothing from the outside leaks in.",
+      "set": "Assign one or more variables, or capture a block of markup.",
+      "do": "Evaluate an expression for its side effect without printing anything.",
+      "extends": "Inherit from a parent layout and override only the blocks you need.",
+      "block": "Define a named region that child templates can override or reuse.",
+      "embed": "Include a template and override its blocks inline, like a component with slots.",
+      "use": "Import blocks from another template for horizontal reuse.",
+      "include": "Render another template in place, with an optional extra context.",
+      "macro": "Define a reusable function that returns markup; arguments can have defaults.",
+      "import": "Import all macros of a template under a namespace.",
+      "from": "Import selected macros directly, optionally under another name.",
+      "apply": "Run filters over a whole section of template output.",
+      "autoescape": "Choose the escaping strategy for a section: `html`, `js`, `css`, `url`, `html_attr` or none.",
+      "verbatim": "Output Twig syntax untouched, for client-side templates.",
+      "flush": "Flush the output buffer so the client receives what is rendered so far.",
+      "deprecated": "Mark a template as deprecated; the host receives a deprecation notice.",
+      "guard": "Render a fallback when a filter, function or test is not available.",
+      "types": "Declare the expected variable types for tooling; renders nothing.",
+      "sandbox": "Render included templates under the host security policy."
+    }
+  }
+}

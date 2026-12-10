@@ -2,61 +2,40 @@
 {% import 'partials/ui.twig' as ui %}
 {% import 'partials/icons.twig' as icon %}
 
-{% set title = 'Tag reference' %}
-{% set description = 'Every Twig tag supported by twig-rs, with a short example and the output twig-rs renders for it.' %}
+{% set m = t.tags %}
+{% set title = m.title %}
+{% set description = m.description %}
 
-{% set groups = [
-  { id: 'control', title: 'Control flow', intro: 'Branch, loop and scope.', tags: [
-    { name: 'if', summary: 'Render a branch when an expression is truthy, with elseif and else.' },
-    { name: 'for', summary: 'Loop over sequences and mappings; the loop variable knows index, length, first and last.' },
-    { name: 'with', summary: 'Open an inner scope; with only, nothing from the outside leaks in.' },
-  ] },
-  { id: 'variables', title: 'Variables', intro: 'Assign values and evaluate expressions.', tags: [
-    { name: 'set', summary: 'Assign one or more variables, or capture a block of markup.' },
-    { name: 'do', summary: 'Evaluate an expression for its side effect without printing anything.' },
-  ] },
-  { id: 'layout', title: 'Layout and inheritance', intro: 'Compose pages from layouts, blocks and partials.', tags: [
-    { name: 'extends', summary: 'Inherit from a parent layout and override only the blocks you need.' },
-    { name: 'block', summary: 'Define a named region that child templates can override or reuse.' },
-    { name: 'embed', summary: 'Include a template and override its blocks inline, like a component with slots.' },
-    { name: 'use', summary: 'Import blocks from another template for horizontal reuse.' },
-    { name: 'include', summary: 'Render another template in place, with an optional extra context.' },
-  ] },
-  { id: 'macros', title: 'Macros', intro: 'Reusable, parameterised snippets.', tags: [
-    { name: 'macro', summary: 'Define a reusable function that returns markup; arguments can have defaults.' },
-    { name: 'import', summary: 'Import all macros of a template under a namespace.' },
-    { name: 'from', summary: 'Import selected macros directly, optionally under another name.' },
-  ] },
-  { id: 'output', title: 'Output and escaping', intro: 'Control what reaches the page and how it is escaped.', tags: [
-    { name: 'apply', summary: 'Run filters over a whole section of template output.' },
-    { name: 'autoescape', summary: 'Choose the escaping strategy for a section: html, js, css, url, html_attr or none.' },
-    { name: 'verbatim', summary: 'Output Twig syntax untouched, for client-side templates.' },
-    { name: 'flush', summary: 'Flush the output buffer so the client receives what is rendered so far.' },
-  ] },
-  { id: 'meta', title: 'Meta and safety', intro: 'Deprecations, feature checks, typing and sandboxing.', tags: [
-    { name: 'deprecated', summary: 'Mark a template as deprecated; the host receives a deprecation notice.' },
-    { name: 'guard', summary: 'Render a fallback when a filter, function or test is not available.', badge: 'Twig 3.15' },
-    { name: 'types', summary: 'Declare the expected variable types for tooling; renders nothing.', badge: 'Twig 3.13' },
-    { name: 'sandbox', summary: 'Render included templates under the host security policy.', badge: 'Deprecated' },
-  ] },
-] %}
+{# Group titles, intros and tag summaries come from the catalogue under the same keys. #}
+{% set groups = {
+  control: ['if', 'for', 'with'],
+  variables: ['set', 'do'],
+  layout: ['extends', 'block', 'embed', 'use', 'include'],
+  macros: ['macro', 'import', 'from'],
+  output: ['apply', 'autoescape', 'verbatim', 'flush'],
+  meta: ['deprecated', 'guard', 'types', 'sandbox'],
+} %}
+{% set badges = { guard: 'Twig 3.15', types: 'Twig 3.13', sandbox: m.deprecated } %}
 
 {% block content %}
   <section class="page-hero">
     <div class="container stack">
-      <p class="eyebrow">Handbook</p>
-      <h1>Tag reference</h1>
+      <p class="eyebrow">{{ m.eyebrow }}</p>
+      <h1>{{ m.title }}</h1>
       <p class="lead">
-        {{ groups|reduce((count, group) => count + group.tags|length, 0) }} tags in {{ groups|length }} groups.
-        Each example below was rendered by twig-rs {{ site.version }} while this page was built.
+        {{ m.lead|replace({
+          '{tags}': groups|reduce((count, tags) => count + tags|length, 0),
+          '{groups}': groups|length,
+          '{version}': site.version,
+        }) }}
       </p>
-      <nav class="tag-index" aria-label="All tags">
-        {% for group in groups %}
+      <nav class="tag-index" aria-label="{{ m.index_label }}">
+        {% for id, tags in groups %}
           <div class="tag-index__group">
-            <h2 class="tag-index__title">{{ group.title }}</h2>
+            <h2 class="tag-index__title">{{ m.groups[id].title }}</h2>
             <ul class="cluster cluster--tight" role="list">
-              {% for tag in group.tags %}
-                <li><a class="chip chip--tag" href="#tag-{{ tag.name }}">{{ tag.name }}</a></li>
+              {% for tag in tags %}
+                <li><a class="chip chip--tag" href="#tag-{{ tag }}">{{ tag }}</a></li>
               {% endfor %}
             </ul>
           </div>
@@ -66,14 +45,14 @@
   </section>
 
   <div class="container docs-layout">
-    <nav class="toc" aria-label="On this page">
-      <p class="toc__title">On this page</p>
+    <nav class="toc" aria-label="{{ m.toc }}">
+      <p class="toc__title">{{ m.toc }}</p>
       <ol class="toc__list" role="list">
-        {% for group in groups %}
+        {% for id, tags in groups %}
           <li>
-            <a href="#{{ group.id }}">{{ group.title }}</a>
+            <a href="#{{ id }}">{{ m.groups[id].title }}</a>
             <ol role="list">
-              {% for tag in group.tags %}<li><a href="#tag-{{ tag.name }}"><code>{{ tag.name }}</code></a></li>{% endfor %}
+              {% for tag in tags %}<li><a href="#tag-{{ tag }}"><code>{{ tag }}</code></a></li>{% endfor %}
             </ol>
           </li>
         {% endfor %}
@@ -81,24 +60,24 @@
     </nav>
 
     <div class="docs-content">
-      {% for group in groups %}
-        <section class="tag-group" aria-labelledby="{{ group.id }}">
+      {% for id, tags in groups %}
+        <section class="tag-group" aria-labelledby="{{ id }}">
           <header class="tag-group__head">
-            <h2 id="{{ group.id }}">{{ group.title }}</h2>
-            <p class="muted">{{ group.intro }}</p>
+            <h2 id="{{ id }}">{{ m.groups[id].title }}</h2>
+            <p class="muted">{{ m.groups[id].intro }}</p>
           </header>
-          {% for tag in group.tags %}
-            <article class="tag-card" id="tag-{{ tag.name }}" aria-labelledby="tag-{{ tag.name }}-title">
+          {% for tag in tags %}
+            <article class="tag-card" id="tag-{{ tag }}" aria-labelledby="tag-{{ tag }}-title">
               <header class="tag-card__head">
-                <h3 class="tag-card__title" id="tag-{{ tag.name }}-title"><code>{{ '{% ' ~ tag.name ~ ' %}' }}</code></h3>
-                {% if tag.badge is defined %}
-                  <span class="chip {{ tag.badge == 'Deprecated' ? 'chip--warn' : 'chip--muted' }}">{{ tag.badge }}</span>
+                <h3 class="tag-card__title" id="tag-{{ tag }}-title"><code>{{ '{% ' ~ tag ~ ' %}' }}</code></h3>
+                {% if badges[tag] is defined %}
+                  <span class="chip {{ tag == 'sandbox' ? 'chip--warn' : 'chip--muted' }}">{{ badges[tag] }}</span>
                 {% endif %}
               </header>
-              <p>{{ tag.summary }}</p>
-              {{ ui.example(examples[tag.name], tag.name ~ ' example') }}
+              <p>{{ ui.rich(m.summary[tag]) }}</p>
+              {{ ui.example(examples[tag], tag ~ ' · ' ~ t.common.example, t.common) }}
               <p class="tag-card__more">
-                <a href="{{ site.twig_docs }}/tags/{{ tag.name }}.html">Twig documentation for <code>{{ tag.name }}</code>{{ icon.external() }}</a>
+                <a href="{{ site.twig_docs }}/tags/{{ tag }}.html">{{ m.docs }} <code>{{ tag }}</code>{{ icon.external() }}</a>
               </p>
             </article>
           {% endfor %}

@@ -1,0 +1,197 @@
+{
+  "meta": { "name": "中文", "tag": "zh-Hans" },
+  "common": {
+    "skip": "跳到正文",
+    "nav_label": "主导航",
+    "nav": { "index": "概览", "why": "为什么选 Twig", "adopters": "谁在用 Twig", "tags": "标签参考" },
+    "github": "GitHub 上的 twig-rs",
+    "theme": "深色主题",
+    "menu": "菜单",
+    "language": "语言",
+    "licence": "MIT 许可证",
+    "source": "GitHub 源码",
+    "changelog": "更新日志",
+    "disclaimer": "本站由 twig-rs 自身渲染。twig-rs 是独立项目，与 Symfony 及 Twig 项目均无关联。产品名称归各自所有者所有。",
+    "twig_project": "Twig 项目",
+    "template": "模板",
+    "output": "渲染结果",
+    "refused": "渲染结果：被沙箱策略拒绝",
+    "no_output": "（无输出）",
+    "example": "示例"
+  },
+  "index": {
+    "title": "Twig 模板，Rust 原生实现",
+    "description": "twig-rs 是用 Rust 从零实现的 Twig 模板语言：与 Twig 3.31.1 行为一致，比 PHP 版 Twig 更快，零依赖，支持原生与 WebAssembly。",
+    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "headline": "Twig 模板，",
+    "headline_accent": "Rust 原生实现。",
+    "lead": "twig-rs 不依赖 PHP，即可完成 Twig 模板的词法分析、语法分析和渲染。继续使用团队在 Symfony、Shopware、Drupal 或 Craft 中早已熟悉的模板语言，在 Rust、Node 或浏览器中渲染。",
+    "browse": "浏览标签参考",
+    "view": "在 GitHub 上查看",
+    "install_label": "Cargo.toml 依赖",
+    "install_note": "本站文档对应 twig-rs {version}。",
+    "hero_label": "示例：一个子模板及其渲染出的 HTML",
+    "numbers": {
+      "eyebrow": "实测数据，而非口号",
+      "title": "twig-rs 一览",
+      "fixtures": "上游 Twig 3.31.1 测试用例通过，0 个失败，5 个跳过均已归类",
+      "speed": "快于启用 opcache 的 PHP 版 Twig（项目基准测试）",
+      "dependencies": "默认构建的外部第三方依赖",
+      "targets": "目标平台：原生与 `wasm32`（npm 包 `twig-wasm`，由本仓库构建）",
+      "note": "数据及复现方法：",
+      "note_link": "README"
+    },
+    "pipeline": {
+      "eyebrow": "工作原理",
+      "title": "从模板到转义后的 HTML",
+      "lead": "引擎直接解释 AST；模板依赖 PHP 标量语义的地方，行为与 PHP 保持一致。",
+      "steps": [
+        { "name": "源码", "text": ".twig 文件、字符串或内嵌模板" },
+        { "name": "词法分析器", "text": "把文本、标签和表达式切分为 token" },
+        { "name": "语法分析器", "text": "标签、优先级、宏" },
+        { "name": "AST", "text": "按模板缓存" },
+        { "name": "解释器", "text": "加上你的上下文和扩展" },
+        { "name": "输出", "text": "自动转义的 HTML" }
+      ]
+    },
+    "quickstart": { "eyebrow": "快速上手", "title": "渲染第一个模板", "label": "Rust 快速上手" },
+    "extensions": {
+      "eyebrow": "核心之外",
+      "title": "可选扩展",
+      "lead": "Twig Extras，按需启用。引擎本身保持零依赖。",
+      "items": [
+        { "name": "String", "text": "`slug` 的结果与 Symfony 的 AsciiSlugger 一致，支持拉丁、西里尔、希腊、格鲁吉亚、亚美尼亚、希伯来和阿拉伯文字；`u` 提供 Unicode 字符串方法。" },
+        { "name": "Intl", "text": "crate `twig-intl`：基于 CLDR 48 的数字、货币、日期和显示名称，覆盖 33 种语言，每种语言对应一个 cargo feature。" },
+        { "name": "Markdown", "text": "crate `twig-rs-markdown`：`markdown_to_html` 支持 CommonMark 和 GFM，默认安全。" },
+        { "name": "HTML 与翻译", "text": "`html_classes`、`data_uri`，以及基于你自己的翻译器的 `trans` 过滤器。" }
+      ]
+    },
+    "explore": {
+      "eyebrow": "继续探索",
+      "title": "接下来看什么",
+      "why": "继承、自动转义、沙箱和宏：Twig 为什么是一门好用的模板语言。",
+      "adopters": "Symfony、Shopware、Drupal、Craft CMS 等都在 PHP 中基于 Twig 构建。",
+      "tags": "twig-rs 支持的全部核心标签，各附一个简短示例及其渲染结果。"
+    }
+  },
+  "why": {
+    "title": "为什么选 Twig",
+    "description": "Twig 为什么是一门好用的模板语言：继承、默认安全的转义、沙箱、宏，以及设计师也能读懂的语法。",
+    "eyebrow": "语言本身",
+    "lead": "Twig 是面向 PHP 的模板语言，文档见 twig.symfony.com。它让逻辑远离标记，默认转义输出，小到单个页面、大到大型主题都能胜任。",
+    "strengths": { "eyebrow": "优势", "title": "团队选择 Twig 的六个理由" },
+    "features": {
+      "inheritance": { "title": "模板继承", "text": "布局只需定义一次。页面继承它，只覆盖有差异的区块。" },
+      "secure": { "title": "默认安全", "text": "输出自动进行 HTML 转义。原样输出必须显式声明，便于审查。" },
+      "sandbox": { "title": "用沙箱运行不受信任的代码", "text": "让用户编辑模板，同时用白名单限定可用的标签、过滤器、函数和方法。" },
+      "components": { "title": "组件与宏", "text": "带插槽的 embed、导入宏、复用区块：直接用模板搭建一套 UI 组件库。" },
+      "readable": { "title": "设计师也能读懂", "text": "分隔符和过滤器简洁明了，模板读起来就像它生成的页面。标记中不混入宿主语言代码。" },
+      "extensible": { "title": "可扩展", "text": "在宿主语言中添加过滤器、函数、测试和全局变量。在 twig-rs 中，只需实现一个 Rust trait。" }
+    },
+    "inheritance": {
+      "eyebrow": "继承一览",
+      "title": "一个布局，多个页面",
+      "lead": "子模板填充父模板声明的插槽，其余内容都来自布局。",
+      "diagram": "示意图：base.twig 声明 title 和 content 区块，product.twig 填充它们",
+      "parent": "父模板",
+      "extends": "继承 base",
+      "header": "页头和导航",
+      "block": "区块",
+      "footer": "页脚",
+      "inherited": "继承而来",
+      "fill_title": "“Keyboard · Shop”",
+      "fill_content": "商品详情、价格、购买按钮",
+      "label": "继承示例"
+    },
+    "runtimes": {
+      "eyebrow": "同一套模板，更多运行时",
+      "title": "一次编写，随处渲染",
+      "lead": "twig-rs 跟进 Twig 3.31.1，并用上游测试用例校验。Twig 核心功能的渲染结果一致；平台主题还需要各平台自己的标签和函数。",
+      "php": "参考实现",
+      "rust": "服务器、CLI，以及像本站这样的静态站点",
+      "js": "Node、浏览器、边缘函数",
+      "checks": [
+        { "label": "一致性有实测：", "text": "488 个上游 Twig 3.31.1 测试用例中通过 483 个；5 个跳过均已归类。" },
+        { "label": "快：", "text": "在项目基准测试中，比启用 opcache 的 PHP 版 Twig 快 1.4–1.5×。" },
+        { "label": "精简：", "text": "默认构建不含任何外部第三方依赖。" }
+      ]
+    }
+  },
+  "adopters": {
+    "title": "谁在用 Twig",
+    "description": "在 PHP 中使用 Twig 模板语言的框架、电商系统和 CMS。",
+    "eyebrow": "生态",
+    "lead": "Twig 是多个广泛部署的 PHP 平台所用的模板语言。会写 Twig 的团队，可以把它带到 Rust 和 WebAssembly。",
+    "notice": "这些项目使用的是 PHP 版 Twig。它们没有使用 twig-rs，也没有为 twig-rs 背书。每个条目都链接到能说明其使用 Twig 的页面。",
+    "kinds": {
+      "core": { "label": "核心模板层", "note": "Twig 是主要的模板层" },
+      "plugin": { "label": "通过插件", "note": "Twig 由第三方插件引入" }
+    },
+    "categories": {
+      "frameworks": "框架",
+      "commerce": "电子商务",
+      "cms": "内容管理",
+      "applications": "应用",
+      "plugins": "通过插件"
+    },
+    "use": {
+      "symfony": "框架的默认模板引擎。",
+      "shopware": "店面模板；插件可对其进行定制。",
+      "sylius": "模板通过 Twig Hooks 定制。",
+      "drupal": "自 Drupal 8 起用于主题模板，取代了 PHPTemplate。",
+      "craft": "所有前端模板都用 Twig 编写。",
+      "grav": "扁平文件 CMS；主题就是 .html.twig 模板。",
+      "contao": "模板系统基于 Twig，同时保留旧式 PHP 模板。",
+      "october": "页面、布局和局部模板使用 Twig 标记。",
+      "bolt": "记录和列表的前端模板。",
+      "ibexa": "前端模板和内容渲染。",
+      "pimcore": "文档和 areabrick 由 Twig 模板渲染。",
+      "matomo": "主题和插件模板。",
+      "phpbb": "风格模板是 .twig 文件，由 phpBB 的 Twig 集成渲染。",
+      "timber": "Timber 插件把 Twig 模板带入 WordPress 主题。"
+    },
+    "source": "来源",
+    "source_for": "：{name}"
+  },
+  "tags": {
+    "title": "标签参考",
+    "description": "twig-rs 支持的全部 Twig 标签，各附一个简短示例及 twig-rs 的渲染结果。",
+    "eyebrow": "手册",
+    "lead": "标签：{tags}。分组：{groups}。下面每个示例都是构建本页时由 twig-rs {version} 渲染的。",
+    "index_label": "全部标签",
+    "toc": "本页目录",
+    "docs": "Twig 文档：",
+    "deprecated": "已弃用",
+    "groups": {
+      "control": { "title": "控制流", "intro": "分支、循环和作用域。" },
+      "variables": { "title": "变量", "intro": "赋值与表达式求值。" },
+      "layout": { "title": "布局与继承", "intro": "用布局、区块和局部模板组合页面。" },
+      "macros": { "title": "宏", "intro": "可复用、可传参的片段。" },
+      "output": { "title": "输出与转义", "intro": "控制哪些内容输出到页面，以及如何转义。" },
+      "meta": { "title": "元信息与安全", "intro": "弃用、功能检测、类型声明和沙箱。" }
+    },
+    "summary": {
+      "if": "表达式为真时渲染对应分支，支持 `elseif` 和 `else`。",
+      "for": "遍历序列和映射；`loop` 变量提供索引、长度以及是否为首项、末项。",
+      "with": "开启一个内层作用域；加上 `only` 后，外部变量不会进入。",
+      "set": "为一个或多个变量赋值，或捕获一段标记。",
+      "do": "只为副作用而对表达式求值，不输出任何内容。",
+      "extends": "继承父布局，只覆盖需要的区块。",
+      "block": "定义一个具名区域，子模板可以覆盖或复用它。",
+      "embed": "包含一个模板并就地覆盖其区块，类似带插槽的组件。",
+      "use": "从另一个模板导入区块，实现水平复用。",
+      "include": "就地渲染另一个模板，可附带额外的上下文。",
+      "macro": "定义一个返回标记的可复用函数；参数可以有默认值。",
+      "import": "把一个模板的全部宏导入到一个命名空间下。",
+      "from": "直接导入选定的宏，可另起别名。",
+      "apply": "对一整段模板输出应用过滤器。",
+      "autoescape": "为一段内容选择转义策略：`html`、`js`、`css`、`url`、`html_attr`，或不转义。",
+      "verbatim": "原样输出 Twig 语法，用于客户端模板。",
+      "flush": "刷新输出缓冲区，让客户端收到目前已渲染的内容。",
+      "deprecated": "把模板标记为已弃用；宿主会收到弃用通知。",
+      "guard": "当某个过滤器、函数或测试不可用时，渲染备用内容。",
+      "types": "声明变量的预期类型，供工具使用；不渲染任何内容。",
+      "sandbox": "在宿主安全策略下渲染被包含的模板。"
+    }
+  }
+}
