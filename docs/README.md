@@ -34,6 +34,7 @@ Start with the path below; each row says what a file is for and who needs it.
 | [hashing.md](hashing.md) | in-house hashing that keeps the core dependency-free | contributors |
 | [ordmap.md](ordmap.md) | the in-house ordered map behind `Array` | contributors |
 | [conventions.md](conventions.md) | code conventions | contributors |
+| [releasing.md](releasing.md) | how a version goes to crates.io, npm and the site | maintainers |
 
 ## Measurements
 
