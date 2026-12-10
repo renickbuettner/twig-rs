@@ -255,9 +255,10 @@ Head-to-head against other Rust template engines (50 samples, byte-identical HTM
 
 | Workload | twig-rs median (µs) | minijinja median (µs) | tera median (µs) |
 | --- | ---: | ---: | ---: |
-| Simple page | 2.10 | 1.49 | 1.48 |
-| Table / 200 items | 332.20 | 215.43 | 230.64 |
-| Inheritance + loop / 50 items | **19.77** | 23.61 | 23.91 |
+| Simple page | 0.66 | 0.50 | 0.55 |
+| Table / 200 items | 282.81 | 217.32 | 235.52 |
+| Inheritance + loop / 50 items | **17.12** | 23.20 | 24.15 |
+
 Memory added by one render process on the medium page, over the empty runtime, context data excluded
 ([docs/memory.md](docs/memory.md)); browser numbers are PSS over all processes:
 
