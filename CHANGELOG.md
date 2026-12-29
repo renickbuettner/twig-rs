@@ -5,8 +5,21 @@ Details are in the commit history and in `docs/`.
 
 | Version | Date | crates.io | npm |
 |---|---|---|---|
+| 0.2.1 | 2026-12-29 | `twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl` | `twig-wasm`, `twig-react` |
 | 0.2.0 | 2026-12-10 | `twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl` | `twig-wasm`, `twig-react` |
 | 0.1.0 | 2026-12-09 | `twig-rs`, `twig-embed`, `twig-encoding` | |
+
+## 0.2.1 (2026-12-29)
+
+Maintenance release: dependency updates, no API or behaviour change.
+
+### Changed
+
+- `twig-wasm` is built with `wasm-bindgen` 0.2.131.
+- Lock files, examples and benchmarks are on current dependencies (Vite 8 in `examples/react-app`,
+  `minijinja` 3 and `tera` 2 in the engine comparison, whose published numbers are re-measured).
+- The `slug` oracle runs on symfony/string 8.2.2; its answers are unchanged.
+- CI and release workflows use `actions/checkout` v7, `actions/setup-node` v7 and Release Drafter v8.
 
 ## 0.2.0 (2026-12-10)
 

@@ -6,11 +6,11 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 
 | | |
 | --- | --- |
-| Status | `0.2.0` on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl`); [release notes](https://github.com/renickbuettner/twig-rs/releases/tag/v0.2.0) |
+| Status | `0.2.1` on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl`); [release notes](https://github.com/renickbuettner/twig-rs/releases/tag/v0.2.1) |
 | Website | <https://renickbuettner.github.io/twig-rs/> (English, Español, Français, 日本語, Русский, 中文) |
 | API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
 | Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
-| Speed | 1.4x–1.5x faster than PHP Twig (opcache); faster than `minijinja`/`tera` on inheritance + loops (below) |
+| Speed | 1.4x–1.5x faster than PHP Twig (opcache); `minijinja` 3 and `tera` 2 are faster on the microbenchmarks below |
 | Dependencies | **0 external third-party dependencies** by default (optional `serde` feature opt-in) |
 | Targets | native and `wasm32-unknown-unknown` (npm: [`twig-wasm`](https://www.npmjs.com/package/twig-wasm), [`twig-react`](https://www.npmjs.com/package/twig-react); [packages/twig-wasm](packages/twig-wasm/README.md)) |
 
@@ -252,13 +252,13 @@ machine; details in [docs/benchmark-matrix.md](docs/benchmark-matrix.md)):
 | 8 threads on 8 P-cores | 8.0x scaling ([docs/parallelism.md](docs/parallelism.md)) |
 
 
-Head-to-head against other Rust template engines (50 samples, byte-identical HTML; reproduce with `cargo run --release --manifest-path bench/rust-bench/Cargo.toml --features compare -- compare`):
+Head-to-head against other Rust template engines (`minijinja` 3.1.0, `tera` 2.4.0; context built once per engine, 50 samples, median of three runs, byte-identical HTML; reproduce with `cargo run --release --manifest-path bench/rust-bench/Cargo.toml --features compare -- compare`):
 
 | Workload | twig-rs median (µs) | minijinja median (µs) | tera median (µs) |
 | --- | ---: | ---: | ---: |
-| Simple page | 0.66 | 0.50 | 0.55 |
-| Table / 200 items | 282.81 | 217.32 | 235.52 |
-| Inheritance + loop / 50 items | **17.12** | 23.20 | 24.15 |
+| Simple page | 0.54 | 0.38 | 0.35 |
+| Table / 200 items | 233.90 | 178.08 | 122.58 |
+| Inheritance + loop / 50 items | 15.62 | 14.50 | 13.00 |
 
 Memory added by one render process on the medium page, over the empty runtime, context data excluded
 ([docs/memory.md](docs/memory.md)); browser numbers are PSS over all processes:

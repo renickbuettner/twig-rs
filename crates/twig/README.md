@@ -4,7 +4,7 @@ A Rust implementation of the [Twig](https://twig.symfony.com) template language,
 
 **Zero external third-party dependencies** in the default build (and with `derive`/`embed`, which use the dependency-free `twig-embed` proc-macro crate). Supports `std::io::Write` streaming (`render_to_writer`), optional `serde::Serialize` contexts, and built-in zero-dep Twig Extra extensions (`HtmlExtension`, `TranslationExtension`, `StringExtension`). See the [API guide](https://github.com/renickbuettner/twig-rs/blob/main/docs/api.md) and [architecture](https://github.com/renickbuettner/twig-rs/blob/main/docs/architecture.md).
 
-> Pre-1.0 (`0.2.0`): the API may still change before 1.0. Website: <https://renickbuettner.github.io/twig-rs/>.
+> Pre-1.0 (`0.2.1`): the API may still change before 1.0. Website: <https://renickbuettner.github.io/twig-rs/>.
 
 ## Quick start
 

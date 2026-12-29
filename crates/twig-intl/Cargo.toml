@@ -60,4 +60,4 @@ lang-zh = []
 lang-ja = []
 
 [dependencies]
-twig-rs = { version = "0.2.0", path = "../twig", default-features = false }
+twig-rs = { version = "0.2.1", path = "../twig", default-features = false }

@@ -43,7 +43,7 @@ cargo publish --dry-run -p twig-embed -p twig-rs -p twig-encoding -p twig-rs-mar
 (cd packages/twig-wasm && npm pack --dry-run)
 ```
 
-The wasm build needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.130 and
+The wasm build needs the `wasm32-unknown-unknown` target, `wasm-bindgen-cli` 0.2.131 and
 `wasm-opt` (binaryen).
 
 ## 3. Crates
