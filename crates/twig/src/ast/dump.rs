@@ -1,6 +1,6 @@
 //! A stable, normalised text dump of an AST, used to compare against PHP.
 //!
-//! `tools/php-oracle/oracle.php` emits the same format; tests compare byte for byte.
+//! `tools/php-oracle/parse.php` emits the same format; tests compare byte for byte.
 //!
 //! ```text
 //! <Class> line=<n>[ tag=<tag>][ doc=<json string>]

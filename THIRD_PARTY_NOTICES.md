@@ -6,7 +6,7 @@ twig-rs is an independent re-implementation of the Twig template language. It is
 derivative of Twig's PHP code at run time, but it is built against it and reproduces parts of it:
 
 - the behaviour, error messages, deprecation texts, tables and test cases ported from
-  [Twig 3.31.1](https://github.com/twigphp/Twig) (the integration fixtures under
+  [Twig 3.32.1](https://github.com/twigphp/Twig) (the integration fixtures under
   `tests/Fixtures`, the PHPUnit tests, and the lookup tables in the escaper, date and
   `format` code);
 - golden files in `conformance/golden/`, generated against the PHP reference implementation over

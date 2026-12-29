@@ -24,6 +24,8 @@ pub struct Template {
     block_indices: HashMap<String, (usize, usize)>,
     macro_indices: HashMap<String, usize>,
     pub(crate) deprecations: Vec<Deprecation>,
+    /// The body has an `import` or `from` tag, whose namespaces only live while it renders.
+    pub(crate) imports_macros: bool,
 }
 
 impl Template {
@@ -57,6 +59,7 @@ impl Template {
                 macro_indices.entry(name.clone()).or_insert(index);
             }
         }
+        let imports_macros = node.node("body").is_some_and(imports_macros);
         Self {
             id: NEXT_ID.fetch_add(1, Ordering::Relaxed),
             index,
@@ -68,6 +71,7 @@ impl Template {
             block_indices,
             macro_indices,
             deprecations,
+            imports_macros,
         }
     }
 
@@ -192,4 +196,12 @@ fn only_empty_nested(body: &Node) -> bool {
             .iter()
             .all(|(_, n)| n.children().is_empty())
     })
+}
+
+fn imports_macros(node: &Node) -> bool {
+    (node.kind() == NodeKind::AssignMacroVariable && node.flag("global"))
+        || node
+            .children()
+            .iter()
+            .any(|(_, child)| imports_macros(child))
 }

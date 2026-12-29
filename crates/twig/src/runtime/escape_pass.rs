@@ -85,6 +85,17 @@ fn is_safe_for(strategy: &str, expr: &Node) -> bool {
     safe.iter().any(|s| s == strategy || s == "all")
 }
 
+/// The strategy an `autoescape` value stands for. PHP coerces a non-string value into the
+/// `string $type` parameters.
+fn status_of(value: &Attr) -> Status {
+    match value {
+        Attr::Str(s) => Some(s.clone()),
+        Attr::Bool(true) => Some("1".to_owned()),
+        Attr::Int(i) => Some(i.to_string()),
+        _ => None,
+    }
+}
+
 struct Escaper<'a> {
     env: &'a Environment,
     status: Vec<Status>,
@@ -97,6 +108,15 @@ impl Escaper<'_> {
         match self.status.last() {
             Some(s) => s.clone(),
             None => self.default.clone(),
+        }
+    }
+
+    /// The strategy of the `autoescape` tag around a block or macro declaration, else the
+    /// current one.
+    fn declared_or_current(&self, node: &Node) -> Status {
+        match node.attr("autoescape") {
+            Some(value) => status_of(value),
+            None => self.need_escaping(),
         }
     }
 
@@ -166,22 +186,19 @@ impl Escaper<'_> {
         let kind = node.kind();
         match kind {
             K::AutoEscapeNode => {
-                // PHP coerces the non-string value into the `string $type` parameters.
-                let s = match node.attr("value") {
-                    Some(Attr::Str(s)) => Some(s.clone()),
-                    Some(Attr::Bool(true)) => Some("1".to_owned()),
-                    Some(Attr::Int(i)) => Some(i.to_string()),
-                    _ => None,
-                };
-                self.status.push(s);
+                self.status.push(node.attr("value").and_then(status_of));
             }
             K::BlockNode => {
-                let name = node.name_attr().unwrap_or_default().to_owned();
+                let name = node.name_attr().unwrap_or_default();
                 let s = self
                     .blocks
-                    .get(&name)
+                    .get(name)
                     .cloned()
-                    .unwrap_or_else(|| self.need_escaping());
+                    .unwrap_or_else(|| self.declared_or_current(&node));
+                self.status.push(s);
+            }
+            K::MacroNode => {
+                let s = self.declared_or_current(&node);
                 self.status.push(s);
             }
             _ => {}
@@ -210,7 +227,7 @@ impl Escaper<'_> {
             return node;
         }
         match kind {
-            K::AutoEscapeNode | K::BlockNode => {
+            K::AutoEscapeNode | K::BlockNode | K::MacroNode => {
                 self.status.pop();
             }
             K::BlockReferenceNode => {
@@ -232,9 +249,15 @@ pub(crate) fn apply(env: &Environment, module: Node, template_name: &str) -> Nod
         Autoescape::Name => crate::escaper::guess_strategy(template_name),
         Autoescape::Callback(f) => f.call(template_name),
     };
+    // An embedded template declared inside an `autoescape` tag starts with its strategy.
+    let status = module
+        .attr("autoescape")
+        .map(status_of)
+        .into_iter()
+        .collect();
     let mut esc = Escaper {
         env,
-        status: Vec::new(),
+        status,
         blocks: HashMap::new(),
         default: default.clone(),
     };

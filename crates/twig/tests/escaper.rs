@@ -141,3 +141,21 @@ fn invalid_utf8_follows_php_per_strategy() {
         );
     }
 }
+
+#[test]
+fn macros_and_embedded_blocks_keep_the_enclosing_autoescape_strategy() {
+    for template in [
+        "{% autoescape 'html' %}{% macro m(v) %}{{ v }}{% endmacro %}{% endautoescape %}{% from _self import m %}{{ m(v) }}",
+        "{% autoescape 'html' %}{% embed 'part' %}{% block b %}{{ v }}{% endblock %}{% endembed %}{% endautoescape %}",
+    ] {
+        let mut e = Environment::with_options(EnvironmentOptions {
+            autoescape: Autoescape::Off,
+            ..EnvironmentOptions::default()
+        });
+        let loader = ArrayLoader::new();
+        loader.set_template("index.twig", template);
+        loader.set_template("part", "{% block b %}{% endblock %}");
+        e.set_loader(loader);
+        assert_eq!(render(&e, Value::str("<")), "&lt;", "{template}");
+    }
+}

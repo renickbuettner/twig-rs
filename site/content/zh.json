@@ -21,8 +21,8 @@
   },
   "index": {
     "title": "Twig 模板，Rust 原生实现",
-    "description": "twig-rs 是用 Rust 从零实现的 Twig 模板语言：与 Twig 3.31.1 行为一致，比 PHP 版 Twig 更快，零依赖，支持原生与 WebAssembly。",
-    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "description": "twig-rs 是用 Rust 从零实现的 Twig 模板语言：与 Twig 3.32.1 行为一致，比 PHP 版 Twig 更快，零依赖，支持原生与 WebAssembly。",
+    "eyebrow": "Twig 3.32.1 · Rust · WebAssembly",
     "headline": "Twig 模板，",
     "headline_accent": "Rust 原生实现。",
     "lead": "twig-rs 不依赖 PHP，即可完成 Twig 模板的词法分析、语法分析和渲染。继续使用团队在 Symfony、Shopware、Drupal 或 Craft 中早已熟悉的模板语言，在 Rust、Node 或浏览器中渲染。",
@@ -34,7 +34,7 @@
     "numbers": {
       "eyebrow": "实测数据，而非口号",
       "title": "twig-rs 一览",
-      "fixtures": "上游 Twig 3.31.1 测试用例通过，0 个失败，5 个跳过均已归类",
+      "fixtures": "上游 Twig 3.32.1 测试用例通过，0 个失败，5 个跳过均已归类",
       "speed": "快于启用 opcache 的 PHP 版 Twig（项目基准测试）",
       "dependencies": "默认构建的外部第三方依赖",
       "targets": "目标平台：原生与 `wasm32`（npm 包 `twig-wasm`）",
@@ -109,12 +109,12 @@
     "runtimes": {
       "eyebrow": "同一套模板，更多运行时",
       "title": "一次编写，随处渲染",
-      "lead": "twig-rs 跟进 Twig 3.31.1，并用上游测试用例校验。Twig 核心功能的渲染结果一致；平台主题还需要各平台自己的标签和函数。",
+      "lead": "twig-rs 跟进 Twig 3.32.1，并用上游测试用例校验。Twig 核心功能的渲染结果一致；平台主题还需要各平台自己的标签和函数。",
       "php": "参考实现",
       "rust": "服务器、CLI，以及像本站这样的静态站点",
       "js": "Node、浏览器、边缘函数",
       "checks": [
-        { "label": "一致性有实测：", "text": "488 个上游 Twig 3.31.1 测试用例中通过 483 个；5 个跳过均已归类。" },
+        { "label": "一致性有实测：", "text": "507 个上游 Twig 3.32.1 测试用例中通过 502 个；5 个跳过均已归类。" },
         { "label": "快：", "text": "在项目基准测试中，比启用 opcache 的 PHP 版 Twig 快 1.4–1.5×。" },
         { "label": "精简：", "text": "默认构建不含任何外部第三方依赖。" }
       ]

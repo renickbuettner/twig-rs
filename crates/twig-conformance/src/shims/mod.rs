@@ -3,6 +3,7 @@
 
 mod cases;
 mod countable_stub;
+mod generator;
 mod iterator_aggregate_stub;
 mod magic_call_attributes;
 mod magic_call_stub;
@@ -30,6 +31,12 @@ mod tests {
             "filters/default.test",
             "tests/defined.test",
             "filters/join.test",
+            "filters/column.test",
+            "filters/date_float_timestamp.test",
+            "filters/merge.test",
+            "filters/reverse.test",
+            "tags/for/loop_without_context_read.test",
+            "tests/empty_generator.test",
             "tests/null_coalesce.test",
             "tests/in_with_objects.test",
             "tests/in_with_iterator.test",

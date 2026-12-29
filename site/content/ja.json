@@ -21,8 +21,8 @@
   },
   "index": {
     "title": "Twig テンプレートを Rust ネイティブで",
-    "description": "twig-rs は Twig テンプレート言語をゼロから Rust で実装したものです。Twig 3.31.1 と互換で、PHP 版 Twig より高速、依存ゼロ、ネイティブと WebAssembly に対応します。",
-    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "description": "twig-rs は Twig テンプレート言語をゼロから Rust で実装したものです。Twig 3.32.1 と互換で、PHP 版 Twig より高速、依存ゼロ、ネイティブと WebAssembly に対応します。",
+    "eyebrow": "Twig 3.32.1 · Rust · WebAssembly",
     "headline": "Twig テンプレートを、",
     "headline_accent": "Rust ネイティブで。",
     "lead": "twig-rs は PHP なしで Twig テンプレートを字句解析、構文解析し、レンダリングします。Symfony、Shopware、Drupal、Craft でチームが使い慣れたテンプレート言語をそのまま、Rust、Node、ブラウザからレンダリングできます。",
@@ -34,7 +34,7 @@
     "numbers": {
       "eyebrow": "主張ではなく実測",
       "title": "数字で見る twig-rs",
-      "fixtures": "本家 Twig 3.31.1 のフィクスチャに合格。失敗 0 件、分類済みスキップ 5 件",
+      "fixtures": "本家 Twig 3.32.1 のフィクスチャに合格。失敗 0 件、分類済みスキップ 5 件",
       "speed": "opcache 有効の PHP 版 Twig より高速（プロジェクトのベンチマーク）",
       "dependencies": "デフォルト構成での外部サードパーティ依存",
       "targets": "ターゲット：ネイティブと `wasm32`（npm パッケージ `twig-wasm`）",
@@ -109,12 +109,12 @@
     "runtimes": {
       "eyebrow": "同じテンプレートを、より多くのランタイムで",
       "title": "一度書けば、どこでもレンダリング",
-      "lead": "twig-rs は Twig 3.31.1 に追従し、本家のフィクスチャで検証しています。コアの Twig は同じ結果になります。プラットフォームのテーマには、そのプラットフォーム独自のタグと関数も必要です。",
+      "lead": "twig-rs は Twig 3.32.1 に追従し、本家のフィクスチャで検証しています。コアの Twig は同じ結果になります。プラットフォームのテーマには、そのプラットフォーム独自のタグと関数も必要です。",
       "php": "リファレンス実装",
       "rust": "サーバー、CLI、このサイトのような静的サイト",
       "js": "Node、ブラウザ、エッジ関数",
       "checks": [
-        { "label": "互換性は実測：", "text": "本家 Twig 3.31.1 のフィクスチャ 488 件中 483 件が合格。スキップ 5 件は分類済みです。" },
+        { "label": "互換性は実測：", "text": "本家 Twig 3.32.1 のフィクスチャ 507 件中 502 件が合格。スキップ 5 件は分類済みです。" },
         { "label": "高速：", "text": "プロジェクトのベンチマークで、opcache 有効の PHP 版 Twig より 1.4–1.5× 高速です。" },
         { "label": "軽量：", "text": "デフォルトビルドに外部サードパーティ依存はありません。" }
       ]

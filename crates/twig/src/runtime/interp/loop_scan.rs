@@ -94,6 +94,8 @@ fn scan(node: &Node) -> bool {
         | K::NonStringCoercingInputTest
         | K::NullTest
         | K::OddTest
+        | K::SameAsFalseTest
+        | K::SameAsTrueTest
         | K::SameasTest
         | K::TrueTest => {
             let needs_context = match node.attr("twig_callable") {
@@ -125,6 +127,7 @@ fn scan(node: &Node) -> bool {
         | K::MacroVariable
         | K::AssignContextVariable
         | K::AssignMacroVariable
+        | K::CoalescedValueExpression
         | K::ArrayExpression
         | K::ArrowFunctionExpression
         | K::ConditionalTernary

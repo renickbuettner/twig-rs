@@ -84,6 +84,7 @@ pub(super) fn convert_date(
             ));
         }
         Value::Str(s) => Cow::Borrowed(s.as_ref()),
+        Value::Float(f) if f.is_finite() => Cow::Owned(format!("@{f:.6}")),
         other => Cow::Owned(
             php::to_php_string(&c.interp.environment_access(), other).map_err(Error::from)?,
         ),
@@ -92,7 +93,9 @@ pub(super) fn convert_date(
         return make("now", &fallback()?);
     }
     let text = text.as_ref();
-    let parsed = if digits(text) || text.strip_prefix('-').is_some_and(digits) {
+    let parsed = if matches!(date, Value::Float(f) if f.is_finite()) {
+        make(text, &Zone::utc())?
+    } else if digits(text) || text.strip_prefix('-').is_some_and(digits) {
         make(&format!("@{text}"), &Zone::utc())?
     } else {
         make(text, &php_default_zone(c)?)?

@@ -1,14 +1,14 @@
 # Parity status
 
-Measured against Twig 3.31.1 (PHP 8.5 reference): 483/483 non-excluded upstream fixtures pass (5 skips, all classified). All numbers are reproduced by `cargo test --workspace` and the conformance runner; no PHP is needed because PHP results are checked-in golden files.
+Measured against Twig 3.32.1 (PHP 8.5 reference): 502/502 non-excluded upstream fixtures pass (5 skips, all classified). All numbers are reproduced by `cargo test --workspace` and the conformance runner; no PHP is needed because PHP results are checked-in golden files.
 
 ## How parity is measured
 
 ```mermaid
 flowchart LR
-    T["Twig 3.31.1<br/>vendor/twig"] --> O["PHP 8.5 oracle<br/>podman"]
+    T["Twig 3.32.1<br/>vendor/twig"] --> O["PHP 8.5 oracle<br/>podman"]
     O --> G["Golden files<br/>conformance/golden"]
-    T --> F["488 .test fixtures"]
+    T --> F["507 .test fixtures"]
     F --> R["conformance runner"]
     G --> U["cargo test"]
     R --> S["status.toml ratchet<br/>+ php-only.toml"]
@@ -16,17 +16,17 @@ flowchart LR
 
 | Source | What it checks | Where |
 | --- | --- | --- |
-| Upstream fixtures | 488 `.test` files, per-fixture result | `conformance/status.toml`, `conformance/php-only.toml` |
-| Oracle goldens | PHP output for generated cases | `conformance/golden/*.golden` |
+| Upstream fixtures | 507 `.test` files, per-fixture result | `conformance/status.toml`, `conformance/php-only.toml` |
+| Oracle goldens | PHP output for generated cases; parser goldens are recorded with Twig 3.32.1 by `tools/php-oracle/parse.php`, render goldens were recorded with 3.31.1 | `conformance/golden/*.golden` |
 | PHPUnit ports | unit tests ported to Rust | `crates/twig/tests/`, unit tests next to the code |
 
 ## Status at a glance
 
 | Scope | Result |
 | --- | --- |
-| Conformance runner, `cargo run -p twig-conformance --bin conformance` | 483 pass, 0 fail, 5 skip; `parity = pass / (total - excluded)` = **483/483 = 100.0 %** (3 `php-only`, 2 `condition-false`, 0 open gaps) |
-| `matches` on the compact engine (the only one) | all 483 pass natively and through wasm |
-| Parser vs PHP | 682 upstream templates: 638 identical AST + deprecations, 44 identical error `Class: message`, 0 known mismatches |
+| Conformance runner, `cargo run -p twig-conformance --bin conformance` | 502 pass, 0 fail, 5 skip; `parity = pass / (total - excluded)` = **502/502 = 100.0 %** (3 `php-only`, 2 `condition-false`, 0 open gaps) |
+| `matches` on the compact engine (the only one) | all 502 pass natively and through wasm |
+| Parser vs PHP | 709 upstream templates: 665 identical AST + deprecations, 44 identical error `Class: message`, 0 known mismatches |
 | `twig-rs` unit tests | 322 (2 ignored), plus lexer/parser golden tests, fixture tests, `objects` (7), `api` (8), render golden |
 | Line coverage, `cargo llvm-cov -p twig-rs` (parser-era figure, not re-measured) | 98.9 % total |
 
@@ -46,7 +46,7 @@ A skip that is not listed in `php-only.toml`, or a listed entry that stops skipp
 
 | Corpus | Templates | AST + deprecations identical | Error `Class: message` identical | Known mismatches |
 | --- | --- | --- | --- | --- |
-| Upstream fixtures (`conformance/golden/parse-fixtures.golden`, `crates/twig-conformance/tests/parse_fixtures.rs`) | 682 | 638 | 44 | 0 |
+| Upstream fixtures (`conformance/golden/parse-fixtures.golden`, `crates/twig-conformance/tests/parse_fixtures.rs`) | 709 | 665 | 44 | 0 |
 | Hand-written, profile `default` (`crates/twig/tests/golden/parse.golden`) | 2189 | all but 3 | (included) | 3 |
 | Hand-written, profile `fixtures` (`parse_cases_fixtures.rs`) | 76 | all but 4 | (included) | 4 |
 
@@ -106,6 +106,14 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | PCRE errors | compile-error text follows PCRE's style (`... at offset N`), not PCRE2's exact wording; backreferences, lookaround, atomic groups and the backtrack limit work |
 | `slug` (optional `StringExtension`) | follows Symfony's `AsciiSlugger` for Latin, Cyrillic, Greek, Georgian, Armenian, Hebrew and Arabic text, without an ICU library: the steps of `UnicodeString::ascii()` in their order, ICU's rule files for `Any-Latin` over those scripts and for the `/BGN` transliterators of `ru`, `uk`, `be`, `bg`, `sr`, `mk`, `kk`, `ky`, `mn`, `az`, `tk`, `uz`, `el`, `ka`, `hy`, `he`, `ar`, `fa`, `ps`, Symfony's Latin table, `de` and `en` handling, and glibc's `iconv` answers for what is left. Measured on 2026-12-10 against PHP 8.4.27 (PCRE2 10.44), ICU 76.1 (Unicode 16), glibc 2.41 iconv, symfony/string 8.2.1: all 46 226 checked-in rows agree (`crates/twig/tests/data/slug`), as do 172 092 rows of letter triples in the 19 locales, 11 518 rows of letter pairs, 865 129 rows of random text over the seven scripts and, checked once, 204 texts of up to 183 000 characters. Not covered: scripts without rules here. Of 84 459 assigned code points up to U+1FFFF, 40 422 come out differently, none of them in the seven scripts or in Common or Inherited: Han 27 486, Hangul 11 393, Ethiopic 331, kana 233, Indic and other scripts the rest. They separate words where upstream transliterates. Other deviations: the target is glibc `iconv` (upstream's last step depends on the platform's `iconv`); marks are removed as PCRE2 10.44 knows them (Unicode 15.0), which is what upstream does on PHP 8.4; a call spends at most 256 set tests per character, which only text built to exhaust it reaches (for example thousands of Greek vowels that each carry a rough breathing), and then the rest stays untransliterated; Hangul is not normalized; a separator that holds non-ASCII grapheme clusters is trimmed by code point. `StringExtension::with_slugger` replaces the slugger |
 
+## Not applicable from Twig 3.32
+
+| Upstream change | Why twig-rs has nothing to do |
+| --- | --- |
+| Deprecation of a callable resolved with a different number of dynamic arguments | host callables are resolved by name against the environment; the mismatch cannot arise |
+| Deprecation of integer global names (`array_merge()` renumbers them) | global names are strings and are never renumbered |
+| Sandbox checks no longer interleaved with output in PHP's compiled templates | twig-rs checks per render, not in compiled code |
+
 ## Runtime tags and sandbox (M4/M6)
 
 | Check | Result |
@@ -144,9 +152,9 @@ The two `dump` fixtures depend on xdebug being absent; they run now (see below).
 | --- | --- | --- |
 | `expressions/set.test` | assignment expressions (`SetBinary`), sequence/object destructuring; lazy generator counter via `Object::iterate_lazy()` (pull-based), so `pair_traversable.yielded` is 2 as in PHP; default `iterate_lazy()` drains `iterate()`, existing host objects unaffected | destructuring a non-array, non-iterable raises a `RuntimeError` with PHP's `array_pad()` `TypeError` text, not a PHP `TypeError` |
 | `expressions/matches_error_execution.test` | `matches` runs on the in-house compact matcher (`runtime/pcre/compact`): backreferences, lookahead, fixed-length lookbehind, atomic groups, possessive quantifiers. Default backtrack budget = PHP's `pcre.backtrack_limit` (1,000,000, `Limits::max_regex_backtracks`), exhaustion raises `Regexp "..." passed to "matches" failed: Backtrack limit exhausted.`. A leading `(*LIMIT_MATCH=n)` lowers the budget, never above the host's value; `(*FAIL)` is supported | step counts are not PCRE's `match()` counts (only the existence of a limit error is faithful for small limits); `(*LIMIT_DEPTH)`, `(*LIMIT_HEAP)`, newline/`\R` conventions, `(*SKIP)`, `(*COMMIT)`, `(*PRUNE)`, `(*THEN)`, `(*ACCEPT)`, recursion and conditionals stay `NotImplemented` |
-| `matches` engine | one engine, natively and in every `twig-wasm` artifact; all 483 fixtures pass both ways. The earlier `pcre-fancy` feature (`fancy-regex`) was removed before 0.1.0 | Unicode classes from `core`: `\p{..}` limited to `L Lu Ll N Nd Han`, `\w` and `/i` folding approximate for a few exotic characters, others `NotImplemented`; `a{2,1}` and variable-length lookbehind are errors (as PCRE); backtracking, no linear-time guarantee, the 1,000,000 budget can trip on long subjects. Details: [wasm-size.md](wasm-size.md) |
+| `matches` engine | one engine, natively and in every `twig-wasm` artifact; all 502 fixtures pass both ways. The earlier `pcre-fancy` feature (`fancy-regex`) was removed before 0.1.0 | Unicode classes from `core`: `\p{..}` limited to `L Lu Ll N Nd Han`, `\w` and `/i` folding approximate for a few exotic characters, others `NotImplemented`; `a{2,1}` and variable-length lookbehind are errors (as PCRE); backtracking, no linear-time guarantee, the 1,000,000 budget can trip on long subjects. Details: [wasm-size.md](wasm-size.md) |
 | `functions/dump.test`, `dump_array.test` | runner evaluates `--CONDITION--` (`PHP_VERSION_ID`, `[!]extension_loaded()`, `version_compare(phpversion(), ...)`, `||`); the pinned oracle (`php:8.5-cli`) has no xdebug, so both pass (were mis-reported `not-yet`) | none |
 | Loaders | `FilesystemLoader` (namespaces, `@__main__`, 3.31 name normalisation, traversal guard, `is_fresh`, `cache_key`, unchecked `add_path`/`prepend_path`, error and name caches), `ChainLoader`, `Loader::cache_key`/`is_fresh`/`class_name`; ports `Loader/ArrayTest`, `ChainTest`, `FilesystemTest` | not ported: `testLoadTemplateFromPhar` (`phar://`) |
 | `ErrorTest` (`tests/error_test.rs`) | errors keep their `Source` (`Error::source()`) and offer `Error::source_excerpt(n)` | not ported (PHP-only): wrapping of `\Exception`s, `getFile()`/`getLine()` of compiled classes, custom compile nodes (`testErrorWithoutLineAndContext`) |
-| `EnvironmentTest` (`tests/environment_test.rs`) | `Environment::VERSION` = `3.31.1`, `autoescape` callbacks, extension registration (tag, node visitor, filter, function, test, globals), duplicate extensions, undefined-callable callbacks, hot cache (`clear_cache`), `globals()`/`reset_globals()` with extension globals (`Extension::globals()` returns `Value`s and is honoured) | not applicable: PHP file cache, compiled classes, runtime loaders, cloning (`auto_reload` was later added, see [CHANGELOG](../CHANGELOG.md)). PHP throws `LogicException` when a global is added after a template loaded; Rust borrows the environment while a `TemplateRef` lives, so globals change between uses |
+| `EnvironmentTest` (`tests/environment_test.rs`) | `Environment::VERSION` = `3.32.1`, `autoescape` callbacks, extension registration (tag, node visitor, filter, function, test, globals), duplicate extensions, undefined-callable callbacks, hot cache (`clear_cache`), `globals()`/`reset_globals()` with extension globals (`Extension::globals()` returns `Value`s and is honoured) | not applicable: PHP file cache, compiled classes, runtime loaders, cloning (`auto_reload` was later added, see [CHANGELOG](../CHANGELOG.md)). PHP throws `LogicException` when a global is added after a template loaded; Rust borrows the environment while a `TemplateRef` lives, so globals change between uses |
 | `MarkupTest`, `Util/DeprecationCollectorTest`, `Util/CallableArgumentsExtractorTest` | `value/markup.rs`; `util::DeprecationCollector` (`collect`, `collect_dir`); argument-name normalisation table in `parser/callables.rs`, rest covered by `parser/tests/support_test.rs` | not applicable: `Util/CallableParametersTest` (PHP reflection) and the variadic snake_case deprecation (Rust callables declare parameter names) |

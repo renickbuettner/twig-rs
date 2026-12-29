@@ -197,7 +197,7 @@ flowchart LR
 
 | What | How |
 | --- | --- |
-| Upstream behaviour | 488 upstream fixtures plus checked-in PHP-Twig golden files ([parity.md](parity.md)) |
+| Upstream behaviour | 507 upstream fixtures plus checked-in PHP-Twig golden files ([parity.md](parity.md)) |
 | Unit tests | `cargo test --workspace`, no PHP needed |
 | Size rule | `cargo xtask check-file-size`: Rust files under 500 lines |
 | Performance | `bench/` ([benchmark-matrix.md](benchmark-matrix.md), [performance.md](performance.md)) |

@@ -1,5 +1,6 @@
 //! Helpers shared by the native filters, functions and tests.
 
+use crate::deprecation::Deprecation;
 use crate::error::Error;
 use crate::runtime::Call;
 use crate::value::{Array, Key, Value, php};
@@ -40,6 +41,38 @@ pub(crate) fn pairs(c: &Call<'_, '_>, v: &Value) -> Option<Vec<(Value, Value)>> 
         Value::Object(o) => c.interp.environment_access().iterate(&**o),
         _ => None,
     }
+}
+
+/// `mergeTraversable()`: appends `items` to `out` like `array_merge()` without losing the ones
+/// yielded under repeated integer keys.
+pub(crate) fn merge_traversable(
+    c: &mut Call<'_, '_>,
+    out: &mut Array,
+    items: Vec<(Value, Value)>,
+    filter: &str,
+) -> Result<(), Error> {
+    let mut deprecated = false;
+    for (key, value) in items {
+        if !matches!(key, Value::Int(_) | Value::Str(_)) && !deprecated {
+            c.interp.deprecate(Deprecation::twig(
+                "3.32",
+                format!(
+                    "Passing a traversable that yields a key of type \"{}\" to the \"{filter}\" filter is deprecated; only integer and string keys are supported in Twig 4.0.",
+                    key.type_name()
+                ),
+            ));
+            deprecated = true;
+        }
+        match key {
+            Value::Bool(_) | Value::Float(_) => out.push(value),
+            key => match Key::from_value(&key) {
+                Some(Key::Int(_)) => out.push(value),
+                Some(key) => out.insert(key, value),
+                None => return Err(c.error("Illegal offset type")),
+            },
+        }
+    }
+    Ok(())
 }
 
 pub(crate) fn int_arg(v: &Value) -> i64 {

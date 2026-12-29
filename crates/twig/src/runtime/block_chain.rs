@@ -6,6 +6,8 @@ use super::TemplateRef;
 use super::interp::Interp;
 use super::scope::{BlockOwner, BlockTable, Scope};
 use super::template::Template;
+use crate::Source;
+use crate::ast::Node;
 use crate::env::Environment;
 use crate::error::Error;
 use crate::value::Array;
@@ -108,19 +110,38 @@ impl<'e> BlockChain<'e> {
         let ctx = self.merged(context);
         let mut interp = Interp::new(self.env);
         let blocks = self.resolve(&mut interp, &ctx)?;
-        let entry = self.entry_template();
         if !blocks.iter().any(|(n, _)| n == name) {
-            return Err(Error::runtime(format!(
-                "Block \"{name}\" on template \"{}\" does not exist.",
-                entry.name()
-            ))
-            .in_source(&entry.source));
+            return Err(self.unknown_block(name));
         }
         let table: BlockTable = blocks.into_iter().collect();
-        let mut scope = Scope::new(ctx, entry);
+        let mut scope = Scope::new(ctx, self.entry_template());
         scope.blocks = Arc::new(table);
         let ((), text) = interp.capture(|i| i.display_block(name, &mut scope, true))?;
         Ok(text)
+    }
+
+    /// `getBlockSource()`: the source of the template defining block `name` and the line of
+    /// its tag there.
+    pub fn block_source(&self, name: &str, context: &Array) -> Result<(Source, usize), Error> {
+        let ctx = self.merged(context);
+        let mut interp = Interp::new(self.env);
+        let owner = self
+            .resolve(&mut interp, &ctx)?
+            .into_iter()
+            .find(|(n, _)| n == name)
+            .map(|(_, owner)| owner)
+            .ok_or_else(|| self.unknown_block(name))?;
+        let line = owner.tpl.block(&owner.block).map_or(0, Node::line);
+        Ok((owner.tpl.source.clone(), line))
+    }
+
+    fn unknown_block(&self, name: &str) -> Error {
+        let entry = self.entry_template();
+        Error::runtime(format!(
+            "Block \"{name}\" on template \"{}\" does not exist.",
+            entry.name()
+        ))
+        .in_source(&entry.source)
     }
 
     fn entry_template(&self) -> Arc<Template> {

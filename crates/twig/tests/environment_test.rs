@@ -40,7 +40,7 @@ fn version_constants_are_consistent() {
             + Environment::MINOR_VERSION * 100
             + Environment::RELEASE_VERSION
     );
-    assert_eq!(Environment::VERSION, "3.31.1");
+    assert_eq!(Environment::VERSION, "3.32.1");
 }
 
 #[test]

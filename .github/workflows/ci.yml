@@ -48,12 +48,17 @@ jobs:
           targets: wasm32-unknown-unknown
       - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
       - run: cargo install wasm-bindgen-cli --version 0.2.131 --locked
       - run: sudo apt-get update && sudo apt-get install -y binaryen
       - run: cargo clippy -p twig-wasm --target wasm32-unknown-unknown --all-targets -- -D warnings
       - run: cargo test -p twig-wasm --target wasm32-unknown-unknown
       - run: bash tools/wasm-build.sh default minimal full conformance tzdata
       - run: cargo build --release --manifest-path bench/rust-bench/Cargo.toml
+      - run: node --test packages/twig-wasm/test/*.test.js
+      # the oldest Node the packages still support
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
       - run: node --test packages/twig-wasm/test/*.test.js
       - run: cargo xtask wasm-size-check

@@ -21,7 +21,9 @@ impl Interp<'_> {
                 Ok(())
             }
             K::TextNode => {
-                if let Some(Attr::Str(s)) = node.attr("data") {
+                if let Some(Attr::Str(s)) = node.attr("data")
+                    && !node.flag("is_output_suppressed")
+                {
                     self.echo(s)?;
                 }
                 Ok(())

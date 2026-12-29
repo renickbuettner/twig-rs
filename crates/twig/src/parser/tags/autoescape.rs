@@ -28,7 +28,10 @@ impl TokenParser for AutoEscapeTokenParser {
         };
         parser.expect(TokenType::BlockEnd)?;
         let end = |t: &Token| t.test_name("endautoescape");
-        let body = parser.subparse(Some(&EndTest::new("autoescape", &end)), true)?;
+        parser.push_autoescape_strategy(value.clone());
+        let body = parser.subparse(Some(&EndTest::new("autoescape", &end)), true);
+        parser.pop_autoescape_strategy();
+        let body = body?;
         parser.expect(TokenType::BlockEnd)?;
         Ok(stmt::auto_escape(value, body, lineno))
     }

@@ -22,7 +22,8 @@ pub(super) fn tests() -> Vec<Test> {
         node("iterable", NodeKind::NonStringCoercingInputTest),
         node("sequence", NodeKind::NonStringCoercingInputTest),
         node("mapping", NodeKind::NonStringCoercingInputTest),
-        node("true", NodeKind::TrueTest),
+        node("true", NodeKind::SameAsTrueTest),
+        node("false", NodeKind::SameAsFalseTest),
     ]
 }
 
@@ -52,7 +53,8 @@ mod tests {
                 "iterable",
                 "sequence",
                 "mapping",
-                "true"
+                "true",
+                "false"
             ]
         );
     }
@@ -69,7 +71,8 @@ mod tests {
             NodeKind::DivisiblebyTest
         );
         assert_eq!(find(&all, "constant").node_kind(), NodeKind::ConstantTest);
-        assert_eq!(find(&all, "true").node_kind(), NodeKind::TrueTest);
+        assert_eq!(find(&all, "true").node_kind(), NodeKind::SameAsTrueTest);
+        assert_eq!(find(&all, "false").node_kind(), NodeKind::SameAsFalseTest);
         assert_eq!(find(&all, "empty").node_kind(), NodeKind::TestExpression);
         for name in ["iterable", "sequence", "mapping"] {
             assert_eq!(

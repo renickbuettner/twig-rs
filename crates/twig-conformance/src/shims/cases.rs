@@ -1,6 +1,7 @@
 //! The per-fixture DATA contexts.
 
 use super::countable_stub::CountableStub;
+use super::generator::Generator;
 use super::iterator_aggregate_stub::IteratorAggregateStub;
 use super::magic_call_attributes::MagicCallAttributes;
 use super::magic_call_stub::MagicCallStub;
@@ -39,6 +40,18 @@ fn foo() -> Value {
 
 fn array_iterator(items: Array) -> Value {
     obj(PhpObject::collection("ArrayIterator", items))
+}
+
+fn generator<const N: usize>(items: [(Value, Value); N]) -> Value {
+    obj(Generator(items.into()))
+}
+
+fn ints<const N: usize>(items: [i64; N]) -> Array {
+    Array::from_list(items.map(Value::Int))
+}
+
+fn array_object(items: Array) -> Value {
+    obj(PhpObject::collection("ArrayObject", items))
 }
 
 fn abcd() -> Array {
@@ -159,17 +172,95 @@ pub fn context_for(fixture: &str, index: usize) -> Option<Array> {
         "tests/defined.test" => defined_vars(false),
         "filters/join.test" => map([
             ("foo", foo()),
+            ("bar", array_object(ints([3, 4]))),
             (
-                "bar",
-                obj(PhpObject::collection(
-                    "ArrayObject",
-                    Array::from_list([Value::Int(3), Value::Int(4)]),
-                )),
+                "repeated_keys",
+                generator([
+                    (Value::str("same"), Value::str("one")),
+                    (Value::str("same"), Value::str("two")),
+                ]),
             ),
+        ]),
+        "filters/column.test" => {
+            let pair = |first: (&str, &str), second: (&str, &str)| {
+                Value::array(map([
+                    (first.0, Value::str(first.1)),
+                    (second.0, Value::str(second.1)),
+                ]))
+            };
+            let items = Array::from_list([
+                pair(("bar", "foo"), ("foo", "bar")),
+                pair(("foo", "foo"), ("bar", "bar")),
+            ]);
+            let page = |title| Value::array(map([("foo", Value::str(title))]));
+            map([
+                ("array", Value::array(items.clone())),
+                ("traversable", array_iterator(items)),
+                (
+                    "pages",
+                    generator([
+                        (Value::Int(0), page("first")),
+                        (Value::Int(0), page("second")),
+                    ]),
+                ),
+            ])
+        }
+        "filters/date_float_timestamp.test" => map([
+            ("float", Value::Float(1_700_000_000.5)),
+            ("negative", Value::Float(-1.25)),
+            ("whole", Value::Float(1_700_000_000.0)),
+        ]),
+        "filters/merge.test" => map([
+            ("items", Value::array(map([("foo", Value::str("bar"))]))),
+            ("numerics", Value::array(ints([1, 2, 3]))),
+            (
+                "traversable",
+                Value::array(map([
+                    ("a", array_object(ints([1, 2, 3]))),
+                    ("b", array_object(map([("a", Value::str("b"))]))),
+                ])),
+            ),
+            (
+                "pages",
+                generator([
+                    (Value::Int(0), Value::Int(2)),
+                    (Value::str("x"), Value::Int(3)),
+                    (Value::Int(0), Value::Int(4)),
+                ]),
+            ),
+        ]),
+        "filters/reverse.test" => map([
+            ("arr", array_object(ints([1, 2, 3, 4]))),
+            (
+                "pages",
+                generator([
+                    (Value::Int(0), Value::Int(1)),
+                    (Value::str("x"), Value::Int(2)),
+                    (Value::Int(0), Value::Int(3)),
+                ]),
+            ),
+        ]),
+        // `count()` of the PHP class throws; the template must not need it.
+        "tags/for/loop_without_context_read.test" => map([(
+            "items",
+            obj(IteratorAggregateStub(Array::from_list([Value::str(
+                "apple",
+            )]))),
+        )]),
+        "tests/empty_generator.test" => map([
+            (
+                "items",
+                generator([
+                    (Value::Int(0), Value::str("one")),
+                    (Value::Int(1), Value::str("two")),
+                ]),
+            ),
+            ("no_items", generator([])),
         ]),
         "tests/null_coalesce.test" => map([
             ("bar", Value::str("OK")),
             ("foo", Value::array(map([("bar", Value::str("OK"))]))),
+            ("key", Value::array(map([("bar", Value::str("bar"))]))),
             ("obj", foo()),
             ("tag", Value::str("<br>")),
         ]),

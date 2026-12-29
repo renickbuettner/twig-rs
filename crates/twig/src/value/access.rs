@@ -95,6 +95,12 @@ impl<'a> Access<'a> {
         Ok(o.property(name))
     }
 
+    /// Whether a property exists, after the policy check.
+    pub fn has_property(&self, o: &dyn Object, name: &str) -> Result<bool, Error> {
+        self.check_property_allowed(o, name)?;
+        Ok(o.has_property(name))
+    }
+
     /// Whether `o` has a callable method `name`.
     pub fn has_method(&self, o: &dyn Object, name: &str) -> bool {
         o.has_method(name)
@@ -130,6 +136,14 @@ impl<'a> Access<'a> {
     /// The key/value pairs of an iterable object.
     pub fn iterate(&self, o: &dyn Object) -> Option<Vec<(Value, Value)>> {
         o.iterate()
+    }
+
+    /// Like [`Access::iterate`] for consumers that stop early (see [`Object::iterate_lazy`]).
+    pub(crate) fn iterate_lazy<'o>(
+        &self,
+        o: &'o dyn Object,
+    ) -> Option<Box<dyn Iterator<Item = (Value, Value)> + 'o>> {
+        o.iterate_lazy()
     }
 
     /// The `count()` of a countable object.

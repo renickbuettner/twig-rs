@@ -234,10 +234,11 @@ C 57
 T "{{ 1 is same as(1) }}|{{ 1 is same as('1') }}|{{ 1 is same as(1.0) }}|{{ 'a' is same as('a') }}|{{ null is same as(null) }}|{{ [1] is same as([1]) }}"
 D []
 O "1|||1|1|1"
+# C 58: recorded with Twig 3.32.1, where `is true` became strict
 C 58
 T "{{ true is true }}|{{ 1 is true }}|{{ 'a' is true }}|{{ 0 is true }}"
 D []
-O "1|1|a|0"
+O "1|||"
 C 59
 T "{{ 8 is constant('E_NOTICE') ? 'a' : 'b' }}|{{ constant('PHP_INT_MAX') }}|{{ constant('PHP_EOL')|length }}|{{ constant('NOPE') is defined ? 'y' : 'n' }}"
 D []

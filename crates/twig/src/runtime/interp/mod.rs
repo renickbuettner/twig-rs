@@ -46,6 +46,8 @@ pub struct Interp<'e> {
     pub(crate) deprecations: Vec<Deprecation>,
     /// `$this->macros` per template (keyed by `Template::id`): namespaces imported in a body.
     pub(crate) global_macros: HashMap<u64, super::scope::Macros>,
+    /// Renders in progress of the templates that import macros in their body.
+    active_imports: HashMap<u64, usize>,
     /// Immutable own-block tables shared across lookups in this render.
     pub(crate) own_block_tables: HashMap<u64, Arc<BlockTable>>,
     /// Inside `{% sandbox %}` or a sandboxed include (the global mode lives on the environment).
@@ -86,6 +88,7 @@ impl<'e> Interp<'e> {
             line: 0,
             deprecations: Vec::new(),
             global_macros: HashMap::new(),
+            active_imports: HashMap::new(),
             own_block_tables: HashMap::new(),
             sandboxed: false,
             warm_parents: std::collections::HashSet::new(),
@@ -264,9 +267,28 @@ impl<'e> Interp<'e> {
         self.tick()?;
         self.depth += 1;
         let r = self.ensure_security_checked(tpl);
-        let r = r.and_then(|()| self.display_inner(tpl, scope, blocks));
+        let r = r.and_then(|()| {
+            if !tpl.imports_macros {
+                return self.display_inner(tpl, scope, blocks);
+            }
+            *self.active_imports.entry(tpl.id).or_default() += 1;
+            let r = self.display_inner(tpl, scope, blocks);
+            self.release_imports(tpl.id);
+            r
+        });
         self.depth -= 1;
         r.map_err(|e| self.locate(e, scope, self.line))
+    }
+
+    /// Forgets the body imports of a template once no render of it is in progress.
+    fn release_imports(&mut self, template: u64) {
+        if let Some(active) = self.active_imports.get_mut(&template) {
+            *active -= 1;
+            if *active == 0 {
+                self.active_imports.remove(&template);
+                self.global_macros.remove(&template);
+            }
+        }
     }
 
     fn display_inner(

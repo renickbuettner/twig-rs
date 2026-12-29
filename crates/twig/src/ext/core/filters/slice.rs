@@ -25,13 +25,31 @@ pub(crate) fn slice_value(
     length: Option<i64>,
     preserve: bool,
 ) -> Result<Value, crate::error::Error> {
-    if let Value::Object(_) = item
-        && !preserve
-        && let Some(all) = pairs(c, item)
-    {
+    if let Value::Object(o) = item {
+        // A window counted from the start never needs an item past its end.
+        if start >= 0
+            && length.is_none_or(|l| l >= 0)
+            && let Some(items) = c.interp.environment_access().iterate_lazy(&**o)
+        {
+            let window = items
+                .skip(usize::try_from(start).unwrap_or(usize::MAX))
+                .take(length.map_or(usize::MAX, |l| usize::try_from(l).unwrap_or(usize::MAX)));
+            if !preserve {
+                return Ok(Value::list(window.map(|(_, v)| v)));
+            }
+            let mut out = Array::new();
+            for (k, v) in window {
+                if let Some(k) = Key::from_value(&k) {
+                    out.insert(k, v);
+                }
+            }
+            return Ok(Value::array(out));
+        }
         // Iterators may repeat keys (`SimpleXMLElement`): slice the pairs, not a keyed array.
-        let (b, e) = bounds(all.len(), start, length);
-        return Ok(Value::list(all[b..e].iter().map(|(_, v)| v.clone())));
+        if !preserve && let Some(all) = pairs(c, item) {
+            let (b, e) = bounds(all.len(), start, length);
+            return Ok(Value::list(all[b..e].iter().map(|(_, v)| v.clone())));
+        }
     }
     if let Some(arr) = to_array(c, item) {
         let (b, e) = bounds(arr.len(), start, length);

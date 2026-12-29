@@ -1,5 +1,5 @@
 // examples/complex-layout rendered in Node must be byte-identical to the native render
-// (which bench/verify.sh proves byte-identical to PHP Twig 3.31.1).
+// (which bench/verify.sh proves byte-identical to PHP Twig 3.32.1).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";

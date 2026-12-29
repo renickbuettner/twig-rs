@@ -1,6 +1,6 @@
 # twig-wasm
 
-Twig 3.31 for JavaScript: the Rust engine of [twig-rs](https://github.com/renickbuettner/twig-rs) compiled to WebAssembly.
+Twig 3.32 for JavaScript: the Rust engine of [twig-rs](https://github.com/renickbuettner/twig-rs) compiled to WebAssembly.
 Rendering is synchronous; instantiation is async (or sync with `createTwigSync`). Node >= 20, Bun and browsers (ES modules).
 Layout of the Rust side: [docs/architecture.md](../../docs/architecture.md).
 

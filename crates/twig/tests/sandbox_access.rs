@@ -219,3 +219,23 @@ fn host_invocation_via_filter_is_gated_by_sandbox_policy() {
     );
     assert_eq!(counts.invokes.load(Ordering::SeqCst), 1);
 }
+
+#[test]
+fn an_array_union_does_not_bypass_the_to_string_policy() {
+    for template in [
+        "{{ ([obj] + [])|join }}",
+        "{{ ([] + [obj])|join(',') }}",
+        "{% set a = {k: obj} + {} %}{{ a.k }}",
+    ] {
+        let (object, counts) = spy_value();
+        let data = ctx(&[("obj", object)]);
+        let policy = strict().with_tags(&["set"]).with_filters(&["join"]);
+        let error = render_sandboxed(template, &data, policy, Autoescape::Off).unwrap_err();
+        assert_eq!(
+            error.php_class(),
+            "Twig\\Sandbox\\SecurityNotAllowedMethodError",
+            "{template}"
+        );
+        assert_eq!(counts.strings.load(Ordering::SeqCst), 0, "{template}");
+    }
+}

@@ -1,4 +1,4 @@
-//! The node classes of Twig 3.31 (`Twig\Node\*`).
+//! The node classes of Twig 3.32 (`Twig\Node\*`).
 //!
 //! One [`Node`](super::Node) type tagged with a [`NodeKind`]; PHP `instanceof`
 //! checks are exposed as predicates on the kind.
@@ -40,6 +40,7 @@ node_kinds! {
     SandboxNode, SetNode, TextNode, TypeNode, TypesNode, WithNode,
     CheckSecurityNode, CheckSecurityCallNode, CheckToStringNode,
     ArrayExpression, ArrowFunctionExpression, BlockReferenceExpression,
+    CoalescedValueExpression,
     ConditionalTernary, ConstantExpression, EmptyExpression, GetAttrExpression,
     ListExpression, MacroReferenceExpression, ParentExpression,
     ContextVariable, AssignContextVariable, LocalVariable, MacroVariable,
@@ -47,7 +48,8 @@ node_kinds! {
     FilterExpression, DefaultFilter, EscapeFilter, RawFilter,
     FunctionExpression, EnumCasesFunction, EnumFunction, RenderSandboxedFunction,
     TestExpression, ConstantTest, DefinedTest, DivisiblebyTest, EvenTest,
-    NonStringCoercingInputTest, NullTest, OddTest, SameasTest, TrueTest,
+    NonStringCoercingInputTest, NullTest, OddTest, SameAsFalseTest, SameAsTrueTest, SameasTest,
+    TrueTest,
     NegUnary, NotUnary, PosUnary, SpreadUnary, StringCastUnary,
     AddBinary, AndBinary, BitwiseAndBinary, BitwiseOrBinary, BitwiseXorBinary,
     ConcatBinary, DivBinary, ElvisBinary, EndsWithBinary, EqualBinary,
@@ -126,6 +128,8 @@ impl NodeKind {
                 | NonStringCoercingInputTest
                 | NullTest
                 | OddTest
+                | SameAsFalseTest
+                | SameAsTrueTest
                 | SameasTest
                 | TrueTest
         )
@@ -177,6 +181,7 @@ impl NodeKind {
                 ArrayExpression
                     | ArrowFunctionExpression
                     | BlockReferenceExpression
+                    | CoalescedValueExpression
                     | ConditionalTernary
                     | ConstantExpression
                     | EmptyExpression
