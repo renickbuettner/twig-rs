@@ -10,7 +10,7 @@
 #
 # Output: packages/twig-wasm/dist/<variant>/{twig_wasm.js,twig_wasm.d.ts,twig_wasm_bg.wasm}
 # (`dist/` for the default variant's JS glue lives next to the minimal and conformance directories).
-# Requires: rustup target wasm32-unknown-unknown, wasm-bindgen-cli 0.2.130, wasm-opt (binaryen).
+# Requires: rustup target wasm32-unknown-unknown, wasm-bindgen-cli 0.2.131, wasm-opt (binaryen).
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
@@ -18,7 +18,7 @@ variants=("$@")
 [ ${#variants[@]} -gt 0 ] || variants=(default minimal full tzdata)
 
 for tool in wasm-bindgen; do
-  command -v "$tool" >/dev/null || { echo "missing $tool (cargo install wasm-bindgen-cli --version 0.2.130)"; exit 1; }
+  command -v "$tool" >/dev/null || { echo "missing $tool (cargo install wasm-bindgen-cli --version 0.2.131)"; exit 1; }
 done
 
 for v in "${variants[@]}"; do

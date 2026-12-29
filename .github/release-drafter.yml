@@ -1,6 +1,6 @@
 name-template: "v$RESOLVED_VERSION"
 tag-template: "v$RESOLVED_VERSION"
-change-template: "- $TITLE (#$NUMBER)"
+change-template: "- $CHANGE_TITLE ($CHANGE_REFERENCE)"
 change-title-escapes: '\<*_&'
 no-changes-template: "- No notable changes yet."
 categories:
@@ -47,22 +47,6 @@ version-resolver:
       - "security"
       - "patch"
   default: patch
-autolabeler:
-  - label: "feat"
-    title:
-      - '/^feat(\(.+\))?:/i'
-  - label: "fix"
-    title:
-      - '/^fix(\(.+\))?:/i'
-  - label: "perf"
-    title:
-      - '/^perf(\(.+\))?:/i'
-  - label: "docs"
-    title:
-      - '/^docs(\(.+\))?:/i'
-  - label: "chore"
-    title:
-      - '/^(chore|ci|refactor|style)(\(.+\))?:/i'
 template: |
   ## Changes
 

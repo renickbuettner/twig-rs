@@ -1,4 +1,5 @@
-use minijinja::{AutoEscape, Environment as MiniEnvironment};
+use minijinja::value::Serde;
+use minijinja::{AutoEscape, Environment as MiniEnvironment, Value as MiniValue};
 use serde::Serialize;
 use std::hint::black_box;
 use std::time::Instant;
@@ -136,13 +137,14 @@ fn run_case<T: Serialize>(
             .add_raw_template(name, source)
             .map_err(|error| error.to_string())?;
     }
+    let mini_context = MiniValue::from(Serde(data));
     let tera_context = Context::from_serialize(data).map_err(|error| error.to_string())?;
 
     let twig_output = twig_template
         .render(black_box(&twig_ctx))
         .map_err(|error| error.to_string())?;
     let mini_output = mini_template
-        .render(black_box(data))
+        .render(black_box(mini_context.clone()))
         .map_err(|error| error.to_string())?;
     let tera_output = tera_env
         .render(entry, black_box(&tera_context))
@@ -165,7 +167,7 @@ fn run_case<T: Serialize>(
     })?;
     let mini_us = median_us(|| {
         mini_template
-            .render(black_box(data))
+            .render(black_box(mini_context.clone()))
             .map_err(|error| error.to_string())
     })?;
     let tera_us = median_us(|| {

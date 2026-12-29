@@ -1,6 +1,6 @@
 {
   "name": "twig-react",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "React bindings for twig-wasm: a <TwigTemplate> component and a useTwig hook",
   "keywords": [
     "twig",
@@ -37,7 +37,7 @@
   },
   "peerDependencies": {
     "react": ">=18",
-    "twig-wasm": "^0.2.0"
+    "twig-wasm": "^0.2.1"
   },
   "devDependencies": {
     "react": "^19.0.0",

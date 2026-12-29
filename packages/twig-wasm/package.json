@@ -1,6 +1,6 @@
 {
   "name": "twig-wasm",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Twig 3.31 templates for JavaScript: a from-scratch Rust engine compiled to WebAssembly",
   "keywords": [
     "twig",
