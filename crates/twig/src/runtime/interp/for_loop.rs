@@ -71,8 +71,10 @@ impl Interp<'_> {
             other => Items::Vec(self.iterable_pairs(other).into_iter()),
         };
         let length = items.len();
-        let countable = matches!(seq, Value::Array(_))
-            || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some());
+        // Only `loop` needs to know whether the sequence is countable.
+        let countable = info.loop_fields != 0
+            && (matches!(seq, Value::Array(_))
+                || matches!(&seq, Value::Object(o) if self.access().count(&**o).is_some()));
         let (loop_key, key_key, val_key) = (&info.loop_key, &info.key_key, &info.val_key);
         let n0 = scope.ctx.len();
         let mut key_slot = None;

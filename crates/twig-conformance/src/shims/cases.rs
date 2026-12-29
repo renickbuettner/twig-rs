@@ -240,7 +240,8 @@ pub fn context_for(fixture: &str, index: usize) -> Option<Array> {
                 ]),
             ),
         ]),
-        // `count()` of the PHP class throws; the template must not need it.
+        // `count()` of the PHP class throws; this stub is not countable, so only the output is
+        // checked (docs/parity.md).
         "tags/for/loop_without_context_read.test" => map([(
             "items",
             obj(IteratorAggregateStub(Array::from_list([Value::str(
