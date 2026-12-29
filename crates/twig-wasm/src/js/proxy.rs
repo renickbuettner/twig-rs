@@ -169,10 +169,6 @@ impl twig_rs::Object for JsObject {
         to_value(&v).ok()
     }
 
-    fn has_property(&self, name: &str) -> bool {
-        self.member(name) == Member::Property
-    }
-
     fn has_method(&self, name: &str) -> bool {
         self.method(name).is_some()
     }

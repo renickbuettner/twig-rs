@@ -28,7 +28,8 @@ pub trait Object: Any + Debug + MaybeSendSync {
         None
     }
 
-    /// Whether a property exists. The default derives this by reading it; implementations with
+    /// Whether a property exists, for `is defined` and `??`. It must agree with
+    /// `property(name).is_some()`, which is what the default does; implementations with
     /// side-effecting getters should override this with a side-effect-free check.
     fn has_property(&self, name: &str) -> bool {
         self.property(name).is_some()

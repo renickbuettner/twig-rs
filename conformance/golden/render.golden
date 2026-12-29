@@ -1,5 +1,5 @@
-# php: 8.5.12
-# twig: 3.31.1
+# php: 8.5.14
+# twig: 3.32.1
 C 0
 T "Hello {{ name }}!"
 D [s:"name"=>s:"World"]
@@ -234,7 +234,6 @@ C 57
 T "{{ 1 is same as(1) }}|{{ 1 is same as('1') }}|{{ 1 is same as(1.0) }}|{{ 'a' is same as('a') }}|{{ null is same as(null) }}|{{ [1] is same as([1]) }}"
 D []
 O "1|||1|1|1"
-# C 58: recorded with Twig 3.32.1, where `is true` became strict
 C 58
 T "{{ true is true }}|{{ 1 is true }}|{{ 'a' is true }}|{{ 0 is true }}"
 D []

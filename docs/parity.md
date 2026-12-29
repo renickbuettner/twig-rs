@@ -17,7 +17,7 @@ flowchart LR
 | Source | What it checks | Where |
 | --- | --- | --- |
 | Upstream fixtures | 507 `.test` files, per-fixture result | `conformance/status.toml`, `conformance/php-only.toml` |
-| Oracle goldens | PHP output for generated cases; parser goldens are recorded with Twig 3.32.1 by `tools/php-oracle/parse.php`, render goldens were recorded with 3.31.1 | `conformance/golden/*.golden` |
+| Oracle goldens | PHP output for generated cases, recorded with Twig 3.32.1; `tools/php-oracle/parse.php` re-records the parser goldens, the other generators are in the history before commit `1bcc130` | `conformance/golden/*.golden` |
 | PHPUnit ports | unit tests ported to Rust | `crates/twig/tests/`, unit tests next to the code |
 
 ## Status at a glance
@@ -80,7 +80,7 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 
 | Check | Result |
 | --- | --- |
-| Oracle render goldens `conformance/golden/render-m5.golden` (PHP Twig 3.31.1) | 629 cases (escaper strategies, `date`/`date_modify`/`date()`, `random` with seeded MT, `enum`, `convert_encoding`, charset boundary, sweeps for sprintf/format, round modes, json_encode flags, number_format, title/capitalize multilingual, striptags, url_encode, slice/sort, cycle); all match byte for byte. 48 generated cases were dropped because PHP printed a Notice/Warning/Deprecated into the output, which Twig does not model |
+| Oracle render goldens `conformance/golden/render-m5.golden` (PHP Twig 3.32.1) | 629 cases (escaper strategies, `date`/`date_modify`/`date()`, `random` with seeded MT, `enum`, `convert_encoding`, charset boundary, sweeps for sprintf/format, round modes, json_encode flags, number_format, title/capitalize multilingual, striptags, url_encode, slice/sort, cycle); all match byte for byte. 48 generated cases were dropped because PHP printed a Notice/Warning/Deprecated into the output, which Twig does not model |
 | DATA fallback `conformance/golden/data/*.json` | 24 fixtures whose DATA is PHP code, exported as typed JSON and replayed through `phpdata::export` |
 | Shims `twig-conformance/src/shims/` | Rust stand-ins for `TwigTestFoo`, `IteratorAggregateStub`, `MagicCallStub` (incl. `__call`), `ToStringStub`, `Countable`, `SimpleIterator`, `SimpleXMLElement`, plus the closure/`$`-variable/`__DIR__` DATA cases |
 | Ports | `EscaperRuntimeTest` tables and OWASP range checks (`tests/escaper_tables.rs`). Not portable: `SafeAnalysisTest` (PHP GC/WeakReference) and `NodeVisitor\EscaperTest` (counts compiled PHP runtime classes) |
@@ -113,6 +113,10 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Deprecation of a callable resolved with a different number of dynamic arguments | host callables are resolved by name against the environment; the mismatch cannot arise |
 | Deprecation of integer global names (`array_merge()` renumbers them) | global names are strings and are never renumbered |
 | Sandbox checks no longer interleaved with output in PHP's compiled templates | twig-rs checks per render, not in compiled code |
+
+One 3.32 change is only partly matched: PHP calls `count()` only when the template reads `loop.length` or a related field.
+twig-rs does the same for loops whose context is not observable; a loop that uses `_context`, or passes the context on, still
+calls `Object::count()`. `tags/for/loop_without_context_read.test` is therefore checked for its output only.
 
 ## Runtime tags and sandbox (M4/M6)
 

@@ -27,8 +27,9 @@ Security fixes and behaviour of Twig 3.32.1, and dependency updates.
 ### Changed
 
 - `x is true` returned `x` before; it now is a strict comparison, as in Twig 3.32.
-- `??` calls a getter method and reads a property value only once. `is defined` and `??` now probe
-  properties through `Object::has_property`; override it if reading has side effects.
+- `??` calls a getter method only once. `is defined` and `??` now probe properties through
+  `Object::has_property`; override it if reading a property has side effects, so that `??` reads it
+  only once. It must agree with `property(name).is_some()`.
 - In a child template, blank text nested in tags outside of blocks is no longer rendered.
 - Macros imported in a template body are no longer available after that render.
 - `slice`, `first` and `empty` no longer read lazy iterators further than needed.

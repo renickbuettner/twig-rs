@@ -3,6 +3,7 @@
 
 use std::any::Any;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use twig_rs::env::EnvironmentOptions;
 use twig_rs::loader::ArrayLoader;
 use twig_rs::value::Access;
@@ -43,6 +44,97 @@ impl Object for Person {
             _ => return None,
         })
     }
+}
+
+/// Counts reads of the property `v`, calls of `getW()` and calls of `count()`.
+#[derive(Debug, Default)]
+struct Reads {
+    property: AtomicUsize,
+    getter: AtomicUsize,
+    count: AtomicUsize,
+}
+
+#[derive(Debug)]
+struct Counted(Arc<Reads>);
+
+impl Object for Counted {
+    fn type_name(&self) -> &str {
+        "App\\Counted"
+    }
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+    fn has_property(&self, name: &str) -> bool {
+        name == "v"
+    }
+    fn property(&self, name: &str) -> Option<Value> {
+        (name == "v").then(|| {
+            self.0.property.fetch_add(1, Ordering::SeqCst);
+            Value::str("v")
+        })
+    }
+    fn has_method(&self, name: &str) -> bool {
+        name.eq_ignore_ascii_case("getW")
+    }
+    fn call_method(&self, name: &str, _: &[Value]) -> Option<Result<Value, Error>> {
+        name.eq_ignore_ascii_case("getW").then(|| {
+            self.0.getter.fetch_add(1, Ordering::SeqCst);
+            Ok(Value::str("w"))
+        })
+    }
+    fn iterate(&self) -> Option<Vec<(Value, Value)>> {
+        Some(vec![(Value::Int(0), Value::Int(1))])
+    }
+    fn count(&self) -> Option<usize> {
+        self.0.count.fetch_add(1, Ordering::SeqCst);
+        Some(1)
+    }
+}
+
+#[test]
+fn coalesce_reads_once_and_defined_only_probes() {
+    for (template, expected, property, getter) in [
+        ("{{ o.v ?? 'd' }}", "v", 1, 0),
+        ("{{ o.w ?? 'd' }}", "w", 0, 1),
+        (
+            "{{ o.v is defined ? 'y' : 'n' }}{{ o.w is defined ? 'y' : 'n' }}",
+            "yy",
+            0,
+            0,
+        ),
+        ("{{ o.nope ?? 'd' }}", "d", 0, 0),
+    ] {
+        let reads = Arc::new(Reads::default());
+        assert_eq!(render_counted(template, &reads), expected, "{template}");
+        assert_eq!(
+            reads.property.load(Ordering::SeqCst),
+            property,
+            "{template}"
+        );
+        assert_eq!(reads.getter.load(Ordering::SeqCst), getter, "{template}");
+    }
+}
+
+#[test]
+fn a_loop_counts_the_sequence_only_for_the_loop_variable() {
+    for (template, counts) in [
+        ("{% for i in o %}{{ i }}{% endfor %}", 0),
+        ("{% for i in o %}{{ loop.length }}{% endfor %}", 1),
+    ] {
+        let reads = Arc::new(Reads::default());
+        assert_eq!(render_counted(template, &reads), "1", "{template}");
+        assert_eq!(reads.count.load(Ordering::SeqCst), counts, "{template}");
+    }
+}
+
+fn render_counted(template: &str, reads: &Arc<Reads>) -> String {
+    let mut env = Environment::new();
+    let loader = ArrayLoader::new();
+    loader.set_template("index", template);
+    env.set_loader(loader);
+    let mut data = Array::new();
+    data.insert_str("o", Value::Object(Arc::new(Counted(reads.clone()))));
+    env.render("index", &data).unwrap()
 }
 
 #[derive(Debug)]

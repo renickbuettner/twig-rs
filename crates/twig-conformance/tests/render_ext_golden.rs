@@ -1,5 +1,5 @@
 //! Replays checked-in PHP-Twig golden fixtures: macros, embed, inheritance and sandbox cases must
-//! render, fail and deprecate exactly like PHP Twig 3.31.1.
+//! render, fail and deprecate exactly like PHP Twig 3.32.1.
 
 mod support;
 

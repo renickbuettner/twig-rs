@@ -133,3 +133,17 @@ test("class names are used for type errors and sandbox-style checks", async () =
   const out = await renderOne("{{ u is same as(u) ? 'same' : 'x' }}", { u: new User() });
   assert.equal(out, "same");
 });
+
+test("a property holding undefined is not defined, and ?? reads a getter at most twice", async () => {
+  let reads = 0;
+  const o = new (class {
+    missing = undefined;
+    get seen() {
+      reads += 1;
+      return "v";
+    }
+  })();
+  const out = await renderOne("{{ o.missing is defined ? 'y' : 'n' }}|{{ o.missing ?? 'd' }}|{{ o.seen ?? 'd' }}", { o });
+  assert.equal(out, "n|d|v");
+  assert.equal(reads, 2);
+});
