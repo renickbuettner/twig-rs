@@ -114,9 +114,10 @@ Conformance at the end of M5: 479 pass, 0 fail, 9 skip (483/0/5 after the parity
 | Deprecation of integer global names (`array_merge()` renumbers them) | global names are strings and are never renumbered |
 | Sandbox checks no longer interleaved with output in PHP's compiled templates | twig-rs checks per render, not in compiled code |
 
-One 3.32 change is only partly matched: PHP calls `count()` only when the template reads `loop.length` or a related field.
-twig-rs does the same for loops whose context is not observable; a loop that uses `_context`, or passes the context on, still
-calls `Object::count()`. `tags/for/loop_without_context_read.test` is therefore checked for its output only.
+One 3.32 change is only partly matched: PHP counts a `Countable` sequence before the first iteration only if the loop can
+read `loop`. twig-rs skips `Object::count()` only for loops whose context is not observable and that don't use `loop`. Other
+loops call it even where PHP would not, for example with `_context is defined`. `tags/for/loop_without_context_read.test`
+is therefore checked for its output only.
 
 ## Runtime tags and sandbox (M4/M6)
 
