@@ -1,4 +1,4 @@
-use super::super::util::to_array;
+use super::super::util::{merge_traversable, pairs};
 use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value};
 
@@ -11,19 +11,23 @@ pub(super) fn register(n: &mut Natives) {
         }
         let mut out = Array::new();
         for (i, v) in all.iter().enumerate() {
-            let Some(arr) = to_array(c, v) else {
+            if let Value::Array(arr) = v {
+                for (k, val) in arr.iter() {
+                    match k {
+                        Key::Int(_) => out.push(val.clone()),
+                        _ => out.insert(k.clone(), val.clone()),
+                    }
+                }
+                continue;
+            }
+            let Some(items) = pairs(c, v) else {
                 return Err(c.error(format!(
                     "The \"merge\" filter expects a sequence or a mapping, got \"{}\" for argument {}.",
                     v.type_name(),
                     i + 1
                 )));
             };
-            for (k, val) in arr.iter() {
-                match k {
-                    Key::Int(_) => out.push(val.clone()),
-                    _ => out.insert(k.clone(), val.clone()),
-                }
-            }
+            merge_traversable(c, &mut out, items, "merge")?;
         }
         Ok(Value::array(out))
     });

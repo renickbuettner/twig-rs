@@ -1,6 +1,6 @@
 # twig-rs
 
-A Rust implementation of the [Twig](https://twig.symfony.com) template language, tracking Twig 3.31.1. It lexes, parses, and interprets templates without PHP, and reproduces PHP scalar semantics where templates depend on them.
+A Rust implementation of the [Twig](https://twig.symfony.com) template language, tracking Twig 3.32.1. It lexes, parses, and interprets templates without PHP, and reproduces PHP scalar semantics where templates depend on them.
 
 **Zero external third-party dependencies** in the default build (and with `derive`/`embed`, which use the dependency-free `twig-embed` proc-macro crate). Supports `std::io::Write` streaming (`render_to_writer`), optional `serde::Serialize` contexts, and built-in zero-dep Twig Extra extensions (`HtmlExtension`, `TranslationExtension`, `StringExtension`). See the [API guide](https://github.com/renickbuettner/twig-rs/blob/main/docs/api.md) and [architecture](https://github.com/renickbuettner/twig-rs/blob/main/docs/architecture.md).
 
@@ -39,4 +39,4 @@ Examples for filesystem loaders, custom extensions, and sandboxing are in the [e
 Non-UTF-8 WHATWG charset support and `convert_encoding` are provided separately by the [`twig-encoding` crate](https://github.com/renickbuettner/twig-rs/blob/main/crates/twig-encoding/Cargo.toml).
 ## Conformance and licensing
 
-The upstream Twig 3.31.1 fixture suite and known differences are documented in the [parity report](https://github.com/renickbuettner/twig-rs/blob/main/docs/parity.md). Third-party attributions are listed in [THIRD_PARTY_NOTICES.md](https://github.com/renickbuettner/twig-rs/blob/main/THIRD_PARTY_NOTICES.md). Licensed under MIT; see [LICENSE-MIT](https://github.com/renickbuettner/twig-rs/blob/main/LICENSE-MIT).
+The upstream Twig 3.32.1 fixture suite and known differences are documented in the [parity report](https://github.com/renickbuettner/twig-rs/blob/main/docs/parity.md). Third-party attributions are listed in [THIRD_PARTY_NOTICES.md](https://github.com/renickbuettner/twig-rs/blob/main/THIRD_PARTY_NOTICES.md). Licensed under MIT; see [LICENSE-MIT](https://github.com/renickbuettner/twig-rs/blob/main/LICENSE-MIT).

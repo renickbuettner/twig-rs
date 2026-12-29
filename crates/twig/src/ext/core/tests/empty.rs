@@ -14,8 +14,9 @@ pub(crate) fn is_empty(c: &Call<'_, '_>, v: &Value) -> Result<bool, Error> {
             if let Some(n) = acc.count(&**o) {
                 return Ok(n == 0);
             }
-            if let Some(p) = acc.iterate(&**o) {
-                return Ok(p.is_empty());
+            // Stops at the first item so a generator can still be iterated.
+            if let Some(mut items) = acc.iterate_lazy(&**o) {
+                return Ok(items.next().is_none());
             }
             match acc.try_object_to_string(&**o) {
                 Ok(Some(s)) => Ok(s.is_empty()),

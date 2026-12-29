@@ -10,6 +10,8 @@
 //! END
 //! ```
 //!
+//! Outside dumps, lines starting with `#` are comments (the oracle's PHP and Twig versions).
+//!
 //! This file is also `include!`-ed by `crates/twig/tests/parse_golden.rs`, so it
 //! only depends on `std`.
 
@@ -97,7 +99,7 @@ pub fn parse_records(text: &str) -> Result<Vec<Record>, String> {
             }
             continue;
         }
-        if line.is_empty() {
+        if line.is_empty() || line.starts_with('#') {
             continue;
         }
         let (key, rest) = line.split_once(' ').unwrap_or((line, ""));

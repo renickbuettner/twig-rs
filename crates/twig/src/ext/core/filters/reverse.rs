@@ -1,4 +1,4 @@
-use super::super::util::{ensure_splittable, s, text, to_array};
+use super::super::util::{ensure_splittable, merge_traversable, pairs, s, text, to_array};
 use crate::runtime::{Natives, Params};
 use crate::value::{Array, Key, Value, php};
 
@@ -9,7 +9,19 @@ pub(super) fn register(n: &mut Natives) {
         Params::new().req("value").opt("preserve_keys", false),
         |c, a| {
             let preserve = php::truthy(&a[1]);
-            if let Some(arr) = to_array(c, &a[0]) {
+            let items = match &a[0] {
+                // Renumbering keeps every item of a traversable, even under repeated keys.
+                Value::Object(_) if !preserve => match pairs(c, &a[0]) {
+                    Some(items) => {
+                        let mut merged = Array::new();
+                        merge_traversable(c, &mut merged, items, "reverse")?;
+                        Some(merged)
+                    }
+                    None => None,
+                },
+                other => to_array(c, other),
+            };
+            if let Some(arr) = items {
                 let mut out = Array::new();
                 for (k, v) in arr.iter().rev() {
                     match k {

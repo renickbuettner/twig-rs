@@ -150,13 +150,13 @@ impl Default for Environment {
 
 impl Environment {
     /// The Twig version this engine is compatible with (`Environment::VERSION`).
-    pub const VERSION: &'static str = "3.31.1";
+    pub const VERSION: &'static str = "3.32.1";
     /// `Environment::VERSION_ID`: `MAJOR * 10000 + MINOR * 100 + RELEASE`.
-    pub const VERSION_ID: u32 = 33_101;
+    pub const VERSION_ID: u32 = 33_201;
     /// `Environment::MAJOR_VERSION`.
     pub const MAJOR_VERSION: u32 = 3;
     /// `Environment::MINOR_VERSION`.
-    pub const MINOR_VERSION: u32 = 31;
+    pub const MINOR_VERSION: u32 = 32;
     /// `Environment::RELEASE_VERSION`.
     pub const RELEASE_VERSION: u32 = 1;
     /// `Environment::EXTRA_VERSION`: empty for a stable release.

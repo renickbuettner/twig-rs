@@ -58,6 +58,19 @@ impl Interp<'_> {
                 };
                 Ok(scope.locals.get(&name).cloned().unwrap_or(Value::Null))
             }
+            K::CoalescedValueExpression => {
+                let Some(Attr::Str(variable)) = node.attr("_var") else {
+                    return Ok(Value::Null);
+                };
+                match node.node("value") {
+                    Some(value) => {
+                        let v = self.eval(value, scope)?;
+                        scope.locals.insert(variable.clone(), v.clone());
+                        Ok(v)
+                    }
+                    None => Ok(scope.locals.remove(variable).unwrap_or(Value::Null)),
+                }
+            }
             K::ArrayExpression => self.eval_array(node, scope),
             K::ConditionalTernary => {
                 let (Some(t), Some(l), Some(r)) =

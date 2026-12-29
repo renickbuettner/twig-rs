@@ -38,6 +38,28 @@ fn none() -> Array {
 }
 
 #[test]
+fn block_source_is_the_defining_template_and_the_line_of_the_block_tag() {
+    let e = env(&[
+        (
+            "theme",
+            "{% extends 'parent' %}\n{% use 'trait' with field as aliased %}\n\n{% block first %}{% endblock %}",
+        ),
+        ("parent", "\n{% block inherited %}{% endblock %}"),
+        ("trait", "{# trait #}\n\n{% block field %}{% endblock %}"),
+    ]);
+    let chain = BlockChain::new(&e, names(&["theme"]), none()).unwrap();
+    for (block, template, line) in [
+        ("first", "theme", 4),
+        ("inherited", "parent", 2),
+        ("aliased", "trait", 3),
+    ] {
+        let (source, at) = chain.block_source(block, &none()).unwrap();
+        assert_eq!((source.name(), at), (template, line), "{block}");
+    }
+    assert!(chain.block_source("missing", &none()).is_err());
+}
+
+#[test]
 fn composes_complete_lineages_in_precedence_order() {
     let e = env(&[
         (

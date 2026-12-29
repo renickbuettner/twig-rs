@@ -1,7 +1,7 @@
 //! The abstract syntax tree (`Twig\Node\*`).
 //!
 //! The AST is public behind the `unstable-ast` feature: its shape follows
-//! Twig 3.31 and may change until 1.0.
+//! Twig 3.32 and may change until 1.0.
 
 pub mod calls;
 #[cfg(any(feature = "unstable-ast", test))]

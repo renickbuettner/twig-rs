@@ -35,6 +35,12 @@ impl Interp<'_> {
                 })
             }
             K::NullTest => Ok(Value::Bool(self.eval(inner, scope)?.is_null())),
+            K::SameAsTrueTest | K::SameAsFalseTest => {
+                let expected = kind == K::SameAsTrueTest;
+                Ok(Value::Bool(
+                    matches!(self.eval(inner, scope)?, Value::Bool(b) if b == expected),
+                ))
+            }
             K::EvenTest | K::OddTest => {
                 let v = self.eval(inner, scope)?;
                 let r = php::rem(&v, &Value::Int(2))

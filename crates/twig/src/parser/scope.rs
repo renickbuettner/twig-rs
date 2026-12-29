@@ -23,7 +23,7 @@ impl Parser<'_> {
     }
 
     /// `setBlock()`: registers a block; its body is filled in by [`Self::set_block_body`].
-    pub fn set_block(&mut self, name: &str, block: Node) -> Result<(), Error> {
+    pub fn set_block(&mut self, name: &str, mut block: Node) -> Result<(), Error> {
         if let Some((_, existing)) = self.state.blocks.iter().find(|(n, _)| n == name) {
             return Err(self.error(
                 format!(
@@ -34,6 +34,7 @@ impl Parser<'_> {
             ));
         }
         let line = block.line();
+        self.keep_autoescape_strategy(&mut block);
         self.state.blocks.push((
             name.to_owned(),
             Node::new(NodeKind::BodyNode, vec![("0".into(), block)], vec![], line),
@@ -101,7 +102,8 @@ impl Parser<'_> {
     }
 
     /// `setMacro()`.
-    pub fn set_macro(&mut self, name: &str, node: Node) {
+    pub fn set_macro(&mut self, name: &str, mut node: Node) {
+        self.keep_autoescape_strategy(&mut node);
         if let Some((_, previous)) = self.state.macros.iter().find(|(n, _)| n == name) {
             self.deprecate(Deprecation::twig(
                 "3.29",

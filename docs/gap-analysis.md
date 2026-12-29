@@ -20,7 +20,7 @@ Priorities: **P0** blocks a first public release, **P1** needed for a good first
 
 | Area | State |
 | --- | --- |
-| Twig 3.31.1 language parity | 483/483 conformance fixtures pass; documented differences in [parity.md](parity.md) |
+| Twig 3.32.1 language parity | 502/502 conformance fixtures pass; documented differences in [parity.md](parity.md) |
 | Speed | 1.4x to 1.5x faster than PHP Twig with opcache warm, 1.9x to 18x cold ([benchmark-matrix.md](benchmark-matrix.md)) |
 | Memory | 2 to 7 MB added per render process, no growth over repeated renders ([memory.md](memory.md)) |
 | Threads | `Environment` is `Send + Sync`; scales to the hardware ceiling with one per thread ([parallelism.md](parallelism.md)) |

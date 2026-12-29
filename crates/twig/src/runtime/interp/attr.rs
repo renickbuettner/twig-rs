@@ -390,13 +390,17 @@ impl Interp<'_> {
                 return miss(self, msg);
             }
         };
-        if call != "method"
-            && !method_check_only
-            && let Some(v) = acc
-                .property(&*obj, &item_str)
-                .map_err(|e| self.locate(e, scope, line))?
-        {
-            return Ok(if defined { Value::Bool(true) } else { v });
+        if call != "method" && !method_check_only {
+            // `defined` only probes, so `??` reads a property once.
+            let found = if defined {
+                acc.has_property(&*obj, &item_str)
+                    .map(|has| has.then_some(Value::Bool(true)))
+            } else {
+                acc.property(&*obj, &item_str)
+            };
+            if let Some(v) = found.map_err(|e| self.locate(e, scope, line))? {
+                return Ok(v);
+            }
         }
         let candidates = [
             item_str.clone(),

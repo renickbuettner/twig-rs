@@ -20,7 +20,7 @@ pub use state::EndTest;
 pub use util::is_name;
 
 use crate::ast::stmt::{body, is_blank_text, macros, module, nodes_or_empty};
-use crate::ast::{Node, NodeKind, NodeTraverser, VisitContext, expr, stmt};
+use crate::ast::{Attr, Node, NodeKind, NodeTraverser, VisitContext, expr, stmt};
 use crate::deprecation::Deprecation;
 use crate::env::Environment;
 use crate::error::Error;
@@ -37,6 +37,9 @@ pub struct Parser<'env> {
     last_embed_index: i64,
     macro_namespaces: usize,
     depth: usize,
+    /// The strategies of the enclosing `autoescape` tags. Not part of [`State`]: templates
+    /// embedded in the current one are parsed from the same stream and keep them.
+    autoescape_stack: Vec<Attr>,
     deprecations: RefCell<Vec<Deprecation>>,
 }
 
@@ -52,7 +55,25 @@ impl<'env> Parser<'env> {
             last_embed_index: 0,
             macro_namespaces: 0,
             depth: 0,
+            autoescape_stack: Vec::new(),
             deprecations: RefCell::new(deprecations),
+        }
+    }
+
+    /// `pushAutoescapeStrategy()`: entering an `autoescape` tag.
+    pub fn push_autoescape_strategy(&mut self, strategy: Attr) {
+        self.autoescape_stack.push(strategy);
+    }
+
+    /// `popAutoescapeStrategy()`: leaving an `autoescape` tag.
+    pub fn pop_autoescape_strategy(&mut self) {
+        self.autoescape_stack.pop();
+    }
+
+    /// Records the enclosing strategy on a node whose code runs outside the `autoescape` tag.
+    fn keep_autoescape_strategy(&self, node: &mut Node) {
+        if let Some(strategy) = self.autoescape_stack.last() {
+            node.set_attr("autoescape", strategy.clone());
         }
     }
 
@@ -185,6 +206,7 @@ impl<'env> Parser<'env> {
             embedded,
         );
         strip_parse_marks(&mut module_node);
+        self.keep_autoescape_strategy(&mut module_node);
         let visitors = self.env.node_visitors();
         let mut traverser = NodeTraverser::new(visitors);
         let source = self.stream.source().clone();
@@ -364,8 +386,33 @@ fn cleanup_body_for_child_templates(mut body: Node) -> Node {
     if blank(&body) {
         return expr::empty_node(0);
     }
+    if body.kind() != NodeKind::Nodes {
+        suppress_nested_blank_text_nodes(&mut body);
+        return body;
+    }
     body.children_mut().retain(|(_, n)| !blank(n));
+    for (_, child) in body.children_mut() {
+        suppress_nested_blank_text_nodes(child);
+    }
     body
+}
+
+/// Keeps blank text nested in tags outside of blocks out of a child template's output; captured
+/// text stays.
+fn suppress_nested_blank_text_nodes(node: &mut Node) {
+    if matches!(
+        node.kind(),
+        NodeKind::SetNode | NodeKind::BlockReferenceNode
+    ) {
+        return;
+    }
+    for (_, child) in node.children_mut() {
+        if child.kind() == NodeKind::TextNode && is_blank_text(child) {
+            child.set_attr("is_output_suppressed", true);
+        } else {
+            suppress_nested_blank_text_nodes(child);
+        }
+    }
 }
 
 fn strip_parse_marks(node: &mut Node) {

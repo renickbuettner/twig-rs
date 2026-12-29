@@ -1,7 +1,7 @@
 # twig-rs
 
 A from-scratch Rust implementation of the [Twig](https://twig.symfony.com) template language,
-tracking **Twig 3.31.1**. No PHP at run time: the engine lexes, parses and interprets templates
+tracking **Twig 3.32.1**. No PHP at run time: the engine lexes, parses and interprets templates
 itself and reproduces PHP's scalar semantics where templates depend on them.
 
 | | |
@@ -9,7 +9,7 @@ itself and reproduces PHP's scalar semantics where templates depend on them.
 | Status | `0.2.1` on [crates.io](https://crates.io/crates/twig-rs) (`twig-rs`, `twig-embed`, `twig-encoding`, `twig-rs-markdown`, `twig-intl`); [release notes](https://github.com/renickbuettner/twig-rs/releases/tag/v0.2.1) |
 | Website | <https://renickbuettner.github.io/twig-rs/> (English, Español, Français, 日本語, Русский, 中文) |
 | API | may change before 1.0; [docs/api.md](docs/api.md) says what is stable |
-| Parity | 483 / 488 upstream fixtures pass, 5 classified skips (below) |
+| Parity | 502 / 507 upstream fixtures pass, 5 classified skips (below) |
 | Speed | 1.4x–1.5x faster than PHP Twig (opcache); `minijinja` 3 and `tera` 2 are faster on the microbenchmarks below |
 | Dependencies | **0 external third-party dependencies** by default (optional `serde` feature opt-in) |
 | Targets | native and `wasm32-unknown-unknown` (npm: [`twig-wasm`](https://www.npmjs.com/package/twig-wasm), [`twig-react`](https://www.npmjs.com/package/twig-react); [packages/twig-wasm](packages/twig-wasm/README.md)) |
@@ -29,12 +29,12 @@ Details and the crate layout: [docs/architecture.md](docs/architecture.md).
 
 ## Parity
 
-Measured, not claimed: the upstream Twig 3.31.1 integration fixtures (488 `.test` files) run against
+Measured, not claimed: the upstream Twig 3.32.1 integration fixtures (507 `.test` files) run against
 the engine, plus golden corpora generated from the PHP reference in a container.
 
 | | |
 | --- | --- |
-| Upstream fixtures passing | **483 / 488** (0 failing) |
+| Upstream fixtures passing | **502 / 507** (0 failing) |
 | Skipped, all classified in [`conformance/php-only.toml`](conformance/php-only.toml) | 3 PHP-only (`SplObjectStorage`, `SimpleXMLElement` iterators, `SplFileInfo`/resources), 2 false PHP-version conditions |
 | Parity = pass / (total - excluded) | **100 %** |
 
@@ -212,7 +212,7 @@ Non-UTF-8 WHATWG charsets and `convert_encoding` live in the separate [`twig-enc
 | `crates/twig-wasm` | wasm bindings; npm wrapper in `packages/twig-wasm` |
 | `crates/twig-conformance` | fixture runner, golden tests, ratchet (`conformance/status.toml`), classification (`conformance/php-only.toml`) |
 | `crates/xtask` | repo checks without third-party dependencies (`check-file-size`, `check-doc-links`, `wasm-size-check`) and `site`, which renders the documentation site in `site/` with twig-rs |
-| `vendor/twig` | git submodule, Twig 3.31.1 (reference and fixtures) |
+| `vendor/twig` | git submodule, Twig 3.32.1 (reference and fixtures) |
 | `conformance/golden` | checked-in PHP-Twig golden fixtures used by parity tests |
 | `fuzz/` | standalone `cargo-fuzz` targets (lexer, parser, sandboxed render, PCRE) |
 | `bench/`, `examples/`, `packages/` | benchmarks, runnable examples, npm packages |

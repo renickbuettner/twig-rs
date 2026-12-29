@@ -1,5 +1,5 @@
 //! A from-scratch Rust implementation of the [Twig](https://twig.symfony.com) template
-//! language, tracking Twig 3.31.1.
+//! language, tracking Twig 3.32.1.
 //!
 //! The engine lexes, parses and interprets templates directly (no PHP code generation).
 //! PHP scalar semantics are reproduced and checked against the PHP reference.
@@ -27,7 +27,7 @@
 //!
 //! # Features
 //!
-//! * `unstable-ast` (default): makes the [`ast`] module public. Its shape follows Twig 3.31
+//! * `unstable-ast` (default): makes the [`ast`] module public. Its shape follows Twig 3.32
 //!   and may change until 1.0.
 //! * `date` (default): the `date` filter and function, `date_modify` and the
 //!   `DateTime`/`DateInterval` host values (zero-dependency TZif parser; reads

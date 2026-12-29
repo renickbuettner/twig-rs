@@ -7,7 +7,7 @@ errors, threading and features. Status 0.x, published on crates.io; internals ar
 | --- | --- |
 | Crate | `twig-rs`, `crates/twig` |
 | Docs | `#![warn(missing_docs)]`; CI runs `RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps` |
-| Naming | follows Twig 3.31.1; a PHP counterpart is named in the doc comment |
+| Naming | follows Twig 3.32.1; a PHP counterpart is named in the doc comment |
 
 ## Quick start
 
@@ -41,7 +41,7 @@ flowchart LR
 | `env` | `Environment` configuration (`EnvironmentOptions`, `Autoescape`, `Limits`, `CoreConfig`, `Clock`, `Rng`), the `Extension` trait, `Filter`/`Function`/`Test` builders and their `CallableOptions`, `ExtensionSet`, `OrderedMap` | stable shape, 0.x |
 | `loader` | `Loader` trait; `ArrayLoader`, `FilesystemLoader` (namespaces, 3.31 name normalisation), `ChainLoader` | stable |
 | `value` | `Value`, `Array` (ordered PHP array), `Key`, `Markup`, the host-object trait `Object`, `Access`/`Policy` | stable |
-| `runtime` | `TemplateRef`, `RenderOutput`, `BlockChain`, and the native-callable plumbing `Natives`, `Native`, `NativeFn`, `Params`, `Param`, `Arg`, `Call` used to give filters/functions/tests a Rust body | stable except as noted below |
+| `runtime` | `TemplateRef`, `RenderOutput`, `BlockChain` (`block_source` returns the template and line that define a block), and the native-callable plumbing `Natives`, `Native`, `NativeFn`, `Params`, `Param`, `Arg`, `Call` used to give filters/functions/tests a Rust body | stable except as noted below |
 | `error` | `Error`, `ErrorKind`, `SecurityDetail`, `levenshtein` | stable |
 | `sandbox`, `ext::SandboxExtension` | `SecurityPolicy` allow-lists, `SandboxConfig`, `Sandbox` / `SandboxRuntime` (dedicated sandbox for `render_sandboxed()`) | stable |
 | `escaper` | `escape_html`, `escape_js`, `escape_css`, `escape_url`, `escape_html_attr`, `EscaperRuntime`, `guess_strategy` | stable |
@@ -50,7 +50,7 @@ flowchart LR
 | `twig-encoding` | separate crate for WHATWG charset conversion, including `convert_encoding`, `BytesLoader`, and `render_bytes` | separate from `twig-rs` features |
 | `ext` | `CoreExtension`, `EscaperExtension`, `SandboxExtension`, `SandboxBridgeExtension`, `DebugExtension`, `StringLoaderExtension`; `ext::core::date` value types for the `date` feature | extensions stable; `ext::core::date` internals follow the host-value use in `twig-conformance` |
 | `lexer`, `token`, `parser` | `Lexer`, `Token`, `TokenStream`, `Parser`, the `parser::tags::TokenParser` trait for custom tags | usable for extensions and tooling; may change before 1.0 |
-| `ast` (feature `unstable-ast`) | `Node`, `NodeKind` (one per PHP node class), `Attr`, node visitors/traverser, `ast::dump` | **unstable**: follows Twig 3.31 node classes |
+| `ast` (feature `unstable-ast`) | `Node`, `NodeKind` (one per PHP node class), `Attr`, node visitors/traverser, `ast::dump` | **unstable**: follows Twig 3.32 node classes |
 | `util` | `DeprecationCollector` (`collect`, `collect_dir`): the deprecations a set of templates would trigger, from parsing only | stable |
 | `sync` | `MaybeSendSync` (see below) | stable |
 | `deprecation` | `Deprecation` collected while compiling or rendering | stable |

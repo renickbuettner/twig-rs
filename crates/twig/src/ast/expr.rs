@@ -320,6 +320,8 @@ pub fn php_class(kind: K) -> String {
         | K::NonStringCoercingInputTest
         | K::NullTest
         | K::OddTest
+        | K::SameAsFalseTest
+        | K::SameAsTrueTest
         | K::SameasTest
         | K::TrueTest => "Twig\\Node\\Expression\\Test\\",
         k if k.is_expression() => "Twig\\Node\\Expression\\",
@@ -345,15 +347,19 @@ fn null_coalesce(left: Node, right: Node, line: usize) -> Result<Node, Error> {
     // `always_defined` flag set afterwards is visible in both places.
     let mut left = left;
     left.set_attr("always_defined", true);
+    // An attribute is read once: the null test keeps the value for the "left" child.
+    let value = if left.kind() == K::GetAttrExpression {
+        let variable = coalesce_variable();
+        let value = coalesced_value(&variable, Some(left), left_line);
+        left = coalesced_value(&variable, None, left_line);
+        value
+    } else {
+        left.clone()
+    };
     if left.kind() != K::BlockReferenceExpression {
         let null = std::sync::Arc::new(crate::env::Test::new("null").always_allowed_in_sandbox());
-        let null_test = super::calls::test_expression(
-            K::NullTest,
-            left.clone(),
-            null,
-            Some(empty_node(0)),
-            left_line,
-        );
+        let null_test =
+            super::calls::test_expression(K::NullTest, value, null, Some(empty_node(0)), left_line);
         let not = unary(K::NotUnary, null_test, left_line);
         test = plain_binary(
             K::AndBinary,
@@ -365,6 +371,24 @@ fn null_coalesce(left: Node, right: Node, line: usize) -> Result<Node, Error> {
     let mut node = plain_binary(K::NullCoalesceBinary, left, right, line);
     node.set_node("test", test);
     Ok(node)
+}
+
+/// A local variable name no template can declare, unique to one `??` expression.
+fn coalesce_variable() -> String {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    format!(
+        "??{}",
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)
+    )
+}
+
+/// `new CoalescedValueExpression()`: with a `value` it evaluates and keeps it, without one it
+/// hands the kept value over.
+fn coalesced_value(variable: &str, value: Option<Node>, line: usize) -> Node {
+    let children = value.map(|v| vec![("value".into(), v)]).unwrap_or_default();
+    let mut node = Node::new(K::CoalescedValueExpression, children, vec![], line);
+    node.set_attr("_var", variable);
+    node
 }
 
 /// `new EmptyNode($line)`.

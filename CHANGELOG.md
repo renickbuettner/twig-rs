@@ -1,6 +1,6 @@
 # Changelog
 
-Notable changes per release. Until 1.0, minor versions may break the API. Parity target: Twig 3.31.1.
+Notable changes per release. Until 1.0, minor versions may break the API. Parity target: Twig 3.32.1.
 Details are in the commit history and in `docs/`.
 
 | Version | Date | crates.io | npm |
@@ -11,15 +11,38 @@ Details are in the commit history and in `docs/`.
 
 ## 0.2.1 (2026-12-29)
 
-Maintenance release: dependency updates, no API or behaviour change.
+Security fixes and behaviour of Twig 3.32.1, and dependency updates.
+
+### Security
+
+- Macros, blocks defined in macros and blocks of `embed` tags now keep the strategy of an
+  enclosing `autoescape` tag. Before, they followed the environment's default strategy, so their
+  output could be unescaped.
+
+### Added
+
+- `BlockChain::block_source` returns the source and line that define a block.
+- Tests `true` and `false`: `x is true` matches only the boolean `true`.
 
 ### Changed
 
+- `x is true` returned `x` before; it now is a strict comparison, as in Twig 3.32.
+- `??` calls a getter method and reads a property value only once. `is defined` and `??` now probe
+  properties through `Object::has_property`; override it if reading has side effects.
+- In a child template, blank text nested in tags outside of blocks is no longer rendered.
+- Macros imported in a template body are no longer available after that render.
+- `slice`, `first` and `empty` no longer read lazy iterators further than needed.
+- `merge` and `reverse` keep all items of traversables that yield repeated integer keys; keys that
+  are neither integers nor strings are deprecated.
+- Float timestamps are converted as timestamps, not parsed as date strings.
+- Unstable AST (`unstable-ast`): new `NodeKind` variants `CoalescedValueExpression`,
+  `SameAsTrueTest` and `SameAsFalseTest`.
 - `twig-wasm` is built with `wasm-bindgen` 0.2.131.
 - Lock files, examples and benchmarks are on current dependencies (Vite 8 in `examples/react-app`,
   `minijinja` 3 and `tera` 2 in the engine comparison, whose published numbers are re-measured).
 - The `slug` oracle runs on symfony/string 8.2.2; its answers are unchanged.
-- CI and release workflows use `actions/checkout` v7, `actions/setup-node` v7 and Release Drafter v8.
+- CI and release workflows use `actions/checkout` v7, `actions/setup-node` v7 and Release Drafter v8;
+  CI runs the wasm tests on Node 24 and Node 20.
 
 ## 0.2.0 (2026-12-10)
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Renders examples/complex-layout with PHP Twig 3.31.1 (podman, php:8.5-cli) and with twig-rs and asserts
+# Renders examples/complex-layout with PHP Twig 3.32.1 (podman, php:8.5-cli) and with twig-rs and asserts
 # byte-identical output for every data size. Nothing is normalised: the comparison is `cmp`.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"

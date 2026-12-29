@@ -1,7 +1,7 @@
 # WASM artifact size
 
-Default variant: 315 002 B gzip (plan target <= 350 KB, met with about 35 KB headroom), down from 871 207 B. `minimal` is
-289 799 B gzip and **misses** its 150 KB target by about 140 KB (floor explained in section 5). `full` is 521 219 B.
+Default variant: 318 300 B gzip (plan target <= 350 KB, met with about 32 KB headroom), down from 871 207 B. `minimal` is
+292 846 B gzip and **misses** its 150 KB target by about 143 KB (floor explained in section 5). `full` is 523 134 B.
 
 | Item | Value |
 |---|---|
@@ -16,17 +16,17 @@ flowchart LR
 
 ## 1. Variants
 
-Sizes below are the current ones (after the call-plan, host-limit and wasm-option work); the "recorded earlier" column
+Sizes below are the current ones (with the Twig 3.32.1 port); the "recorded earlier" column
 is what this file stated before that work.
 
 | Variant (npm entry) | Cargo features of `twig-wasm` | raw (B) | gzip -9 (B) | gzip earlier (B) | plan target | status |
 |---|---|---|---|---|---|---|
-| `default` (`twig-wasm`) | `date` (jiff code, **no** tz database; host-supplied via `tzdata`) | 733 924 | **315 002** | 330 791 (raw 748 668) | <= 350 KB | **met** (about 35 KB headroom) |
-| `minimal` (`twig-wasm/minimal`) | none: no `date`, no charset tables | 676 168 | **289 799** | 275 564 (raw 642 374) | <= 150 KB | **missed by 140 KB** (section 5) |
-| `full` (`twig-wasm/full`) | `tzdb` + `encoding`: compiled-in IANA database and `encoding_rs` tables | 1 144 314 | **521 219** | 537 747 (raw 1 163 023) | none | opt-in, everything on |
+| `default` (`twig-wasm`) | `date` (jiff code, **no** tz database; host-supplied via `tzdata`) | 741 002 | **318 300** | 330 791 (raw 748 668) | <= 350 KB | **met** (about 32 KB headroom) |
+| `minimal` (`twig-wasm/minimal`) | none: no `date`, no charset tables | 681 090 | **292 846** | 275 564 (raw 642 374) | <= 150 KB | **missed by 143 KB** (section 5) |
+| `full` (`twig-wasm/full`) | `tzdb` + `encoding`: compiled-in IANA database and `encoding_rs` tables | 1 151 369 | **523 134** | 537 747 (raw 1 163 023) | none | opt-in, everything on |
 | `tzdata.bin` (`twig-wasm/tzdata.bin`) | not wasm: TZif pack of all zones, fetched on demand by `default` | 220 934 | 57 025 | n/a | n/a | loaded only when a non-UTC zone is used |
 
-Against the earlier column: default -15.8 KB, full -16.5 KB, minimal +14.2 KB gzip; not attributed to single changes.
+Against the earlier column: default -12.6 KB, full -14.7 KB, minimal +17.2 KB gzip; not attributed to single changes.
 
 Before the size work (`fancy-regex` + `regex-syntax` with full Unicode tables, tz database and `encoding_rs` always on):
 default 2 084 802 B raw / **871 207 B** gzip, minimal 1 571 604 B / **611 279 B**.
@@ -139,6 +139,6 @@ Possible follow-ups that would pay (not done): split the 144 KB `encoding_rs` ta
 
 | Variant | Ceiling |
 |---|---|
-| `default` | 350 000 B: the plan budget itself (315 KB measured) |
-| `minimal` | 292 000 B: regression ceiling just above the measured size, because the plan target is not met |
+| `default` | 350 000 B: the plan budget itself (318 KB measured) |
+| `minimal` | 295 000 B: regression ceiling just above the measured size, because the plan target is not met |
 | `full` | 564 000 B: regression ceiling, because no plan target exists |

@@ -21,8 +21,8 @@
   },
   "index": {
     "title": "Des templates Twig, natifs en Rust",
-    "description": "twig-rs est une implémentation en Rust, écrite de zéro, du langage de templates Twig : parité avec Twig 3.31.1, plus rapide que Twig PHP, zéro dépendance, en natif et en WebAssembly.",
-    "eyebrow": "Twig 3.31.1 · Rust · WebAssembly",
+    "description": "twig-rs est une implémentation en Rust, écrite de zéro, du langage de templates Twig : parité avec Twig 3.32.1, plus rapide que Twig PHP, zéro dépendance, en natif et en WebAssembly.",
+    "eyebrow": "Twig 3.32.1 · Rust · WebAssembly",
     "headline": "Des templates Twig,",
     "headline_accent": "natifs en Rust.",
     "lead": "twig-rs analyse et rend les templates Twig sans PHP. Gardez le langage de templates que votre équipe connaît déjà grâce à Symfony, Shopware, Drupal ou Craft, et rendez-le depuis Rust, Node ou le navigateur.",
@@ -34,7 +34,7 @@
     "numbers": {
       "eyebrow": "Mesuré, pas proclamé",
       "title": "twig-rs en bref",
-      "fixtures": "fixtures amont de Twig 3.31.1 réussies, 0 échec, 5 ignorées et classées",
+      "fixtures": "fixtures amont de Twig 3.32.1 réussies, 0 échec, 5 ignorées et classées",
       "speed": "plus rapide que Twig PHP avec opcache dans les benchmarks du projet",
       "dependencies": "dépendance tierce externe par défaut",
       "targets": "cibles : natif et `wasm32` (paquet npm `twig-wasm`)",
@@ -109,12 +109,12 @@
     "runtimes": {
       "eyebrow": "Mêmes templates, plus d’environnements",
       "title": "Écrivez une fois, rendez partout",
-      "lead": "twig-rs suit Twig 3.31.1 et est vérifié avec les fixtures amont. Le cœur de Twig produit le même rendu ; les thèmes d’une plateforme ont en plus besoin des tags et fonctions propres à celle-ci.",
+      "lead": "twig-rs suit Twig 3.32.1 et est vérifié avec les fixtures amont. Le cœur de Twig produit le même rendu ; les thèmes d’une plateforme ont en plus besoin des tags et fonctions propres à celle-ci.",
       "php": "l’implémentation de référence",
       "rust": "serveurs, CLI, sites statiques comme celui-ci",
       "js": "Node, navigateurs, fonctions edge",
       "checks": [
-        { "label": "Parité mesurée :", "text": "483 des 488 fixtures amont de Twig 3.31.1 réussissent ; les 5 ignorées sont classées." },
+        { "label": "Parité mesurée :", "text": "502 des 507 fixtures amont de Twig 3.32.1 réussissent ; les 5 ignorées sont classées." },
         { "label": "Rapide :", "text": "1.4–1.5× plus rapide que Twig PHP avec opcache dans les benchmarks du projet." },
         { "label": "Léger :", "text": "aucune dépendance tierce externe dans le build par défaut." }
       ]
