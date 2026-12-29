@@ -69,16 +69,6 @@ fn match_parts(
     result
 }
 
-#[cfg(test)]
-mod tests {
-    use super::match_wildcard;
-
-    #[test]
-    fn wildcard_mismatch_with_many_lazy_groups_is_bounded() {
-        assert_eq!(match_wildcard("*a*a*a*a*a*b", &"a".repeat(64)), None);
-    }
-}
-
 /// An insertion-ordered map where overwriting a key keeps its position (PHP array semantics).
 #[derive(Debug, Clone)]
 pub struct OrderedMap<T: ?Sized> {
@@ -344,5 +334,15 @@ impl ExtensionSet {
             r.parsers.insert(p.tag(), p.clone());
         }
         r.expression_parsers.add(ext.expression_parsers());
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::match_wildcard;
+
+    #[test]
+    fn wildcard_mismatch_with_many_lazy_groups_is_bounded() {
+        assert_eq!(match_wildcard("*a*a*a*a*a*b", &"a".repeat(64)), None);
     }
 }
